@@ -16,6 +16,35 @@ business can follow up — instead of getting lost in chat scroll.
 
 ---
 
+## Screenshots
+
+In product-flow order: main page first, then the full main page, then the
+free tools page the flashcards open.
+
+### 1. Main page — hero and free-tool flashcards
+
+The clean main website. Six flashcards sit right under the headline; tapping
+any card opens that exact tool on the tools page.
+
+![LeadPage Tools main page — hero and six free-tool flashcards](docs/screenshots/home.png)
+
+### 2. Full main page — motion sections
+
+The complete main page: flashcards, then the animated product story
+(steps accordion with live visual panel, three-enquiries timeline, channels
+flowing into LeadPage), pricing, and Questions & answers.
+
+![LeadPage Tools full main page — flashcards, motion sections, pricing and questions](docs/screenshots/home-full.png)
+
+### 3. Free tools page — all six generators
+
+Where every flashcard lands: WhatsApp QR, Google review QR, menu/price QR,
+Instagram bio link, offer booking, and the enquiry page + lead inbox.
+
+![LeadPage Tools free tools page — all six generators](docs/screenshots/tools.png)
+
+---
+
 ## What it is
 
 LeadPage Tools is a free-to-paid micro-SaaS for cafés, salons, clinics,
@@ -46,9 +75,7 @@ page. Each one ends at the same place: the enquiry page + lead inbox.
 | 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
 
 Standalone SEO pages also exist for menu QR, bio link, and offer booking
-under `/tools/*.html`.
-
-![LeadPage Tools free tools page](docs/screenshots/tools.png)
+under `/tools/*.html`. See screenshot 3 above for the tools page.
 
 ## Pricing and paywall
 
