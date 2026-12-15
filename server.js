@@ -7,5 +7,10 @@ const port = Number(process.env.PORT || 3000);
 // restarts. Production/serverless needs Postgres — see STATUS.md.
 const store = process.env.DATA_FILE ? new FileStore(resolve(process.env.DATA_FILE)) : undefined;
 const { server } = createApp({ publicDir: join(process.cwd(), 'public'), store });
-server.listen(port, () => console.log(
-  `LeadPage Tools listening on http://localhost:${port} (storage: ${store ? 'FileStore ' + process.env.DATA_FILE : 'MemoryStore, resets on restart'})`));
+// Vercel (@vercel/node) invokes the exported server as a function; only
+// listen on a port for local/long-lived runs.
+export default server;
+if (!process.env.VERCEL) {
+  server.listen(port, () => console.log(
+    `LeadPage Tools listening on http://localhost:${port} (storage: ${store ? 'FileStore ' + process.env.DATA_FILE : 'MemoryStore, resets on restart'})`));
+}
