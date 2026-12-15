@@ -6,12 +6,20 @@ page + lead inbox.**
 Customers scan, WhatsApp opens, and every enquiry lands in one list the
 business can follow up — instead of getting lost in chat scroll.
 
+## 🚀 Live demo
+
+**👉 [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app)** — live
+on Vercel since 16 Dec 2026. Free tools: [leadpage-tools.vercel.app/tools.html](https://leadpage-tools.vercel.app/tools.html)
+
 ![LeadPage Tools home page — hero and free-tool flashcards](docs/screenshots/home.png)
 
-> **Status: pre-launch, not deployed.** This repository is review-ready for
-> GitHub, but there is no live production URL, no paying customers, and no
-> revenue yet. Payments, production database, email, real domain, and legal
-> details are not connected. See [Honest status](#honest-status--limitations)
+> **Status: live demo, pre-revenue.** Deployed to Vercel on 16 Dec 2026 at
+> [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app) for
+> validation. There are no paying customers and no revenue yet. Backend
+> storage on Vercel is **in-memory** (no production database wired), so API
+> data does not persist across serverless instances/restarts — do not store
+> real customer leads yet. Payments, email, custom domain, and legal details
+> are not connected. See [Honest status](#honest-status--limitations)
 > and [`STATUS.md`](STATUS.md) before quoting anything from this README.
 
 ---
@@ -144,7 +152,7 @@ leadpage-tools/
 ├── test/api.test.js       node:test suite — 26 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
-└── vercel.json            Vercel config (do not deploy until approved)
+└── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
 ```
 
 ### Storage — read this before trusting "saved"
@@ -282,7 +290,7 @@ webhook verification, optional local file persistence.
   owner-token auth is the working path.
 - Generators run client-side and are not yet wired to save pages/leads
   through the API; hosted public enquiry pages are not live.
-- No real domain, no deployment, no analytics/Search Console, no backups
+- No custom domain yet (live on leadpage-tools.vercel.app), no analytics/Search Console, no backups
   or error monitoring.
 
 **Validation gate before building further:** 20 qualified offers → 8+
@@ -292,6 +300,7 @@ offers + 5 demos, kill/pivot instead of adding features.
 ## Roadmap
 
 1. ~~Push to GitHub~~ — done 16 Dec 2026: https://github.com/Shreyans-704/leadpage-tools (public, MIT).
+   ~~Deploy to Vercel~~ — done 16 Dec 2026: https://leadpage-tools.vercel.app (in-memory storage caveat above).
 2. Validation sprint with local businesses; collect founding deposits via
    Razorpay Payment Link.
 3. Postgres adapter + production persistence, email provider, real domain.

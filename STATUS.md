@@ -1,6 +1,12 @@
 # LeadPage Tools — honest status (16 Dec 2026)
 
-**Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT). **Not deployed.** See `SCRATCHPAD.md`
+**Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT).
+**Deployed to Vercel 16 Dec 2026:** https://leadpage-tools.vercel.app
+(production, deployment `dpl_Fhe194h4C7QCYyj8qod5dvMc9YxY`, READY).
+**Persistence caveat:** production storage is in-memory (`MemoryStore`,
+confirmed via `/api/health`), so API data will not persist across
+serverless instances/restarts. Demo/validation site only until Postgres
+is wired. See `SCRATCHPAD.md`
 for verification evidence, cancelled claims, and open decisions.
 
 ## Space sync (16 Dec 2026)
@@ -71,7 +77,8 @@ for verification evidence, cancelled claims, and open decisions.
 - Real phone QR scan/download/enquiry test
 
 ## Hold
-- **On GitHub, not deployed to Vercel.** Deploy is a separate explicit
-  approval, only with Postgres + env vars + real domain sorted.
+- **Live on Vercel** (approved and deployed 16 Dec 2026):
+  https://leadpage-tools.vercel.app — in-memory storage, so no real
+  customer leads until Postgres + env vars + real domain are sorted.
 - Validation still pending: 20 offers → 8+ replies, 5+ samples, 3+
   deposits before building beyond this.

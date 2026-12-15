@@ -1,8 +1,13 @@
 # LeadPage Tools — review scratchpad (16 Dec 2026)
 
 **Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools
-(public, MIT, main branch). **Not deployed** — Vercel deploy remains a
-separate approval. This file is the honest scratchpad:
+(public, MIT, main branch). **Deployed to Vercel 16 Dec 2026** on
+Shreyans's explicit approval: https://leadpage-tools.vercel.app
+(production, `dpl_Fhe194h4C7QCYyj8qod5dvMc9YxY`, READY; live smoke:
+`/`, `/tools.html`, `/tools/menu-qr.html`, `/api/health` all 200,
+security headers present, all six flashcard deep-links present).
+Storage in production is in-memory — API data does not persist across
+serverless instances/restarts. This file is the honest scratchpad:
 what was verified with evidence, what earlier AI claims are cancelled, and
 what decisions are still yours.
 
@@ -98,8 +103,10 @@ these are explicitly struck. Do not quote them anywhere:
 - ~~Saved pages / accounts work end to end~~ — **CANCELLED.** Generators
   run client-side and are not wired to save through the API. Magic-link
   login sends no email. Owner-token API auth works; user accounts don't.
-- ~~Site is live / deployed~~ — **CANCELLED.** Code is on GitHub, but not
-  deployed to Vercel, no live URL. `leadpage.example` is a placeholder.
+- ~~Site is live / deployed~~ — was **CANCELLED**, now **TRUE since
+  16 Dec 2026**: https://leadpage-tools.vercel.app (Vercel production).
+  Still true: `leadpage.example` canonical/OG/sitemap placeholder, no
+  custom domain, in-memory storage only.
 - ~~Legal pages make you case-proof~~ — **CANCELLED.** Terms/Privacy/
   Refunds/Cookies exist as drafts with `[fill before launch]` placeholders
   for legal name, address, support contacts, grievance officer. Lawyer
@@ -193,14 +200,15 @@ git remote add origin https://github.com/Shreyans-704/leadpage-tools.git
 git push -u origin main
 ```
 
-### After push (still NOT deploy)
+### After push / deploy
 
-- [ ] Check README renders on GitHub, screenshot shows, links work.
+- [x] Check README renders on GitHub, screenshot shows, links work.
 - [ ] Add repo description + topics (e.g. `whatsapp`, `qr-code`,
       `lead-generation`, `micro-saas`, `nodejs`).
-- [ ] Deploy to Vercel **only** on a separate explicit go from you, and
-      only with Postgres + env vars + real domain sorted — in-memory
-      storage on Vercel would lose customer leads.
+- [x] Deploy to Vercel on Shreyans's explicit go (16 Dec 2026):
+      https://leadpage-tools.vercel.app — in-memory storage caveat
+      stands; wire Postgres + env vars + real domain before taking
+      real customer leads.
 
 ---
 
