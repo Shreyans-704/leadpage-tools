@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#14110d" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
+<link rel="icon" href="data:," />
+<title>Free Tools — WhatsApp QR, Review QR, Menu QR, Bio Link | LeadPage</title>
+<meta name="description" content="Six free generators for local businesses: WhatsApp link + QR, Google review QR poster, enquiry page, menu/price QR, Instagram bio link and offer/booking page. No sign-up." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Tools — LeadPage" />
+<meta property="og:description" content="Six free QR and link generators for local businesses. Turn scans into WhatsApp enquiries and manage every lead in one list." />
+<meta property="og:url" content="https://leadpage.example/tools.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="canonical" href="https://leadpage.example/tools.html" />
+<!-- TODO before launch: replace leadpage.example with the real domain in canonical/OG/sitemap/robots -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14110d; --bg2:#1a1712; --card:#1d1913; --card2:#26211a; --ink:#f2ecdf;
+    --muted:#a89f8f; --faint:#7e7769; --line:rgba(242,236,223,.13);
+    --blue:#3b8bff; --banner:#1f7ae0; --wa:#1faa55; --lime:#b8e33d; --orange:#ff6b35;
+    --cream:#f5f1e8; --shadow:0 24px 60px rgba(0,0,0,.45);
+    --poster-bg:#0b3d2e; --poster-fg:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 85% -10%,rgba(59,139,255,.10),transparent 60%),
+      radial-gradient(760px 480px at -10% 22%,rgba(255,166,88,.07),transparent 60%),
+      var(--bg);
+    font-family:"Public Sans",system-ui,-apple-system,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.serif{font-family:"Newsreader",Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.12}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:44px;cursor:pointer}
+  section[id]{scroll-margin-top:104px}
+  .wrap{max-width:1160px;margin:0 auto;padding-left:24px;padding-right:24px;width:100%}
+  ::selection{background:var(--blue);color:#fff}
+
+  /* announcement bar */
+  .banner{background:var(--banner);color:#fff;font-size:.88rem;position:relative}
+  .banner .wrap{display:flex;align-items:center;justify-content:center;gap:10px;
+    padding-top:9px;padding-bottom:9px;text-align:center;flex-wrap:wrap}
+  .banner .new{background:#0d0b08;color:#fff;font-size:.72rem;font-weight:700;
+    padding:2px 9px;border-radius:999px;letter-spacing:.02em}
+  .banner a{font-weight:600;text-underline-offset:3px}
+  .banner .close{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    background:none;border:0;color:#fff;font-size:1.05rem;min-height:36px;min-width:36px;opacity:.85}
+  .banner.hidden{display:none}
+  @media(max-width:640px){.banner .wrap{padding-left:18px;padding-right:46px;font-size:.84rem}}
+
+  /* floating pill nav */
+  header{position:sticky;top:14px;z-index:50;padding:0 16px}
+  .nav{max-width:fit-content;margin:0 auto;display:flex;align-items:center;gap:6px;
+    background:rgba(28,24,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;padding:7px 9px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .nav a{text-decoration:none;font-size:.93rem;font-weight:500;color:var(--muted);
+    padding:9px 13px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;
+    transition:color .2s,background .2s}
+  .nav a:hover{color:var(--ink);background:rgba(242,236,223,.07)}
+  .nav .brand{color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:1.38rem;font-weight:500;gap:9px;padding:4px 14px;letter-spacing:-.01em}
+  .nav .brand:hover{background:none}
+  .brand-mark{width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:15px;height:15px}
+  .nav .cta{background:var(--cream);color:#171410;font-weight:600;border-radius:999px;padding:9px 18px;margin-left:6px}
+  .nav .cta:hover{background:#fff;color:#171410}
+  @media(max-width:860px){
+    .nav a:not(.brand):not(.cta){display:none}
+    .nav{max-width:100%;justify-content:space-between;width:100%}
+  }
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+    border-radius:999px;padding:12px 24px;font-weight:600;text-decoration:none;min-height:48px;
+    font-size:.98rem;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;background:none}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--cream);color:#171410;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .btn-primary:hover{background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .btn-ghost{border-color:rgba(242,236,223,.28);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(242,236,223,.55)}
+  .btn-wa{background:var(--wa);color:#fff}
+  .btn-wa:hover{background:#23bc60}
+
+  /* hero */
+  .hero{padding-top:78px}
+  .hero-proof{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.92rem;margin-bottom:26px;flex-wrap:wrap}
+  .hero-proof .dot{width:7px;height:7px;border-radius:50%;background:var(--wa);flex:none}
+  .hero-proof .sep{width:1px;height:16px;background:var(--line)}
+  .hero h1{font-size:clamp(2.7rem,6vw,4.35rem);margin:0 0 24px;max-width:15.5ch}
+  .hero h1 em{font-style:italic}
+  .hero-lead{font-size:1.13rem;color:var(--muted);max-width:37rem;margin:0 0 34px;line-height:1.65}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-note{margin-top:20px;font-size:.92rem;color:var(--faint)}
+  .hero-panel{margin-top:64px;position:relative;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);min-height:580px;display:flex;align-items:center}
+  .hero-panel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-panel::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(100deg,rgba(10,8,6,.42),rgba(10,8,6,.08) 55%,rgba(10,8,6,.3))}
+  .hero-cards{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr;gap:56px;
+    align-items:center;width:100%;padding:52px 64px}
+  .float-stack{display:grid;gap:18px;max-width:430px;justify-self:end;width:100%}
+  .float-card{background:rgba(22,19,14,.93);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+  .float-card .fc-label{font-size:.78rem;color:var(--faint);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+  .float-card .fc-row{display:flex;align-items:center;gap:12px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:#2c4a3a;color:#cfe8d6;
+    display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+  .float-card b{font-size:1rem}
+  .float-card .sub{color:var(--muted);font-size:.9rem}
+  .pill{margin-left:auto;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;background:rgba(31,170,85,.18);color:#5fd68f;flex:none}
+  .fc-msg{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;color:var(--muted);font-size:.93rem}
+  .stars{color:#f5b83d;letter-spacing:3px;font-size:1.05rem}
+  @media(max-width:920px){
+    .hero{padding-top:52px}
+    .hero-panel{min-height:0}
+    .hero-cards{grid-template-columns:1fr;padding:36px 22px;gap:26px;justify-items:center}
+    .float-stack{justify-self:center}
+  }
+
+  /* phone mock (hero + builder) */
+  .phone{width:min(322px,88vw);background:#100e0a;border:1px solid rgba(242,236,223,.2);
+    border-radius:32px;padding:11px;box-shadow:var(--shadow)}
+  .phone-screen{background:var(--bg2);border-radius:23px;overflow:hidden;border:1px solid var(--line)}
+  .phone-head{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+  .phone-head .biz{font-family:"Newsreader",Georgia,serif;font-size:1.55rem;font-weight:500}
+  .phone-head .tag{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .phone-body{padding:16px;display:grid;gap:10px}
+  .svc{display:flex;justify-content:space-between;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:500;font-size:.93rem}
+  .svc span:last-child{color:#5fd68f;font-weight:600}
+  .offer{border:1px dashed rgba(255,166,88,.55);color:#ffb877;border-radius:12px;
+    padding:11px 14px;font-weight:600;font-size:.9rem;background:rgba(255,140,60,.07)}
+  .wa-btn{background:var(--wa);color:#fff;text-align:center;border-radius:999px;
+    padding:13px;font-weight:600;text-decoration:none;display:block}
+  .madewith{text-align:center;font-size:.75rem;color:var(--faint);padding:2px 0 14px}
+
+  /* bento tool tiles */
+  .bento-sec{padding-top:110px}
+  .bento-sec h2{text-align:center;font-size:clamp(2rem,4vw,2.9rem);margin:0 auto 52px;max-width:22ch}
+  .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;
+    text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:168px;
+    transition:border-color .15s,background .15s}
+  a.tile:hover{border-color:rgba(242,236,223,.35);background:var(--card2)}
+  .tile .t-icon{width:40px;height:40px;border-radius:11px;background:var(--card2);
+    border:1px solid var(--line);display:grid;place-items:center;margin-bottom:auto}
+  .tile .t-icon svg{width:19px;height:19px;stroke:var(--muted)}
+  .tile b{font-size:1.06rem;font-weight:600;display:block;margin:18px 0 5px}
+  .tile span{font-size:.92rem;color:var(--muted)}
+  .tile .badge{align-self:flex-start;font-size:.7rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;padding:3px 9px;border-radius:999px;
+    background:rgba(59,139,255,.16);color:#8fbcff;margin-bottom:14px}
+  .tile .badge.next{background:rgba(242,236,223,.08);color:var(--faint)}
+  .tile.big{grid-column:span 2;grid-row:span 2;justify-content:flex-start;padding:34px}
+  .tile.big .quote{font-family:"Newsreader",Georgia,serif;font-size:1.65rem;line-height:1.3;margin:8px 0 0}
+  .tile.big .big-num{font-family:"Newsreader",Georgia,serif;font-size:3.4rem;margin-top:auto;line-height:1}
+  .tile.big .big-sub{color:var(--muted);font-size:.92rem;margin-top:8px;max-width:26ch}
+  .tile.wide{grid-column:span 2}
+  @media(max-width:920px){.bento{grid-template-columns:repeat(2,1fr)}.tile.big{grid-column:span 2}}
+  @media(max-width:560px){.bento{grid-template-columns:1fr}.tile.big,.tile.wide{grid-column:span 1}.tile{min-height:0}}
+
+  /* statement split */
+  .statement{padding-top:130px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+  .statement h2{font-size:clamp(2.2rem,4.4vw,3.3rem);margin:0;max-width:11ch}
+  .statement p{color:var(--muted);font-size:1.1rem;line-height:1.7;margin:8px 0 0;max-width:34rem}
+  @media(max-width:860px){.statement{grid-template-columns:1fr;gap:22px;padding-top:90px}}
+
+  /* how it works accordion */
+  .how{padding-top:130px;display:grid;grid-template-columns:1fr 1.05fr;gap:72px;align-items:start}
+  .how h2{font-size:clamp(2.2rem,4.4vw,3.2rem);margin:0 0 44px;max-width:14ch}
+  .acc-row{border-top:1px solid var(--line)}
+  .acc-row:last-child{border-bottom:1px solid var(--line)}
+  .acc-btn{width:100%;background:none;border:0;text-align:left;display:flex;align-items:center;gap:14px;
+    padding:20px 2px;font-size:1.06rem;font-weight:600;color:var(--muted);transition:color .15s}
+  .acc-btn svg{width:18px;height:18px;stroke:currentColor;flex:none}
+  .acc-row.active .acc-btn{color:var(--ink)}
+  .acc-body{display:none;color:var(--muted);line-height:1.65;padding:0 2px 22px 32px;max-width:30rem}
+  .acc-row.active .acc-body{display:block}
+  .acc-bar{height:1px;background:var(--line);position:relative;margin-bottom:-1px}
+  .acc-bar i{position:absolute;left:0;top:0;height:1px;width:0;background:var(--blue)}
+  .acc-row.active .acc-bar i{animation:accfill 6s linear forwards}
+  @keyframes accfill{from{width:0}to{width:100%}}
+  .how-panel{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    min-height:560px;display:flex;align-items:center;justify-content:center;padding:44px 34px}
+  .how-panel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 30%}
+  .how-panel::after{content:"";position:absolute;inset:0;background:rgba(10,8,6,.28)}
+  .how-ui{position:relative;z-index:1;width:min(430px,100%);display:none}
+  .how-ui.active{display:block;animation:uifade .45s ease}
+  @keyframes uifade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .ui-card{background:rgba(22,19,14,.94);border:1px solid var(--line);border-radius:16px;
+    padding:22px;box-shadow:var(--shadow)}
+  .ui-card+.ui-card{margin-top:16px}
+  .ui-card .fc-label{font-size:.78rem;color:var(--faint);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+  .ui-line{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:.95rem}
+  .ui-line:first-of-type{border-top:0}
+  .ui-line .sub{color:var(--faint);font-size:.85rem}
+  .ui-qr{width:128px;height:128px;background:#fff;border-radius:14px;padding:12px;margin:4px auto}
+  .ui-qr svg{width:100%;height:100%}
+  @media(max-width:920px){.how{grid-template-columns:1fr;gap:36px;padding-top:90px}.how-panel{min-height:440px}}
+
+  /* sections + cards */
+  section.block{padding:130px 0 0}
+  .sec-head{max-width:42rem;margin-bottom:44px}
+  .sec-head h2{font-size:clamp(2.1rem,4.2vw,3.1rem);margin:0 0 16px}
+  .sec-head p{color:var(--muted);margin:0;font-size:1.08rem;line-height:1.65}
+  .eyebrow{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.86rem;
+    font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px}
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  .eyebrow.pro::before{background:var(--orange)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px}
+  .card h3{font-size:1.45rem;margin:0 0 6px}
+  .gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  @media(max-width:920px){.gen-grid{grid-template-columns:1fr;gap:34px}section.block{padding-top:90px}}
+  label{display:block;font-weight:600;font-size:.93rem;margin:20px 0 7px}
+  label:first-child{margin-top:0}
+  .hint{font-weight:400;color:var(--faint);font-size:.86rem}
+  input[type=text],input[type=tel],select,textarea{width:100%;border:1px solid var(--line);
+    border-radius:11px;padding:12px 14px;background:#171410;min-height:48px;color:var(--ink)}
+  textarea{resize:vertical;min-height:84px}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(59,139,255,.55);border-color:var(--blue)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .preset{border:1px solid var(--line);background:transparent;border-radius:999px;
+    padding:8px 16px;font-weight:500;font-size:.9rem;min-height:42px;color:var(--muted);transition:all .15s}
+  .preset:hover{color:var(--ink);border-color:rgba(242,236,223,.4)}
+  .preset[aria-pressed=true]{background:var(--cream);color:#171410;border-color:var(--cream);font-weight:600}
+  .link-out{display:flex;gap:10px;margin-top:22px}
+  .link-out input{flex:1;font-size:.9rem;background:var(--bg2);min-width:0;color:var(--muted)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .actions .btn{padding:11px 22px}
+  .err{color:#ff9d8a;font-weight:600;font-size:.9rem;margin-top:12px;display:none}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  a.is-disabled{opacity:.45;pointer-events:none}
+  .steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:step}
+  .steps li{counter-increment:step;color:var(--muted);padding:13px 0 13px 44px;position:relative;
+    border-top:1px solid var(--line);line-height:1.6}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:11px;width:28px;height:28px;
+    border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;
+    font-size:.82rem;font-weight:600;color:var(--ink)}
+  .steps b{color:var(--ink);font-weight:600}
+
+  /* poster */
+  .poster{border-radius:18px;padding:38px 28px;text-align:center;background:var(--poster-bg);
+    color:var(--poster-fg);transition:background .2s,color .2s;border:1px solid var(--line)}
+  .poster .p-biz{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;opacity:.85}
+  .poster h3{font-size:2.15rem;margin:12px 0 6px}
+  .poster .p-sub{opacity:.88;margin:0 0 24px}
+  .qr-box{background:#fff;color:#171410;border-radius:16px;padding:16px;display:inline-grid;place-items:center;
+    width:242px;max-width:100%;min-height:242px;line-height:1.45;font-weight:600;font-size:.95rem}
+  .qr-box img,.qr-box canvas{width:210px!important;height:210px!important}
+  .poster .p-foot{margin-top:20px;font-weight:600;font-size:.93rem;opacity:.9;word-break:break-all}
+  .poster[data-theme=lime]{--poster-bg:#b8e33d;--poster-fg:#14300f}
+  .poster[data-theme=orange]{--poster-bg:#ff6b35;--poster-fg:#fff}
+  .poster[data-theme=ink]{--poster-bg:#0b3d2e;--poster-fg:#fff}
+  .poster[data-theme=white]{--poster-bg:#ffffff;--poster-fg:#171410}
+
+  /* builder */
+  .builder-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:start}
+  @media(max-width:1080px){.builder-grid{grid-template-columns:1fr 1fr}.inbox-col{grid-column:span 2}}
+  @media(max-width:700px){.builder-grid{grid-template-columns:1fr}.inbox-col{grid-column:auto}}
+  .toggle{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .toggle button{border:0;background:transparent;border-radius:999px;padding:9px 20px;
+    font-weight:600;min-height:42px;color:var(--muted)}
+  .toggle button[aria-pressed=true]{background:var(--cream);color:#171410}
+  .lead{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:var(--bg2)}
+  .lead-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .lead-top b{font-size:1rem}
+  .status{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;background:rgba(255,166,88,.15);color:#ffb877}
+  .status.done{background:rgba(31,170,85,.16);color:#5fd68f}
+  .sample-tag{font-size:.72rem;font-weight:600;color:var(--faint);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .lead p{margin:7px 0;color:var(--muted);font-size:.93rem}
+  .lead-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .mini-btn{display:inline-flex;align-items:center;min-height:40px;padding:8px 15px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;font-weight:600;font-size:.88rem;
+    text-decoration:none;color:var(--ink)}
+  .mini-btn:hover{border-color:rgba(242,236,223,.45)}
+  .mini-btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+  .analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat b{display:block;font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:1.9rem;line-height:1.1}
+  .stat span{font-size:.74rem;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .locked{background:var(--bg2);border:1px dashed rgba(242,236,223,.25);border-radius:14px;
+    padding:16px;text-align:center;color:var(--muted);font-weight:500;margin-bottom:16px}
+  .enquiry-form{display:grid;gap:9px;margin-top:4px}
+  .enquiry-form input,.enquiry-form select{background:#171410;border-color:var(--line);min-height:44px;padding:10px 13px}
+  .enquiry-form button{background:var(--cream);color:#171410;border:0;border-radius:999px;
+    font-weight:600;padding:12px;min-height:48px}
+  .enquiry-form button:hover{background:#fff}
+
+  /* comparison */
+  .versus{padding-top:130px}
+  .versus h2{text-align:center;font-size:clamp(2.2rem,4.6vw,3.4rem);margin:0 auto 60px;max-width:20ch}
+  .versus h2 .dim{color:var(--faint)}
+  .versus-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .versus-col h3{font-family:"Public Sans",sans-serif;font-size:1rem;font-weight:600;margin:0 0 10px;color:var(--muted)}
+  .v-row{padding:20px 0;border-top:1px solid var(--line)}
+  .v-row b{display:block;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .v-row span{color:var(--faint);font-size:.94rem}
+  .versus-card{background:var(--card);border:1px solid rgba(242,236,223,.22);border-radius:18px;padding:30px}
+  .versus-card h3{color:var(--ink);display:flex;align-items:center;gap:10px}
+  .versus-card .v-row b{color:var(--ink);display:flex;gap:11px;align-items:baseline}
+  .versus-card .v-row b::before{content:"✓";color:var(--blue);font-weight:700}
+  .versus-card .v-row span{color:var(--muted);padding-left:26px;display:block}
+  @media(max-width:860px){.versus-grid{grid-template-columns:1fr;gap:36px}.versus{padding-top:90px}}
+
+  /* pricing */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  @media(max-width:920px){.price-grid{grid-template-columns:1fr}}
+  .price-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:32px;display:flex;flex-direction:column}
+  .price-card.featured{background:var(--card2);border-color:rgba(242,236,223,.3)}
+  .price-card h3{margin:0;font-size:1.5rem}
+  .amount{font-family:"Newsreader",Georgia,serif;font-size:3.1rem;font-weight:500;margin:16px 0 2px;line-height:1}
+  .amount small{font-size:1rem;color:var(--muted);font-family:"Public Sans",sans-serif}
+  .price-card ul{list-style:none;padding:0;margin:24px 0 30px;display:grid;gap:12px;color:var(--muted)}
+  .price-card li{padding-left:27px;position:relative}
+  .price-card li::before{content:"✓";position:absolute;left:0;font-weight:700;color:var(--blue)}
+  .price-card .btn{margin-top:auto;width:100%}
+  .math{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:22px 26px;color:var(--muted);line-height:1.65}
+  .math b{color:var(--ink)}
+
+  /* validation */
+  .val-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+  @media(max-width:920px){.val-grid{grid-template-columns:1fr}}
+  .counter{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid var(--line)}
+  .counter:last-of-type{border-bottom:0}
+  .counter .c-label{flex:1;min-width:0}
+  .counter .c-label b{display:block;font-weight:600}
+  .counter .c-label span{font-size:.87rem;color:var(--faint)}
+  .c-btns{display:flex;align-items:center;gap:8px}
+  .c-btns button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:transparent;font-size:1.2rem;font-weight:600;color:var(--ink)}
+  .c-btns button:hover{border-color:rgba(242,236,223,.45)}
+  .c-num{font-family:"Newsreader",Georgia,serif;font-size:1.45rem;min-width:66px;text-align:center}
+  .bar{height:5px;background:rgba(242,236,223,.1);border-radius:999px;overflow:hidden;margin-top:9px}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .25s;width:0}
+  .verdict{margin-top:20px;border-radius:14px;padding:17px 19px;font-weight:500;
+    background:var(--bg2);border:1px solid var(--line);color:var(--muted);line-height:1.6}
+  .verdict.good{background:rgba(31,170,85,.13);border-color:rgba(31,170,85,.4);color:#a9e8c0}
+  .verdict.bad{background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.4);color:#ffc9b8}
+  .script-box{background:#100e0a;border:1px solid var(--line);color:#ddd5c4;border-radius:14px;
+    padding:22px;white-space:pre-wrap;font-size:.95rem;line-height:1.7}
+
+  /* faq */
+  details{border-top:1px solid var(--line)}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{font-weight:600;cursor:pointer;padding:21px 34px 21px 2px;min-height:44px;
+    list-style:none;position:relative;font-size:1.04rem}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:1.3rem;font-weight:400}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin:0 0 22px;max-width:44rem;line-height:1.65}
+
+  /* final cta + footer */
+  .final{margin:130px 0 0;position:relative;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);text-align:center;padding:96px 28px}
+  .final>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 65%}
+  .final::after{content:"";position:absolute;inset:0;background:rgba(10,8,6,.55)}
+  .final .inner{position:relative;z-index:1}
+  .final h2{font-size:clamp(2.3rem,5vw,3.6rem);margin:0 auto 18px;max-width:18ch}
+  .final p{color:#d8d0bf;margin:0 auto 32px;max-width:34rem;line-height:1.65}
+  footer{margin-top:110px;border-top:1px solid var(--line);
+    padding:44px 0 calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  footer .f-brand{font-family:"Newsreader",Georgia,serif;font-size:1.5rem;font-weight:500;display:flex;align-items:center;gap:9px}
+  footer .f-tag{color:var(--faint);font-size:.92rem;margin-top:6px}
+  footer nav{display:flex;gap:4px;flex-wrap:wrap}
+  footer nav a{padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;
+    color:var(--muted);text-decoration:none;font-size:.94rem}
+  footer nav a:hover{color:var(--ink)}
+
+  /* toast + modal */
+  #toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);visibility:hidden;background:var(--cream);color:#171410;font-weight:600;padding:13px 24px;
+    border-radius:999px;z-index:80;transition:transform .25s;box-shadow:var(--shadow);
+    max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0);visibility:visible}
+  .modal-back{position:fixed;inset:0;background:rgba(8,6,4,.7);backdrop-filter:blur(4px);
+    z-index:70;display:none;place-items:center;padding:18px}
+  .modal-back.open{display:grid}
+  .modal{background:var(--card2);border:1px solid rgba(242,236,223,.22);border-radius:20px;
+    padding:32px;max-width:500px;width:100%;max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 12px;font-size:1.8rem}
+  .modal p{color:var(--muted);line-height:1.65}
+  .c-btns button:disabled{opacity:.3;cursor:not-allowed}
+  .consent-line{font-size:.78rem;color:var(--faint);line-height:1.5;margin:2px 0 0}
+  .linklike{background:none;border:0;padding:0;min-height:0;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;font-size:inherit;cursor:pointer}
+  .linklike:hover{color:var(--ink)}
+  footer nav button{padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;
+    color:var(--muted);background:none;border:0;font-size:.94rem;cursor:pointer}
+  footer nav button:hover{color:var(--ink)}
+  .agree-row{display:flex;gap:11px;align-items:flex-start;margin:18px 0 4px;
+    color:var(--muted);font-size:.92rem;line-height:1.55;cursor:pointer}
+  .agree-row input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--blue)}
+  /* cookie consent — fixed bar at the bottom of the screen */
+  #cookieBar{position:fixed;left:50%;z-index:65;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);width:min(840px,calc(100% - 32px));
+    background:rgba(38,33,26,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(242,236,223,.25);border-radius:18px;
+    padding:18px 22px;box-shadow:var(--shadow);display:none}
+  #cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    column-gap:28px;align-items:center;animation:cookieUp .35s ease}
+  @keyframes cookieUp{from{opacity:0;transform:translate(-50%,16px)}
+    to{opacity:1;transform:translate(-50%,0)}}
+  #cookieBar h3{grid-column:1;margin:0 0 5px;font-size:1.12rem}
+  #cookieBar p{grid-column:1;margin:0;color:var(--muted);font-size:.93rem;line-height:1.6}
+  #cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}
+  #cookieBar .btn{padding:11px 22px;white-space:nowrap}
+  /* keep the footer and toast clear of the bar while it is showing */
+  body:has(#cookieBar.show){
+    padding-bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body:has(#cookieBar.show) #toast{
+    bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(max-width:640px){
+    #cookieBar{width:calc(100% - 24px);padding:14px 16px;
+      bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #cookieBar.show{grid-template-columns:minmax(0,1fr)}
+    #cookieBar h3{display:none}
+    #cookieBar p{font-size:.86rem;line-height:1.45}
+    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:12px}
+    #cookieBar .btn{flex:1;padding:9px 8px;min-height:44px;font-size:.92rem}
+    body:has(#cookieBar.show){
+      padding-bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body:has(#cookieBar.show) #toast{
+      bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .hero{padding-top:34px}
+    .hero-proof{margin-bottom:18px}
+    .hero h1{font-size:2.45rem;margin-bottom:16px}
+    .hero-lead{font-size:1.02rem;margin-bottom:24px}
+  }
+  /* legal modal */
+  .legal-modal{max-width:780px;max-height:90vh}
+  .legal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+  .legal-nav button{border:1px solid var(--line);background:transparent;border-radius:999px;
+    padding:8px 16px;min-height:42px;font-weight:600;font-size:.9rem;color:var(--muted)}
+  .legal-nav button:hover{color:var(--ink);border-color:rgba(242,236,223,.45)}
+  .legal-body{color:var(--muted);line-height:1.7;font-size:.95rem}
+  .legal-body h4{color:var(--ink);font-size:1.35rem;margin:34px 0 4px;
+    font-family:"Newsreader",Georgia,serif;font-weight:500}
+  .legal-body h5{color:var(--ink);font-size:1rem;margin:20px 0 4px}
+  .legal-body p,.legal-body li{margin:6px 0}
+  .legal-body ul{margin:6px 0;padding-left:22px}
+  .legal-body .fill{color:#ffb877;font-weight:600}
+  .legal-updated{font-size:.86rem;color:var(--faint)}
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto}
+    .acc-row.active .acc-bar i{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <div class="wrap">
+    <span class="new">new</span>
+    <span>WhatsApp QR and Google review QR generators are live, and free.</span>
+    <a href="#whatsapp">Make yours &rarr;</a>
+  </div>
+  <button type="button" class="close" id="bannerClose" aria-label="Dismiss announcement">&times;</button>
+</div>
+
+<header>
+  <div class="nav">
+    <a href="/tools.html">Free Tools</a>
+    <a href="/#pricing">Pricing</a>
+    <a class="brand" href="/" aria-label="LeadPage Tools home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
+      </span>
+      LeadPage
+    </a>
+    <a href="/tools.html#builder">Enquiry page</a>
+    <a href="/#faq">Questions</a>
+    <a class="cta" href="/tools.html#whatsapp">Make mine free &rarr;</a>
+  </div>
+</header>
+
+<div class="wrap hero" id="top">
+  <div class="hero-proof"><span class="dot" aria-hidden="true"></span><span>Free tools for local businesses</span><span class="sep" aria-hidden="true"></span><span>No sign-up to start</span></div>
+  <h1>Free tools that turn scans into <em>enquiries</em></h1>
+  <p class="hero-lead">Six generators, free with unlimited use. Every tool ends at the same place: your enquiry page, where scans become leads you can follow up on WhatsApp. First 10 leads shown free.</p>
+  <div class="hero-ctas">
+    <a class="btn btn-primary" href="#whatsapp">WhatsApp QR</a>
+    <a class="btn btn-ghost" href="#review">Review QR</a>
+    <a class="btn btn-ghost" href="#builder">Enquiry page</a>
+    <a class="btn btn-ghost" href="#menu">Menu QR</a>
+    <a class="btn btn-ghost" href="#bio">Bio link</a>
+    <a class="btn btn-ghost" href="#offer">Offer / booking</a>
+  </div>
+</div>
+
+<!-- TOOL 1 -->
+<section class="block" id="whatsapp">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free tool 01</span>
+      <h2>WhatsApp link + QR generator</h2>
+      <p>Type your number, pick what the customer should say, download the poster. Scanning it opens WhatsApp with the message already typed. The customer just presses send.</p>
+    </div>
+    <div class="gen-grid">
+      <div class="card">
+        <label for="waBiz">Business name</label>
+        <input type="text" id="waBiz" value="Sample Café" maxlength="40" autocomplete="organization">
+        <label for="waPhone">WhatsApp number <span class="hint">(with country code; a 10-digit number is treated as Indian +91, so outside India always add your country code)</span></label>
+        <input type="tel" id="waPhone" value="+91 99999 99999" autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="waErr">
+        <p class="hint" style="margin:7px 0 0">Sample number shown. Replace it with yours before printing.</p>
+        <label>What should the customer say?</label>
+        <div class="presets" id="waPresets" role="group" aria-label="Message presets">
+          <button type="button" class="preset" data-msg="Hi {business}! I have an enquiry." aria-pressed="true">General enquiry</button>
+          <button type="button" class="preset" data-msg="Hi {business}! I want to book. Please share available slots." aria-pressed="false">Book a slot</button>
+          <button type="button" class="preset" data-msg="Hi {business}! Please share today's offer and prices." aria-pressed="false">Today's offer</button>
+          <button type="button" class="preset" data-msg="Hi {business}! Please share your price list." aria-pressed="false">Price list</button>
+        </div>
+        <label for="waMsg">Message <span class="hint">({business} is replaced automatically)</span></label>
+        <textarea id="waMsg" maxlength="300">Hi {business}! I have an enquiry.</textarea>
+        <p class="err" id="waErr" role="alert">Use country code + number, e.g. +91 98765 43210.</p>
+        <div class="link-out">
+          <input type="text" id="waLink" readonly aria-label="Your WhatsApp link" placeholder="Enter a valid WhatsApp number">
+          <button type="button" class="btn btn-primary" id="waCopy" style="padding:11px 20px">Copy WhatsApp link</button>
+        </div>
+        <div class="actions">
+          <a class="btn btn-ghost" id="waTest" href="#" target="_blank" rel="noopener noreferrer">Test on WhatsApp</a>
+          <button type="button" class="btn btn-ghost" id="waDlQr">Download QR only</button>
+        </div>
+        <ol class="steps">
+          <li><b>Print the poster</b> and put it where customers wait: counter, tables, door, delivery bags.</li>
+          <li><b>Share the link</b> in your Instagram bio, Google profile and WhatsApp status.</li>
+          <li><b>Every chat is a lead.</b> The enquiry page below keeps them in one list so none get lost.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="poster" id="waPoster" data-theme="ink">
+          <div class="p-biz" id="waPosterBiz">Sample Café</div>
+          <h3>Scan to chat on WhatsApp</h3>
+          <p class="p-sub">Ask prices, book, or order. We reply fast.</p>
+          <div class="qr-box" id="waQr" role="img" aria-label="QR code linking to WhatsApp chat"></div>
+          <div class="p-foot" id="waPosterFoot">wa.me/919999999999</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="waDlPoster">Download poster (PNG)</button>
+        </div>
+        <p class="hint" style="text-align:center">A5 / A4 print-ready. Test-scan it with your own phone before printing in bulk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL 2 -->
+<section class="block" id="review">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free tool 02</span>
+      <h2>Google review QR poster</h2>
+      <p>More reviews means more customers finding you on Google Maps. Paste your review link, pick a colour, print the poster for your billing counter.</p>
+    </div>
+    <div class="gen-grid">
+      <div class="card">
+        <label for="rvBiz">Business name</label>
+        <input type="text" id="rvBiz" value="Sample Café" maxlength="40" autocomplete="organization">
+        <label for="rvLink">Your Google review link</label>
+        <input type="text" id="rvLink" value="https://www.google.com/maps" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="rvErr">
+        <p class="hint" style="margin:7px 0 0">Sample link shown, paste yours. In Google Maps: open your business profile, tap &ldquo;Ask for reviews&rdquo;, copy the link.</p>
+        <label for="rvHeadline">Poster headline</label>
+        <select id="rvHeadline">
+          <option>Loved it? Review us on Google</option>
+          <option>Scan &amp; rate us ★★★★★</option>
+          <option>Your review helps us grow</option>
+          <option>Enjoyed your visit? Tell Google</option>
+        </select>
+        <label>Poster colour</label>
+        <div class="presets" id="rvThemes" role="group" aria-label="Poster colour">
+          <button type="button" class="preset" data-theme="ink" aria-pressed="true">Deep green</button>
+          <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
+          <button type="button" class="preset" data-theme="orange" aria-pressed="false">Orange</button>
+          <button type="button" class="preset" data-theme="white" aria-pressed="false">White</button>
+        </div>
+        <p class="err" id="rvErr" role="alert">Paste your Google review link. Only Google https:// links are accepted.</p>
+        <div class="link-out">
+          <input type="text" id="rvLinkOut" readonly aria-label="Your review link" placeholder="Enter a valid https:// review link">
+          <button type="button" class="btn btn-primary" id="rvCopy" style="padding:11px 20px">Copy review link</button>
+        </div>
+        <ol class="steps">
+          <li><b>Ask at the happy moment</b>, right after payment or when a customer compliments you.</li>
+          <li><b>Never offer discounts or gifts for reviews.</b> Google can remove them and penalise your profile.</li>
+          <li><b>Reply to every review,</b> good or bad. Future customers read your replies.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="poster" id="rvPoster" data-theme="ink">
+          <div class="p-biz" id="rvPosterBiz">Sample Café</div>
+          <h3 id="rvPosterHead">Loved it? Review us on Google</h3>
+          <p class="p-sub">Scan with your phone camera. Takes 30 seconds.</p>
+          <div class="qr-box" id="rvQr" role="img" aria-label="QR code linking to Google review page"></div>
+          <div class="p-foot">Thank you for supporting a local business</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="rvDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="rvDlQr">QR only</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDER / PAID CORE PREVIEW -->
+<section class="block" id="builder">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow pro">The paid core · Preview</span>
+      <h2>Your enquiry page + lead inbox</h2>
+      <p>The free QR tools bring people in. This page catches them: menu and prices, today's offer, and a form that drops every enquiry into one list with a one-tap WhatsApp follow-up. Try it. Fill the form on the phone and watch the inbox.</p>
+    </div>
+
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:28px">
+      <div class="toggle" role="group" aria-label="Plan preview">
+        <button type="button" id="planFree" aria-pressed="true">Free plan</button>
+        <button type="button" id="planPro" aria-pressed="false">Pro plan</button>
+      </div>
+      <span class="hint" id="planNote">Free: 1 page, first 10 leads shown, &ldquo;Made with LeadPage&rdquo; branding on your page.</span>
+    </div>
+
+    <div class="builder-grid">
+      <div class="card">
+        <h3>Build your page</h3>
+        <label for="bBiz">Business name</label>
+        <input type="text" id="bBiz" value="Sample Café" maxlength="40">
+        <label for="bTag">One-line tagline</label>
+        <input type="text" id="bTag" value="Fresh coffee · Jalandhar" maxlength="70">
+        <label for="bOffer">Today's offer <span class="hint">(leave blank to hide)</span></label>
+        <input type="text" id="bOffer" value="Free cookie with a cappuccino" maxlength="70">
+        <label for="bServices">Services &amp; prices <span class="hint">(one per line: Name | Price)</span></label>
+        <textarea id="bServices" rows="5" maxlength="1200">Cappuccino | ₹149
+Masala Maggi | ₹99
+Grilled Sandwich | ₹129
+Table booking | Free</textarea>
+        <p class="err" id="bSvcErr" role="alert"></p>
+        <label for="bPhone">WhatsApp number for enquiries</label>
+        <input type="tel" id="bPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bPhoneErr">
+        <p class="err" id="bPhoneErr" role="alert">That WhatsApp number doesn't look complete, so the chat button is paused.</p>
+        <p class="hint" style="margin-top:14px">In the live product this page gets its own link + QR, like <b style="color:var(--muted)">leadpage.tools/sample-cafe</b>, ready for your counter and Instagram bio.</p>
+      </div>
+
+      <div class="phone" style="margin:0 auto">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <div class="biz" id="pBiz">Sample Café</div>
+            <div class="tag" id="pTag">Fresh coffee · Jalandhar</div>
+          </div>
+          <div class="phone-body">
+            <div class="offer" id="pOffer">Free cookie with a cappuccino</div>
+            <div id="pServices" style="display:grid;gap:10px"></div>
+            <form class="enquiry-form" id="leadForm">
+              <input type="text" id="lfName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
+              <input type="tel" id="lfPhone" placeholder="WhatsApp number" required inputmode="tel" maxlength="20" autocomplete="tel" aria-label="Your WhatsApp number" aria-describedby="lfErr">
+              <select id="lfService" aria-label="What are you interested in?"></select>
+              <input type="text" id="lfMsg" placeholder="Message (optional)" maxlength="120" aria-label="Message (optional)">
+              <p class="err" id="lfErr" role="alert" style="margin:0">Please add your name and a complete WhatsApp number (country code + number).</p>
+              <p class="consent-line">By sending, you agree this business may contact you on WhatsApp about this enquiry. See our <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>.</p>
+              <button type="submit">Send enquiry</button>
+            </form>
+            <a class="wa-btn" id="pWa" href="#" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+          </div>
+          <div class="madewith" id="pBranding">Made with LeadPage Tools</div>
+        </div>
+      </div>
+
+      <div class="card inbox-col">
+        <h3 style="margin-bottom:18px">Lead inbox</h3>
+        <div id="analyticsWrap"></div>
+        <div id="leadList"></div>
+        <p class="hint" id="leadLimitNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="menu"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Free tool 04</span><h2>Menu / price-list QR</h2>
+  <p>Add items one per line as <b>Name, price</b>. Negative prices are hidden with a warning, duplicates are blocked.</p></div>
+  <div class="card">
+    <label>Business name<input id="mnBiz" maxlength="80" placeholder="Chaa Shaa"></label>
+    <label>Items<textarea id="mnItems" rows="7" maxlength="4000" placeholder="Masala Chai, 99&#10;Veg Sandwich, 149"></textarea></label>
+    <div class="actions"><button type="button" class="btn btn-primary" id="mnGen">Generate preview</button>
+    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
+    <div id="mnOut" hidden style="margin-top:20px"></div>
+  </div></div></section>
+<section class="block" id="bio"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Free tool 05</span><h2>Instagram bio link page</h2>
+  <p>One link per line as <b>Label, https://...</b>. Only clean https links are accepted.</p></div>
+  <div class="card">
+    <label>Business name<input id="bioBiz" maxlength="80" placeholder="Crema Cafe"></label>
+    <label>Links<textarea id="bioLinks" rows="6" maxlength="4000" placeholder="Menu, https://example.com/menu&#10;Book a table, https://example.com/book"></textarea></label>
+    <div class="actions"><button type="button" class="btn btn-primary" id="bioGen">Generate preview</button>
+    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
+    <div id="bioOut" hidden style="margin-top:20px"></div>
+  </div></div></section>
+<section class="block" id="offer"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Free tool 06</span><h2>Offer / booking page</h2>
+  <p>Create a limited offer or booking page. Enquiries go to your lead inbox, not a lost chat thread.</p></div>
+  <div class="card">
+    <label>Business name<input id="ofBiz" maxlength="80" placeholder="Skifit Ladies Gym"></label>
+    <label>Offer title<input id="ofTitle" maxlength="80" placeholder="First month free trial week"></label>
+    <label>Discount % (0-90, optional)<input id="ofDisc" type="number" min="0" max="90" placeholder="20"></label>
+    <div class="actions"><button type="button" class="btn btn-primary" id="ofGen">Generate preview</button>
+    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
+    <div id="ofOut" hidden style="margin-top:20px"></div>
+  </div></div></section>
+
+<!-- VALIDATION -->
+<section class="block" id="validation">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow pro">Founder view</span>
+      <h2>Validation sprint tracker</h2>
+      <p>Before building the full dashboard: 20 offers to real businesses. Build more only at 8+ replies, 5+ sample pages accepted and 3+ deposits. Counters reset when you leave this page.</p>
+    </div>
+    <div class="val-grid">
+      <div class="card" id="counters"></div>
+      <div class="card">
+        <h3 style="margin-bottom:18px">Outreach script, walk-in / DM</h3>
+        <div class="script-box" id="scriptBox">Hi [Name], I help local businesses in Jalandhar turn Instagram and walk-in customers into WhatsApp enquiries.
+
+I made a free sample for [Business]: a QR poster for your counter. Customers scan it and WhatsApp opens with &ldquo;Hi, I want to book&rdquo; already typed. There's also a Google review QR.
+
+Want me to show you the sample? It takes 2 minutes, and the posters are free to keep either way.</div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="copyScript">Copy script</button>
+          <a class="btn btn-ghost" href="#builder">Make their sample page</a>
+        </div>
+        <p class="hint" style="margin-top:16px;line-height:1.65">Rule: show the sample first, talk price only after they say &ldquo;this is useful&rdquo;. Deposit ask: &ldquo;Founding setup is ₹2,999 including posters and first month. ₹500 today reserves your slot.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="f-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
+        </span>
+        LeadPage Tools
+      </div>
+      <div class="f-tag">Free QR tools for local businesses. Paid when leads matter.</div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/tools.html#whatsapp">WhatsApp QR</a>
+      <a href="/tools.html#review">Review QR</a>
+      <a href="/tools.html#builder">Enquiry page</a>
+      <a href="/tools.html#menu">Menu QR</a>
+      <a href="/tools.html#bio">Bio link</a>
+      <a href="/tools.html#offer">Offer booking</a>
+      <a href="/tools.html">All free tools</a>
+      <a href="/#pricing">Pricing</a>
+      <button type="button" data-legal="terms">Terms</button>
+      <button type="button" data-legal="privacy">Privacy</button>
+      <button type="button" data-legal="refunds">Refunds</button>
+      <button type="button" data-legal="cookies">Cookies</button>
+      <button type="button" id="cookieChoices">Cookie choices</button>
+    </nav>
+  </div>
+</footer>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Get Pro</h3>
+    <p id="modalBody"></p>
+    <div class="script-box" id="modalMsg" style="margin:18px 0"></div>
+    <label class="agree-row" for="modalAgree">
+      <input type="checkbox" id="modalAgree">
+      <span>I agree to the <button type="button" class="linklike" data-legal="terms">Terms of Service</button> and <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>, including the <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds policy</button>. I understand no payment is taken today and a slot is confirmed only when we reply.</span>
+    </label>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="modalCopy">Copy message</button>
+      <button type="button" class="btn btn-ghost" id="modalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="cookieBar" role="region" aria-label="Cookie consent">
+  <h3>Cookies on LeadPage Tools</h3>
+  <p>We set <b style="color:var(--ink)">no advertising or analytics cookies</b> and do not track you across sites. Non-essential cookies, if added later, stay off unless you accept. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="cookieAccept">Accept</button>
+    <button type="button" class="btn btn-ghost" id="cookieReject">Reject non-essential</button>
+  </div>
+</div>
+
+<div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+  <div class="modal legal-modal">
+    <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
+    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its free generators, enquiry pages, lead inbox and paid plans.</p>
+    <div class="legal-nav">
+      <button type="button" data-legal-jump="legal-terms">Terms</button>
+      <button type="button" data-legal-jump="legal-privacy">Privacy</button>
+      <button type="button" data-legal-jump="legal-refunds">Refunds</button>
+      <button type="button" data-legal-jump="legal-cookies">Cookies</button>
+      <button type="button" data-legal-jump="legal-contact">Contact</button>
+    </div>
+    <div class="legal-body">
+      <h4 id="legal-terms">Terms of Service</h4>
+      <h5>1. Who we are and what this is</h5>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide free WhatsApp link/QR and Google review QR generators, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <h5>2. Accepting these terms</h5>
+      <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
+      <h5>3. Your content and your responsibility to check it</h5>
+      <ul>
+        <li>You are responsible for the accuracy of every phone number, review link, price, offer and message you enter. <b>Test-scan every QR with your own phone before printing or sharing it.</b> We are not liable for printing costs or lost enquiries caused by a wrong number or link you supplied.</li>
+        <li>You keep ownership of your business content. You give us a limited licence to host, display and process it only to provide the service.</li>
+        <li>Do not upload content you do not have rights to, or that is unlawful, misleading or infringes anyone's rights.</li>
+      </ul>
+      <h5>4. Acceptable use</h5>
+      <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section, without refund where the breach is serious.</p>
+      <h5>5. No affiliation, no guaranteed results</h5>
+      <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
+      <h5>6. Plans, prices and payment</h5>
+      <ul>
+        <li>Free tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
+        <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
+        <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
+      </ul>
+      <h5>7. Availability and changes</h5>
+      <p>We work to keep the service available but do not promise uninterrupted or error-free operation. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
+      <h5>8. Liability</h5>
+      <p>To the extent permitted by law, the free tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <h5>9. Indemnity</h5>
+      <p>You agree to indemnify us against claims and reasonable costs arising from your content, your misuse of the service, or your breach of these Terms or of WhatsApp/Google policies.</p>
+      <h5>10. Ending the service</h5>
+      <p>You may stop using LeadPage and cancel a paid plan at any time under the Refunds policy. We may suspend or terminate access for breach, non-payment, fraud risk or legal reasons, with notice where practical. Sections that by nature should survive (content licence for material already shared, liability, indemnity, governing law) survive termination.</p>
+      <h5>11. Changes, law and disputes</h5>
+      <p>We may update these Terms; the version on this site with its date applies, and material changes to paid plans will be notified reasonably in advance. These Terms are governed by the laws of India. Please contact us first so we can try to resolve any dispute in good faith; unresolved disputes are subject to the courts at <span class="fill">[JALANDHAR, PUNJAB — confirm before launch]</span>, without affecting any consumer forum rights you have by law. If any clause is unenforceable, the rest still applies.</p>
+
+      <h4 id="legal-privacy">Privacy Notice</h4>
+      <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
+      <h5>What happens on this website today</h5>
+      <p>The free generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <h5>What we collect when you become a customer</h5>
+      <ul>
+        <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
+        <li><b>Lead data:</b> enquiries your customers submit on your page (name, phone number, interest, message). For lead data, you decide why it is collected and must have a lawful basis and your customers' consent to contact them; we process it to provide your inbox and follow-up tools.</li>
+        <li><b>Payment data:</b> handled by our payment provider; we receive payment status and references, not full card numbers.</li>
+        <li><b>Technical data:</b> basic logs needed for security and operation (such as IP address, device/browser type and timestamps) from our hosting provider.</li>
+      </ul>
+      <h5>Why we use it and who sees it</h5>
+      <p>We use personal data to provide and secure the service, activate plans, support you, prevent abuse, meet legal and tax duties, and, only with your consent, send product updates. We share data only with processors we need (hosting, payment, messaging/email providers) under contract, with WhatsApp/Google when you or your customer use their links, and where law requires. We do not sell personal data.</p>
+      <h5>Retention, security and your rights</h5>
+      <p>We keep account and lead data while your account is active and for a reasonable period after for legal, tax and dispute purposes, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is perfectly secure; tell us immediately if you suspect unauthorised access. You may request access, correction, updating or erasure of your personal data, withdraw consent, and complain to us and to the Data Protection Board of India. Contact <span class="fill">[SUPPORT EMAIL — fill before launch]</span>; we will respond within the timelines required by law. Our service is for businesses and adults; do not submit children's data.</p>
+
+      <h4 id="legal-refunds">Cancellation &amp; Refunds</h4>
+      <ul>
+        <li><b>Founding deposit (₹500):</b> adjusted against your setup fee. Fully refundable any time before setup work starts.</li>
+        <li><b>Done-for-you setup (₹2,999 founding / ₹4,999 standard):</b> full refund if you cancel before we start. Once your page and posters are delivered, the setup fee is non-refundable because the work is complete. If we fail to deliver within 7 days of payment for reasons on our side, you may choose a full refund of the setup fee.</li>
+        <li><b>Pro (₹999/month or $19/month):</b> cancel anytime by emailing <span class="fill">[SUPPORT EMAIL]</span> or messaging <span class="fill">[SUPPORT PHONE]</span>. Cancellation stops the next renewal; access continues to the end of the paid month. Fees for a partial month are non-refundable except where we failed to provide the service.</li>
+        <li><b>Duplicate or wrong payments:</b> contact us within 7 days and a duplicate charge will be refunded in full. Please contact us before raising a chargeback so we can fix it faster.</li>
+        <li><b>How refunds are paid:</b> to the original payment method through our payment provider. After we process an approved refund, banks typically take 5–7 business days to reflect it. To request one, email <span class="fill">[SUPPORT EMAIL]</span> with your business name and payment ID.</li>
+        <li><b>Shipping:</b> LeadPage is a digital service. Posters are downloadable files you print yourself; nothing is physically shipped, so there are no shipping charges.</li>
+      </ul>
+
+      <h4 id="legal-cookies">Cookie Notice</h4>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the free tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
+
+      <h4 id="legal-contact">Contact</h4>
+      <p>LeadPage Tools, operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
+      Support: <span class="fill">[SUPPORT EMAIL — fill before launch]</span> · <span class="fill">[SUPPORT PHONE / WHATSAPP — fill before launch]</span><br>
+      Grievance officer: <span class="fill">[NAME AND EMAIL — fill before launch]</span>. We aim to acknowledge support and grievance messages within 2 business days.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="legalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data:application/javascript;base64,dmFyIFFSQ29kZTshZnVuY3Rpb24oKXtmdW5jdGlvbiBhKGEpe3RoaXMubW9kZT1jLk1PREVfOEJJVF9CWVRFLHRoaXMuZGF0YT1hLHRoaXMucGFyc2VkRGF0YT1bXTtmb3IodmFyIGI9W10sZD0wLGU9dGhpcy5kYXRhLmxlbmd0aDtlPmQ7ZCsrKXt2YXIgZj10aGlzLmRhdGEuY2hhckNvZGVBdChkKTtmPjY1NTM2PyhiWzBdPTI0MHwoMTgzNTAwOCZmKT4+PjE4LGJbMV09MTI4fCgyNTgwNDgmZik+Pj4xMixiWzJdPTEyOHwoNDAzMiZmKT4+PjYsYlszXT0xMjh8NjMmZik6Zj4yMDQ4PyhiWzBdPTIyNHwoNjE0NDAmZik+Pj4xMixiWzFdPTEyOHwoNDAzMiZmKT4+PjYsYlsyXT0xMjh8NjMmZik6Zj4xMjg/KGJbMF09MTkyfCgxOTg0JmYpPj4+NixiWzFdPTEyOHw2MyZmKTpiWzBdPWYsdGhpcy5wYXJzZWREYXRhPXRoaXMucGFyc2VkRGF0YS5jb25jYXQoYil9dGhpcy5wYXJzZWREYXRhLmxlbmd0aCE9dGhpcy5kYXRhLmxlbmd0aCYmKHRoaXMucGFyc2VkRGF0YS51bnNoaWZ0KDE5MSksdGhpcy5wYXJzZWREYXRhLnVuc2hpZnQoMTg3KSx0aGlzLnBhcnNlZERhdGEudW5zaGlmdCgyMzkpKX1mdW5jdGlvbiBiKGEsYil7dGhpcy50eXBlTnVtYmVyPWEsdGhpcy5lcnJvckNvcnJlY3RMZXZlbD1iLHRoaXMubW9kdWxlcz1udWxsLHRoaXMubW9kdWxlQ291bnQ9MCx0aGlzLmRhdGFDYWNoZT1udWxsLHRoaXMuZGF0YUxpc3Q9W119ZnVuY3Rpb24gaShhLGIpe2lmKHZvaWQgMD09YS5sZW5ndGgpdGhyb3cgbmV3IEVycm9yKGEubGVuZ3RoKyIvIitiKTtmb3IodmFyIGM9MDtjPGEubGVuZ3RoJiYwPT1hW2NdOyljKys7dGhpcy5udW09bmV3IEFycmF5KGEubGVuZ3RoLWMrYik7Zm9yKHZhciBkPTA7ZDxhLmxlbmd0aC1jO2QrKyl0aGlzLm51bVtkXT1hW2QrY119ZnVuY3Rpb24gaihhLGIpe3RoaXMudG90YWxDb3VudD1hLHRoaXMuZGF0YUNvdW50PWJ9ZnVuY3Rpb24gaygpe3RoaXMuYnVmZmVyPVtdLHRoaXMubGVuZ3RoPTB9ZnVuY3Rpb24gbSgpe3JldHVybiJ1bmRlZmluZWQiIT10eXBlb2YgQ2FudmFzUmVuZGVyaW5nQ29udGV4dDJEfWZ1bmN0aW9uIG4oKXt2YXIgYT0hMSxiPW5hdmlnYXRvci51c2VyQWdlbnQ7cmV0dXJuL2FuZHJvaWQvaS50ZXN0KGIpJiYoYT0hMCxhTWF0PWIudG9TdHJpbmcoKS5tYXRjaCgvYW5kcm9pZCAoWzAtOV1cLlswLTldKS9pKSxhTWF0JiZhTWF0WzFdJiYoYT1wYXJzZUZsb2F0KGFNYXRbMV0pKSksYX1mdW5jdGlvbiByKGEsYil7Zm9yKHZhciBjPTEsZT1zKGEpLGY9MCxnPWwubGVuZ3RoO2c+PWY7ZisrKXt2YXIgaD0wO3N3aXRjaChiKXtjYXNlIGQuTDpoPWxbZl1bMF07YnJlYWs7Y2FzZSBkLk06aD1sW2ZdWzFdO2JyZWFrO2Nhc2UgZC5ROmg9bFtmXVsyXTticmVhaztjYXNlIGQuSDpoPWxbZl1bM119aWYoaD49ZSlicmVhaztjKyt9aWYoYz5sLmxlbmd0aCl0aHJvdyBuZXcgRXJyb3IoIlRvbyBsb25nIGRhdGEiKTtyZXR1cm4gY31mdW5jdGlvbiBzKGEpe3ZhciBiPWVuY29kZVVSSShhKS50b1N0cmluZygpLnJlcGxhY2UoL1wlWzAtOWEtZkEtRl17Mn0vZywiYSIpO3JldHVybiBiLmxlbmd0aCsoYi5sZW5ndGghPWE/MzowKX1hLnByb3RvdHlwZT17Z2V0TGVuZ3RoOmZ1bmN0aW9uKCl7cmV0dXJuIHRoaXMucGFyc2VkRGF0YS5sZW5ndGh9LHdyaXRlOmZ1bmN0aW9uKGEpe2Zvcih2YXIgYj0wLGM9dGhpcy5wYXJzZWREYXRhLmxlbmd0aDtjPmI7YisrKWEucHV0KHRoaXMucGFyc2VkRGF0YVtiXSw4KX19LGIucHJvdG90eXBlPXthZGREYXRhOmZ1bmN0aW9uKGIpe3ZhciBjPW5ldyBhKGIpO3RoaXMuZGF0YUxpc3QucHVzaChjKSx0aGlzLmRhdGFDYWNoZT1udWxsfSxpc0Rhcms6ZnVuY3Rpb24oYSxiKXtpZigwPmF8fHRoaXMubW9kdWxlQ291bnQ8PWF8fDA+Ynx8dGhpcy5tb2R1bGVDb3VudDw9Yil0aHJvdyBuZXcgRXJyb3IoYSsiLCIrYik7cmV0dXJuIHRoaXMubW9kdWxlc1thXVtiXX0sZ2V0TW9kdWxlQ291bnQ6ZnVuY3Rpb24oKXtyZXR1cm4gdGhpcy5tb2R1bGVDb3VudH0sbWFrZTpmdW5jdGlvbigpe3RoaXMubWFrZUltcGwoITEsdGhpcy5nZXRCZXN0TWFza1BhdHRlcm4oKSl9LG1ha2VJbXBsOmZ1bmN0aW9uKGEsYyl7dGhpcy5tb2R1bGVDb3VudD00KnRoaXMudHlwZU51bWJlcisxNyx0aGlzLm1vZHVsZXM9bmV3IEFycmF5KHRoaXMubW9kdWxlQ291bnQpO2Zvcih2YXIgZD0wO2Q8dGhpcy5tb2R1bGVDb3VudDtkKyspe3RoaXMubW9kdWxlc1tkXT1uZXcgQXJyYXkodGhpcy5tb2R1bGVDb3VudCk7Zm9yKHZhciBlPTA7ZTx0aGlzLm1vZHVsZUNvdW50O2UrKyl0aGlzLm1vZHVsZXNbZF1bZV09bnVsbH10aGlzLnNldHVwUG9zaXRpb25Qcm9iZVBhdHRlcm4oMCwwKSx0aGlzLnNldHVwUG9zaXRpb25Qcm9iZVBhdHRlcm4odGhpcy5tb2R1bGVDb3VudC03LDApLHRoaXMuc2V0dXBQb3NpdGlvblByb2JlUGF0dGVybigwLHRoaXMubW9kdWxlQ291bnQtNyksdGhpcy5zZXR1cFBvc2l0aW9uQWRqdXN0UGF0dGVybigpLHRoaXMuc2V0dXBUaW1pbmdQYXR0ZXJuKCksdGhpcy5zZXR1cFR5cGVJbmZvKGEsYyksdGhpcy50eXBlTnVtYmVyPj03JiZ0aGlzLnNldHVwVHlwZU51bWJlcihhKSxudWxsPT10aGlzLmRhdGFDYWNoZSYmKHRoaXMuZGF0YUNhY2hlPWIuY3JlYXRlRGF0YSh0aGlzLnR5cGVOdW1iZXIsdGhpcy5lcnJvckNvcnJlY3RMZXZlbCx0aGlzLmRhdGFMaXN0KSksdGhpcy5tYXBEYXRhKHRoaXMuZGF0YUNhY2hlLGMpfSxzZXR1cFBvc2l0aW9uUHJvYmVQYXR0ZXJuOmZ1bmN0aW9uKGEsYil7Zm9yKHZhciBjPS0xOzc+PWM7YysrKWlmKCEoLTE+PWErY3x8dGhpcy5tb2R1bGVDb3VudDw9YStjKSlmb3IodmFyIGQ9LTE7Nz49ZDtkKyspLTE+PWIrZHx8dGhpcy5tb2R1bGVDb3VudDw9YitkfHwodGhpcy5tb2R1bGVzW2ErY11bYitkXT1jPj0wJiY2Pj1jJiYoMD09ZHx8Nj09ZCl8fGQ+PTAmJjY+PWQmJigwPT1jfHw2PT1jKXx8Yz49MiYmND49YyYmZD49MiYmND49ZD8hMDohMSl9LGdldEJlc3RNYXNrUGF0dGVybjpmdW5jdGlvbigpe2Zvcih2YXIgYT0wLGI9MCxjPTA7OD5jO2MrKyl7dGhpcy5tYWtlSW1wbCghMCxjKTt2YXIgZD1mLmdldExvc3RQb2ludCh0aGlzKTsoMD09Y3x8YT5kKSYmKGE9ZCxiPWMpfXJldHVybiBifSxjcmVhdGVNb3ZpZUNsaXA6ZnVuY3Rpb24oYSxiLGMpe3ZhciBkPWEuY3JlYXRlRW1wdHlNb3ZpZUNsaXAoYixjKSxlPTE7dGhpcy5tYWtlKCk7Zm9yKHZhciBmPTA7Zjx0aGlzLm1vZHVsZXMubGVuZ3RoO2YrKylmb3IodmFyIGc9ZiplLGg9MDtoPHRoaXMubW9kdWxlc1tmXS5sZW5ndGg7aCsrKXt2YXIgaT1oKmUsaj10aGlzLm1vZHVsZXNbZl1baF07aiYmKGQuYmVnaW5GaWxsKDAsMTAwKSxkLm1vdmVUbyhpLGcpLGQubGluZVRvKGkrZSxnKSxkLmxpbmVUbyhpK2UsZytlKSxkLmxpbmVUbyhpLGcrZSksZC5lbmRGaWxsKCkpfXJldHVybiBkfSxzZXR1cFRpbWluZ1BhdHRlcm46ZnVuY3Rpb24oKXtmb3IodmFyIGE9ODthPHRoaXMubW9kdWxlQ291bnQtODthKyspbnVsbD09dGhpcy5tb2R1bGVzW2FdWzZdJiYodGhpcy5tb2R1bGVzW2FdWzZdPTA9PWElMik7Zm9yKHZhciBiPTg7Yjx0aGlzLm1vZHVsZUNvdW50LTg7YisrKW51bGw9PXRoaXMubW9kdWxlc1s2XVtiXSYmKHRoaXMubW9kdWxlc1s2XVtiXT0wPT1iJTIpfSxzZXR1cFBvc2l0aW9uQWRqdXN0UGF0dGVybjpmdW5jdGlvbigpe2Zvcih2YXIgYT1mLmdldFBhdHRlcm5Qb3NpdGlvbih0aGlzLnR5cGVOdW1iZXIpLGI9MDtiPGEubGVuZ3RoO2IrKylmb3IodmFyIGM9MDtjPGEubGVuZ3RoO2MrKyl7dmFyIGQ9YVtiXSxlPWFbY107aWYobnVsbD09dGhpcy5tb2R1bGVzW2RdW2VdKWZvcih2YXIgZz0tMjsyPj1nO2crKylmb3IodmFyIGg9LTI7Mj49aDtoKyspdGhpcy5tb2R1bGVzW2QrZ11bZStoXT0tMj09Z3x8Mj09Z3x8LTI9PWh8fDI9PWh8fDA9PWcmJjA9PWg/ITA6ITF9fSxzZXR1cFR5cGVOdW1iZXI6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWYuZ2V0QkNIVHlwZU51bWJlcih0aGlzLnR5cGVOdW1iZXIpLGM9MDsxOD5jO2MrKyl7dmFyIGQ9IWEmJjE9PSgxJmI+PmMpO3RoaXMubW9kdWxlc1tNYXRoLmZsb29yKGMvMyldW2MlMyt0aGlzLm1vZHVsZUNvdW50LTgtM109ZH1mb3IodmFyIGM9MDsxOD5jO2MrKyl7dmFyIGQ9IWEmJjE9PSgxJmI+PmMpO3RoaXMubW9kdWxlc1tjJTMrdGhpcy5tb2R1bGVDb3VudC04LTNdW01hdGguZmxvb3IoYy8zKV09ZH19LHNldHVwVHlwZUluZm86ZnVuY3Rpb24oYSxiKXtmb3IodmFyIGM9dGhpcy5lcnJvckNvcnJlY3RMZXZlbDw8M3xiLGQ9Zi5nZXRCQ0hUeXBlSW5mbyhjKSxlPTA7MTU+ZTtlKyspe3ZhciBnPSFhJiYxPT0oMSZkPj5lKTs2PmU/dGhpcy5tb2R1bGVzW2VdWzhdPWc6OD5lP3RoaXMubW9kdWxlc1tlKzFdWzhdPWc6dGhpcy5tb2R1bGVzW3RoaXMubW9kdWxlQ291bnQtMTUrZV1bOF09Z31mb3IodmFyIGU9MDsxNT5lO2UrKyl7dmFyIGc9IWEmJjE9PSgxJmQ+PmUpOzg+ZT90aGlzLm1vZHVsZXNbOF1bdGhpcy5tb2R1bGVDb3VudC1lLTFdPWc6OT5lP3RoaXMubW9kdWxlc1s4XVsxNS1lLTErMV09Zzp0aGlzLm1vZHVsZXNbOF1bMTUtZS0xXT1nfXRoaXMubW9kdWxlc1t0aGlzLm1vZHVsZUNvdW50LThdWzhdPSFhfSxtYXBEYXRhOmZ1bmN0aW9uKGEsYil7Zm9yKHZhciBjPS0xLGQ9dGhpcy5tb2R1bGVDb3VudC0xLGU9NyxnPTAsaD10aGlzLm1vZHVsZUNvdW50LTE7aD4wO2gtPTIpZm9yKDY9PWgmJmgtLTs7KXtmb3IodmFyIGk9MDsyPmk7aSsrKWlmKG51bGw9PXRoaXMubW9kdWxlc1tkXVtoLWldKXt2YXIgaj0hMTtnPGEubGVuZ3RoJiYoaj0xPT0oMSZhW2ddPj4+ZSkpO3ZhciBrPWYuZ2V0TWFzayhiLGQsaC1pKTtrJiYoaj0haiksdGhpcy5tb2R1bGVzW2RdW2gtaV09aixlLS0sLTE9PWUmJihnKyssZT03KX1pZihkKz1jLDA+ZHx8dGhpcy5tb2R1bGVDb3VudDw9ZCl7ZC09YyxjPS1jO2JyZWFrfX19fSxiLlBBRDA9MjM2LGIuUEFEMT0xNyxiLmNyZWF0ZURhdGE9ZnVuY3Rpb24oYSxjLGQpe2Zvcih2YXIgZT1qLmdldFJTQmxvY2tzKGEsYyksZz1uZXcgayxoPTA7aDxkLmxlbmd0aDtoKyspe3ZhciBpPWRbaF07Zy5wdXQoaS5tb2RlLDQpLGcucHV0KGkuZ2V0TGVuZ3RoKCksZi5nZXRMZW5ndGhJbkJpdHMoaS5tb2RlLGEpKSxpLndyaXRlKGcpfWZvcih2YXIgbD0wLGg9MDtoPGUubGVuZ3RoO2grKylsKz1lW2hdLmRhdGFDb3VudDtpZihnLmdldExlbmd0aEluQml0cygpPjgqbCl0aHJvdyBuZXcgRXJyb3IoImNvZGUgbGVuZ3RoIG92ZXJmbG93LiAoIitnLmdldExlbmd0aEluQml0cygpKyI+Iis4KmwrIikiKTtmb3IoZy5nZXRMZW5ndGhJbkJpdHMoKSs0PD04KmwmJmcucHV0KDAsNCk7MCE9Zy5nZXRMZW5ndGhJbkJpdHMoKSU4OylnLnB1dEJpdCghMSk7Zm9yKDs7KXtpZihnLmdldExlbmd0aEluQml0cygpPj04KmwpYnJlYWs7aWYoZy5wdXQoYi5QQUQwLDgpLGcuZ2V0TGVuZ3RoSW5CaXRzKCk+PTgqbClicmVhaztnLnB1dChiLlBBRDEsOCl9cmV0dXJuIGIuY3JlYXRlQnl0ZXMoZyxlKX0sYi5jcmVhdGVCeXRlcz1mdW5jdGlvbihhLGIpe2Zvcih2YXIgYz0wLGQ9MCxlPTAsZz1uZXcgQXJyYXkoYi5sZW5ndGgpLGg9bmV3IEFycmF5KGIubGVuZ3RoKSxqPTA7ajxiLmxlbmd0aDtqKyspe3ZhciBrPWJbal0uZGF0YUNvdW50LGw9YltqXS50b3RhbENvdW50LWs7ZD1NYXRoLm1heChkLGspLGU9TWF0aC5tYXgoZSxsKSxnW2pdPW5ldyBBcnJheShrKTtmb3IodmFyIG09MDttPGdbal0ubGVuZ3RoO20rKylnW2pdW21dPTI1NSZhLmJ1ZmZlclttK2NdO2MrPWs7dmFyIG49Zi5nZXRFcnJvckNvcnJlY3RQb2x5bm9taWFsKGwpLG89bmV3IGkoZ1tqXSxuLmdldExlbmd0aCgpLTEpLHA9by5tb2Qobik7aFtqXT1uZXcgQXJyYXkobi5nZXRMZW5ndGgoKS0xKTtmb3IodmFyIG09MDttPGhbal0ubGVuZ3RoO20rKyl7dmFyIHE9bStwLmdldExlbmd0aCgpLWhbal0ubGVuZ3RoO2hbal1bbV09cT49MD9wLmdldChxKTowfX1mb3IodmFyIHI9MCxtPTA7bTxiLmxlbmd0aDttKyspcis9YlttXS50b3RhbENvdW50O2Zvcih2YXIgcz1uZXcgQXJyYXkociksdD0wLG09MDtkPm07bSsrKWZvcih2YXIgaj0wO2o8Yi5sZW5ndGg7aisrKW08Z1tqXS5sZW5ndGgmJihzW3QrK109Z1tqXVttXSk7Zm9yKHZhciBtPTA7ZT5tO20rKylmb3IodmFyIGo9MDtqPGIubGVuZ3RoO2orKyltPGhbal0ubGVuZ3RoJiYoc1t0KytdPWhbal1bbV0pO3JldHVybiBzfTtmb3IodmFyIGM9e01PREVfTlVNQkVSOjEsTU9ERV9BTFBIQV9OVU06MixNT0RFXzhCSVRfQllURTo0LE1PREVfS0FOSkk6OH0sZD17TDoxLE06MCxROjMsSDoyfSxlPXtQQVRURVJOMDAwOjAsUEFUVEVSTjAwMToxLFBBVFRFUk4wMTA6MixQQVRURVJOMDExOjMsUEFUVEVSTjEwMDo0LFBBVFRFUk4xMDE6NSxQQVRURVJOMTEwOjYsUEFUVEVSTjExMTo3fSxmPXtQQVRURVJOX1BPU0lUSU9OX1RBQkxFOltbXSxbNiwxOF0sWzYsMjJdLFs2LDI2XSxbNiwzMF0sWzYsMzRdLFs2LDIyLDM4XSxbNiwyNCw0Ml0sWzYsMjYsNDZdLFs2LDI4LDUwXSxbNiwzMCw1NF0sWzYsMzIsNThdLFs2LDM0LDYyXSxbNiwyNiw0Niw2Nl0sWzYsMjYsNDgsNzBdLFs2LDI2LDUwLDc0XSxbNiwzMCw1NCw3OF0sWzYsMzAsNTYsODJdLFs2LDMwLDU4LDg2XSxbNiwzNCw2Miw5MF0sWzYsMjgsNTAsNzIsOTRdLFs2LDI2LDUwLDc0LDk4XSxbNiwzMCw1NCw3OCwxMDJdLFs2LDI4LDU0LDgwLDEwNl0sWzYsMzIsNTgsODQsMTEwXSxbNiwzMCw1OCw4NiwxMTRdLFs2LDM0LDYyLDkwLDExOF0sWzYsMjYsNTAsNzQsOTgsMTIyXSxbNiwzMCw1NCw3OCwxMDIsMTI2XSxbNiwyNiw1Miw3OCwxMDQsMTMwXSxbNiwzMCw1Niw4MiwxMDgsMTM0XSxbNiwzNCw2MCw4NiwxMTIsMTM4XSxbNiwzMCw1OCw4NiwxMTQsMTQyXSxbNiwzNCw2Miw5MCwxMTgsMTQ2XSxbNiwzMCw1NCw3OCwxMDIsMTI2LDE1MF0sWzYsMjQsNTAsNzYsMTAyLDEyOCwxNTRdLFs2LDI4LDU0LDgwLDEwNiwxMzIsMTU4XSxbNiwzMiw1OCw4NCwxMTAsMTM2LDE2Ml0sWzYsMjYsNTQsODIsMTEwLDEzOCwxNjZdLFs2LDMwLDU4LDg2LDExNCwxNDIsMTcwXV0sRzE1OjEzMzUsRzE4Ojc5NzMsRzE1X01BU0s6MjE1MjIsZ2V0QkNIVHlwZUluZm86ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWE8PDEwO2YuZ2V0QkNIRGlnaXQoYiktZi5nZXRCQ0hEaWdpdChmLkcxNSk+PTA7KWJePWYuRzE1PDxmLmdldEJDSERpZ2l0KGIpLWYuZ2V0QkNIRGlnaXQoZi5HMTUpO3JldHVybihhPDwxMHxiKV5mLkcxNV9NQVNLfSxnZXRCQ0hUeXBlTnVtYmVyOmZ1bmN0aW9uKGEpe2Zvcih2YXIgYj1hPDwxMjtmLmdldEJDSERpZ2l0KGIpLWYuZ2V0QkNIRGlnaXQoZi5HMTgpPj0wOyliXj1mLkcxODw8Zi5nZXRCQ0hEaWdpdChiKS1mLmdldEJDSERpZ2l0KGYuRzE4KTtyZXR1cm4gYTw8MTJ8Yn0sZ2V0QkNIRGlnaXQ6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPTA7MCE9YTspYisrLGE+Pj49MTtyZXR1cm4gYn0sZ2V0UGF0dGVyblBvc2l0aW9uOmZ1bmN0aW9uKGEpe3JldHVybiBmLlBBVFRFUk5fUE9TSVRJT05fVEFCTEVbYS0xXX0sZ2V0TWFzazpmdW5jdGlvbihhLGIsYyl7c3dpdGNoKGEpe2Nhc2UgZS5QQVRURVJOMDAwOnJldHVybiAwPT0oYitjKSUyO2Nhc2UgZS5QQVRURVJOMDAxOnJldHVybiAwPT1iJTI7Y2FzZSBlLlBBVFRFUk4wMTA6cmV0dXJuIDA9PWMlMztjYXNlIGUuUEFUVEVSTjAxMTpyZXR1cm4gMD09KGIrYyklMztjYXNlIGUuUEFUVEVSTjEwMDpyZXR1cm4gMD09KE1hdGguZmxvb3IoYi8yKStNYXRoLmZsb29yKGMvMykpJTI7Y2FzZSBlLlBBVFRFUk4xMDE6cmV0dXJuIDA9PWIqYyUyK2IqYyUzO2Nhc2UgZS5QQVRURVJOMTEwOnJldHVybiAwPT0oYipjJTIrYipjJTMpJTI7Y2FzZSBlLlBBVFRFUk4xMTE6cmV0dXJuIDA9PShiKmMlMysoYitjKSUyKSUyO2RlZmF1bHQ6dGhyb3cgbmV3IEVycm9yKCJiYWQgbWFza1BhdHRlcm46IithKX19LGdldEVycm9yQ29ycmVjdFBvbHlub21pYWw6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPW5ldyBpKFsxXSwwKSxjPTA7YT5jO2MrKyliPWIubXVsdGlwbHkobmV3IGkoWzEsZy5nZXhwKGMpXSwwKSk7cmV0dXJuIGJ9LGdldExlbmd0aEluQml0czpmdW5jdGlvbihhLGIpe2lmKGI+PTEmJjEwPmIpc3dpdGNoKGEpe2Nhc2UgYy5NT0RFX05VTUJFUjpyZXR1cm4gMTA7Y2FzZSBjLk1PREVfQUxQSEFfTlVNOnJldHVybiA5O2Nhc2UgYy5NT0RFXzhCSVRfQllURTpyZXR1cm4gODtjYXNlIGMuTU9ERV9LQU5KSTpyZXR1cm4gODtkZWZhdWx0OnRocm93IG5ldyBFcnJvcigibW9kZToiK2EpfWVsc2UgaWYoMjc+Yilzd2l0Y2goYSl7Y2FzZSBjLk1PREVfTlVNQkVSOnJldHVybiAxMjtjYXNlIGMuTU9ERV9BTFBIQV9OVU06cmV0dXJuIDExO2Nhc2UgYy5NT0RFXzhCSVRfQllURTpyZXR1cm4gMTY7Y2FzZSBjLk1PREVfS0FOSkk6cmV0dXJuIDEwO2RlZmF1bHQ6dGhyb3cgbmV3IEVycm9yKCJtb2RlOiIrYSl9ZWxzZXtpZighKDQxPmIpKXRocm93IG5ldyBFcnJvcigidHlwZToiK2IpO3N3aXRjaChhKXtjYXNlIGMuTU9ERV9OVU1CRVI6cmV0dXJuIDE0O2Nhc2UgYy5NT0RFX0FMUEhBX05VTTpyZXR1cm4gMTM7Y2FzZSBjLk1PREVfOEJJVF9CWVRFOnJldHVybiAxNjtjYXNlIGMuTU9ERV9LQU5KSTpyZXR1cm4gMTI7ZGVmYXVsdDp0aHJvdyBuZXcgRXJyb3IoIm1vZGU6IithKX19fSxnZXRMb3N0UG9pbnQ6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWEuZ2V0TW9kdWxlQ291bnQoKSxjPTAsZD0wO2I+ZDtkKyspZm9yKHZhciBlPTA7Yj5lO2UrKyl7Zm9yKHZhciBmPTAsZz1hLmlzRGFyayhkLGUpLGg9LTE7MT49aDtoKyspaWYoISgwPmQraHx8ZCtoPj1iKSlmb3IodmFyIGk9LTE7MT49aTtpKyspMD5lK2l8fGUraT49Ynx8KDAhPWh8fDAhPWkpJiZnPT1hLmlzRGFyayhkK2gsZStpKSYmZisrO2Y+NSYmKGMrPTMrZi01KX1mb3IodmFyIGQ9MDtiLTE+ZDtkKyspZm9yKHZhciBlPTA7Yi0xPmU7ZSsrKXt2YXIgaj0wO2EuaXNEYXJrKGQsZSkmJmorKyxhLmlzRGFyayhkKzEsZSkmJmorKyxhLmlzRGFyayhkLGUrMSkmJmorKyxhLmlzRGFyayhkKzEsZSsxKSYmaisrLCgwPT1qfHw0PT1qKSYmKGMrPTMpfWZvcih2YXIgZD0wO2I+ZDtkKyspZm9yKHZhciBlPTA7Yi02PmU7ZSsrKWEuaXNEYXJrKGQsZSkmJiFhLmlzRGFyayhkLGUrMSkmJmEuaXNEYXJrKGQsZSsyKSYmYS5pc0RhcmsoZCxlKzMpJiZhLmlzRGFyayhkLGUrNCkmJiFhLmlzRGFyayhkLGUrNSkmJmEuaXNEYXJrKGQsZSs2KSYmKGMrPTQwKTtmb3IodmFyIGU9MDtiPmU7ZSsrKWZvcih2YXIgZD0wO2ItNj5kO2QrKylhLmlzRGFyayhkLGUpJiYhYS5pc0RhcmsoZCsxLGUpJiZhLmlzRGFyayhkKzIsZSkmJmEuaXNEYXJrKGQrMyxlKSYmYS5pc0RhcmsoZCs0LGUpJiYhYS5pc0RhcmsoZCs1LGUpJiZhLmlzRGFyayhkKzYsZSkmJihjKz00MCk7Zm9yKHZhciBrPTAsZT0wO2I+ZTtlKyspZm9yKHZhciBkPTA7Yj5kO2QrKylhLmlzRGFyayhkLGUpJiZrKys7dmFyIGw9TWF0aC5hYnMoMTAwKmsvYi9iLTUwKS81O3JldHVybiBjKz0xMCpsfX0sZz17Z2xvZzpmdW5jdGlvbihhKXtpZigxPmEpdGhyb3cgbmV3IEVycm9yKCJnbG9nKCIrYSsiKSIpO3JldHVybiBnLkxPR19UQUJMRVthXX0sZ2V4cDpmdW5jdGlvbihhKXtmb3IoOzA+YTspYSs9MjU1O2Zvcig7YT49MjU2OylhLT0yNTU7cmV0dXJuIGcuRVhQX1RBQkxFW2FdfSxFWFBfVEFCTEU6bmV3IEFycmF5KDI1NiksTE9HX1RBQkxFOm5ldyBBcnJheSgyNTYpfSxoPTA7OD5oO2grKylnLkVYUF9UQUJMRVtoXT0xPDxoO2Zvcih2YXIgaD04OzI1Nj5oO2grKylnLkVYUF9UQUJMRVtoXT1nLkVYUF9UQUJMRVtoLTRdXmcuRVhQX1RBQkxFW2gtNV1eZy5FWFBfVEFCTEVbaC02XV5nLkVYUF9UQUJMRVtoLThdO2Zvcih2YXIgaD0wOzI1NT5oO2grKylnLkxPR19UQUJMRVtnLkVYUF9UQUJMRVtoXV09aDtpLnByb3RvdHlwZT17Z2V0OmZ1bmN0aW9uKGEpe3JldHVybiB0aGlzLm51bVthXX0sZ2V0TGVuZ3RoOmZ1bmN0aW9uKCl7cmV0dXJuIHRoaXMubnVtLmxlbmd0aH0sbXVsdGlwbHk6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPW5ldyBBcnJheSh0aGlzLmdldExlbmd0aCgpK2EuZ2V0TGVuZ3RoKCktMSksYz0wO2M8dGhpcy5nZXRMZW5ndGgoKTtjKyspZm9yKHZhciBkPTA7ZDxhLmdldExlbmd0aCgpO2QrKyliW2MrZF1ePWcuZ2V4cChnLmdsb2codGhpcy5nZXQoYykpK2cuZ2xvZyhhLmdldChkKSkpO3JldHVybiBuZXcgaShiLDApfSxtb2Q6ZnVuY3Rpb24oYSl7aWYodGhpcy5nZXRMZW5ndGgoKS1hLmdldExlbmd0aCgpPDApcmV0dXJuIHRoaXM7Zm9yKHZhciBiPWcuZ2xvZyh0aGlzLmdldCgwKSktZy5nbG9nKGEuZ2V0KDApKSxjPW5ldyBBcnJheSh0aGlzLmdldExlbmd0aCgpKSxkPTA7ZDx0aGlzLmdldExlbmd0aCgpO2QrKyljW2RdPXRoaXMuZ2V0KGQpO2Zvcih2YXIgZD0wO2Q8YS5nZXRMZW5ndGgoKTtkKyspY1tkXV49Zy5nZXhwKGcuZ2xvZyhhLmdldChkKSkrYik7cmV0dXJuIG5ldyBpKGMsMCkubW9kKGEpfX0sai5SU19CTE9DS19UQUJMRT1bWzEsMjYsMTldLFsxLDI2LDE2XSxbMSwyNiwxM10sWzEsMjYsOV0sWzEsNDQsMzRdLFsxLDQ0LDI4XSxbMSw0NCwyMl0sWzEsNDQsMTZdLFsxLDcwLDU1XSxbMSw3MCw0NF0sWzIsMzUsMTddLFsyLDM1LDEzXSxbMSwxMDAsODBdLFsyLDUwLDMyXSxbMiw1MCwyNF0sWzQsMjUsOV0sWzEsMTM0LDEwOF0sWzIsNjcsNDNdLFsyLDMzLDE1LDIsMzQsMTZdLFsyLDMzLDExLDIsMzQsMTJdLFsyLDg2LDY4XSxbNCw0MywyN10sWzQsNDMsMTldLFs0LDQzLDE1XSxbMiw5OCw3OF0sWzQsNDksMzFdLFsyLDMyLDE0LDQsMzMsMTVdLFs0LDM5LDEzLDEsNDAsMTRdLFsyLDEyMSw5N10sWzIsNjAsMzgsMiw2MSwzOV0sWzQsNDAsMTgsMiw0MSwxOV0sWzQsNDAsMTQsMiw0MSwxNV0sWzIsMTQ2LDExNl0sWzMsNTgsMzYsMiw1OSwzN10sWzQsMzYsMTYsNCwzNywxN10sWzQsMzYsMTIsNCwzNywxM10sWzIsODYsNjgsMiw4Nyw2OV0sWzQsNjksNDMsMSw3MCw0NF0sWzYsNDMsMTksMiw0NCwyMF0sWzYsNDMsMTUsMiw0NCwxNl0sWzQsMTAxLDgxXSxbMSw4MCw1MCw0LDgxLDUxXSxbNCw1MCwyMiw0LDUxLDIzXSxbMywzNiwxMiw4LDM3LDEzXSxbMiwxMTYsOTIsMiwxMTcsOTNdLFs2LDU4LDM2LDIsNTksMzddLFs0LDQ2LDIwLDYsNDcsMjFdLFs3LDQyLDE0LDQsNDMsMTVdLFs0LDEzMywxMDddLFs4LDU5LDM3LDEsNjAsMzhdLFs4LDQ0LDIwLDQsNDUsMjFdLFsxMiwzMywxMSw0LDM0LDEyXSxbMywxNDUsMTE1LDEsMTQ2LDExNl0sWzQsNjQsNDAsNSw2NSw0MV0sWzExLDM2LDE2LDUsMzcsMTddLFsxMSwzNiwxMiw1LDM3LDEzXSxbNSwxMDksODcsMSwxMTAsODhdLFs1LDY1LDQxLDUsNjYsNDJdLFs1LDU0LDI0LDcsNTUsMjVdLFsxMSwzNiwxMl0sWzUsMTIyLDk4LDEsMTIzLDk5XSxbNyw3Myw0NSwzLDc0LDQ2XSxbMTUsNDMsMTksMiw0NCwyMF0sWzMsNDUsMTUsMTMsNDYsMTZdLFsxLDEzNSwxMDcsNSwxMzYsMTA4XSxbMTAsNzQsNDYsMSw3NSw0N10sWzEsNTAsMjIsMTUsNTEsMjNdLFsyLDQyLDE0LDE3LDQzLDE1XSxbNSwxNTAsMTIwLDEsMTUxLDEyMV0sWzksNjksNDMsNCw3MCw0NF0sWzE3LDUwLDIyLDEsNTEsMjNdLFsyLDQyLDE0LDE5LDQzLDE1XSxbMywxNDEsMTEzLDQsMTQyLDExNF0sWzMsNzAsNDQsMTEsNzEsNDVdLFsxNyw0NywyMSw0LDQ4LDIyXSxbOSwzOSwxMywxNiw0MCwxNF0sWzMsMTM1LDEwNyw1LDEzNiwxMDhdLFszLDY3LDQxLDEzLDY4LDQyXSxbMTUsNTQsMjQsNSw1NSwyNV0sWzE1LDQzLDE1LDEwLDQ0LDE2XSxbNCwxNDQsMTE2LDQsMTQ1LDExN10sWzE3LDY4LDQyXSxbMTcsNTAsMjIsNiw1MSwyM10sWzE5LDQ2LDE2LDYsNDcsMTddLFsyLDEzOSwxMTEsNywxNDAsMTEyXSxbMTcsNzQsNDZdLFs3LDU0LDI0LDE2LDU1LDI1XSxbMzQsMzcsMTNdLFs0LDE1MSwxMjEsNSwxNTIsMTIyXSxbNCw3NSw0NywxNCw3Niw0OF0sWzExLDU0LDI0LDE0LDU1LDI1XSxbMTYsNDUsMTUsMTQsNDYsMTZdLFs2LDE0NywxMTcsNCwxNDgsMTE4XSxbNiw3Myw0NSwxNCw3NCw0Nl0sWzExLDU0LDI0LDE2LDU1LDI1XSxbMzAsNDYsMTYsMiw0NywxN10sWzgsMTMyLDEwNiw0LDEzMywxMDddLFs4LDc1LDQ3LDEzLDc2LDQ4XSxbNyw1NCwyNCwyMiw1NSwyNV0sWzIyLDQ1LDE1LDEzLDQ2LDE2XSxbMTAsMTQyLDExNCwyLDE0MywxMTVdLFsxOSw3NCw0Niw0LDc1LDQ3XSxbMjgsNTAsMjIsNiw1MSwyM10sWzMzLDQ2LDE2LDQsNDcsMTddLFs4LDE1MiwxMjIsNCwxNTMsMTIzXSxbMjIsNzMsNDUsMyw3NCw0Nl0sWzgsNTMsMjMsMjYsNTQsMjRdLFsxMiw0NSwxNSwyOCw0NiwxNl0sWzMsMTQ3LDExNywxMCwxNDgsMTE4XSxbMyw3Myw0NSwyMyw3NCw0Nl0sWzQsNTQsMjQsMzEsNTUsMjVdLFsxMSw0NSwxNSwzMSw0NiwxNl0sWzcsMTQ2LDExNiw3LDE0NywxMTddLFsyMSw3Myw0NSw3LDc0LDQ2XSxbMSw1MywyMywzNyw1NCwyNF0sWzE5LDQ1LDE1LDI2LDQ2LDE2XSxbNSwxNDUsMTE1LDEwLDE0NiwxMTZdLFsxOSw3NSw0NywxMCw3Niw0OF0sWzE1LDU0LDI0LDI1LDU1LDI1XSxbMjMsNDUsMTUsMjUsNDYsMTZdLFsxMywxNDUsMTE1LDMsMTQ2LDExNl0sWzIsNzQsNDYsMjksNzUsNDddLFs0Miw1NCwyNCwxLDU1LDI1XSxbMjMsNDUsMTUsMjgsNDYsMTZdLFsxNywxNDUsMTE1XSxbMTAsNzQsNDYsMjMsNzUsNDddLFsxMCw1NCwyNCwzNSw1NSwyNV0sWzE5LDQ1LDE1LDM1LDQ2LDE2XSxbMTcsMTQ1LDExNSwxLDE0NiwxMTZdLFsxNCw3NCw0NiwyMSw3NSw0N10sWzI5LDU0LDI0LDE5LDU1LDI1XSxbMTEsNDUsMTUsNDYsNDYsMTZdLFsxMywxNDUsMTE1LDYsMTQ2LDExNl0sWzE0LDc0LDQ2LDIzLDc1LDQ3XSxbNDQsNTQsMjQsNyw1NSwyNV0sWzU5LDQ2LDE2LDEsNDcsMTddLFsxMiwxNTEsMTIxLDcsMTUyLDEyMl0sWzEyLDc1LDQ3LDI2LDc2LDQ4XSxbMzksNTQsMjQsMTQsNTUsMjVdLFsyMiw0NSwxNSw0MSw0NiwxNl0sWzYsMTUxLDEyMSwxNCwxNTIsMTIyXSxbNiw3NSw0NywzNCw3Niw0OF0sWzQ2LDU0LDI0LDEwLDU1LDI1XSxbMiw0NSwxNSw2NCw0NiwxNl0sWzE3LDE1MiwxMjIsNCwxNTMsMTIzXSxbMjksNzQsNDYsMTQsNzUsNDddLFs0OSw1NCwyNCwxMCw1NSwyNV0sWzI0LDQ1LDE1LDQ2LDQ2LDE2XSxbNCwxNTIsMTIyLDE4LDE1MywxMjNdLFsxMyw3NCw0NiwzMiw3NSw0N10sWzQ4LDU0LDI0LDE0LDU1LDI1XSxbNDIsNDUsMTUsMzIsNDYsMTZdLFsyMCwxNDcsMTE3LDQsMTQ4LDExOF0sWzQwLDc1LDQ3LDcsNzYsNDhdLFs0Myw1NCwyNCwyMiw1NSwyNV0sWzEwLDQ1LDE1LDY3LDQ2LDE2XSxbMTksMTQ4LDExOCw2LDE0OSwxMTldLFsxOCw3NSw0NywzMSw3Niw0OF0sWzM0LDU0LDI0LDM0LDU1LDI1XSxbMjAsNDUsMTUsNjEsNDYsMTZdXSxqLmdldFJTQmxvY2tzPWZ1bmN0aW9uKGEsYil7dmFyIGM9ai5nZXRSc0Jsb2NrVGFibGUoYSxiKTtpZih2b2lkIDA9PWMpdGhyb3cgbmV3IEVycm9yKCJiYWQgcnMgYmxvY2sgQCB0eXBlTnVtYmVyOiIrYSsiL2Vycm9yQ29ycmVjdExldmVsOiIrYik7Zm9yKHZhciBkPWMubGVuZ3RoLzMsZT1bXSxmPTA7ZD5mO2YrKylmb3IodmFyIGc9Y1szKmYrMF0saD1jWzMqZisxXSxpPWNbMypmKzJdLGs9MDtnPms7aysrKWUucHVzaChuZXcgaihoLGkpKTtyZXR1cm4gZX0sai5nZXRSc0Jsb2NrVGFibGU9ZnVuY3Rpb24oYSxiKXtzd2l0Y2goYil7Y2FzZSBkLkw6cmV0dXJuIGouUlNfQkxPQ0tfVEFCTEVbNCooYS0xKSswXTtjYXNlIGQuTTpyZXR1cm4gai5SU19CTE9DS19UQUJMRVs0KihhLTEpKzFdO2Nhc2UgZC5ROnJldHVybiBqLlJTX0JMT0NLX1RBQkxFWzQqKGEtMSkrMl07Y2FzZSBkLkg6cmV0dXJuIGouUlNfQkxPQ0tfVEFCTEVbNCooYS0xKSszXTtkZWZhdWx0OnJldHVybiB2b2lkIDB9fSxrLnByb3RvdHlwZT17Z2V0OmZ1bmN0aW9uKGEpe3ZhciBiPU1hdGguZmxvb3IoYS84KTtyZXR1cm4gMT09KDEmdGhpcy5idWZmZXJbYl0+Pj43LWElOCl9LHB1dDpmdW5jdGlvbihhLGIpe2Zvcih2YXIgYz0wO2I+YztjKyspdGhpcy5wdXRCaXQoMT09KDEmYT4+PmItYy0xKSl9LGdldExlbmd0aEluQml0czpmdW5jdGlvbigpe3JldHVybiB0aGlzLmxlbmd0aH0scHV0Qml0OmZ1bmN0aW9uKGEpe3ZhciBiPU1hdGguZmxvb3IodGhpcy5sZW5ndGgvOCk7dGhpcy5idWZmZXIubGVuZ3RoPD1iJiZ0aGlzLmJ1ZmZlci5wdXNoKDApLGEmJih0aGlzLmJ1ZmZlcltiXXw9MTI4Pj4+dGhpcy5sZW5ndGglOCksdGhpcy5sZW5ndGgrK319O3ZhciBsPVtbMTcsMTQsMTEsN10sWzMyLDI2LDIwLDE0XSxbNTMsNDIsMzIsMjRdLFs3OCw2Miw0NiwzNF0sWzEwNiw4NCw2MCw0NF0sWzEzNCwxMDYsNzQsNThdLFsxNTQsMTIyLDg2LDY0XSxbMTkyLDE1MiwxMDgsODRdLFsyMzAsMTgwLDEzMCw5OF0sWzI3MSwyMTMsMTUxLDExOV0sWzMyMSwyNTEsMTc3LDEzN10sWzM2NywyODcsMjAzLDE1NV0sWzQyNSwzMzEsMjQxLDE3N10sWzQ1OCwzNjIsMjU4LDE5NF0sWzUyMCw0MTIsMjkyLDIyMF0sWzU4Niw0NTAsMzIyLDI1MF0sWzY0NCw1MDQsMzY0LDI4MF0sWzcxOCw1NjAsMzk0LDMxMF0sWzc5Miw2MjQsNDQyLDMzOF0sWzg1OCw2NjYsNDgyLDM4Ml0sWzkyOSw3MTEsNTA5LDQwM10sWzEwMDMsNzc5LDU2NSw0MzldLFsxMDkxLDg1Nyw2MTEsNDYxXSxbMTE3MSw5MTEsNjYxLDUxMV0sWzEyNzMsOTk3LDcxNSw1MzVdLFsxMzY3LDEwNTksNzUxLDU5M10sWzE0NjUsMTEyNSw4MDUsNjI1XSxbMTUyOCwxMTkwLDg2OCw2NThdLFsxNjI4LDEyNjQsOTA4LDY5OF0sWzE3MzIsMTM3MCw5ODIsNzQyXSxbMTg0MCwxNDUyLDEwMzAsNzkwXSxbMTk1MiwxNTM4LDExMTIsODQyXSxbMjA2OCwxNjI4LDExNjgsODk4XSxbMjE4OCwxNzIyLDEyMjgsOTU4XSxbMjMwMywxODA5LDEyODMsOTgzXSxbMjQzMSwxOTExLDEzNTEsMTA1MV0sWzI1NjMsMTk4OSwxNDIzLDEwOTNdLFsyNjk5LDIwOTksMTQ5OSwxMTM5XSxbMjgwOSwyMjEzLDE1NzksMTIxOV0sWzI5NTMsMjMzMSwxNjYzLDEyNzNdXSxvPWZ1bmN0aW9uKCl7dmFyIGE9ZnVuY3Rpb24oYSxiKXt0aGlzLl9lbD1hLHRoaXMuX2h0T3B0aW9uPWJ9O3JldHVybiBhLnByb3RvdHlwZS5kcmF3PWZ1bmN0aW9uKGEpe2Z1bmN0aW9uIGcoYSxiKXt2YXIgYz1kb2N1bWVudC5jcmVhdGVFbGVtZW50TlMoImh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIixhKTtmb3IodmFyIGQgaW4gYiliLmhhc093blByb3BlcnR5KGQpJiZjLnNldEF0dHJpYnV0ZShkLGJbZF0pO3JldHVybiBjfXZhciBiPXRoaXMuX2h0T3B0aW9uLGM9dGhpcy5fZWwsZD1hLmdldE1vZHVsZUNvdW50KCk7TWF0aC5mbG9vcihiLndpZHRoL2QpLE1hdGguZmxvb3IoYi5oZWlnaHQvZCksdGhpcy5jbGVhcigpO3ZhciBoPWcoInN2ZyIse3ZpZXdCb3g6IjAgMCAiK1N0cmluZyhkKSsiICIrU3RyaW5nKGQpLHdpZHRoOiIxMDAlIixoZWlnaHQ6IjEwMCUiLGZpbGw6Yi5jb2xvckxpZ2h0fSk7aC5zZXRBdHRyaWJ1dGVOUygiaHR0cDovL3d3dy53My5vcmcvMjAwMC94bWxucy8iLCJ4bWxuczp4bGluayIsImh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiKSxjLmFwcGVuZENoaWxkKGgpLGguYXBwZW5kQ2hpbGQoZygicmVjdCIse2ZpbGw6Yi5jb2xvckRhcmssd2lkdGg6IjEiLGhlaWdodDoiMSIsaWQ6InRlbXBsYXRlIn0pKTtmb3IodmFyIGk9MDtkPmk7aSsrKWZvcih2YXIgaj0wO2Q+ajtqKyspaWYoYS5pc0RhcmsoaSxqKSl7dmFyIGs9ZygidXNlIix7eDpTdHJpbmcoaSkseTpTdHJpbmcoail9KTtrLnNldEF0dHJpYnV0ZU5TKCJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiwiaHJlZiIsIiN0ZW1wbGF0ZSIpLGguYXBwZW5kQ2hpbGQoayl9fSxhLnByb3RvdHlwZS5jbGVhcj1mdW5jdGlvbigpe2Zvcig7dGhpcy5fZWwuaGFzQ2hpbGROb2RlcygpOyl0aGlzLl9lbC5yZW1vdmVDaGlsZCh0aGlzLl9lbC5sYXN0Q2hpbGQpfSxhfSgpLHA9InN2ZyI9PT1kb2N1bWVudC5kb2N1bWVudEVsZW1lbnQudGFnTmFtZS50b0xvd2VyQ2FzZSgpLHE9cD9vOm0oKT9mdW5jdGlvbigpe2Z1bmN0aW9uIGEoKXt0aGlzLl9lbEltYWdlLnNyYz10aGlzLl9lbENhbnZhcy50b0RhdGFVUkwoImltYWdlL3BuZyIpLHRoaXMuX2VsSW1hZ2Uuc3R5bGUuZGlzcGxheT0iYmxvY2siLHRoaXMuX2VsQ2FudmFzLnN0eWxlLmRpc3BsYXk9Im5vbmUifWZ1bmN0aW9uIGQoYSxiKXt2YXIgYz10aGlzO2lmKGMuX2ZGYWlsPWIsYy5fZlN1Y2Nlc3M9YSxudWxsPT09Yy5fYlN1cHBvcnREYXRhVVJJKXt2YXIgZD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCJpbWciKSxlPWZ1bmN0aW9uKCl7Yy5fYlN1cHBvcnREYXRhVVJJPSExLGMuX2ZGYWlsJiZfZkZhaWwuY2FsbChjKX0sZj1mdW5jdGlvbigpe2MuX2JTdXBwb3J0RGF0YVVSST0hMCxjLl9mU3VjY2VzcyYmYy5fZlN1Y2Nlc3MuY2FsbChjKX07cmV0dXJuIGQub25hYm9ydD1lLGQub25lcnJvcj1lLGQub25sb2FkPWYsZC5zcmM9ImRhdGE6aW1hZ2UvZ2lmO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBQVVBQUFBRkNBWUFBQUNOYnlibEFBQUFIRWxFUVZRSTEyUDQvLzgvdzM4R0lBWERJQktFMERIeGdsak5CQUFPOVRYTDBZNE9Id0FBQUFCSlJVNUVya0pnZ2c9PSIsdm9pZCAwfWMuX2JTdXBwb3J0RGF0YVVSST09PSEwJiZjLl9mU3VjY2Vzcz9jLl9mU3VjY2Vzcy5jYWxsKGMpOmMuX2JTdXBwb3J0RGF0YVVSST09PSExJiZjLl9mRmFpbCYmYy5fZkZhaWwuY2FsbChjKX1pZih0aGlzLl9hbmRyb2lkJiZ0aGlzLl9hbmRyb2lkPD0yLjEpe3ZhciBiPTEvd2luZG93LmRldmljZVBpeGVsUmF0aW8sYz1DYW52YXNSZW5kZXJpbmdDb250ZXh0MkQucHJvdG90eXBlLmRyYXdJbWFnZTtDYW52YXNSZW5kZXJpbmdDb250ZXh0MkQucHJvdG90eXBlLmRyYXdJbWFnZT1mdW5jdGlvbihhLGQsZSxmLGcsaCxpLGope2lmKCJub2RlTmFtZSJpbiBhJiYvaW1nL2kudGVzdChhLm5vZGVOYW1lKSlmb3IodmFyIGw9YXJndW1lbnRzLmxlbmd0aC0xO2w+PTE7bC0tKWFyZ3VtZW50c1tsXT1hcmd1bWVudHNbbF0qYjtlbHNlInVuZGVmaW5lZCI9PXR5cGVvZiBqJiYoYXJndW1lbnRzWzFdKj1iLGFyZ3VtZW50c1syXSo9Yixhcmd1bWVudHNbM10qPWIsYXJndW1lbnRzWzRdKj1iKTtjLmFwcGx5KHRoaXMsYXJndW1lbnRzKX19dmFyIGU9ZnVuY3Rpb24oYSxiKXt0aGlzLl9iSXNQYWludGVkPSExLHRoaXMuX2FuZHJvaWQ9bigpLHRoaXMuX2h0T3B0aW9uPWIsdGhpcy5fZWxDYW52YXM9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgiY2FudmFzIiksdGhpcy5fZWxDYW52YXMud2lkdGg9Yi53aWR0aCx0aGlzLl9lbENhbnZhcy5oZWlnaHQ9Yi5oZWlnaHQsYS5hcHBlbmRDaGlsZCh0aGlzLl9lbENhbnZhcyksdGhpcy5fZWw9YSx0aGlzLl9vQ29udGV4dD10aGlzLl9lbENhbnZhcy5nZXRDb250ZXh0KCIyZCIpLHRoaXMuX2JJc1BhaW50ZWQ9ITEsdGhpcy5fZWxJbWFnZT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCJpbWciKSx0aGlzLl9lbEltYWdlLnN0eWxlLmRpc3BsYXk9Im5vbmUiLHRoaXMuX2VsLmFwcGVuZENoaWxkKHRoaXMuX2VsSW1hZ2UpLHRoaXMuX2JTdXBwb3J0RGF0YVVSST1udWxsfTtyZXR1cm4gZS5wcm90b3R5cGUuZHJhdz1mdW5jdGlvbihhKXt2YXIgYj10aGlzLl9lbEltYWdlLGM9dGhpcy5fb0NvbnRleHQsZD10aGlzLl9odE9wdGlvbixlPWEuZ2V0TW9kdWxlQ291bnQoKSxmPWQud2lkdGgvZSxnPWQuaGVpZ2h0L2UsaD1NYXRoLnJvdW5kKGYpLGk9TWF0aC5yb3VuZChnKTtiLnN0eWxlLmRpc3BsYXk9Im5vbmUiLHRoaXMuY2xlYXIoKTtmb3IodmFyIGo9MDtlPmo7aisrKWZvcih2YXIgaz0wO2U+aztrKyspe3ZhciBsPWEuaXNEYXJrKGosayksbT1rKmYsbj1qKmc7Yy5zdHJva2VTdHlsZT1sP2QuY29sb3JEYXJrOmQuY29sb3JMaWdodCxjLmxpbmVXaWR0aD0xLGMuZmlsbFN0eWxlPWw/ZC5jb2xvckRhcms6ZC5jb2xvckxpZ2h0LGMuZmlsbFJlY3QobSxuLGYsZyksYy5zdHJva2VSZWN0KE1hdGguZmxvb3IobSkrLjUsTWF0aC5mbG9vcihuKSsuNSxoLGkpLGMuc3Ryb2tlUmVjdChNYXRoLmNlaWwobSktLjUsTWF0aC5jZWlsKG4pLS41LGgsaSl9dGhpcy5fYklzUGFpbnRlZD0hMH0sZS5wcm90b3R5cGUubWFrZUltYWdlPWZ1bmN0aW9uKCl7dGhpcy5fYklzUGFpbnRlZCYmZC5jYWxsKHRoaXMsYSl9LGUucHJvdG90eXBlLmlzUGFpbnRlZD1mdW5jdGlvbigpe3JldHVybiB0aGlzLl9iSXNQYWludGVkfSxlLnByb3RvdHlwZS5jbGVhcj1mdW5jdGlvbigpe3RoaXMuX29Db250ZXh0LmNsZWFyUmVjdCgwLDAsdGhpcy5fZWxDYW52YXMud2lkdGgsdGhpcy5fZWxDYW52YXMuaGVpZ2h0KSx0aGlzLl9iSXNQYWludGVkPSExfSxlLnByb3RvdHlwZS5yb3VuZD1mdW5jdGlvbihhKXtyZXR1cm4gYT9NYXRoLmZsb29yKDFlMyphKS8xZTM6YX0sZX0oKTpmdW5jdGlvbigpe3ZhciBhPWZ1bmN0aW9uKGEsYil7dGhpcy5fZWw9YSx0aGlzLl9odE9wdGlvbj1ifTtyZXR1cm4gYS5wcm90b3R5cGUuZHJhdz1mdW5jdGlvbihhKXtmb3IodmFyIGI9dGhpcy5faHRPcHRpb24sYz10aGlzLl9lbCxkPWEuZ2V0TW9kdWxlQ291bnQoKSxlPU1hdGguZmxvb3IoYi53aWR0aC9kKSxmPU1hdGguZmxvb3IoYi5oZWlnaHQvZCksZz1bJzx0YWJsZSBzdHlsZT0iYm9yZGVyOjA7Ym9yZGVyLWNvbGxhcHNlOmNvbGxhcHNlOyI+J10saD0wO2Q+aDtoKyspe2cucHVzaCgiPHRyPiIpO2Zvcih2YXIgaT0wO2Q+aTtpKyspZy5wdXNoKCc8dGQgc3R5bGU9ImJvcmRlcjowO2JvcmRlci1jb2xsYXBzZTpjb2xsYXBzZTtwYWRkaW5nOjA7bWFyZ2luOjA7d2lkdGg6JytlKyJweDtoZWlnaHQ6IitmKyJweDtiYWNrZ3JvdW5kLWNvbG9yOiIrKGEuaXNEYXJrKGgsaSk/Yi5jb2xvckRhcms6Yi5jb2xvckxpZ2h0KSsnOyI+PC90ZD4nKTtnLnB1c2goIjwvdHI+Iil9Zy5wdXNoKCI8L3RhYmxlPiIpLGMuaW5uZXJIVE1MPWcuam9pbigiIik7dmFyIGo9Yy5jaGlsZE5vZGVzWzBdLGs9KGIud2lkdGgtai5vZmZzZXRXaWR0aCkvMixsPShiLmhlaWdodC1qLm9mZnNldEhlaWdodCkvMjtrPjAmJmw+MCYmKGouc3R5bGUubWFyZ2luPWwrInB4ICIraysicHgiKX0sYS5wcm90b3R5cGUuY2xlYXI9ZnVuY3Rpb24oKXt0aGlzLl9lbC5pbm5lckhUTUw9IiJ9LGF9KCk7UVJDb2RlPWZ1bmN0aW9uKGEsYil7aWYodGhpcy5faHRPcHRpb249e3dpZHRoOjI1NixoZWlnaHQ6MjU2LHR5cGVOdW1iZXI6NCxjb2xvckRhcms6IiMwMDAwMDAiLGNvbG9yTGlnaHQ6IiNmZmZmZmYiLGNvcnJlY3RMZXZlbDpkLkh9LCJzdHJpbmciPT10eXBlb2YgYiYmKGI9e3RleHQ6Yn0pLGIpZm9yKHZhciBjIGluIGIpdGhpcy5faHRPcHRpb25bY109YltjXTsic3RyaW5nIj09dHlwZW9mIGEmJihhPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGEpKSx0aGlzLl9hbmRyb2lkPW4oKSx0aGlzLl9lbD1hLHRoaXMuX29RUkNvZGU9bnVsbCx0aGlzLl9vRHJhd2luZz1uZXcgcSh0aGlzLl9lbCx0aGlzLl9odE9wdGlvbiksdGhpcy5faHRPcHRpb24udGV4dCYmdGhpcy5tYWtlQ29kZSh0aGlzLl9odE9wdGlvbi50ZXh0KX0sUVJDb2RlLnByb3RvdHlwZS5tYWtlQ29kZT1mdW5jdGlvbihhKXt0aGlzLl9vUVJDb2RlPW5ldyBiKHIoYSx0aGlzLl9odE9wdGlvbi5jb3JyZWN0TGV2ZWwpLHRoaXMuX2h0T3B0aW9uLmNvcnJlY3RMZXZlbCksdGhpcy5fb1FSQ29kZS5hZGREYXRhKGEpLHRoaXMuX29RUkNvZGUubWFrZSgpLHRoaXMuX2VsLnRpdGxlPWEsdGhpcy5fb0RyYXdpbmcuZHJhdyh0aGlzLl9vUVJDb2RlKSx0aGlzLm1ha2VJbWFnZSgpfSxRUkNvZGUucHJvdG90eXBlLm1ha2VJbWFnZT1mdW5jdGlvbigpeyJmdW5jdGlvbiI9PXR5cGVvZiB0aGlzLl9vRHJhd2luZy5tYWtlSW1hZ2UmJighdGhpcy5fYW5kcm9pZHx8dGhpcy5fYW5kcm9pZD49MykmJnRoaXMuX29EcmF3aW5nLm1ha2VJbWFnZSgpfSxRUkNvZGUucHJvdG90eXBlLmNsZWFyPWZ1bmN0aW9uKCl7dGhpcy5fb0RyYXdpbmcuY2xlYXIoKX0sUVJDb2RlLkNvcnJlY3RMZXZlbD1kfSgpOw=="></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function copyText(text, msg){
+    if (!text){ toast("Nothing to copy yet. Fix the highlighted field first"); return; }
+    function done(){ toast(msg || "Copied"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      if (ok) done(); else toast("Copy failed. Select and copy manually");
+      document.body.removeChild(ta);
+    }
+  }
+  function cleanText(s, max){
+    var v = String(s == null ? "" : s)
+      .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    return max ? v.slice(0, max) : v;
+  }
+  function safeEncode(s){
+    try { return encodeURIComponent(String(s)); }
+    catch(e){ return encodeURIComponent(String(s).replace(/[\uD800-\uDFFF]/g, "")); }
+  }
+  function normalizeDigits(v){
+    return String(v).replace(/\uFF0B/g, "+").replace(/\uFF08/g, "(")
+      .replace(/\uFF09/g, ")").replace(/\uFF0D/g, "-").replace(/\u00A0/g, " ")
+      .replace(/[\uFF10-\uFF19]/g, function(c){ return String(c.charCodeAt(0) - 0xFF10); })
+      .replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u0966-\u096F]/g, function(c){ return String(c.charCodeAt(0) - 0x0966); });
+  }
+  function phoneInfo(raw){
+    var v = normalizeDigits(String(raw == null ? "" : raw).trim());
+    function bad(reason){ return { digits:"", valid:false, reason:reason }; }
+    if (!v) return bad("Enter a WhatsApp number with country code, e.g. +91 98765 43210.");
+    if (/^-/.test(v) || /^\+-/.test(v))
+      return bad("A phone number cannot start with a minus sign. Use + and the country code, e.g. +91 98765 43210.");
+    if (/[A-Za-z]/.test(v))
+      return bad("Remove letters or extensions. Enter digits only, with the country code.");
+    if (!/^\+?\d(?:[\s().-]*\d)*$/.test(v))
+      return bad("That number has characters we cannot use. Use digits, spaces and a leading +, e.g. +91 98765 43210.");
+    var open = (v.match(/\(/g) || []).length, close = (v.match(/\)/g) || []).length;
+    if (open !== close) return bad("Check the brackets in that number, or remove them and try again.");
+    var d = v.replace(/\D/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
+    if (d.length === 10){
+      if (!/^[6-9]/.test(d))
+        return bad("That looks like a number without a country code, and it is not an Indian mobile (those start with 6-9). Add the country code, e.g. +1 or +44 before the number.");
+      d = "91" + d;
+    }
+    if (d.length < 11)
+      return bad("That number is too short. Use country code + number, e.g. +91 98765 43210.");
+    if (d.length > 15)
+      return bad("That number is too long. A full international number is at most 15 digits including the country code.");
+    if (d.charAt(0) === "0")
+      return bad("A country code cannot start with 0. Use the form +91 98765 43210.");
+    if (d.length === 12 && d.indexOf("91") === 0 && !/^[6-9]/.test(d.slice(2)))
+      return bad("Indian mobile numbers start with 6, 7, 8 or 9 after +91. Check the number.");
+    if (d.length === 11 && d.charAt(0) === "1" && !/^[2-9]/.test(d.slice(1)))
+      return bad("Check the area code after +1. It cannot start with 0 or 1.");
+    return { digits:d, valid:true, reason:"" };
+  }
+  function digitsOf(phone){
+    var info = phoneInfo(phone);
+    return info.valid ? info.digits : "";
+  }
+  function makeQR(elId, text){
+    var el = $(elId); el.innerHTML = "";
+    if (typeof QRCode === "undefined"){ el.textContent = "QR unavailable in this browser"; return false; }
+    try {
+      new QRCode(el, { text: text, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
+      return true;
+    } catch(e){
+      el.innerHTML = "";
+      el.textContent = "That text is too long for a QR code. Shorten it and try again.";
+      return false;
+    }
+  }
+  function qrPlaceholder(elId, msg){
+    var el = $(elId); el.innerHTML = ""; el.textContent = msg;
+  }
+  function qrCanvas(elId){ return $(elId).querySelector("canvas"); }
+  function downloadURI(uri, name){
+    var a = document.createElement("a"); a.href = uri; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function downloadQR(elId, name){
+    var c = qrCanvas(elId);
+    if (!c){ toast("Fix the highlighted field first, then download"); return; }
+    try { downloadURI(c.toDataURL("image/png"), name); toast("QR downloaded"); }
+    catch(e){ toast("Download failed in this browser"); }
+  }
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    var words = String(text).split(/\s+/), line = "", lines = [];
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lineHeight); });
+    return y + lines.length * lineHeight;
+  }
+  function downloadPoster(opts){
+    var c = qrCanvas(opts.qrId);
+    if (!c){ toast("Fix the highlighted field first, then download"); return; }
+    var W = 1080, H = 1350;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = opts.fg; ctx.textAlign = "center";
+    ctx.font = "700 42px 'Public Sans', sans-serif";
+    ctx.globalAlpha = .85;
+    var bizY = wrapText(ctx, cleanText(opts.biz, 40).toUpperCase(), W/2, 112, W - 160, 54);
+    ctx.globalAlpha = 1;
+    ctx.font = "500 98px 'Newsreader', Georgia, serif";
+    var y = wrapText(ctx, opts.title, W/2, Math.max(246, bizY + 66), W - 140, 108);
+    ctx.font = "400 42px 'Public Sans', sans-serif";
+    ctx.globalAlpha = .9;
+    y = wrapText(ctx, opts.sub, W/2, y + 28, W - 180, 54);
+    ctx.globalAlpha = 1;
+    var qy = Math.max(y + 44, 600);
+    var qrSize = Math.max(300, Math.min(560, H - qy - 190));
+    var qx = (W - qrSize) / 2;
+    ctx.fillStyle = "#ffffff";
+    var pad = 36, r = 36;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(qx - pad, qy - pad, qrSize + pad*2, qrSize + pad*2, r);
+    else ctx.rect(qx - pad, qy - pad, qrSize + pad*2, qrSize + pad*2);
+    ctx.fill();
+    ctx.drawImage(c, qx, qy, qrSize, qrSize);
+    ctx.fillStyle = opts.fg;
+    ctx.font = "600 40px 'Public Sans', sans-serif";
+    wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 160, 50);
+    try { downloadURI(cv.toDataURL("image/png"), opts.name); toast("Poster downloaded. Print it A5 or A4"); }
+    catch(e){ toast("Download failed in this browser"); }
+  }
+  var THEMES = {
+    ink:    { bg:"#0b3d2e", fg:"#ffffff" },
+    lime:   { bg:"#b8e33d", fg:"#14300f" },
+    orange: { bg:"#ff6b35", fg:"#ffffff" },
+    white:  { bg:"#ffffff", fg:"#171410" }
+  };
+
+  /* ---------- Banner ---------- */
+  $("bannerClose").addEventListener("click", function(){
+    $("banner").classList.add("hidden");
+  });
+
+  /* ---------- Tool 1: WhatsApp ---------- */
+  var waState = { link: "", valid: false };
+  function updateWA(){
+    var biz = cleanText($("waBiz").value, 40) || "your business";
+    var info = phoneInfo($("waPhone").value);
+    var msg = $("waMsg").value
+      .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, "")
+      .replace(/\{business\}/g, function(){ return biz; });
+    $("waPosterBiz").textContent = biz;
+    var hb=$("heroBiz"); if(hb) hb.textContent = biz;
+    if (!info.valid){
+      waState.link = ""; waState.valid = false;
+      $("waErr").textContent = info.reason;
+      $("waErr").style.display = "block";
+      $("waLink").value = "";
+      $("waTest").href = "#";
+      $("waTest").classList.add("is-disabled");
+      $("waTest").setAttribute("aria-disabled", "true");
+      $("waPosterFoot").textContent = "Enter a valid WhatsApp number";
+      qrPlaceholder("waQr", "Your QR appears here once the number is complete.");
+      return;
+    }
+    $("waErr").style.display = "none";
+    waState.link = "https://wa.me/" + info.digits + (msg ? "?text=" + safeEncode(msg) : "");
+    $("waLink").value = waState.link;
+    $("waTest").href = waState.link;
+    $("waTest").classList.remove("is-disabled");
+    $("waTest").removeAttribute("aria-disabled");
+    $("waPosterFoot").textContent = "wa.me/" + info.digits;
+    waState.valid = makeQR("waQr", waState.link);
+  }
+  ["waBiz","waPhone","waMsg"].forEach(function(id){ $(id).addEventListener("input", updateWA); });
+  $("waPresets").addEventListener("click", function(e){
+    var btn = e.target.closest(".preset"); if (!btn) return;
+    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    $("waMsg").value = btn.getAttribute("data-msg");
+    updateWA();
+  });
+  $("waCopy").addEventListener("click", function(){ copyText(waState.link, "WhatsApp link copied"); });
+  $("waDlQr").addEventListener("click", function(){ downloadQR("waQr", "whatsapp-qr.png"); });
+  $("waDlPoster").addEventListener("click", function(){
+    if (!waState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    downloadPoster({ qrId:"waQr", biz:cleanText($("waBiz").value, 40) || "Your business",
+      title:"Scan to chat on WhatsApp", sub:"Ask prices, book, or order. We reply fast.",
+      footer:"wa.me/" + phoneInfo($("waPhone").value).digits,
+      bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"whatsapp-qr-poster.png" });
+  });
+
+  /* ---------- Tool 2: Review ---------- */
+  var rvTheme = "ink";
+  var rvState = { link: "", valid: false };
+  function reviewUrlInfo(raw){
+    var v = String(raw == null ? "" : raw).trim();
+    function bad(reason){ return { link:"", valid:false, reason:reason }; }
+    if (!v) return bad("Paste your Google review link. In Google Maps: open your business profile, tap \u201CAsk for reviews\u201D, copy the link.");
+    if (/\s/.test(v)) return bad("That link contains spaces. Copy the full link again and paste it without breaks.");
+    var u;
+    try { u = new URL(v); }
+    catch(e){ return bad("That is not a complete link. Paste the full https:// link from Google Maps."); }
+    if (u.protocol !== "https:")
+      return bad("Only https:// links are accepted. Plain http and other link types are rejected for safety.");
+    if (u.username || u.password)
+      return bad("Links with an embedded username are rejected. Paste the plain Google review link.");
+    if (u.port)
+      return bad("Links with a custom port are rejected. Paste the plain Google review link.");
+    var h = u.hostname.toLowerCase();
+    var googleHost = h === "g.page" || h === "goo.gl" || h === "maps.app.goo.gl" ||
+      /^([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx)$/.test(h);
+    if (!googleHost)
+      return bad("That is not a Google link. For safety, only Google review links (google.com, g.page, maps.app.goo.gl) can become a review QR.");
+    return { link:u.href, valid:true, reason:"" };
+  }
+  function updateRV(){
+    var biz = cleanText($("rvBiz").value, 40) || "your business";
+    var info = reviewUrlInfo($("rvLink").value);
+    var link = info.link;
+    $("rvPosterBiz").textContent = biz;
+    $("rvPosterHead").textContent = $("rvHeadline").value;
+    $("rvPoster").setAttribute("data-theme", rvTheme);
+    if (!link){
+      rvState.link = ""; rvState.valid = false;
+      $("rvErr").textContent = info.reason;
+      $("rvErr").style.display = "block";
+      $("rvLinkOut").value = "";
+      qrPlaceholder("rvQr", "Your review QR appears here once the https:// link is valid.");
+      return;
+    }
+    $("rvErr").style.display = "none";
+    rvState.link = link;
+    $("rvLinkOut").value = link;
+    rvState.valid = makeQR("rvQr", link);
+  }
+  ["rvBiz","rvLink","rvHeadline"].forEach(function(id){
+    $(id).addEventListener("input", updateRV);
+    $(id).addEventListener("change", updateRV);
+  });
+  $("rvThemes").addEventListener("click", function(e){
+    var btn = e.target.closest(".preset"); if (!btn) return;
+    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    rvTheme = btn.getAttribute("data-theme");
+    updateRV();
+  });
+  $("rvCopy").addEventListener("click", function(){ copyText(rvState.link, "Review link copied"); });
+  $("rvDlQr").addEventListener("click", function(){ downloadQR("rvQr", "google-review-qr.png"); });
+  $("rvDlPoster").addEventListener("click", function(){
+    if (!rvState.valid){ toast("Paste a valid Google review link first"); return; }
+    var theme = THEMES[rvTheme] || THEMES.ink;
+    downloadPoster({ qrId:"rvQr", biz:cleanText($("rvBiz").value, 40) || "Your business",
+      title:$("rvHeadline").value, sub:"Scan with your phone camera. Takes 30 seconds.",
+      footer:"Thank you for supporting a local business",
+      bg:theme.bg, fg:theme.fg, name:"google-review-poster.png" });
+  });
+
+  /* ---------- Builder + inbox ---------- */
+  var plan = "free";
+  var leads = [
+    { name:"Priya Sharma", phone:"919999999999", service:"Table booking", msg:"Table for 4, Saturday 7pm?", status:"New", when:"Sample", sample:true },
+    { name:"Rohan Gupta", phone:"919999999999", service:"Cappuccino", msg:"Do you have oat milk?", status:"Contacted", when:"Sample", sample:true },
+    { name:"Simran Kaur", phone:"919999999999", service:"Grilled Sandwich", msg:"Bulk order for office, 20 pcs", status:"New", when:"Sample", sample:true }
+  ];
+  function parseServices(){
+    var seen = {}, out = [], negative = false, dup = false, overflow = false;
+    $("bServices").value.split("\n").forEach(function(line){
+      var parts = line.split("|");
+      var name = cleanText(parts[0], 60);
+      var price = cleanText(parts.slice(1).join(" "), 30);
+      if (!name) return;
+      if (/^(?:\u20B9|\$|Rs\.?|INR)?\s*-\s*\d/i.test(price) || /-\s*(?:\u20B9|\$)/.test(price)){
+        negative = true; return;
+      }
+      var key = name.toLowerCase();
+      if (seen[key]){ dup = true; return; }
+      seen[key] = true;
+      if (out.length >= 12){ overflow = true; return; }
+      out.push({ name:name, price:price });
+    });
+    var notes = [];
+    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Free for a free item.");
+    if (dup) notes.push("Duplicate service names are shown once.");
+    if (overflow) notes.push("Only the first 12 services are shown on the page.");
+    var err = $("bSvcErr");
+    if (err){
+      err.textContent = notes.join(" ");
+      err.style.display = notes.length ? "block" : "none";
+    }
+    return out;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
+    });
+  }
+  function updateBuilder(){
+    var biz = cleanText($("bBiz").value, 40) || "Your business";
+    $("pBiz").textContent = biz;
+    $("pTag").textContent = cleanText($("bTag").value, 70);
+    var offer = cleanText($("bOffer").value, 70);
+    $("pOffer").textContent = offer;
+    $("pOffer").style.display = offer ? "block" : "none";
+    var services = parseServices();
+    $("pServices").innerHTML = services.map(function(s){
+      return '<div class="svc"><span>' + esc(s.name) + '</span><span>' + esc(s.price) + "</span></div>";
+    }).join("");
+    var sel = $("lfService"), prev = sel.value;
+    sel.innerHTML = services.map(function(s){
+      return '<option value="' + esc(s.name) + '">' + esc(s.name) + "</option>";
+    }).join("") + '<option value="Something else">Something else</option>';
+    var prevExists = Array.prototype.some.call(sel.options, function(o){ return o.value === prev; });
+    sel.value = prevExists ? prev : (sel.options.length ? sel.options[0].value : "Something else");
+    var info = phoneInfo($("bPhone").value);
+    $("bPhoneErr").textContent = info.valid ? "" :
+      info.reason + " The chat button is paused until it is fixed.";
+    $("bPhoneErr").style.display = info.valid ? "none" : "block";
+    if (info.valid){
+      $("pWa").href = "https://wa.me/" + info.digits + "?text=" +
+        safeEncode("Hi " + biz + "! I have an enquiry.");
+      $("pWa").classList.remove("is-disabled");
+      $("pWa").removeAttribute("aria-disabled");
+    } else {
+      $("pWa").href = "#";
+      $("pWa").classList.add("is-disabled");
+      $("pWa").setAttribute("aria-disabled", "true");
+    }
+    $("pBranding").style.display = plan === "free" ? "block" : "none";
+    renderLeads();
+  }
+  ["bBiz","bTag","bOffer","bServices","bPhone"].forEach(function(id){
+    $(id).addEventListener("input", updateBuilder);
+  });
+  function renderLeads(){
+    var limit = plan === "free" ? 10 : Infinity;
+    var shown = leads.slice(0, limit);
+    var biz = cleanText($("bBiz").value, 40) || "our business";
+    $("leadList").innerHTML = shown.map(function(l, i){
+      var follow = "https://wa.me/" + digitsOf(l.phone) + "?text=" + safeEncode(
+        "Hi " + l.name.split(" ")[0] + ", thanks for your enquiry at " + biz +
+        " about " + l.service + ". How can we help?");
+      return '<div class="lead">' +
+        '<div class="lead-top"><b>' + esc(l.name) + '</b>' +
+        '<span class="status' + (l.status === "Contacted" ? " done" : "") + '">' + esc(l.status) + "</span>" +
+        (l.sample ? '<span class="sample-tag">sample lead</span>' : "") +
+        '<span class="hint">' + esc(l.when) + "</span></div>" +
+        "<p><b>" + esc(l.service) + "</b>" + (l.msg ? " — " + esc(l.msg) : "") + "</p>" +
+        '<div class="lead-actions">' +
+        '<a class="mini-btn wa" href="' + follow + '" target="_blank" rel="noopener noreferrer">WhatsApp follow-up</a>' +
+        '<button type="button" class="mini-btn" data-toggle="' + i + '">' +
+          (l.status === "New" ? "Mark contacted" : "Mark new") + "</button>" +
+        "</div></div>";
+    }).join("") || '<p class="hint">No leads yet. Send a test enquiry from the phone preview.</p>';
+    var hidden = leads.length - shown.length;
+    $("leadLimitNote").textContent = plan === "free"
+      ? (hidden > 0
+          ? hidden + " more lead(s) hidden on the Free plan. Pro shows every lead."
+          : "Free plan shows your first 10 leads. Pro shows every lead, with follow-up status.")
+      : "Pro: every lead shown, no branding on your page.";
+    if (plan === "pro"){
+      var contacted = leads.filter(function(l){ return l.status === "Contacted"; }).length;
+      var fresh = leads.length - contacted;
+      $("analyticsWrap").innerHTML =
+        '<div class="analytics">' +
+        '<div class="stat"><b>' + leads.length + "</b><span>Leads</span></div>" +
+        '<div class="stat"><b>' + fresh + "</b><span>New</span></div>" +
+        '<div class="stat"><b>' + contacted + "</b><span>Contacted</span></div>" +
+        "</div>";
+    } else {
+      $("analyticsWrap").innerHTML =
+        '<div class="locked">Analytics, scans, enquiries, conversion, unlock with Pro.</div>';
+    }
+  }
+  $("leadList").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-toggle]"); if (!btn) return;
+    var l = leads[Number(btn.getAttribute("data-toggle"))];
+    l.status = l.status === "New" ? "Contacted" : "New";
+    renderLeads();
+  });
+  ["lfName","lfPhone"].forEach(function(id){
+    $(id).addEventListener("input", function(){ $("lfErr").style.display = "none"; });
+  });
+  $("leadForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = cleanText($("lfName").value, 40);
+    var info = phoneInfo($("lfPhone").value);
+    var nameOk = !!name && /[A-Za-z\u00C0-\uFFFF]/.test(name);
+    if (!nameOk || !info.valid){
+      $("lfErr").textContent = !nameOk
+        ? "Please add your name (letters, not just numbers or symbols)."
+        : info.reason;
+      $("lfErr").style.display = "block";
+      (!nameOk ? $("lfName") : $("lfPhone")).focus();
+      return;
+    }
+    if (leads.length >= 500){ toast("Inbox preview is full. Refresh to reset the sample"); return; }
+    var allowed = parseServices().map(function(s){ return s.name; }).concat(["Something else"]);
+    var service = allowed.indexOf($("lfService").value) !== -1 ? $("lfService").value : "Something else";
+    var now = Date.now();
+    var duplicate = leads.some(function(l){
+      return !l.sample && l.phone === info.digits && l.service === service &&
+        l.name.toLowerCase() === name.toLowerCase() && now - (l.ts || 0) < 120000;
+    });
+    if (duplicate){
+      toast("That enquiry is already in the inbox. No need to send it twice");
+      return;
+    }
+    $("lfErr").style.display = "none";
+    var submitBtn = this.querySelector("button[type=submit]");
+    if (submitBtn){ submitBtn.disabled = true;
+      setTimeout(function(){ submitBtn.disabled = false; }, 900); }
+    leads.unshift({
+      name: name,
+      phone: info.digits,
+      service: service,
+      msg: cleanText($("lfMsg").value, 120),
+      status: "New", when: "Just now", sample: false, ts: now
+    });
+    this.reset(); updateBuilder(); renderLeads();
+    toast("Enquiry received. See it in the lead inbox");
+    document.querySelector(".inbox-col").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  });
+  function setPlan(p){
+    plan = p;
+    $("planFree").setAttribute("aria-pressed", p === "free" ? "true" : "false");
+    $("planPro").setAttribute("aria-pressed", p === "pro" ? "true" : "false");
+    $("planNote").textContent = p === "free"
+      ? "Free: 1 page, first 10 leads shown, “Made with LeadPage” branding on your page."
+      : "Pro: unlimited leads, follow-up queue, analytics, no branding, 3 offer pages.";
+    updateBuilder(); renderLeads();
+  }
+  $("planFree").addEventListener("click", function(){ setPlan("free"); });
+  $("planPro").addEventListener("click", function(){ setPlan("pro"); });
+
+  /* ---------- Validation tracker ---------- */
+  var counters = [
+    { key:"offers",   label:"Offers made",        sub:"Walk-ins + DMs with a sample page", target:20, value:0 },
+    { key:"replies",  label:"Replies",            sub:"Any real response, even a no",       target:8,  value:0 },
+    { key:"samples",  label:"Samples accepted",   sub:"“Yes, show me / send it”",           target:5,  value:0 },
+    { key:"deposits", label:"Deposits taken",     sub:"₹500+ paid = build signal",          target:3,  value:0 }
+  ];
+  function renderCounters(){
+    $("counters").innerHTML = "<h3 style='margin-bottom:8px'>This week's sprint</h3>" +
+      counters.map(function(c, i){
+        var pct = Math.min(100, Math.round(c.value / c.target * 100));
+        var cap = i === 0 ? 999 : counters[i - 1].value;
+        return '<div class="counter"><div class="c-label"><b>' + c.label + "</b><span>" + c.sub +
+          '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+          '<div class="c-btns"><button type="button" data-dec="' + i + '" aria-label="Decrease ' + c.label + '"' +
+            (c.value <= 0 ? " disabled" : "") + '>−</button>' +
+          '<span class="c-num">' + c.value + "/" + c.target + "</span>" +
+          '<button type="button" data-inc="' + i + '" aria-label="Increase ' + c.label + '"' +
+            (c.value >= cap ? " disabled" : "") + '>+</button></div></div>';
+      }).join("") +
+      '<div class="verdict" id="verdict"></div>';
+    var v = {};
+    counters.forEach(function(c){ v[c.key] = c.value; });
+    var el = $("verdict");
+    if (v.deposits >= 3 && v.samples >= 5 && v.replies >= 8){
+      el.className = "verdict good";
+      el.textContent = "Build signal hit: 8+ replies, 5+ samples, 3+ deposits. Build the full inbox + payments next.";
+    } else if (v.offers >= 20 && v.deposits < 3){
+      el.className = "verdict bad";
+      el.textContent = "20 offers done with fewer than 3 deposits. Kill / pivot rule applies. Do not build the dashboard. Try idea #2 or a new niche.";
+    } else if (v.offers >= 20){
+      el.className = "verdict";
+      el.textContent = "20 offers done and deposits are in. Still short of the build signal: need " +
+        Math.max(0, 8 - v.replies) + " more replies and " + Math.max(0, 5 - v.samples) +
+        " more samples accepted. Keep selling before building.";
+    } else {
+      el.className = "verdict";
+      el.textContent = "Keep going: " + Math.max(0, 20 - v.offers) + " offers to go. Judge only after all 20. Early silence is normal.";
+    }
+  }
+  $("counters").addEventListener("click", function(e){
+    var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+    if (inc){
+      var ii = Number(inc.getAttribute("data-inc"));
+      var cap = ii === 0 ? 999 : counters[ii - 1].value;
+      if (counters[ii].value >= cap){
+        toast(counters[ii].label + " cannot be more than " + counters[ii - 1].label.toLowerCase() +
+          ". Count the step before it first");
+        return;
+      }
+      counters[ii].value = Math.min(999, cap, counters[ii].value + 1);
+    }
+    else if (dec){
+      var di = Number(dec.getAttribute("data-dec"));
+      counters[di].value = Math.max(0, counters[di].value - 1);
+      for (var j = di + 1; j < counters.length; j++){
+        counters[j].value = Math.min(counters[j].value, counters[j - 1].value);
+      }
+    } else return;
+    renderCounters();
+  });
+  $("copyScript").addEventListener("click", function(){
+    copyText($("scriptBox").textContent.trim(), "Outreach script copied");
+  });
+
+  /* ---------- Legal pages + cookie consent ---------- */
+  var legalLastFocused = null;
+  function openLegal(section){
+    legalLastFocused = document.activeElement;
+    $("legalBack").classList.add("open");
+    var target = section ? $("legal-" + section) : null;
+    var box = $("legalBack").querySelector(".modal");
+    box.scrollTop = 0;
+    if (target && section !== "terms"){
+      box.scrollTop = Math.max(0,
+        target.getBoundingClientRect().top - box.getBoundingClientRect().top - 24);
+    }
+    try { $("legalClose").focus({ preventScroll:true }); } catch(e){ $("legalClose").focus(); }
+  }
+  function closeLegal(){
+    if (!$("legalBack").classList.contains("open")) return;
+    $("legalBack").classList.remove("open");
+    if (legalLastFocused && legalLastFocused.focus) legalLastFocused.focus();
+  }
+  document.addEventListener("click", function(e){
+    var opener = e.target.closest("[data-legal]");
+    if (opener){ openLegal(opener.getAttribute("data-legal")); return; }
+    var jump = e.target.closest("[data-legal-jump]");
+    if (jump){
+      var t = $(jump.getAttribute("data-legal-jump"));
+      var box = $("legalBack").querySelector(".modal");
+      if (t) box.scrollTop = Math.max(0, box.scrollTop +
+        t.getBoundingClientRect().top - box.getBoundingClientRect().top - 24);
+    }
+  });
+  $("legalClose").addEventListener("click", closeLegal);
+  $("legalBack").addEventListener("click", function(e){ if (e.target === this) closeLegal(); });
+  document.addEventListener("keydown", function(e){
+    if (!$("legalBack").classList.contains("open")) return;
+    if (e.key === "Escape"){ closeLegal(); return; }
+    if (e.key !== "Tab") return;
+    var f = Array.prototype.filter.call(
+      $("legalBack").querySelectorAll("button, a[href]"),
+      function(el){ return !el.disabled; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+  var cookieChoice = "";
+  function setCookieChoice(choice){
+    cookieChoice = choice;
+    $("cookieBar").classList.remove("show");
+    toast(choice === "accepted"
+      ? "Thanks. No tracking cookies are set on this site"
+      : "Understood. Non-essential cookies stay off");
+  }
+  $("cookieAccept").addEventListener("click", function(){ setCookieChoice("accepted"); });
+  $("cookieReject").addEventListener("click", function(){ setCookieChoice("rejected"); });
+  $("cookieChoices").addEventListener("click", function(){
+    $("cookieBar").classList.add("show");
+    $("cookieAccept").focus();
+  });
+  $("cookieBar").classList.add("show");
+
+
+  /* ---------- Tools 4-6: menu / bio / offer ---------- */
+  function extraOut(id){ var o=$(id); o.hidden=false; o.textContent=""; return o; }
+  function extraHead(o,t){ var h=document.createElement("h3"); h.textContent=t; o.appendChild(h); }
+  function extraWarn(o,t){ var w=document.createElement("p"); w.className="hint"; w.textContent=t; o.appendChild(w); }
+  $("mnGen").addEventListener("click", function(){
+    var o=extraOut("mnOut"); extraHead(o, cleanText($("mnBiz").value,80)||"Your business");
+    var seen={}, warned=false;
+    $("mnItems").value.split("\n").forEach(function(line){
+      var p=line.split(",").map(function(x){return x.trim();});
+      if(!p[0]) return;
+      var price=(p[1]===""||p[1]==null)?null:Number(p[1]);
+      if(price!==null&&(!isFinite(price)||price<0)){warned=true;return;}
+      var k=p[0].toLowerCase(); if(seen[k]){warned=true;return;} seen[k]=1;
+      var r=document.createElement("p"); r.textContent=cleanText(p[0],80)+(price!==null?" \u2014 \u20B9"+price:""); o.appendChild(r);
+    });
+    if(warned) extraWarn(o,"Some items were hidden: negative/invalid prices or duplicates are not shown.");
+  });
+  $("bioGen").addEventListener("click", function(){
+    var o=extraOut("bioOut"); extraHead(o, cleanText($("bioBiz").value,80)||"Your business");
+    var seen={}, warned=false;
+    $("bioLinks").value.split("\n").forEach(function(line){
+      var i=line.indexOf(","); if(i<0) return;
+      var label=cleanText(line.slice(0,i),60), url=line.slice(i+1).trim(), u;
+      try{ u=new URL(url); }catch(e){ warned=true; return; }
+      if(u.protocol!=="https:"||u.username||u.password||u.port||seen[u.href]){warned=true;return;}
+      seen[u.href]=1;
+      var p=document.createElement("p"), a=document.createElement("a");
+      a.href=u.href; a.textContent=label||u.hostname; a.rel="noopener noreferrer"; p.appendChild(a); o.appendChild(p);
+    });
+    if(warned) extraWarn(o,"Some links were hidden: only clean https links, no duplicates.");
+  });
+  $("ofGen").addEventListener("click", function(){
+    var o=extraOut("ofOut");
+    var raw=$("ofDisc").value, disc=raw===""?null:Number(raw);
+    if(disc!==null&&(!isFinite(disc)||disc<0||disc>90)){ extraWarn(o,"Discount must be between 0 and 90. Negative or over-90 values are rejected."); return; }
+    extraHead(o,(cleanText($("ofBiz").value,80)||"Your business")+" \u2014 "+(cleanText($("ofTitle").value,80)||"Special offer"));
+    if(disc!==null){ var p=document.createElement("p"); p.textContent=disc+"% off, limited period."; o.appendChild(p); }
+    var c=document.createElement("p"); c.textContent="Customers enquire on WhatsApp; you see every lead in one list and follow up in one tap."; o.appendChild(c);
+  });
+  /* init */
+  updateWA(); updateRV(); updateBuilder(); renderLeads(); renderCounters();
+})();
+</script>
+</body>
+</html>

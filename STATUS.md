@@ -1,0 +1,68 @@
+# LeadPage Tools — honest status (16 Dec 2026)
+
+**Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT). **Not deployed.** See `SCRATCHPAD.md`
+for verification evidence, cancelled claims, and open decisions.
+
+## Works now (locally, tested: 26/26 + live smoke)
+- Home page: clean marketing page, six tool flashcards on first screen
+  deep-linking to `/tools.html#<tool>`, video-like motion sections
+  (auto-accordion + business panel, enquiry timeline, channel tiles),
+  pricing, Questions & answers, legal modal (Terms / Privacy / Refunds /
+  Cookies / Contact), cookie consent bar at the bottom, SEO meta + OG +
+  canonical, robots.txt, sitemap.xml. Same header/footer on both pages.
+- Tools page: all six generators anchor-linked (WhatsApp QR, Google review
+  QR, enquiry builder + lead inbox, menu/price QR, Instagram bio link,
+  offer booking) + validation tracker. Standalone SEO pages for menu QR,
+  bio link, offer booking under `/tools/*.html`.
+- REST API: health, page create/list (types enquiry/menu/bio/offer, slug +
+  reserved-slug validation, plan page limits free 1 / pro 3), public
+  enquiry submit (strict phone rules incl. minus rejection and
+  country-code handling, consent required, honeypot, per-IP+page rate
+  limit, 10-minute duplicate window, XSS stored inert), owner lead inbox
+  with server-side free-plan 10-lead masking, lead status updates,
+  analytics events + summary, reserve/setup intent, Razorpay webhook with
+  HMAC verification and payment-id idempotency.
+- Security headers on every response (CSP, nosniff, no-referrer, frame
+  deny, HSTS, permissions policy), 32KB body cap, owner tokens stored only
+  as SHA-256 hashes, timing-safe comparisons, rate limits on all public
+  write endpoints, magic-link token never returned by default.
+- Optional local persistence: `DATA_FILE=./data/leadpage.json npm start`
+  (`FileStore`, atomic writes, `0600`) survives local restarts — verified
+  by rebooting the server mid-smoke-test.
+- Screenshots of current UI in `docs/screenshots/` (captured 16 Dec 2026).
+
+## Stubbed / not real yet
+- **Production storage does not exist.** Default `MemoryStore` resets on
+  restart (verified). `FileStore` is single-process local only and is NOT
+  safe on Vercel/serverless. `db/schema.sql` is ready (incl. type/links/
+  offer columns); a Postgres adapter behind `src/store.js` still needs
+  wiring and a `DATABASE_URL`. No real customer data until then.
+- **Magic-link login is a stub.** Tokens generated + hashed, no email sent
+  (no provider connected). Owner-token auth is the working path.
+- **Manual upgrade endpoint** only behind `ALLOW_MANUAL_UPGRADE=true`
+  (dev/validation). Real upgrades happen via Razorpay webhook.
+- **No payment collection yet.** Razorpay Payment Link + webhook secret not
+  configured; reserve endpoint records intent only. No money taken.
+- Generators run client-side; not yet wired to save pages/leads via API.
+  Hosted public enquiry pages are not live.
+- Legal identity fields are `[fill before launch]` placeholders; canonical/
+  OG/sitemap still use `leadpage.example` placeholder domain.
+- CSP allows `unsafe-inline` (inline JS/CSS); rate limiting is
+  per-instance; no captcha, backups, monitoring, or analytics/Search
+  Console yet.
+
+## Needs Shreyans's accounts / decisions
+- Repo visibility (public/private) + license choice for `leadpage-tools`
+- Postgres database (Neon/Supabase/etc.) → `DATABASE_URL` + adapter wiring
+- Razorpay account + KYC → keys, webhook secret, ₹3,998 founding link
+- Real domain (replace `leadpage.example`) + trademark check
+- Email provider (Resend/Postmark) → API key + from-address
+- Legal details: legal name, address, support email/phone, grievance
+  officer, refund windows; GST position; lawyer review before charging
+- Real phone QR scan/download/enquiry test
+
+## Hold
+- **On GitHub, not deployed to Vercel.** Deploy is a separate explicit
+  approval, only with Postgres + env vars + real domain sorted.
+- Validation still pending: 20 offers → 8+ replies, 5+ samples, 3+
+  deposits before building beyond this.

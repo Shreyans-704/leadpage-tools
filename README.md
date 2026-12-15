@@ -1,1 +1,287 @@
 # LeadPage Tools
+
+**Free QR tools for local businesses, feeding one paid product: an enquiry
+page + lead inbox.**
+
+Customers scan, WhatsApp opens, and every enquiry lands in one list the
+business can follow up — instead of getting lost in chat scroll.
+
+![LeadPage Tools home page — hero and free-tool flashcards](docs/screenshots/home.png)
+
+> **Status: pre-launch, not deployed.** This repository is review-ready for
+> GitHub, but there is no live production URL, no paying customers, and no
+> revenue yet. Payments, production database, email, real domain, and legal
+> details are not connected. See [Honest status](#honest-status--limitations)
+> and [`STATUS.md`](STATUS.md) before quoting anything from this README.
+
+---
+
+## What it is
+
+LeadPage Tools is a free-to-paid micro-SaaS for cafés, salons, clinics,
+coaching institutes, and other local businesses — India first, with global
+pricing ready.
+
+1. **Free generators get discovered** — businesses search for a WhatsApp QR
+   or Google review QR, use the tool free with unlimited uses, and share the
+   poster/page publicly. Every shared output advertises the product.
+2. **The paid core captures the value** — an enquiry page with menu/prices,
+   offer, WhatsApp button, and a lead inbox with status and one-tap WhatsApp
+   follow-up.
+3. **The paywall hits after proof, not before** — generators are never
+   metered. Free shows the first 10 leads; lead 11 is where Pro starts.
+
+## The six free tools
+
+All six live on `/tools.html`, anchor-linked from flashcards on the home
+page. Each one ends at the same place: the enquiry page + lead inbox.
+
+| # | Tool | What it does | Route |
+|---|---|---|---|
+| 1 | WhatsApp link + QR | Validated `wa.me` link + downloadable QR poster with a pre-filled message | `/tools.html#whatsapp` |
+| 2 | Google review QR poster | QR poster that lands customers straight on the review page (Google https links only) | `/tools.html#review` |
+| 3 | Enquiry page + lead inbox | Menu, prices, today's offer and a form; every enquiry in one list | `/tools.html#builder` |
+| 4 | Menu / price-list QR | Menu page + QR poster, tap-to-order items | `/tools.html#menu` |
+| 5 | Instagram bio link page | One bio link with WhatsApp / offer / menu / review buttons | `/tools.html#bio` |
+| 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
+
+Standalone SEO pages also exist for menu QR, bio link, and offer booking
+under `/tools/*.html`.
+
+![LeadPage Tools free tools page](docs/screenshots/tools.png)
+
+## Pricing and paywall
+
+| Plan | Price | Includes |
+|---|---|---|
+| Free | ₹0 | All generators, unlimited uses · 1 enquiry page · first 10 leads shown · LeadPage branding |
+| Pro (India) | ₹999/month | Unlimited leads shown · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
+| Pro (global) | $19/month | Same as Pro India |
+| Founding setup | ₹2,999 + ₹999 first month = **₹3,998** | Done-for-you setup for the first founding businesses |
+
+The 10-lead cap is enforced **server-side**: free-plan API responses mask
+leads beyond 10, so hidden lead data never reaches the browser.
+
+> Payments are **not connected yet**. Planned route: Razorpay Payment Link
+> for the ₹3,998 founding offer first, then Razorpay Subscriptions (UPI
+> AutoPay + cards) after validation deposits. The Razorpay webhook handler
+> (HMAC verification + idempotency) is built and tested; keys/KYC are not
+> configured.
+
+## Features
+
+- **Clean marketing home page** — serif/italic editorial hero, six tool
+  flashcards on the first screen deep-linking to each tool, video-like
+  motion sections (auto-advancing steps accordion synced to a visual panel,
+  enquiry timeline, channel tiles converging into the LeadPage mark),
+  pricing, and Questions & answers. CSS/JS/SVG only, no video files,
+  `prefers-reduced-motion` safe.
+- **Separate tools page** — all six generators with jump-to-tool chips,
+  same header/footer and design language as the home page.
+- **Strict input validation** — minus-sign phone numbers rejected, missing
+  country code handled (10-digit Indian mobile → `+91`, non-Indian without
+  code rejected with guidance), Devanagari/full-width digits normalised,
+  negative prices and >90% discounts rejected, duplicate services/links/
+  leads blocked, bio links clean-https-only (no `javascript:`, credentials,
+  or custom ports).
+- **Lead inbox API** — owner-token auth (token shown once, only its SHA-256
+  hash stored), lead status (`new/contacted/converted/lost`), analytics
+  events + summary, reserve/setup intent with terms gate.
+- **Spam controls** — honeypot fields, per-IP rate limits on public write
+  endpoints, 10-minute duplicate-enquiry window, consent required.
+- **Legal + cookie layer** — Terms, Privacy (DPDP), Cancellation & Refunds,
+  Cookie Notice, and Contact in a legal modal; cookie consent bar fixed at
+  the bottom. Legal identity fields are still placeholders (see below).
+
+## Architecture
+
+Dependency-light Node.js (≥20). No framework, no build step, **zero npm
+install** — `node server.js` runs the whole thing.
+
+```
+leadpage-tools/
+├── server.js              entry point (PORT, optional DATA_FILE)
+├── src/
+│   ├── app.js             HTTP server: static pages + REST API + security headers
+│   ├── validate.js        phone / slug / text / email validation (strict, reject-first)
+│   └── store.js           storage interface: MemoryStore + optional FileStore,
+│                          owner-token auth, rate limiter
+├── public/
+│   ├── index.html         home page: hero, flashcards, motion sections, pricing, FAQ
+│   ├── tools.html         all six free tools, anchor-linked
+│   ├── tools/             standalone SEO pages (menu-qr, bio-link, offer-booking)
+│   ├── robots.txt
+│   └── sitemap.xml        (placeholder domain — replace before launch)
+├── db/schema.sql          Postgres schema for production persistence
+├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
+├── test/api.test.js       node:test suite — 26 tests, no dependencies
+├── STATUS.md              honest works / stubbed / blocked breakdown
+├── SCRATCHPAD.md          review scratchpad and decision log
+└── vercel.json            Vercel config (do not deploy until approved)
+```
+
+### Storage — read this before trusting "saved"
+
+| Mode | How | Survives restart? | Use |
+|---|---|---|---|
+| `MemoryStore` (default) | In-process maps/arrays | **No — data resets** | Dev, tests, demos |
+| `FileStore` (opt-in) | Set `DATA_FILE=./data/leadpage.json` | Yes, on one long-lived process with a real disk | Local persistence only |
+| Postgres (planned) | `DATABASE_URL` + adapter against `db/schema.sql` | Yes | **Required for production** |
+
+`FileStore` writes atomically (temp file + rename, `0600` permissions) and
+fails closed on a corrupt file instead of wiping it. It is **not**
+production-safe on Vercel/serverless, where the filesystem is ephemeral and
+instances don't share state. The Postgres schema is ready; the adapter
+behind the `src/store.js` interface still needs wiring. **Until then, no
+real customer data should be stored in this system.**
+
+## Quick start
+
+```bash
+git clone https://github.com/Shreyans-704/leadpage-tools.git
+cd leadpage-tools
+cp .env.example .env     # fill values; never commit .env
+npm test                 # 26 tests, node:test, no dependencies
+npm start                # http://localhost:3000
+```
+
+Optional local persistence across restarts:
+
+```bash
+DATA_FILE=./data/leadpage.json npm start
+```
+
+## Environment variables
+
+See [`.env.example`](.env.example). Summary:
+
+| Variable | Purpose | Needed when |
+|---|---|---|
+| `PORT` | HTTP port (default 3000) | Always (optional) |
+| `DATA_FILE` | Local JSON persistence path | Local only, optional |
+| `DATABASE_URL` | Postgres connection | Production persistence |
+| `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
+| `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹3,998 founding Payment Link | Validation deposits |
+| `EMAIL_PROVIDER_API_KEY` / `EMAIL_FROM` | Magic links + lead alerts | Before real accounts |
+| `APP_BASE_URL` | Public base URL (real domain) | Launch |
+| `ALLOW_MANUAL_UPGRADE` | Dev-only manual plan upgrade | Keep `false` in production |
+| `ALLOW_DEV_MAGIC_TOKEN` | Local magic-link debugging | Keep `false` everywhere else |
+
+## API
+
+Owner auth: `Authorization: Bearer <owner-token>` (or `x-owner-token`).
+Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | – | Health + active storage type |
+| POST | `/api/pages` | optional token | Create page (types: enquiry/menu/bio/offer); owner token returned once |
+| GET | `/api/pages` | owner token | List own pages |
+| GET | `/api/pages/:slug` | – | Public page view |
+| POST | `/api/pages/:slug/enquiries` | – | Public enquiry (honeypot, rate limit, duplicate window, consent required) |
+| GET | `/api/pages/:slug/leads` | owner token | Lead inbox; free plan masks leads beyond 10 server-side |
+| PATCH | `/api/pages/:slug/leads/:id` | owner token | Status: new / contacted / converted / lost |
+| GET | `/api/pages/:slug/analytics` | owner token | Lead + event summary |
+| POST | `/api/pages/:slug/upgrade` | owner token | Manual stub, only if `ALLOW_MANUAL_UPGRADE=true` |
+| POST | `/api/events` | – | Allowlisted analytics events |
+| POST | `/api/reserve` | – | Founding setup / Pro intent (terms agreement required) |
+| POST | `/api/auth/magic-link` | – | Stub; no email sent until provider configured |
+| POST | `/api/webhooks/razorpay` | HMAC signature | Payment captured → page upgraded to Pro, idempotent by payment id |
+
+## Testing
+
+```bash
+npm test
+```
+
+26 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+sign, missing country code, Devanagari digits), slug rules, page creation
+and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
+inert, free-plan cap masking and Pro unlock, lead status, analytics,
+reserve terms gate, Razorpay webhook bad/good signature + idempotency,
+rate limiting, static pages/robots/sitemap/traversal, page types, menu/bio/
+offer validation, flashcard deep-links and motion-section markup,
+magic-link token non-leakage, and `FileStore` persistence across restart.
+
+## Security
+
+Built in:
+
+- Security headers on every response: CSP, `nosniff`, `no-referrer`,
+  frame-deny, HSTS, permissions policy; stricter CSP for API JSON.
+- 32 KB request body cap; invalid JSON rejected.
+- Owner tokens: 192-bit random, shown once, SHA-256 hash stored,
+  timing-safe comparison.
+- Razorpay webhook: HMAC-SHA256 over the raw body, timing-safe compare,
+  payment-id idempotency, returns `503` when no secret is configured.
+- Rate limits on enquiries (per IP+page), page creation, events, reserve,
+  and magic-link requests; honeypots; duplicate window.
+- XSS: user text stored as data and served as JSON; frontend rendering
+  escapes HTML (`esc()`) or uses `textContent`; external links use
+  `rel="noopener noreferrer"`.
+- Manual plan upgrade is disabled unless explicitly enabled by env flag.
+- Magic-link stub never returns its token unless both
+  `NODE_ENV=development` and `ALLOW_DEV_MAGIC_TOKEN=true` are set.
+- `.env`, `data/`, logs, and `.vercel/` are gitignored; no secrets in repo.
+
+Known residual risks (honest list):
+
+- CSP still allows `'unsafe-inline'` scripts/styles because the pages use
+  inline JS/CSS. Moving to external files + nonces/hashes is future work.
+- Rate limiting is in-process and per-instance; production needs a shared
+  limiter (or platform/WAF rules) once Postgres lands.
+- No captcha yet; honeypot + rate limit + duplicate checks are the current
+  spam layer for live leads.
+- Legal pages contain `[fill before launch]` placeholders (legal name,
+  address, support email/phone, grievance officer) and need lawyer review
+  before charging.
+- Canonical/OG/sitemap URLs still use the `leadpage.example` placeholder
+  domain.
+
+## Honest status / limitations
+
+**Works now (locally, tested):** home + tools pages, six generators,
+flashcard routing, motion sections, REST API, validation, cap enforcement,
+webhook verification, optional local file persistence.
+
+**Stubbed / not real yet:**
+
+- Production persistence — Postgres schema ready, adapter not wired.
+  Default storage resets on restart.
+- Payments — no Razorpay account/KYC/keys/Payment Link configured; reserve
+  endpoint records intent only. No money has been taken.
+- Email — magic-link login generates hashed tokens but sends nothing;
+  owner-token auth is the working path.
+- Generators run client-side and are not yet wired to save pages/leads
+  through the API; hosted public enquiry pages are not live.
+- No real domain, no deployment, no analytics/Search Console, no backups
+  or error monitoring.
+
+**Validation gate before building further:** 20 qualified offers → 8+
+replies, 5+ sample acceptances, 3+ deposits. Below 3 deposits after 20
+offers + 5 demos, kill/pivot instead of adding features.
+
+## Roadmap
+
+1. ~~Push to GitHub~~ — done 16 Dec 2026: https://github.com/Shreyans-704/leadpage-tools (public, MIT).
+2. Validation sprint with local businesses; collect founding deposits via
+   Razorpay Payment Link.
+3. Postgres adapter + production persistence, email provider, real domain.
+4. Wire generators to the API (saved pages, hosted enquiry pages, lead
+   alerts).
+5. Razorpay Subscriptions for Pro; analytics + Search Console.
+6. Custom domains, multi-location, team roles — only after paying users ask.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Shreyans Jaiswal.
+
+## Author
+
+Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
+
+---
+
+*Screenshots captured locally from the current codebase on 16 December 2026.
+Full-page capture: [`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*

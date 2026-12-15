@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Free Instagram Bio Link Page Generator — LeadPage Tools</title><meta name="description" content="Free Instagram bio link page for local businesses: menu, offers, booking and WhatsApp in one link. Safe https links only."/>
+<meta property="og:type" content="website"/><meta property="og:title" content="Free Instagram Bio Link Page Generator — LeadPage Tools"/>
+<meta property="og:description" content="Free Instagram bio link page for local businesses: menu, offers, booking and WhatsApp in one link. Safe https links only."/>
+<meta property="og:url" content="https://leadpage.example/tools/bio-link.html"/>
+<link rel="canonical" href="https://leadpage.example/tools/bio-link.html"/>
+<style>body{margin:0;background:#14110d;color:#f2ecdf;font-family:system-ui,sans-serif;padding:32px 20px}
+.wrap{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif;font-weight:500}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#1d1913;color:#f2ecdf;margin:6px 0 14px}
+button{background:#f5f1e8;color:#14110d;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer}
+.card{border:1px solid #3a352b;border-radius:18px;padding:22px;margin-top:20px;background:#1d1913}
+.warn{color:#ffb020}a{color:#8fc1ff}.muted{color:#a89f8f}</style></head>
+<body><div class="wrap"><p><a href="/">← LeadPage</a> · <a href="/tools.html">All free tools</a></p>
+<h1>Instagram bio link page generator</h1>
+<p class="muted">One link per line as <b>Label, https://...</b>. Only clean https links are accepted.</p>
+<label>Business name<input id="biz" maxlength="80" placeholder="Crema Cafe"></label>
+<label>Links<textarea id="links" rows="6" placeholder="Menu, https://example.com/menu&#10;Book a table, https://example.com/book"></textarea></label>
+<button id="gen">Generate preview</button>
+<div class="card" id="out" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+$('gen').onclick=()=>{
+  const out=$('out');out.hidden=false;out.textContent='';
+  const h=document.createElement('h2');h.textContent=$('biz').value.trim()||'Your business';out.append(h);
+  const seen=new Set();let warned=false;
+  for(const line of $('links').value.split('\n')){
+    const i=line.indexOf(',');if(i<0)continue;
+    const label=line.slice(0,i).trim(),url=line.slice(i+1).trim();
+    let u;try{u=new URL(url);}catch{warned=true;continue;}
+    if(u.protocol!=='https:'||u.username||u.password||u.port||seen.has(u.href)){warned=true;continue;}
+    seen.add(u.href);
+    const p=document.createElement('p');const a=document.createElement('a');
+    a.href=u.href;a.textContent=label;a.rel='noopener noreferrer';p.append(a);out.append(p);
+  }
+  if(warned){const w=document.createElement('p');w.className='warn';
+    w.textContent='Some links were hidden: only clean https links, no duplicates.';out.append(w);}
+};
+</script><div class="card"><h2>Save this as your enquiry page</h2>
+<p class="muted">Free generators, unlimited use. Your first 10 leads are shown free; Pro (₹999/month) unlocks unlimited leads, inbox, WhatsApp follow-up and no branding.</p>
+<p><a href="/#pricing">See pricing</a> · <a href="/tools.html#builder">Build your enquiry page</a></p></div>
+</div></body></html>

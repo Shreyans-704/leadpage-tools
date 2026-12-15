@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Free Offer / Booking Enquiry Page Generator — LeadPage Tools</title><meta name="description" content="Free offer and booking enquiry page generator for local businesses. Every booking enquiry lands in one lead list with WhatsApp follow-up."/>
+<meta property="og:type" content="website"/><meta property="og:title" content="Free Offer / Booking Enquiry Page Generator — LeadPage Tools"/>
+<meta property="og:description" content="Free offer and booking enquiry page generator for local businesses. Every booking enquiry lands in one lead list with WhatsApp follow-up."/>
+<meta property="og:url" content="https://leadpage.example/tools/offer-booking.html"/>
+<link rel="canonical" href="https://leadpage.example/tools/offer-booking.html"/>
+<style>body{margin:0;background:#14110d;color:#f2ecdf;font-family:system-ui,sans-serif;padding:32px 20px}
+.wrap{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif;font-weight:500}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#1d1913;color:#f2ecdf;margin:6px 0 14px}
+button{background:#f5f1e8;color:#14110d;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer}
+.card{border:1px solid #3a352b;border-radius:18px;padding:22px;margin-top:20px;background:#1d1913}
+.warn{color:#ffb020}a{color:#8fc1ff}.muted{color:#a89f8f}</style></head>
+<body><div class="wrap"><p><a href="/">← LeadPage</a> · <a href="/tools.html">All free tools</a></p>
+<h1>Offer / booking enquiry page generator</h1>
+<p class="muted">Create a limited offer or booking page. Enquiries go to your lead inbox, not a lost chat thread.</p>
+<label>Business name<input id="biz" maxlength="80" placeholder="Skifit Ladies Gym"></label>
+<label>Offer title<input id="title" maxlength="80" placeholder="First month free trial week"></label>
+<label>Discount % (0–90, optional)<input id="disc" type="number" min="0" max="90" placeholder="20"></label>
+<button id="gen">Generate preview</button>
+<div class="card" id="out" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+$('gen').onclick=()=>{
+  const out=$('out');out.hidden=false;out.textContent='';
+  const disc=$('disc').value===''?null:Number($('disc').value);
+  if(disc!==null&&(!Number.isFinite(disc)||disc<0||disc>90)){
+    const w=document.createElement('p');w.className='warn';
+    w.textContent='Discount must be between 0 and 90. Negative or over-90 values are rejected.';
+    out.append(w);return;
+  }
+  const h=document.createElement('h2');
+  h.textContent=($('biz').value.trim()||'Your business')+' — '+($('title').value.trim()||'Special offer');
+  out.append(h);
+  if(disc!==null){const p=document.createElement('p');p.textContent=disc+'% off, limited period.';out.append(p);}
+  const cta=document.createElement('p');
+  cta.textContent='Customers enquire on WhatsApp; you see every lead in one list and follow up in one tap.';
+  out.append(cta);
+};
+</script><div class="card"><h2>Save this as your enquiry page</h2>
+<p class="muted">Free generators, unlimited use. Your first 10 leads are shown free; Pro (₹999/month) unlocks unlimited leads, inbox, WhatsApp follow-up and no branding.</p>
+<p><a href="/#pricing">See pricing</a> · <a href="/tools.html#builder">Build your enquiry page</a></p></div>
+</div></body></html>

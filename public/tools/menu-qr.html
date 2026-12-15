@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Free Menu / Price-List QR Generator — LeadPage Tools</title><meta name="description" content="Free menu and price-list QR page generator for cafes, salons and local businesses. Customers scan, see prices, and enquire on WhatsApp."/>
+<meta property="og:type" content="website"/><meta property="og:title" content="Free Menu / Price-List QR Generator — LeadPage Tools"/>
+<meta property="og:description" content="Free menu and price-list QR page generator for cafes, salons and local businesses. Customers scan, see prices, and enquire on WhatsApp."/>
+<meta property="og:url" content="https://leadpage.example/tools/menu-qr.html"/>
+<link rel="canonical" href="https://leadpage.example/tools/menu-qr.html"/>
+<style>body{margin:0;background:#14110d;color:#f2ecdf;font-family:system-ui,sans-serif;padding:32px 20px}
+.wrap{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif;font-weight:500}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#1d1913;color:#f2ecdf;margin:6px 0 14px}
+button{background:#f5f1e8;color:#14110d;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer}
+.card{border:1px solid #3a352b;border-radius:18px;padding:22px;margin-top:20px;background:#1d1913}
+.warn{color:#ffb020}a{color:#8fc1ff}.muted{color:#a89f8f}</style></head>
+<body><div class="wrap"><p><a href="/">← LeadPage</a> · <a href="/tools.html">All free tools</a></p>
+<h1>Menu / price-list QR generator</h1>
+<p class="muted">Add items one per line as <b>Name, price</b>. Negative prices are hidden with a warning, duplicates are blocked.</p>
+<label>Business name<input id="biz" maxlength="80" placeholder="Chaa Shaa"></label>
+<label>Items<textarea id="items" rows="7" placeholder="Masala Chai, 99&#10;Veg Sandwich, 149"></textarea></label>
+<button id="gen">Generate preview</button>
+<div class="card" id="out" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+$('gen').onclick=()=>{
+  const out=$('out');out.hidden=false;out.textContent='';
+  const h=document.createElement('h2');h.textContent=$('biz').value.trim()||'Your business';out.append(h);
+  const seen=new Set();let warned=false;
+  for(const line of $('items').value.split('\n')){
+    const [nameRaw,priceRaw]=line.split(',').map(x=>(x||'').trim());
+    if(!nameRaw)continue;
+    const price=priceRaw===''?null:Number(priceRaw);
+    if(price!==null&&(!Number.isFinite(price)||price<0)){warned=true;continue;}
+    if(seen.has(nameRaw.toLowerCase())){warned=true;continue;}
+    seen.add(nameRaw.toLowerCase());
+    const row=document.createElement('p');
+    row.textContent=nameRaw+(price!==null?' — ₹'+price:'');
+    out.append(row);
+  }
+  if(warned){const w=document.createElement('p');w.className='warn';
+    w.textContent='Some items were hidden: negative/invalid prices or duplicates are not shown.';out.append(w);}
+  const cta=document.createElement('p');
+  cta.textContent='Print this as a QR poster from your enquiry page so scans become WhatsApp enquiries.';
+  out.append(cta);
+};
+</script><div class="card"><h2>Save this as your enquiry page</h2>
+<p class="muted">Free generators, unlimited use. Your first 10 leads are shown free; Pro (₹999/month) unlocks unlimited leads, inbox, WhatsApp follow-up and no branding.</p>
+<p><a href="/#pricing">See pricing</a> · <a href="/tools.html#builder">Build your enquiry page</a></p></div>
+</div></body></html>
