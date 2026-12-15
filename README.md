@@ -310,5 +310,9 @@ Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
 
 ---
 
-*Screenshots captured locally from the current codebase on 16 December 2026.
-Full-page capture: [`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*
+*Screenshots recaptured 16 December 2026 from the codebase after syncing it
+to the current Space (same markup/CSS/copy split across `/` and
+`/tools.html`), with real Google Fonts loaded, and visually verified
+against the Space: scribble underline, handwritten note, flashcards and
+motion sections match. Full-page capture:
+[`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*

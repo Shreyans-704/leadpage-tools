@@ -77,7 +77,9 @@ what decisions are still yours.
   Chromium (Playwright) rendering the current `public/index.html` /
   `public/tools.html`, cookie bar dismissed before capture.
 - Caveat: captured from local files in a network-isolated sandbox, so
-  Google Fonts could not load during capture; serif/sans fallbacks render
+  ~~Google Fonts could not load during capture~~ — superseded 16 Dec:
+  screenshots recaptured after Space sync with real fonts, visually
+  verified against the Space (scribble, handwritten note, flashcards).
   close to production. Re-capture after deploy for pixel-exact fonts.
 
 ---
@@ -216,3 +218,38 @@ test/api.test.js
 ```
 
 Pushed via GitHub API helper; no `node_modules`, no `.env`, no `data/` in repo.
+
+---
+
+## 7. Claim-by-claim audit (16 Dec 2026, Space sync)
+
+Every previously claimed passed test/feature checked against actual code:
+
+| Claim | In code | In tests | Verdict |
+|---|---|---|---|
+| 26 tests pass | test/api.test.js | `npm test` 26/26 | ✅ |
+| APIs: health/pages/enquiries/inbox/status/events/reserve/webhook | src/app.js | API flow tests | ✅ |
+| FileStore persistence (local only) | src/store.js FileStore, atomic, 0600 | restart test | ✅ local only |
+| Production persistence | schema only, no adapter/DATABASE_URL | — | ❌ not wired, docs say so |
+| Rate limits (enquiry 20/10m, public write 60/10m, magic 10/10m) | src/app.js limiters | enquiry 429 test | ✅ |
+| Webhook HMAC + timing-safe + idempotency | src/app.js createHmac/timingSafeEqual | bad/good/replay test | ✅ |
+| Magic-link leak fix | requires NODE_ENV=development AND ALLOW_DEV_MAGIC_TOKEN=true | no-token test | ✅ |
+| Manual upgrade gate | ALLOW_MANUAL_UPGRADE=true only | upgrade test w/ flag | ✅ |
+| CSP + security headers | HTML/API CSP, nosniff, DENY, no-referrer, permissions, HSTS | header test + smoke | ✅ |
+| Body cap 32KB | MAX_BODY_BYTES, 413 | code | ✅ |
+| Owner token hashing | SHA-256 hash only, timing-safe compare | inbox 401 tests | ✅ |
+| Minus/negative rejection | validatePhone + price/discount checks | unit + API tests | ✅ |
+| Country-code handling | +91 assume, 0/00 prefixes, Devanagari digits | unit tests | ✅ |
+| Unsafe links blocked | bio clean-https only; review Google-https only (frontend) | bio API tests | ✅ |
+| Duplicate/honeypot/consent | 10-min dup window, honeypot 202, consent required | enquiry tests | ✅ |
+| XSS inert | JSON storage, frontend textContent/escaping | XSS round-trip test | ✅ |
+| Secrets in repo | grep clean, .env/data gitignored | pre-push check | ✅ |
+| Legal/cookie pages | Terms/Privacy/Refunds/Cookies/Contact modal, bottom cookie bar | Space markup | ✅ placeholders remain |
+| Generators work | Space generator script verbatim on /tools.html | syntax + smoke + screenshot | ✅ client-side preview |
+| Generators save via API | NOT wired | — | ❌ docs say so |
+| Payments/email/domain live | NOT connected | — | ❌ docs say so |
+
+Residual risks: CSP unsafe-inline (inline script/style), per-instance
+rate limiting, no captcha, legal [fill before launch] placeholders,
+leadpage.example domain, no DB/email/payments/monitoring/backups,
+real-phone QR test still pending.

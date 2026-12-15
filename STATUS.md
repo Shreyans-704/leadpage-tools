@@ -3,6 +3,15 @@
 **Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT). **Not deployed.** See `SCRATCHPAD.md`
 for verification evidence, cancelled claims, and open decisions.
 
+## Space sync (16 Dec 2026)
+- Frontend rebuilt from the current Space export verbatim (markup, CSS,
+  copy, scribble/handwritten note/spotlight, motion scenes, pricing, FAQ,
+  legal, cookie bar, generators), split across `/` (home) and
+  `/tools.html` (tools) with route deep-links instead of hash routing.
+  Backend, API, security headers, SEO meta/sitemap preserved.
+- Screenshots recaptured from the synced codebase with real fonts and
+  visually verified against the Space before pushing.
+
 ## Works now (locally, tested: 26/26 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections

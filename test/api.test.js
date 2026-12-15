@@ -276,43 +276,31 @@ test('SEO tool pages served with meta', async () => {
     assert.match(home, new RegExp('/tools\\.html#' + a), a);
   assert.doesNotMatch(home, /id="waPhone"/);
   assert.doesNotMatch(home, /id="leadForm"/);
-  // flashcards prominent: right after hero, before how/pricing, each with arrow CTA
+  // Space-synced home: hero, flashcards, motion, pricing, FAQ in Space order/copy
   const heroAt = home.indexOf('class="wrap hero"');
-  const cardsAt = home.indexOf('class="wrap bento-sec"');
+  const cardsAt = home.indexOf('class="wrap flashcards"');
   assert.ok(heroAt > -1 && cardsAt > heroAt, 'cards after hero');
-  assert.ok(cardsAt < home.indexOf('id="how"'), 'cards before how-it-works');
-  assert.ok(cardsAt < home.indexOf('id="pricing"'), 'cards before pricing');
-  assert.equal((home.match(/class="go">Open tool/g) || []).length, 6);
-  assert.equal((home.match(/<a class="tile" href="\/tools\.html#/g) || []).length, 6);
-  // trimmed main page: no banner/hero image panel/statement/comparison/final/quote tile
-  for (const gone of ['id="banner"', 'class="hero-panel"', 'class="wrap statement"',
-    'class="wrap versus"', 'class="final"', 'tile big'])
-    assert.ok(!home.includes(gone), gone + ' removed');
-  assert.ok(home.length < 200000, 'main page trimmed, got ' + home.length);
-  // restored editorial design gestures, still clean/minimal
-  assert.match(home, /Turn every scan into a <em>WhatsApp enquiry<\/em>/);
-  assert.match(home, /\.hero h1\{font-size:clamp\(2\.9rem/);
-  assert.match(home, /@keyframes rise/);
-  assert.match(home, /\.nav\{[^}]*border-radius:999px/);
-  assert.match(home, /\.tile b\{font-family:"Newsreader"/);
-  assert.match(home, /a\.tile:hover\{[^}]*translateY\(-5px\)/);
-  assert.match(home, /#cookieBar\{position:fixed/);
-  assert.match(home, /bottom:calc\(16px/);
-  // video-like motion sections on main page only, LeadPage copy
-  for (const t of ['Knows your business', 'Connects the enquiries', 'Names the hot leads',
-    'Launches the follow-up', 'Your business', 'Three enquiries.', 'One reason to reply.',
-    'QR scan', 'WhatsApp enquiry', 'Booking request', 'Follow-up window',
-    'Lives where', 'Questions &amp;'])
-    assert.ok(home.includes(t), t);
-  assert.equal((home.match(/class="acc-row/g) || []).length, 4);
-  assert.equal((home.match(/class="app-tile"/g) || []).length, 6);
-  assert.match(home, /class="biz-panel reveal" data-step="0"/);
-  assert.match(home, /@keyframes dashflow/);
-  assert.match(home, /@keyframes windowfill/);
+  assert.ok(cardsAt < home.indexOf('id="howMotion"'), 'cards before motion');
+  assert.ok(home.indexOf('id="convergeMotion"') < home.indexOf('id="pricing"'), 'motion before pricing');
+  assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
+  assert.equal((home.match(/class="flash-card"/g) || []).length, 6);
+  for (const s of ['Pick a tool below and make your QR poster or page in minutes.',
+    'pick one, it opens right away', 'Scan opens chat, message ready.',
+    'Poster that lands on your review page.', 'Full menu by scan, tap to order.',
+    'Slots for weekend &amp; festival offers.', 'Open preview',
+    'From a scan to a customer you can follow up.', 'Put it where customers are',
+    'They message you on WhatsApp', 'Every lead in one list',
+    'Three enquiries. One list to follow up.', 'Lives where your customers already are.',
+    'Free to start. Pro when leads matter.', 'All six tools above',
+    'Do offer bookings go to the same inbox?', 'Questions &amp; answers'])
+    assert.ok(home.includes(s), s);
+  assert.match(home, /class="scribble"/);
+  assert.match(home, /class="hand-note"/);
+  assert.equal((home.match(/class="wrap motion-sec"/g) || []).length, 3);
   assert.match(home, /prefers-reduced-motion:reduce/);
-  assert.match(home, /pauseAcc/);
-  assert.ok(home.indexOf('id="how"') > cardsAt, 'motion after flashcards');
-  assert.ok(home.indexOf('id="channels"') < home.indexOf('id="pricing"'), 'motion before pricing');
+  assert.match(home, /#cookieBar\{position:fixed/);
+  assert.ok(!home.includes('From what you sell to'), 'old codebase motion copy gone');
+  assert.ok(!home.includes('One reason to reply'), 'old codebase timeline copy gone');
   // tools page: all six tools anchor-linked, own canonical/meta
   const toolsRes = await fetch(base + '/tools.html');
   assert.equal(toolsRes.status, 200);
@@ -321,6 +309,9 @@ test('SEO tool pages served with meta', async () => {
     assert.match(tools, new RegExp('id="' + a + '"'), a);
   assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
   assert.match(tools, /og:title/);
+  for (const s of ['The <em>free tools</em>, all on one page.', 'Free tool 01', 'Free tool 05',
+    'Lead inbox', 'That is the whole toolkit.'])
+    assert.ok(tools.includes(s), s);
   // identical header/footer on both pages
   const grab = (html, tag) => html.match(new RegExp('<' + tag + '>[\\s\\S]*?</' + tag + '>'))[0];
   assert.equal(grab(home, 'header'), grab(tools, 'header'));

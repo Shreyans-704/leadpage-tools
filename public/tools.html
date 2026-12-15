@@ -8,18 +8,25 @@
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="icon" href="data:," />
-<title>Free Tools — WhatsApp QR, Review QR, Menu QR, Bio Link | LeadPage</title>
-<meta name="description" content="Six free generators for local businesses: WhatsApp link + QR, Google review QR poster, enquiry page, menu/price QR, Instagram bio link and offer/booking page. No sign-up." />
+<title>Free Tools — LeadPage Tools</title>
+<meta name="description" content="Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Free Tools — LeadPage" />
-<meta property="og:description" content="Six free QR and link generators for local businesses. Turn scans into WhatsApp enquiries and manage every lead in one list." />
+<meta property="og:title" content="Free Tools — LeadPage Tools" />
+<meta property="og:description" content="Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
 <meta property="og:url" content="https://leadpage.example/tools.html" />
 <meta name="twitter:card" content="summary" />
 <link rel="canonical" href="https://leadpage.example/tools.html" />
 <!-- TODO before launch: replace leadpage.example with the real domain in canonical/OG/sitemap/robots -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Tools — LeadPage Tools" />
+<meta property="og:description" content="Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
+<meta property="og:url" content="https://leadpage.example/tools.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="canonical" href="https://leadpage.example/tools.html" />
+<!-- TODO before launch: replace leadpage.example with the real domain in canonical/OG/sitemap/robots -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#14110d; --bg2:#1a1712; --card:#1d1913; --card2:#26211a; --ink:#f2ecdf;
@@ -29,12 +36,9 @@
     --poster-bg:#0b3d2e; --poster-fg:#ffffff;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;color:var(--ink);
-    background:
-      radial-gradient(900px 520px at 85% -10%,rgba(59,139,255,.10),transparent 60%),
-      radial-gradient(760px 480px at -10% 22%,rgba(255,166,88,.07),transparent 60%),
-      var(--bg);
+  html{scroll-behavior:smooth;scroll-padding-top:104px;
+    scroll-padding-bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Public Sans",system-ui,-apple-system,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -62,13 +66,11 @@
   header{position:sticky;top:14px;z-index:50;padding:0 16px}
   .nav{max-width:fit-content;margin:0 auto;display:flex;align-items:center;gap:6px;
     background:rgba(28,24,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border:1px solid var(--line);border-radius:999px;padding:7px 9px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+    border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
   .nav a{text-decoration:none;font-size:.93rem;font-weight:500;color:var(--muted);
-    padding:9px 13px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;
-    transition:color .2s,background .2s}
-  .nav a:hover{color:var(--ink);background:rgba(242,236,223,.07)}
-  .nav .brand{color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:1.38rem;font-weight:500;gap:9px;padding:4px 14px;letter-spacing:-.01em}
-  .nav .brand:hover{background:none}
+    padding:9px 13px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+  .nav a:hover{color:var(--ink)}
+  .nav .brand{color:var(--ink);font-size:1.22rem;font-weight:600;gap:9px;padding:6px 14px;letter-spacing:-.01em}
   .brand-mark{width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center;flex:none}
   .brand-mark svg{width:15px;height:15px}
   .nav .cta{background:var(--cream);color:#171410;font-weight:600;border-radius:999px;padding:9px 18px;margin-left:6px}
@@ -81,11 +83,10 @@
   /* buttons */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
     border-radius:999px;padding:12px 24px;font-weight:600;text-decoration:none;min-height:48px;
-    font-size:.98rem;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;background:none}
-  .btn:hover{transform:translateY(-2px)}
+    font-size:.98rem;transition:background .15s,border-color .15s,transform .15s;background:none}
   .btn:active{transform:scale(.98)}
-  .btn-primary{background:var(--cream);color:#171410;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-  .btn-primary:hover{background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .btn-primary{background:var(--cream);color:#171410}
+  .btn-primary:hover{background:#fff}
   .btn-ghost{border-color:rgba(242,236,223,.28);color:var(--ink)}
   .btn-ghost:hover{border-color:rgba(242,236,223,.55)}
   .btn-wa{background:var(--wa);color:#fff}
@@ -300,6 +301,34 @@
     font-weight:600;padding:12px;min-height:48px}
   .enquiry-form button:hover{background:#fff}
 
+  /* menu / bio / offer tools */
+  a.svc{text-decoration:none;color:var(--ink)}
+  a.svc:hover{border-color:rgba(242,236,223,.4)}
+  .menu-cat{font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--faint);margin:8px 2px 0}
+  .menu-cat:first-child{margin-top:0}
+  .phone-note{color:var(--muted);font-size:.86rem;line-height:1.55;padding:2px 2px 0}
+  .link-stack{display:grid;gap:10px}
+  .link-btn{display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    text-decoration:none;color:var(--ink);min-height:56px}
+  .link-btn:hover{border-color:rgba(242,236,223,.42)}
+  .link-btn b{display:block;font-size:.97rem;font-weight:600;line-height:1.3}
+  .link-btn small{display:block;color:var(--faint);font-size:.82rem;margin-top:1px}
+  .link-btn .arr{margin-left:auto;color:var(--faint);flex:none}
+  .link-btn.primary{background:var(--wa);border-color:var(--wa);color:#fff}
+  .link-btn.primary small{color:rgba(255,255,255,.82)}
+  .link-btn.primary .arr{color:rgba(255,255,255,.85)}
+  .offer-price{font-family:"Newsreader",Georgia,serif;font-size:1.7rem;line-height:1.15}
+  .offer-price .strike{font-size:1.05rem;color:var(--faint);text-decoration:line-through;margin-right:8px}
+  .offer-price .save{font-family:"Public Sans",sans-serif;font-size:.74rem;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;background:rgba(31,170,85,.18);
+    color:#5fd68f;padding:3px 9px;border-radius:999px;vertical-align:middle;margin-left:8px}
+  .price-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .price-row label{margin-top:20px}
+  @media(max-width:420px){.price-row{grid-template-columns:1fr;gap:0}}
+  .poster .p-offer{font-size:1.02rem;font-weight:600;opacity:.94;margin:0 0 24px;line-height:1.5}
+
   /* comparison */
   .versus{padding-top:130px}
   .versus h2{text-align:center;font-size:clamp(2.2rem,4.6vw,3.4rem);margin:0 auto 60px;max-width:20ch}
@@ -376,7 +405,7 @@
   footer{margin-top:110px;border-top:1px solid var(--line);
     padding:44px 0 calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-  footer .f-brand{font-family:"Newsreader",Georgia,serif;font-size:1.5rem;font-weight:500;display:flex;align-items:center;gap:9px}
+  footer .f-brand{font-size:1.25rem;font-weight:600;display:flex;align-items:center;gap:9px}
   footer .f-tag{color:var(--faint);font-size:.92rem;margin-top:6px}
   footer nav{display:flex;gap:4px;flex-wrap:wrap}
   footer nav a{padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;
@@ -428,21 +457,23 @@
   body:has(#cookieBar.show) #toast{
     bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   @media(max-width:640px){
-    #cookieBar{width:calc(100% - 24px);padding:14px 16px;
-      bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #cookieBar{width:calc(100% - 24px);padding:12px 14px;
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #cookieBar.show{grid-template-columns:minmax(0,1fr)}
     #cookieBar h3{display:none}
-    #cookieBar p{font-size:.86rem;line-height:1.45}
-    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:12px}
-    #cookieBar .btn{flex:1;padding:9px 8px;min-height:44px;font-size:.92rem}
+    #cookieBar p{font-size:.84rem;line-height:1.4}
+    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:10px}
+    #cookieBar .btn{flex:1;padding:8px 8px;min-height:42px;font-size:.92rem}
     body:has(#cookieBar.show){
       padding-bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     body:has(#cookieBar.show) #toast{
       bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .hero{padding-top:34px}
-    .hero-proof{margin-bottom:18px}
-    .hero h1{font-size:2.45rem;margin-bottom:16px}
-    .hero-lead{font-size:1.02rem;margin-bottom:24px}
+    .hero{padding-top:24px}
+    .hero-proof{margin-bottom:14px;font-size:.88rem}
+    .hero h1{font-size:2.32rem;margin-bottom:14px}
+    .hero-lead{font-size:1rem;margin-bottom:20px;line-height:1.58}
+    .hero-ctas{gap:10px}
+    .hero-ctas .btn{padding:11px 20px;min-height:46px}
   }
   /* legal modal */
   .legal-modal{max-width:780px;max-height:90vh}
@@ -458,26 +489,370 @@
   .legal-body ul{margin:6px 0;padding-left:22px}
   .legal-body .fill{color:#ffb877;font-weight:600}
   .legal-updated{font-size:.86rem;color:var(--faint)}
+
+  /* two pages in one file: home (pageHome) + free tools (pageTools) */
+  [hidden]{display:none!important}
+  .nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
+  .bento-sub{text-align:center;color:var(--muted);font-size:1.05rem;
+    margin:-34px auto 44px;max-width:36rem;line-height:1.6}
+  .tile .open{margin-top:16px;font-weight:600;font-size:.9rem;color:var(--ink)}
+  .tile .open i{font-style:normal;color:var(--blue)}
+  .tools-hero{padding-top:64px}
+  .tools-hero h1{font-size:clamp(2.5rem,5.4vw,3.9rem);margin:0 0 20px;max-width:16ch}
+  .tools-hero h1:focus{outline:none}
+  .tools-hero h1 em{font-style:italic}
+  .tools-hero .tools-lead{color:var(--muted);font-size:1.12rem;line-height:1.65;
+    max-width:38rem;margin:0 0 30px}
+  .tool-nav{display:flex;flex-wrap:wrap;gap:9px}
+  .tool-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    padding:9px 17px;border:1px solid var(--line);border-radius:999px;
+    text-decoration:none;font-weight:600;font-size:.92rem;color:var(--muted);
+    transition:color .15s,border-color .15s}
+  .tool-nav a:hover{color:var(--ink);border-color:rgba(242,236,223,.45)}
+  .tool-nav a b{color:var(--blue);font-size:.8rem}
+  #pageTools section.block{padding-top:104px}
+  #pageTools #whatsapp{padding-top:76px}
+  .tools-end{margin-top:120px;border:1px solid var(--line);border-radius:18px;
+    background:var(--card);padding:44px 30px;text-align:center}
+  .tools-end h2{font-size:clamp(1.8rem,3.6vw,2.5rem);margin:0 0 12px}
+  .tools-end p{color:var(--muted);margin:0 auto 26px;max-width:32rem;line-height:1.65}
+  .tools-end .hero-ctas{justify-content:center}
+  @media(max-width:640px){.tools-hero{padding-top:40px}
+    #pageTools section.block{padding-top:76px}}
+  
+  /* compact home: short hero, flashcards right below it */
+  .hero{padding-top:46px}
+  .hero h1{font-size:clamp(2.5rem,5vw,3.9rem);max-width:19ch;margin-bottom:16px}
+  .hero-lead{margin:0;font-size:1.08rem}
+  .flashcards{padding-top:44px;scroll-margin-top:104px}
+  .flash-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .flash-head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0}
+  .flash-head p{color:var(--muted);margin:0}
+  .flash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .flash-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px;text-decoration:none;display:flex;flex-direction:column;min-height:168px;
+    transition:border-color .15s,background .15s,transform .15s}
+  .flash-card:hover{border-color:rgba(242,236,223,.4);background:var(--card2);transform:translateY(-2px)}
+  .flash-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .flash-card:active{transform:scale(.99)}
+  .flash-card .t-icon{width:40px;height:40px;border-radius:11px;background:var(--card2);
+    border:1px solid var(--line);display:grid;place-items:center;margin-bottom:auto}
+  .flash-card .t-icon svg{width:19px;height:19px;stroke:var(--muted)}
+  .flash-card b{font-size:1.06rem;font-weight:600;display:block;margin:18px 0 5px}
+  .flash-card .fc-desc{font-size:.92rem;color:var(--muted)}
+  .flash-card .open{margin-top:14px;font-weight:600;font-size:.9rem;color:var(--ink)}
+  .flash-card .open i{font-style:normal;color:var(--blue);display:inline-block;transition:transform .15s}
+  .flash-card:hover .open i{transform:translateX(3px)}
+  #pageHome section.block{padding-top:96px}
+  @media(max-width:920px){.flash-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){
+    .hero{padding-top:26px}
+    .hero h1{font-size:2.25rem}
+    .flashcards{padding-top:30px}
+    .flash-grid{gap:10px}
+    .flash-card{padding:16px;min-height:150px}
+    .flash-card b{font-size:.98rem;margin-top:14px}
+    .flash-card .fc-desc{font-size:.84rem;line-height:1.45}
+    #pageHome section.block{padding-top:72px}
+  }
+  /* flashcard navigation fixes: one scroll offset only (scroll-padding
+     on html), not scroll-margin on top of it, so a tapped card lands
+     with its tool heading right under the nav */
+  section[id],.flashcards{scroll-margin-top:0}
+  .flash-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  /* cookie consent: in the page flow just above the footer, never a
+     fixed overlay, so it cannot cover a flashcard or a tool input */
+  #cookieBar{position:static;left:auto;right:auto;transform:none;
+    width:min(840px,calc(100% - 48px));margin:72px auto 0;padding:20px 24px}
+  #cookieBar.show{grid-template-columns:minmax(0,1fr) auto;column-gap:28px;
+    align-items:center;animation:none}
+  #cookieBar h3{font-size:1.05rem;margin-bottom:3px}
+  #cookieBar p{font-size:.9rem;line-height:1.55}
+  #cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}
+  #cookieBar .btn{padding:10px 20px;min-height:44px;white-space:nowrap}
+  body:has(#cookieBar.show){
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  body:has(#cookieBar.show) #toast{
+    bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(max-width:640px){
+    #cookieBar{width:calc(100% - 32px);margin-top:56px;padding:16px 18px}
+    #cookieBar.show{grid-template-columns:minmax(0,1fr)}
+    #cookieBar h3{display:block}
+    #cookieBar p{font-size:.86rem;line-height:1.5}
+    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:12px}
+    #cookieBar .btn{flex:1;min-height:44px;padding:9px 8px}
+  }
+  /* TryClean-style writing gestures + automation, restored on the
+     main page: a hand-drawn scribble that writes itself under the
+     headline, a handwritten note with a drawn arrow pointing at the
+     flashcards, and an auto-cycling spotlight that walks across the
+     cards (like Clean's auto-advancing rows). Nothing here adds
+     height above the cards, so they stay on the first screen. */
+  .scribble{position:relative;display:inline-block;white-space:nowrap}
+  .scribble svg{position:absolute;left:-1%;bottom:-.14em;width:102%;height:.24em;
+    overflow:visible;pointer-events:none}
+  .scribble path{fill:none;stroke:var(--blue);stroke-linecap:round;
+    stroke-dasharray:340;stroke-dashoffset:340}
+  .scribble .s1{stroke-width:5;opacity:.9;animation:scribbleDraw 1s .55s ease forwards}
+  .scribble .s2{stroke-width:2.6;opacity:.55;animation:scribbleDraw .9s .85s ease forwards}
+  @keyframes scribbleDraw{to{stroke-dashoffset:0}}
+  .hand-note{margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+    font-family:"Caveat",cursive;font-size:1.45rem;font-weight:600;color:#8fbcff;
+    transform:rotate(-3deg);pointer-events:none;white-space:nowrap}
+  .hand-note svg{width:44px;height:34px;overflow:visible;flex:none;
+    animation:handBob 2.6s ease-in-out 2.2s infinite}
+  .hand-note path{fill:none;stroke:#8fbcff;stroke-width:2.4;stroke-linecap:round;
+    stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;
+    animation:scribbleDraw .8s 1.5s ease forwards}
+  .hand-note .a2{animation-delay:2.05s}
+  @keyframes handBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  .flash-grid{perspective:1100px}
+  .flash-card{position:relative;overflow:hidden;will-change:transform;
+    animation:cardIn .55s ease backwards}
+  .flash-card:nth-child(2){animation-delay:.07s}
+  .flash-card:nth-child(3){animation-delay:.14s}
+  .flash-card:nth-child(4){animation-delay:.21s}
+  .flash-card:nth-child(5){animation-delay:.28s}
+  .flash-card:nth-child(6){animation-delay:.35s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) rotate(.6deg)}
+    to{opacity:1;transform:none}}
+  .flash-card .t-icon{transition:background .25s,border-color .25s,transform .25s}
+  .flash-card .t-icon svg{transition:stroke .25s}
+  .flash-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:var(--blue);transform:scaleX(0);transform-origin:left}
+  .flash-card.spot{border-color:rgba(59,139,255,.65);background:var(--card2);
+    transform:translateY(-3px)}
+  .flash-card.spot::after{animation:spotFill 2.4s linear forwards}
+  @keyframes spotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .flash-card.spot .t-icon{background:var(--blue);border-color:var(--blue);
+    transform:rotate(-6deg) scale(1.06)}
+  .flash-card.spot .t-icon svg{stroke:#fff}
+  .flash-card.spot .open i{transform:translateX(3px)}
+  .flash-card:hover .t-icon{transform:rotate(-6deg) scale(1.06)}
+  /* scroll-in for pricing / questions, Clean-style */
+  html.js-motion #pageHome .reveal{opacity:0;transform:translateY(18px);
+    transition:opacity .6s ease,transform .6s ease}
+  html.js-motion #pageHome .reveal.in{opacity:1;transform:none}
+  @media(max-width:640px){
+    .hand-note{display:none}
+    .scribble .s1{stroke-width:6}
+  }
   @media(prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important;scroll-behavior:auto}
-    .acc-row.active .acc-bar i{width:100%}
+    .scribble path,.hand-note path{stroke-dashoffset:0}
+    html.js-motion #pageHome .reveal{opacity:1;transform:none}
+  }
+
+  /* ===== video-like motion sections, main page only =====
+     Adapted from the reference screenshots to LeadPage: an
+     auto-advancing step accordion with a live visual panel, an
+     enquiries timeline that converges into one inbox card, tool
+     icons flowing into the LeadPage mark, and a two-column Q&A.
+     Base state is fully visible; motion only starts when JS adds
+     .in on scroll, so no-JS / reduced-motion stays static. */
+  .motion-sec{padding-top:120px}
+  .motion-sec h2{font-size:clamp(2.1rem,4.2vw,3.1rem);margin:0}
+  .motion-sec .m-lead{color:var(--muted);font-size:1.05rem;line-height:1.65;margin:18px 0 0;max-width:30rem}
+  .m-link{display:inline-flex;align-items:center;gap:7px;margin-top:20px;color:#8fbcff;
+    font-weight:600;text-decoration:none;min-height:44px}
+  .m-link i{font-style:normal;transition:transform .15s}
+  .m-link:hover i{transform:translateX(3px)}
+  .m-panel{position:relative;border:1px solid var(--line);border-radius:18px;
+    overflow:hidden;background:#1c1913}
+  .m-panel.dots{background:
+    radial-gradient(rgba(242,236,223,.09) 1px,transparent 1.4px) 0 0/22px 22px,
+    radial-gradient(560px 300px at 50% 58%,rgba(59,139,255,.14),transparent 70%),#1c1913}
+
+  /* 1 — steps accordion + visual panel */
+  .motion-how{display:grid;grid-template-columns:1fr 1.08fr;gap:64px;align-items:start}
+  .motion-how h2{max-width:15ch;margin-bottom:40px}
+  .mrow{border-top:1px solid var(--line);position:relative}
+  .mrow:last-child{border-bottom:1px solid var(--line)}
+  .mrow-btn{width:100%;background:none;border:0;text-align:left;display:flex;align-items:center;
+    gap:14px;padding:20px 2px;font-size:1.06rem;font-weight:600;color:var(--muted);transition:color .2s}
+  .mrow-btn svg{width:18px;height:18px;stroke:currentColor;flex:none;fill:none;stroke-width:1.8}
+  .mrow.active .mrow-btn{color:var(--ink)}
+  .mrow-body{display:none;color:var(--muted);line-height:1.65;padding:0 2px 24px 32px;max-width:30rem}
+  .mrow.active .mrow-body{display:block;animation:uifade .45s ease}
+  .mrow-bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--blue)}
+  .mrow.active .mrow-bar{animation:mrowFill 4.2s linear forwards}
+  @keyframes mrowFill{from{width:0}to{width:100%}}
+  .how-stage{min-height:540px;display:flex;align-items:center;justify-content:center;padding:40px 30px;
+    background:linear-gradient(125deg,#0d3b3a 0%,#14524c 34%,#7d9b8a 55%,#d9b98c 78%,#c99e6d 100%)}
+  .how-stage::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(520px 320px at 78% 12%,rgba(255,255,255,.14),transparent 65%),
+               linear-gradient(180deg,rgba(8,20,18,.08),rgba(8,20,18,.28))}
+  .scene{position:relative;z-index:1;width:min(470px,100%);display:none}
+  .scene.active{display:block}
+  .scene .ui-card{background:rgba(20,17,12,.95)}
+  .scene.active .pop{animation:scenePop .55s cubic-bezier(.2,.9,.3,1.2) backwards}
+  .scene.active .pop:nth-child(2){animation-delay:.12s}
+  .scene.active .pop:nth-child(3){animation-delay:.24s}
+  .scene.active .pop:nth-child(4){animation-delay:.36s}
+  @keyframes scenePop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  .flow-grid{display:grid;grid-template-columns:auto auto 1fr;gap:0;align-items:center}
+  .flow-src{display:grid;gap:14px}
+  .flow-src .src{display:flex;align-items:center;gap:11px;font-weight:600;font-size:.94rem}
+  .flow-src .src .t-icon{width:42px;height:42px;border-radius:12px;background:var(--card2);
+    border:1px solid var(--line);display:grid;place-items:center;flex:none}
+  .flow-src .src svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:1.8}
+  .flow-lines{width:74px;height:170px}
+  .flow-lines path{fill:none;stroke:rgba(242,236,223,.4);stroke-width:1.6;
+    stroke-dasharray:5 6}
+  .scene.active .flow-lines path{animation:dashFlow 1.1s linear infinite}
+  @keyframes dashFlow{to{stroke-dashoffset:-11}}
+  .biz-card{background:var(--card2);border:1px solid rgba(242,236,223,.2);border-radius:14px;padding:18px}
+  .biz-card .bc-head{display:flex;align-items:center;gap:10px;font-weight:700;padding-bottom:13px;
+    border-bottom:1px solid var(--line);margin-bottom:13px}
+  .biz-card .bc-head .brand-mark{width:28px;height:28px;border-radius:8px}
+  .biz-card small{display:block;color:var(--faint);font-size:.8rem;margin-top:11px}
+  .biz-card small:first-of-type{margin-top:0}
+  .biz-card b{font-size:.97rem}
+  .poster-mini{text-align:center;padding:30px 22px}
+  .poster-mini .pm-biz{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .poster-mini h3{font-size:1.7rem;margin:10px 0 18px}
+  .poster-mini .ui-qr{width:150px;height:150px;position:relative}
+  .scan-line{position:absolute;left:8px;right:8px;height:3px;border-radius:2px;background:var(--blue);
+    box-shadow:0 0 14px rgba(59,139,255,.9);top:10px}
+  .scene.active .scan-line{animation:scanSweep 1.8s ease-in-out infinite alternate}
+  @keyframes scanSweep{from{top:10px}to{top:calc(100% - 13px)}}
+  .poster-mini .pm-foot{color:var(--muted);font-weight:600;font-size:.92rem;margin-top:16px}
+  .chat{display:grid;gap:12px}
+  .bubble{max-width:82%;padding:13px 16px;border-radius:16px;line-height:1.5;font-size:.96rem}
+  .bubble.in{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px;justify-self:start}
+  .bubble.out{background:#14532d;border:1px solid rgba(95,214,143,.35);color:#dff5e6;
+    border-bottom-right-radius:5px;justify-self:end}
+  .bubble .b-name{display:block;font-size:.76rem;font-weight:700;color:#8fbcff;margin-bottom:4px}
+  .typing{display:inline-flex;gap:5px;padding:14px 16px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .scene.active .typing i{animation:typeDot 1s ease-in-out infinite}
+  .scene.active .typing i:nth-child(2){animation-delay:.15s}
+  .scene.active .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes typeDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+  .scene.active .bubble.late{animation:scenePop .55s cubic-bezier(.2,.9,.3,1.2) 1s backwards}
+  .scene.active .typing-wrap{animation:typingOut .4s ease 1s forwards}
+  @keyframes typingOut{to{opacity:0;height:0;padding:0;margin:-6px 0;overflow:hidden}}
+
+  /* 2 — enquiries timeline */
+  .motion-split{display:grid;grid-template-columns:.82fr 1.6fr;gap:56px;align-items:center}
+  .motion-split h2{max-width:12ch}
+  .tl-panel{padding:44px 40px 38px}
+  .tl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
+  .tl-card{background:rgba(24,20,15,.96);border:1px solid rgba(242,236,223,.22);border-radius:13px;
+    padding:13px 15px;display:flex;align-items:center;gap:11px;position:relative}
+  .tl-card .t-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+  .tl-card .t-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8}
+  .tl-card b{display:block;font-size:.94rem;line-height:1.25}
+  .tl-card span{color:var(--faint);font-size:.82rem}
+  .tl-card .tl-badge{position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;
+    background:var(--blue);display:grid;place-items:center;border:2px solid #1c1913}
+  .tl-card .tl-badge svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.4}
+  .tl-track{position:relative;height:118px;margin-top:6px}
+  .tl-track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .tl-line{stroke:rgba(242,236,223,.25);stroke-width:1.5}
+  .tl-line-fill{stroke:var(--blue);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100}
+  .tl-curve{fill:none;stroke:rgba(242,236,223,.45);stroke-width:1.5;stroke-dasharray:100;stroke-dashoffset:100}
+  .tl-dot{fill:#1c1913;stroke:var(--blue);stroke-width:2}
+  .tl-inbox{position:relative;z-index:1;width:min(400px,100%);margin:0 auto;
+    background:rgba(24,20,15,.97);border:1px solid rgba(242,236,223,.24);border-radius:15px;
+    padding:18px 20px;box-shadow:var(--shadow)}
+  .tl-inbox .ti-head{display:flex;align-items:center;gap:11px;font-weight:700}
+  .tl-inbox .ti-head .brand-mark{width:30px;height:30px;border-radius:9px}
+  .tl-inbox .ti-sub{color:var(--muted);font-size:.92rem;margin-top:12px}
+  .tl-inbox .ti-sub b{color:var(--ink)}
+  .ti-bar-label{display:flex;justify-content:space-between;color:var(--faint);
+    font-size:.8rem;margin-top:14px}
+  .ti-bar{height:5px;background:rgba(242,236,223,.12);border-radius:999px;overflow:hidden;margin-top:6px}
+  .ti-bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px}
+  /* looping sequence, starts when scrolled into view */
+  .motion-sec.in .tl-card{animation:tlCard 7s ease infinite backwards}
+  .motion-sec.in .tl-card:nth-child(2){animation-delay:.9s}
+  .motion-sec.in .tl-card:nth-child(3){animation-delay:1.8s}
+  @keyframes tlCard{0%{opacity:0;transform:translateY(-14px) scale(.96)}
+    6%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-8px)}}
+  .motion-sec.in .tl-line-fill{animation:tlDraw 7s linear infinite}
+  @keyframes tlDraw{0%,4%{stroke-dashoffset:100}34%,88%{stroke-dashoffset:0}
+    96%,100%{stroke-dashoffset:100}}
+  .motion-sec.in .tl-curve{animation:tlCurve 7s ease infinite}
+  .motion-sec.in .tl-curve.c2{animation-delay:.35s}
+  .motion-sec.in .tl-curve.c3{animation-delay:.7s}
+  @keyframes tlCurve{0%,26%{stroke-dashoffset:100}44%,88%{stroke-dashoffset:0}
+    96%,100%{stroke-dashoffset:100}}
+  .motion-sec.in .tl-dot{animation:tlDot 7s ease infinite}
+  .motion-sec.in .tl-dot.d2{animation-delay:.9s}
+  .motion-sec.in .tl-dot.d3{animation-delay:1.8s}
+  @keyframes tlDot{0%,3%{opacity:.25}8%,88%{opacity:1}96%,100%{opacity:.25}}
+  .motion-sec.in .tl-inbox{animation:tlInbox 7s ease infinite backwards}
+  @keyframes tlInbox{0%,38%{opacity:0;transform:translateY(18px)}
+    48%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(10px)}}
+  .motion-sec.in .ti-bar i{animation:tiFill 7s ease infinite}
+  @keyframes tiFill{0%,50%{width:0}78%,88%{width:72%}96%,100%{width:0}}
+
+  /* 3 — icons converge into LeadPage */
+  .cv-panel{padding:46px 40px 40px;text-align:center}
+  .cv-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative;z-index:1}
+  .cv-icon{display:grid;justify-items:center;gap:9px;color:var(--muted);font-size:.85rem;font-weight:500}
+  .cv-icon .t-icon{width:56px;height:56px;border-radius:15px;display:grid;place-items:center;
+    box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .cv-icon .t-icon svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8}
+  .cv-lines{width:100%;height:150px;display:block}
+  .cv-lines path{fill:none;stroke:rgba(242,236,223,.32);stroke-width:1.5;stroke-dasharray:4 7}
+  .motion-sec.in .cv-lines path{animation:dashFlow 1.2s linear infinite}
+  .motion-sec.in .cv-icon{animation:cvBob 3.6s ease-in-out infinite}
+  .motion-sec.in .cv-icon:nth-child(2){animation-delay:.3s}
+  .motion-sec.in .cv-icon:nth-child(3){animation-delay:.6s}
+  .motion-sec.in .cv-icon:nth-child(4){animation-delay:.9s}
+  .motion-sec.in .cv-icon:nth-child(5){animation-delay:1.2s}
+  .motion-sec.in .cv-icon:nth-child(6){animation-delay:1.5s}
+  @keyframes cvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .cv-core{position:relative;width:84px;height:84px;margin:-14px auto 0;border-radius:22px;
+    background:var(--blue);display:grid;place-items:center;box-shadow:0 20px 44px rgba(59,139,255,.35)}
+  .cv-core svg{width:44px;height:44px}
+  .motion-sec.in .cv-core::after{content:"";position:absolute;inset:0;border-radius:22px;
+    border:2px solid rgba(59,139,255,.65);animation:corePulse 2.4s ease-out infinite}
+  @keyframes corePulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.45);opacity:0}}
+  .cv-caption{color:var(--muted);font-size:.94rem;margin-top:20px}
+  .cv-caption b{color:var(--ink)}
+
+  /* 4 — two-column questions & answers */
+  .faq-grid{display:grid;grid-template-columns:.85fr 1.5fr;gap:64px;align-items:start}
+  .faq-left{position:sticky;top:120px}
+  .faq-left h2{font-size:clamp(2.1rem,4.2vw,3.1rem);margin:0;max-width:9ch}
+  #faq summary{padding:24px 40px 24px 2px;font-size:1.02rem}
+  #faq summary::after{content:"";width:9px;height:9px;right:10px;
+    border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+  #faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+  #faq details p{padding-left:2px}
+
+  @media(max-width:920px){
+    .motion-sec{padding-top:84px}
+    .motion-how,.motion-split,.faq-grid{grid-template-columns:1fr;gap:36px}
+    .motion-how h2{margin-bottom:28px}
+    .faq-left{position:static}
+    .how-stage{min-height:0;padding:30px 18px}
+    .tl-panel,.cv-panel{padding:30px 18px 28px}
+  }
+  @media(max-width:640px){
+    .flow-lines{width:44px}
+    .tl-cards{grid-template-columns:1fr;gap:10px}
+    .tl-track{height:64px}
+    .cv-icons{grid-template-columns:repeat(3,1fr);gap:18px 8px}
+    .cv-lines{height:96px}
+    .cv-icon .t-icon{width:50px;height:50px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .tl-line-fill,.tl-curve{stroke-dashoffset:0}
+    .ti-bar i{width:72%}
+    .scene.active .typing-wrap{display:none}
   }
 </style>
 </head>
 <body>
 
-<div class="banner" id="banner">
-  <div class="wrap">
-    <span class="new">new</span>
-    <span>WhatsApp QR and Google review QR generators are live, and free.</span>
-    <a href="#whatsapp">Make yours &rarr;</a>
-  </div>
-  <button type="button" class="close" id="bannerClose" aria-label="Dismiss announcement">&times;</button>
-</div>
-
 <header>
   <div class="nav">
-    <a href="/tools.html">Free Tools</a>
+    <a href="/tools.html" id="navTools">Free tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
@@ -487,22 +862,23 @@
     </a>
     <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
-    <a class="cta" href="/tools.html#whatsapp">Make mine free &rarr;</a>
+    <a class="cta" href="/tools.html">Make mine free &rarr;</a>
   </div>
 </header>
 
-<div class="wrap hero" id="top">
-  <div class="hero-proof"><span class="dot" aria-hidden="true"></span><span>Free tools for local businesses</span><span class="sep" aria-hidden="true"></span><span>No sign-up to start</span></div>
-  <h1>Free tools that turn scans into <em>enquiries</em></h1>
-  <p class="hero-lead">Six generators, free with unlimited use. Every tool ends at the same place: your enquiry page, where scans become leads you can follow up on WhatsApp. First 10 leads shown free.</p>
-  <div class="hero-ctas">
-    <a class="btn btn-primary" href="#whatsapp">WhatsApp QR</a>
-    <a class="btn btn-ghost" href="#review">Review QR</a>
-    <a class="btn btn-ghost" href="#builder">Enquiry page</a>
-    <a class="btn btn-ghost" href="#menu">Menu QR</a>
-    <a class="btn btn-ghost" href="#bio">Bio link</a>
-    <a class="btn btn-ghost" href="#offer">Offer / booking</a>
-  </div>
+<main id="pageTools">
+<div class="wrap tools-hero">
+  <span class="eyebrow">Free tools</span>
+  <h1 id="toolsTitle" tabindex="-1">The <em>free tools</em>, all on one page.</h1>
+  <p class="tools-lead">Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link, and put it where your customers already are.</p>
+  <nav class="tool-nav" aria-label="Jump to a tool">
+    <a href="#whatsapp"><b>01</b> WhatsApp QR</a>
+    <a href="#review"><b>02</b> Google review QR</a>
+    <a href="#menu"><b>03</b> Menu / price QR</a>
+    <a href="#bio"><b>04</b> Instagram bio link</a>
+    <a href="#offer"><b>05</b> Offer booking</a>
+    <a href="#builder"><b>06</b> Enquiry page + inbox</a>
+  </nav>
 </div>
 
 <!-- TOOL 1 -->
@@ -618,13 +994,250 @@
   </div>
 </section>
 
+<!-- TOOL 3: MENU QR -->
+<section class="block" id="menu">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free tool 03</span>
+      <h2>Menu / price list QR page</h2>
+      <p>Customers scan the table poster and see your full menu with prices. In this preview they can tap any item to order it on WhatsApp, and the poster QR carries the menu itself, so it works today with no sign-up.</p>
+    </div>
+    <div class="builder-grid">
+      <div class="card">
+        <h3>Build your menu</h3>
+        <label for="mnBiz">Business name</label>
+        <input type="text" id="mnBiz" value="Sample Café" maxlength="40" autocomplete="organization">
+        <label for="mnTag">One-line tagline</label>
+        <input type="text" id="mnTag" value="Fresh coffee · Jalandhar" maxlength="70">
+        <label for="mnItems">Menu items <span class="hint">(one per line: Name | Price. Start a line with ## for a heading)</span></label>
+        <textarea id="mnItems" rows="9" maxlength="1600">## Coffee
+Cappuccino | ₹149
+Cold Coffee | ₹179
+Masala Chai | ₹79
+## Snacks
+Masala Maggi | ₹99
+Grilled Sandwich | ₹129
+## Combos
+Coffee + Sandwich | ₹249</textarea>
+        <label for="mnNote">Note under the menu <span class="hint">(leave blank to hide)</span></label>
+        <input type="text" id="mnNote" value="Prices include taxes. Ask us about today's combo." maxlength="90">
+        <label for="mnPhone">WhatsApp number for orders</label>
+        <input type="tel" id="mnPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
+        <label>Poster colour</label>
+        <div class="presets" id="mnThemes" role="group" aria-label="Menu poster colour">
+          <button type="button" class="preset" data-theme="ink" aria-pressed="true">Deep green</button>
+          <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
+          <button type="button" class="preset" data-theme="orange" aria-pressed="false">Orange</button>
+          <button type="button" class="preset" data-theme="white" aria-pressed="false">White</button>
+        </div>
+        <p class="err" id="mnErr" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="mnCopy">Copy menu text</button>
+          <button type="button" class="btn btn-ghost" id="mnDlQr">QR only</button>
+        </div>
+        <p class="hint" style="margin-top:16px;line-height:1.65">This free QR contains the menu text, so reprint the poster when prices change. On Pro the QR points to your hosted menu page instead, and prices update behind the same printed poster.</p>
+      </div>
+
+      <div class="phone" style="margin:0 auto">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <div class="biz" id="mnPBiz">Sample Café</div>
+            <div class="tag" id="mnPTag">Fresh coffee · Jalandhar</div>
+          </div>
+          <div class="phone-body">
+            <div id="mnPItems" style="display:grid;gap:10px"></div>
+            <p class="phone-note" id="mnPNote"></p>
+            <a class="wa-btn" id="mnPWa" href="#" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
+          </div>
+          <div class="madewith">Made with LeadPage Tools</div>
+        </div>
+      </div>
+
+      <div class="inbox-col">
+        <div class="poster" id="mnPoster" data-theme="ink">
+          <div class="p-biz" id="mnPosterBiz">Sample Café</div>
+          <h3>Scan for our menu</h3>
+          <p class="p-sub">Full menu and prices, right on your phone.</p>
+          <div class="qr-box" id="mnQr" role="img" aria-label="QR code containing the menu and prices"></div>
+          <div class="p-foot" id="mnPosterFoot">Order on WhatsApp</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="mnDlPoster">Download poster (PNG)</button>
+        </div>
+        <p class="hint" style="text-align:center">One for every table. Test-scan it before printing in bulk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL 4: INSTAGRAM BIO LINK PAGE -->
+<section class="block" id="bio">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free tool 04</span>
+      <h2>Instagram bio link page</h2>
+      <p>Instagram gives you one link. This page makes it count: WhatsApp chat, today's offer, menu and Google reviews, one tap each. Build the preview, then copy the ready links into your bio today.</p>
+    </div>
+    <div class="builder-grid">
+      <div class="card">
+        <h3>Build your link page</h3>
+        <label for="bioBiz">Business name</label>
+        <input type="text" id="bioBiz" value="Sample Café" maxlength="40" autocomplete="organization">
+        <label for="bioTag">One-line tagline</label>
+        <input type="text" id="bioTag" value="Fresh coffee · Jalandhar" maxlength="70">
+        <label for="bioHandle">Instagram handle <span class="hint">(without @)</span></label>
+        <input type="text" id="bioHandle" value="" placeholder="yourcafe.jalandhar" maxlength="31" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
+        <label for="bioPhone">WhatsApp number</label>
+        <input type="tel" id="bioPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bioErr">
+        <label for="bioReview">Google review link <span class="hint">(optional, same link as tool 02)</span></label>
+        <input type="text" id="bioReview" value="" placeholder="https://g.page/r/…" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
+        <label>Buttons on your page <span class="hint">(tap to show or hide)</span></label>
+        <div class="presets" id="bioToggles" role="group" aria-label="Buttons to show">
+          <button type="button" class="preset" data-btn="wa" aria-pressed="true">WhatsApp</button>
+          <button type="button" class="preset" data-btn="offer" aria-pressed="true">Today's offer</button>
+          <button type="button" class="preset" data-btn="menu" aria-pressed="true">Menu</button>
+          <button type="button" class="preset" data-btn="review" aria-pressed="true">Google review</button>
+          <button type="button" class="preset" data-btn="ig" aria-pressed="true">Instagram</button>
+        </div>
+        <p class="err" id="bioErr" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="bioCopyWa">Copy WhatsApp link for bio</button>
+          <button type="button" class="btn btn-ghost" id="bioCopyText">Copy bio text</button>
+        </div>
+        <p class="hint" style="margin-top:16px;line-height:1.65">Paste the WhatsApp link into Instagram's website field today. In the live product this page gets one hosted link, like <b style="color:var(--muted)">leadpage.tools/sample-cafe</b>, so every button above lives behind that single bio link.</p>
+      </div>
+
+      <div class="phone" style="margin:0 auto">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <div class="biz" id="bioPBiz">Sample Café</div>
+            <div class="tag" id="bioPTag">Fresh coffee · Jalandhar</div>
+            <div class="tag" id="bioPHandle" style="display:none"></div>
+          </div>
+          <div class="phone-body">
+            <div class="link-stack" id="bioPButtons"></div>
+          </div>
+          <div class="madewith">Made with LeadPage Tools</div>
+        </div>
+      </div>
+
+      <div class="inbox-col">
+        <div class="poster" id="bioPoster" data-theme="ink">
+          <div class="p-biz" id="bioPosterBiz">Sample Café</div>
+          <h3>Scan for all our links</h3>
+          <p class="p-sub">WhatsApp, menu, offers and reviews in one place.</p>
+          <div class="qr-box" id="bioQr" role="img" aria-label="QR code containing the business links"></div>
+          <div class="p-foot" id="bioPosterFoot">Chat · Menu · Offers · Reviews</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="bioDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="bioDlQr">QR only</button>
+        </div>
+        <p class="hint" style="text-align:center">For the door, packaging and delivery bags.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL 5: OFFER BOOKING PAGE -->
+<section class="block" id="offer">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free tool 05</span>
+      <h2>Offer booking page</h2>
+      <p>A page for one offer: weekend combo, festival discount, first-visit deal. Customers pick a slot and book, and every booking lands in the same lead inbox as your enquiries below. Try booking the sample.</p>
+    </div>
+    <div class="builder-grid">
+      <div class="card">
+        <h3>Build your offer</h3>
+        <label for="ofBiz">Business name</label>
+        <input type="text" id="ofBiz" value="Sample Café" maxlength="40" autocomplete="organization">
+        <label for="ofTitle">Offer headline</label>
+        <input type="text" id="ofTitle" value="Buy 1 Get 1 Free on Cappuccino" maxlength="48">
+        <label for="ofDetail">Offer details</label>
+        <textarea id="ofDetail" rows="3" maxlength="160">Show this page at the counter. One free cappuccino with every cappuccino you buy, dine-in only.</textarea>
+        <div class="price-row">
+          <div>
+            <label for="ofMrp">Regular price ₹ <span class="hint">(optional)</span></label>
+            <input type="text" id="ofMrp" value="298" inputmode="numeric" maxlength="9" autocomplete="off">
+          </div>
+          <div>
+            <label for="ofPrice">Offer price ₹ <span class="hint">(optional)</span></label>
+            <input type="text" id="ofPrice" value="149" inputmode="numeric" maxlength="9" autocomplete="off">
+          </div>
+        </div>
+        <label for="ofValid">Validity</label>
+        <input type="text" id="ofValid" value="Valid till Sunday" maxlength="40">
+        <label for="ofSlots">Booking slots <span class="hint">(one per line)</span></label>
+        <textarea id="ofSlots" rows="4" maxlength="400">Today, 4-6 PM
+Today, 6-8 PM
+Tomorrow, 11 AM-1 PM
+Tomorrow, 4-6 PM</textarea>
+        <label for="ofPhone">WhatsApp number for claims</label>
+        <input type="tel" id="ofPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="ofErr">
+        <p class="err" id="ofErr" role="alert"></p>
+        <p class="hint" style="margin-top:14px;line-height:1.65">Free includes 1 offer page, and its bookings count towards your first 10 free leads. Pro runs 3 offer pages at once, for festivals, weekends and combos.</p>
+      </div>
+
+      <div class="phone" style="margin:0 auto">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <div class="biz" id="ofPBiz">Sample Café</div>
+            <div class="tag" id="ofPValid">Valid till Sunday</div>
+          </div>
+          <div class="phone-body">
+            <div class="offer">
+              <div id="ofPTitle" style="font-size:1.02rem">Buy 1 Get 1 Free on Cappuccino</div>
+              <div id="ofPDetail" style="font-weight:400;color:var(--muted);margin-top:5px;line-height:1.55"></div>
+              <div class="offer-price" id="ofPPrice" style="margin-top:10px"></div>
+            </div>
+            <form class="enquiry-form" id="offerForm">
+              <input type="text" id="offName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
+              <input type="tel" id="offPhone" placeholder="WhatsApp number" required inputmode="tel" maxlength="20" autocomplete="tel" aria-label="Your WhatsApp number" aria-describedby="offErr">
+              <select id="offSlot" aria-label="Pick a slot"></select>
+              <select id="offQty" aria-label="How many people or items?">
+                <option value="1">For 1</option>
+                <option value="2" selected>For 2</option>
+                <option value="3">For 3</option>
+                <option value="4">For 4</option>
+                <option value="5">For 5</option>
+                <option value="6+">For 6 or more</option>
+              </select>
+              <p class="err" id="offErr" role="alert" style="margin:0"></p>
+              <p class="consent-line">By booking, you agree this business may contact you on WhatsApp about this offer. See our <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>.</p>
+              <button type="submit">Book this offer</button>
+            </form>
+            <a class="wa-btn" id="ofPWa" href="#" target="_blank" rel="noopener noreferrer">Claim on WhatsApp instead</a>
+          </div>
+          <div class="madewith">Made with LeadPage Tools</div>
+        </div>
+      </div>
+
+      <div class="inbox-col">
+        <div class="poster" id="ofPoster" data-theme="orange">
+          <div class="p-biz" id="ofPosterBiz">Sample Café</div>
+          <h3 id="ofPosterTitle">Buy 1 Get 1 Free</h3>
+          <p class="p-offer" id="ofPosterDetail">Scan to claim this offer on WhatsApp.</p>
+          <div class="qr-box" id="ofQr" role="img" aria-label="QR code to claim the offer on WhatsApp"></div>
+          <div class="p-foot" id="ofPosterFoot">Valid till Sunday</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="ofDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="ofDlQr">QR only</button>
+        </div>
+        <p class="hint" style="text-align:center">Window, counter and Instagram story. The QR opens WhatsApp with the claim already typed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BUILDER / PAID CORE PREVIEW -->
 <section class="block" id="builder">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow pro">The paid core · Preview</span>
       <h2>Your enquiry page + lead inbox</h2>
-      <p>The free QR tools bring people in. This page catches them: menu and prices, today's offer, and a form that drops every enquiry into one list with a one-tap WhatsApp follow-up. Try it. Fill the form on the phone and watch the inbox.</p>
+      <p>The free tools bring people in. This page catches them: menu and prices, today's offer, and a form that drops every enquiry into one list with a one-tap WhatsApp follow-up. Offer bookings from tool 05 land in the same inbox. Try it. Fill the form on the phone and watch the inbox.</p>
     </div>
 
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:28px">
@@ -680,7 +1293,7 @@ Table booking | Free</textarea>
         </div>
       </div>
 
-      <div class="card inbox-col">
+      <div class="card inbox-col" id="leadInbox">
         <h3 style="margin-bottom:18px">Lead inbox</h3>
         <div id="analyticsWrap"></div>
         <div id="leadList"></div>
@@ -690,64 +1303,26 @@ Table booking | Free</textarea>
   </div>
 </section>
 
-<section class="block" id="menu"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Free tool 04</span><h2>Menu / price-list QR</h2>
-  <p>Add items one per line as <b>Name, price</b>. Negative prices are hidden with a warning, duplicates are blocked.</p></div>
-  <div class="card">
-    <label>Business name<input id="mnBiz" maxlength="80" placeholder="Chaa Shaa"></label>
-    <label>Items<textarea id="mnItems" rows="7" maxlength="4000" placeholder="Masala Chai, 99&#10;Veg Sandwich, 149"></textarea></label>
-    <div class="actions"><button type="button" class="btn btn-primary" id="mnGen">Generate preview</button>
-    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
-    <div id="mnOut" hidden style="margin-top:20px"></div>
-  </div></div></section>
-<section class="block" id="bio"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Free tool 05</span><h2>Instagram bio link page</h2>
-  <p>One link per line as <b>Label, https://...</b>. Only clean https links are accepted.</p></div>
-  <div class="card">
-    <label>Business name<input id="bioBiz" maxlength="80" placeholder="Crema Cafe"></label>
-    <label>Links<textarea id="bioLinks" rows="6" maxlength="4000" placeholder="Menu, https://example.com/menu&#10;Book a table, https://example.com/book"></textarea></label>
-    <div class="actions"><button type="button" class="btn btn-primary" id="bioGen">Generate preview</button>
-    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
-    <div id="bioOut" hidden style="margin-top:20px"></div>
-  </div></div></section>
-<section class="block" id="offer"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Free tool 06</span><h2>Offer / booking page</h2>
-  <p>Create a limited offer or booking page. Enquiries go to your lead inbox, not a lost chat thread.</p></div>
-  <div class="card">
-    <label>Business name<input id="ofBiz" maxlength="80" placeholder="Skifit Ladies Gym"></label>
-    <label>Offer title<input id="ofTitle" maxlength="80" placeholder="First month free trial week"></label>
-    <label>Discount % (0-90, optional)<input id="ofDisc" type="number" min="0" max="90" placeholder="20"></label>
-    <div class="actions"><button type="button" class="btn btn-primary" id="ofGen">Generate preview</button>
-    <a class="btn btn-ghost" href="#builder">Save as enquiry page</a></div>
-    <div id="ofOut" hidden style="margin-top:20px"></div>
-  </div></div></section>
-
-<!-- VALIDATION -->
-<section class="block" id="validation">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow pro">Founder view</span>
-      <h2>Validation sprint tracker</h2>
-      <p>Before building the full dashboard: 20 offers to real businesses. Build more only at 8+ replies, 5+ sample pages accepted and 3+ deposits. Counters reset when you leave this page.</p>
-    </div>
-    <div class="val-grid">
-      <div class="card" id="counters"></div>
-      <div class="card">
-        <h3 style="margin-bottom:18px">Outreach script, walk-in / DM</h3>
-        <div class="script-box" id="scriptBox">Hi [Name], I help local businesses in Jalandhar turn Instagram and walk-in customers into WhatsApp enquiries.
-
-I made a free sample for [Business]: a QR poster for your counter. Customers scan it and WhatsApp opens with &ldquo;Hi, I want to book&rdquo; already typed. There's also a Google review QR.
-
-Want me to show you the sample? It takes 2 minutes, and the posters are free to keep either way.</div>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="copyScript">Copy script</button>
-          <a class="btn btn-ghost" href="#builder">Make their sample page</a>
-        </div>
-        <p class="hint" style="margin-top:16px;line-height:1.65">Rule: show the sample first, talk price only after they say &ldquo;this is useful&rdquo;. Deposit ask: &ldquo;Founding setup is ₹2,999 including posters and first month. ₹500 today reserves your slot.&rdquo;</p>
-      </div>
+<div class="wrap">
+  <div class="tools-end">
+    <h2>That is the whole toolkit.</h2>
+    <p>The generators stay free. When you want every lead, one-tap follow-ups and no branding, that is what Pro is for.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="/#pricing">See pricing</a>
+      <a class="btn btn-ghost" href="/">&larr; Back to the home page</a>
     </div>
   </div>
-</section>
+</div>
+</main>
+
+<div id="cookieBar" role="region" aria-label="Cookie consent">
+  <h3>Cookies on LeadPage Tools</h3>
+  <p>We set <b style="color:var(--ink)">no advertising or analytics cookies</b>. Non-essential cookies stay off unless you accept. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="cookieAccept">Accept</button>
+    <button type="button" class="btn btn-ghost" id="cookieReject">Reject non-essential</button>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
@@ -761,13 +1336,13 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
       <div class="f-tag">Free QR tools for local businesses. Paid when leads matter.</div>
     </div>
     <nav aria-label="Footer">
+      <a href="/tools.html">All free tools</a>
       <a href="/tools.html#whatsapp">WhatsApp QR</a>
       <a href="/tools.html#review">Review QR</a>
-      <a href="/tools.html#builder">Enquiry page</a>
       <a href="/tools.html#menu">Menu QR</a>
-      <a href="/tools.html#bio">Bio link</a>
+      <a href="/tools.html#bio">Bio link page</a>
       <a href="/tools.html#offer">Offer booking</a>
-      <a href="/tools.html">All free tools</a>
+      <a href="/tools.html#builder">Enquiry page</a>
       <a href="/#pricing">Pricing</a>
       <button type="button" data-legal="terms">Terms</button>
       <button type="button" data-legal="privacy">Privacy</button>
@@ -794,14 +1369,6 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
   </div>
 </div>
 
-<div id="cookieBar" role="region" aria-label="Cookie consent">
-  <h3>Cookies on LeadPage Tools</h3>
-  <p>We set <b style="color:var(--ink)">no advertising or analytics cookies</b> and do not track you across sites. Non-essential cookies, if added later, stay off unless you accept. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
-  <div class="actions">
-    <button type="button" class="btn btn-primary" id="cookieAccept">Accept</button>
-    <button type="button" class="btn btn-ghost" id="cookieReject">Reject non-essential</button>
-  </div>
-</div>
 
 <div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal legal-modal">
@@ -817,7 +1384,7 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
     <div class="legal-body">
       <h4 id="legal-terms">Terms of Service</h4>
       <h5>1. Who we are and what this is</h5>
-      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide free WhatsApp link/QR and Google review QR generators, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide free WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
       <h5>2. Accepting these terms</h5>
       <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
       <h5>3. Your content and your responsibility to check it</h5>
@@ -825,6 +1392,7 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
         <li>You are responsible for the accuracy of every phone number, review link, price, offer and message you enter. <b>Test-scan every QR with your own phone before printing or sharing it.</b> We are not liable for printing costs or lost enquiries caused by a wrong number or link you supplied.</li>
         <li>You keep ownership of your business content. You give us a limited licence to host, display and process it only to provide the service.</li>
         <li>Do not upload content you do not have rights to, or that is unlawful, misleading or infringes anyone's rights.</li>
+        <li>Honour the prices and offers you publish, and state their validity and conditions clearly. If an offer changes or ends, update or remove its page and poster promptly.</li>
       </ul>
       <h5>4. Acceptable use</h5>
       <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section, without refund where the breach is serious.</p>
@@ -889,6 +1457,31 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* Codebase routing equivalent of the Space hash router: home and tools are
+   separate routes; this only sets the tools-page title per anchor and
+   lands deep-links below the fixed nav, exactly as the Space does. */
+(function(){
+  "use strict";
+  var TITLES={whatsapp:"WhatsApp Link + QR Generator — LeadPage Tools",review:"Google Review QR Poster — LeadPage Tools",menu:"Menu / Price QR Page — LeadPage Tools",bio:"Instagram Bio Link Page — LeadPage Tools",offer:"Offer Booking Page — LeadPage Tools",builder:"Enquiry Page + Lead Inbox — LeadPage Tools"};
+  function apply(){
+    var id=location.hash.replace(/^#\/?/,"");
+    if (document.getElementById("pageTools")){
+      document.title=TITLES[id]||"Free Tools — LeadPage Tools";
+      var nav=document.getElementById("navTools");
+      if(nav) nav.setAttribute("aria-current","page");
+      var target=id&&document.getElementById(id);
+      if(target){requestAnimationFrame(function(){requestAnimationFrame(function(){
+        var y=target.getBoundingClientRect().top+window.pageYOffset-92;
+        var root=document.documentElement,prev=root.style.scrollBehavior;
+        root.style.scrollBehavior="auto";window.scrollTo(0,Math.max(0,y));root.style.scrollBehavior=prev;
+      });});}
+    }
+  }
+  window.addEventListener("hashchange",apply);
+  apply();
+})();
+</script>
 <script src="data:application/javascript;base64,dmFyIFFSQ29kZTshZnVuY3Rpb24oKXtmdW5jdGlvbiBhKGEpe3RoaXMubW9kZT1jLk1PREVfOEJJVF9CWVRFLHRoaXMuZGF0YT1hLHRoaXMucGFyc2VkRGF0YT1bXTtmb3IodmFyIGI9W10sZD0wLGU9dGhpcy5kYXRhLmxlbmd0aDtlPmQ7ZCsrKXt2YXIgZj10aGlzLmRhdGEuY2hhckNvZGVBdChkKTtmPjY1NTM2PyhiWzBdPTI0MHwoMTgzNTAwOCZmKT4+PjE4LGJbMV09MTI4fCgyNTgwNDgmZik+Pj4xMixiWzJdPTEyOHwoNDAzMiZmKT4+PjYsYlszXT0xMjh8NjMmZik6Zj4yMDQ4PyhiWzBdPTIyNHwoNjE0NDAmZik+Pj4xMixiWzFdPTEyOHwoNDAzMiZmKT4+PjYsYlsyXT0xMjh8NjMmZik6Zj4xMjg/KGJbMF09MTkyfCgxOTg0JmYpPj4+NixiWzFdPTEyOHw2MyZmKTpiWzBdPWYsdGhpcy5wYXJzZWREYXRhPXRoaXMucGFyc2VkRGF0YS5jb25jYXQoYil9dGhpcy5wYXJzZWREYXRhLmxlbmd0aCE9dGhpcy5kYXRhLmxlbmd0aCYmKHRoaXMucGFyc2VkRGF0YS51bnNoaWZ0KDE5MSksdGhpcy5wYXJzZWREYXRhLnVuc2hpZnQoMTg3KSx0aGlzLnBhcnNlZERhdGEudW5zaGlmdCgyMzkpKX1mdW5jdGlvbiBiKGEsYil7dGhpcy50eXBlTnVtYmVyPWEsdGhpcy5lcnJvckNvcnJlY3RMZXZlbD1iLHRoaXMubW9kdWxlcz1udWxsLHRoaXMubW9kdWxlQ291bnQ9MCx0aGlzLmRhdGFDYWNoZT1udWxsLHRoaXMuZGF0YUxpc3Q9W119ZnVuY3Rpb24gaShhLGIpe2lmKHZvaWQgMD09YS5sZW5ndGgpdGhyb3cgbmV3IEVycm9yKGEubGVuZ3RoKyIvIitiKTtmb3IodmFyIGM9MDtjPGEubGVuZ3RoJiYwPT1hW2NdOyljKys7dGhpcy5udW09bmV3IEFycmF5KGEubGVuZ3RoLWMrYik7Zm9yKHZhciBkPTA7ZDxhLmxlbmd0aC1jO2QrKyl0aGlzLm51bVtkXT1hW2QrY119ZnVuY3Rpb24gaihhLGIpe3RoaXMudG90YWxDb3VudD1hLHRoaXMuZGF0YUNvdW50PWJ9ZnVuY3Rpb24gaygpe3RoaXMuYnVmZmVyPVtdLHRoaXMubGVuZ3RoPTB9ZnVuY3Rpb24gbSgpe3JldHVybiJ1bmRlZmluZWQiIT10eXBlb2YgQ2FudmFzUmVuZGVyaW5nQ29udGV4dDJEfWZ1bmN0aW9uIG4oKXt2YXIgYT0hMSxiPW5hdmlnYXRvci51c2VyQWdlbnQ7cmV0dXJuL2FuZHJvaWQvaS50ZXN0KGIpJiYoYT0hMCxhTWF0PWIudG9TdHJpbmcoKS5tYXRjaCgvYW5kcm9pZCAoWzAtOV1cLlswLTldKS9pKSxhTWF0JiZhTWF0WzFdJiYoYT1wYXJzZUZsb2F0KGFNYXRbMV0pKSksYX1mdW5jdGlvbiByKGEsYil7Zm9yKHZhciBjPTEsZT1zKGEpLGY9MCxnPWwubGVuZ3RoO2c+PWY7ZisrKXt2YXIgaD0wO3N3aXRjaChiKXtjYXNlIGQuTDpoPWxbZl1bMF07YnJlYWs7Y2FzZSBkLk06aD1sW2ZdWzFdO2JyZWFrO2Nhc2UgZC5ROmg9bFtmXVsyXTticmVhaztjYXNlIGQuSDpoPWxbZl1bM119aWYoaD49ZSlicmVhaztjKyt9aWYoYz5sLmxlbmd0aCl0aHJvdyBuZXcgRXJyb3IoIlRvbyBsb25nIGRhdGEiKTtyZXR1cm4gY31mdW5jdGlvbiBzKGEpe3ZhciBiPWVuY29kZVVSSShhKS50b1N0cmluZygpLnJlcGxhY2UoL1wlWzAtOWEtZkEtRl17Mn0vZywiYSIpO3JldHVybiBiLmxlbmd0aCsoYi5sZW5ndGghPWE/MzowKX1hLnByb3RvdHlwZT17Z2V0TGVuZ3RoOmZ1bmN0aW9uKCl7cmV0dXJuIHRoaXMucGFyc2VkRGF0YS5sZW5ndGh9LHdyaXRlOmZ1bmN0aW9uKGEpe2Zvcih2YXIgYj0wLGM9dGhpcy5wYXJzZWREYXRhLmxlbmd0aDtjPmI7YisrKWEucHV0KHRoaXMucGFyc2VkRGF0YVtiXSw4KX19LGIucHJvdG90eXBlPXthZGREYXRhOmZ1bmN0aW9uKGIpe3ZhciBjPW5ldyBhKGIpO3RoaXMuZGF0YUxpc3QucHVzaChjKSx0aGlzLmRhdGFDYWNoZT1udWxsfSxpc0Rhcms6ZnVuY3Rpb24oYSxiKXtpZigwPmF8fHRoaXMubW9kdWxlQ291bnQ8PWF8fDA+Ynx8dGhpcy5tb2R1bGVDb3VudDw9Yil0aHJvdyBuZXcgRXJyb3IoYSsiLCIrYik7cmV0dXJuIHRoaXMubW9kdWxlc1thXVtiXX0sZ2V0TW9kdWxlQ291bnQ6ZnVuY3Rpb24oKXtyZXR1cm4gdGhpcy5tb2R1bGVDb3VudH0sbWFrZTpmdW5jdGlvbigpe3RoaXMubWFrZUltcGwoITEsdGhpcy5nZXRCZXN0TWFza1BhdHRlcm4oKSl9LG1ha2VJbXBsOmZ1bmN0aW9uKGEsYyl7dGhpcy5tb2R1bGVDb3VudD00KnRoaXMudHlwZU51bWJlcisxNyx0aGlzLm1vZHVsZXM9bmV3IEFycmF5KHRoaXMubW9kdWxlQ291bnQpO2Zvcih2YXIgZD0wO2Q8dGhpcy5tb2R1bGVDb3VudDtkKyspe3RoaXMubW9kdWxlc1tkXT1uZXcgQXJyYXkodGhpcy5tb2R1bGVDb3VudCk7Zm9yKHZhciBlPTA7ZTx0aGlzLm1vZHVsZUNvdW50O2UrKyl0aGlzLm1vZHVsZXNbZF1bZV09bnVsbH10aGlzLnNldHVwUG9zaXRpb25Qcm9iZVBhdHRlcm4oMCwwKSx0aGlzLnNldHVwUG9zaXRpb25Qcm9iZVBhdHRlcm4odGhpcy5tb2R1bGVDb3VudC03LDApLHRoaXMuc2V0dXBQb3NpdGlvblByb2JlUGF0dGVybigwLHRoaXMubW9kdWxlQ291bnQtNyksdGhpcy5zZXR1cFBvc2l0aW9uQWRqdXN0UGF0dGVybigpLHRoaXMuc2V0dXBUaW1pbmdQYXR0ZXJuKCksdGhpcy5zZXR1cFR5cGVJbmZvKGEsYyksdGhpcy50eXBlTnVtYmVyPj03JiZ0aGlzLnNldHVwVHlwZU51bWJlcihhKSxudWxsPT10aGlzLmRhdGFDYWNoZSYmKHRoaXMuZGF0YUNhY2hlPWIuY3JlYXRlRGF0YSh0aGlzLnR5cGVOdW1iZXIsdGhpcy5lcnJvckNvcnJlY3RMZXZlbCx0aGlzLmRhdGFMaXN0KSksdGhpcy5tYXBEYXRhKHRoaXMuZGF0YUNhY2hlLGMpfSxzZXR1cFBvc2l0aW9uUHJvYmVQYXR0ZXJuOmZ1bmN0aW9uKGEsYil7Zm9yKHZhciBjPS0xOzc+PWM7YysrKWlmKCEoLTE+PWErY3x8dGhpcy5tb2R1bGVDb3VudDw9YStjKSlmb3IodmFyIGQ9LTE7Nz49ZDtkKyspLTE+PWIrZHx8dGhpcy5tb2R1bGVDb3VudDw9YitkfHwodGhpcy5tb2R1bGVzW2ErY11bYitkXT1jPj0wJiY2Pj1jJiYoMD09ZHx8Nj09ZCl8fGQ+PTAmJjY+PWQmJigwPT1jfHw2PT1jKXx8Yz49MiYmND49YyYmZD49MiYmND49ZD8hMDohMSl9LGdldEJlc3RNYXNrUGF0dGVybjpmdW5jdGlvbigpe2Zvcih2YXIgYT0wLGI9MCxjPTA7OD5jO2MrKyl7dGhpcy5tYWtlSW1wbCghMCxjKTt2YXIgZD1mLmdldExvc3RQb2ludCh0aGlzKTsoMD09Y3x8YT5kKSYmKGE9ZCxiPWMpfXJldHVybiBifSxjcmVhdGVNb3ZpZUNsaXA6ZnVuY3Rpb24oYSxiLGMpe3ZhciBkPWEuY3JlYXRlRW1wdHlNb3ZpZUNsaXAoYixjKSxlPTE7dGhpcy5tYWtlKCk7Zm9yKHZhciBmPTA7Zjx0aGlzLm1vZHVsZXMubGVuZ3RoO2YrKylmb3IodmFyIGc9ZiplLGg9MDtoPHRoaXMubW9kdWxlc1tmXS5sZW5ndGg7aCsrKXt2YXIgaT1oKmUsaj10aGlzLm1vZHVsZXNbZl1baF07aiYmKGQuYmVnaW5GaWxsKDAsMTAwKSxkLm1vdmVUbyhpLGcpLGQubGluZVRvKGkrZSxnKSxkLmxpbmVUbyhpK2UsZytlKSxkLmxpbmVUbyhpLGcrZSksZC5lbmRGaWxsKCkpfXJldHVybiBkfSxzZXR1cFRpbWluZ1BhdHRlcm46ZnVuY3Rpb24oKXtmb3IodmFyIGE9ODthPHRoaXMubW9kdWxlQ291bnQtODthKyspbnVsbD09dGhpcy5tb2R1bGVzW2FdWzZdJiYodGhpcy5tb2R1bGVzW2FdWzZdPTA9PWElMik7Zm9yKHZhciBiPTg7Yjx0aGlzLm1vZHVsZUNvdW50LTg7YisrKW51bGw9PXRoaXMubW9kdWxlc1s2XVtiXSYmKHRoaXMubW9kdWxlc1s2XVtiXT0wPT1iJTIpfSxzZXR1cFBvc2l0aW9uQWRqdXN0UGF0dGVybjpmdW5jdGlvbigpe2Zvcih2YXIgYT1mLmdldFBhdHRlcm5Qb3NpdGlvbih0aGlzLnR5cGVOdW1iZXIpLGI9MDtiPGEubGVuZ3RoO2IrKylmb3IodmFyIGM9MDtjPGEubGVuZ3RoO2MrKyl7dmFyIGQ9YVtiXSxlPWFbY107aWYobnVsbD09dGhpcy5tb2R1bGVzW2RdW2VdKWZvcih2YXIgZz0tMjsyPj1nO2crKylmb3IodmFyIGg9LTI7Mj49aDtoKyspdGhpcy5tb2R1bGVzW2QrZ11bZStoXT0tMj09Z3x8Mj09Z3x8LTI9PWh8fDI9PWh8fDA9PWcmJjA9PWg/ITA6ITF9fSxzZXR1cFR5cGVOdW1iZXI6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWYuZ2V0QkNIVHlwZU51bWJlcih0aGlzLnR5cGVOdW1iZXIpLGM9MDsxOD5jO2MrKyl7dmFyIGQ9IWEmJjE9PSgxJmI+PmMpO3RoaXMubW9kdWxlc1tNYXRoLmZsb29yKGMvMyldW2MlMyt0aGlzLm1vZHVsZUNvdW50LTgtM109ZH1mb3IodmFyIGM9MDsxOD5jO2MrKyl7dmFyIGQ9IWEmJjE9PSgxJmI+PmMpO3RoaXMubW9kdWxlc1tjJTMrdGhpcy5tb2R1bGVDb3VudC04LTNdW01hdGguZmxvb3IoYy8zKV09ZH19LHNldHVwVHlwZUluZm86ZnVuY3Rpb24oYSxiKXtmb3IodmFyIGM9dGhpcy5lcnJvckNvcnJlY3RMZXZlbDw8M3xiLGQ9Zi5nZXRCQ0hUeXBlSW5mbyhjKSxlPTA7MTU+ZTtlKyspe3ZhciBnPSFhJiYxPT0oMSZkPj5lKTs2PmU/dGhpcy5tb2R1bGVzW2VdWzhdPWc6OD5lP3RoaXMubW9kdWxlc1tlKzFdWzhdPWc6dGhpcy5tb2R1bGVzW3RoaXMubW9kdWxlQ291bnQtMTUrZV1bOF09Z31mb3IodmFyIGU9MDsxNT5lO2UrKyl7dmFyIGc9IWEmJjE9PSgxJmQ+PmUpOzg+ZT90aGlzLm1vZHVsZXNbOF1bdGhpcy5tb2R1bGVDb3VudC1lLTFdPWc6OT5lP3RoaXMubW9kdWxlc1s4XVsxNS1lLTErMV09Zzp0aGlzLm1vZHVsZXNbOF1bMTUtZS0xXT1nfXRoaXMubW9kdWxlc1t0aGlzLm1vZHVsZUNvdW50LThdWzhdPSFhfSxtYXBEYXRhOmZ1bmN0aW9uKGEsYil7Zm9yKHZhciBjPS0xLGQ9dGhpcy5tb2R1bGVDb3VudC0xLGU9NyxnPTAsaD10aGlzLm1vZHVsZUNvdW50LTE7aD4wO2gtPTIpZm9yKDY9PWgmJmgtLTs7KXtmb3IodmFyIGk9MDsyPmk7aSsrKWlmKG51bGw9PXRoaXMubW9kdWxlc1tkXVtoLWldKXt2YXIgaj0hMTtnPGEubGVuZ3RoJiYoaj0xPT0oMSZhW2ddPj4+ZSkpO3ZhciBrPWYuZ2V0TWFzayhiLGQsaC1pKTtrJiYoaj0haiksdGhpcy5tb2R1bGVzW2RdW2gtaV09aixlLS0sLTE9PWUmJihnKyssZT03KX1pZihkKz1jLDA+ZHx8dGhpcy5tb2R1bGVDb3VudDw9ZCl7ZC09YyxjPS1jO2JyZWFrfX19fSxiLlBBRDA9MjM2LGIuUEFEMT0xNyxiLmNyZWF0ZURhdGE9ZnVuY3Rpb24oYSxjLGQpe2Zvcih2YXIgZT1qLmdldFJTQmxvY2tzKGEsYyksZz1uZXcgayxoPTA7aDxkLmxlbmd0aDtoKyspe3ZhciBpPWRbaF07Zy5wdXQoaS5tb2RlLDQpLGcucHV0KGkuZ2V0TGVuZ3RoKCksZi5nZXRMZW5ndGhJbkJpdHMoaS5tb2RlLGEpKSxpLndyaXRlKGcpfWZvcih2YXIgbD0wLGg9MDtoPGUubGVuZ3RoO2grKylsKz1lW2hdLmRhdGFDb3VudDtpZihnLmdldExlbmd0aEluQml0cygpPjgqbCl0aHJvdyBuZXcgRXJyb3IoImNvZGUgbGVuZ3RoIG92ZXJmbG93LiAoIitnLmdldExlbmd0aEluQml0cygpKyI+Iis4KmwrIikiKTtmb3IoZy5nZXRMZW5ndGhJbkJpdHMoKSs0PD04KmwmJmcucHV0KDAsNCk7MCE9Zy5nZXRMZW5ndGhJbkJpdHMoKSU4OylnLnB1dEJpdCghMSk7Zm9yKDs7KXtpZihnLmdldExlbmd0aEluQml0cygpPj04KmwpYnJlYWs7aWYoZy5wdXQoYi5QQUQwLDgpLGcuZ2V0TGVuZ3RoSW5CaXRzKCk+PTgqbClicmVhaztnLnB1dChiLlBBRDEsOCl9cmV0dXJuIGIuY3JlYXRlQnl0ZXMoZyxlKX0sYi5jcmVhdGVCeXRlcz1mdW5jdGlvbihhLGIpe2Zvcih2YXIgYz0wLGQ9MCxlPTAsZz1uZXcgQXJyYXkoYi5sZW5ndGgpLGg9bmV3IEFycmF5KGIubGVuZ3RoKSxqPTA7ajxiLmxlbmd0aDtqKyspe3ZhciBrPWJbal0uZGF0YUNvdW50LGw9YltqXS50b3RhbENvdW50LWs7ZD1NYXRoLm1heChkLGspLGU9TWF0aC5tYXgoZSxsKSxnW2pdPW5ldyBBcnJheShrKTtmb3IodmFyIG09MDttPGdbal0ubGVuZ3RoO20rKylnW2pdW21dPTI1NSZhLmJ1ZmZlclttK2NdO2MrPWs7dmFyIG49Zi5nZXRFcnJvckNvcnJlY3RQb2x5bm9taWFsKGwpLG89bmV3IGkoZ1tqXSxuLmdldExlbmd0aCgpLTEpLHA9by5tb2Qobik7aFtqXT1uZXcgQXJyYXkobi5nZXRMZW5ndGgoKS0xKTtmb3IodmFyIG09MDttPGhbal0ubGVuZ3RoO20rKyl7dmFyIHE9bStwLmdldExlbmd0aCgpLWhbal0ubGVuZ3RoO2hbal1bbV09cT49MD9wLmdldChxKTowfX1mb3IodmFyIHI9MCxtPTA7bTxiLmxlbmd0aDttKyspcis9YlttXS50b3RhbENvdW50O2Zvcih2YXIgcz1uZXcgQXJyYXkociksdD0wLG09MDtkPm07bSsrKWZvcih2YXIgaj0wO2o8Yi5sZW5ndGg7aisrKW08Z1tqXS5sZW5ndGgmJihzW3QrK109Z1tqXVttXSk7Zm9yKHZhciBtPTA7ZT5tO20rKylmb3IodmFyIGo9MDtqPGIubGVuZ3RoO2orKyltPGhbal0ubGVuZ3RoJiYoc1t0KytdPWhbal1bbV0pO3JldHVybiBzfTtmb3IodmFyIGM9e01PREVfTlVNQkVSOjEsTU9ERV9BTFBIQV9OVU06MixNT0RFXzhCSVRfQllURTo0LE1PREVfS0FOSkk6OH0sZD17TDoxLE06MCxROjMsSDoyfSxlPXtQQVRURVJOMDAwOjAsUEFUVEVSTjAwMToxLFBBVFRFUk4wMTA6MixQQVRURVJOMDExOjMsUEFUVEVSTjEwMDo0LFBBVFRFUk4xMDE6NSxQQVRURVJOMTEwOjYsUEFUVEVSTjExMTo3fSxmPXtQQVRURVJOX1BPU0lUSU9OX1RBQkxFOltbXSxbNiwxOF0sWzYsMjJdLFs2LDI2XSxbNiwzMF0sWzYsMzRdLFs2LDIyLDM4XSxbNiwyNCw0Ml0sWzYsMjYsNDZdLFs2LDI4LDUwXSxbNiwzMCw1NF0sWzYsMzIsNThdLFs2LDM0LDYyXSxbNiwyNiw0Niw2Nl0sWzYsMjYsNDgsNzBdLFs2LDI2LDUwLDc0XSxbNiwzMCw1NCw3OF0sWzYsMzAsNTYsODJdLFs2LDMwLDU4LDg2XSxbNiwzNCw2Miw5MF0sWzYsMjgsNTAsNzIsOTRdLFs2LDI2LDUwLDc0LDk4XSxbNiwzMCw1NCw3OCwxMDJdLFs2LDI4LDU0LDgwLDEwNl0sWzYsMzIsNTgsODQsMTEwXSxbNiwzMCw1OCw4NiwxMTRdLFs2LDM0LDYyLDkwLDExOF0sWzYsMjYsNTAsNzQsOTgsMTIyXSxbNiwzMCw1NCw3OCwxMDIsMTI2XSxbNiwyNiw1Miw3OCwxMDQsMTMwXSxbNiwzMCw1Niw4MiwxMDgsMTM0XSxbNiwzNCw2MCw4NiwxMTIsMTM4XSxbNiwzMCw1OCw4NiwxMTQsMTQyXSxbNiwzNCw2Miw5MCwxMTgsMTQ2XSxbNiwzMCw1NCw3OCwxMDIsMTI2LDE1MF0sWzYsMjQsNTAsNzYsMTAyLDEyOCwxNTRdLFs2LDI4LDU0LDgwLDEwNiwxMzIsMTU4XSxbNiwzMiw1OCw4NCwxMTAsMTM2LDE2Ml0sWzYsMjYsNTQsODIsMTEwLDEzOCwxNjZdLFs2LDMwLDU4LDg2LDExNCwxNDIsMTcwXV0sRzE1OjEzMzUsRzE4Ojc5NzMsRzE1X01BU0s6MjE1MjIsZ2V0QkNIVHlwZUluZm86ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWE8PDEwO2YuZ2V0QkNIRGlnaXQoYiktZi5nZXRCQ0hEaWdpdChmLkcxNSk+PTA7KWJePWYuRzE1PDxmLmdldEJDSERpZ2l0KGIpLWYuZ2V0QkNIRGlnaXQoZi5HMTUpO3JldHVybihhPDwxMHxiKV5mLkcxNV9NQVNLfSxnZXRCQ0hUeXBlTnVtYmVyOmZ1bmN0aW9uKGEpe2Zvcih2YXIgYj1hPDwxMjtmLmdldEJDSERpZ2l0KGIpLWYuZ2V0QkNIRGlnaXQoZi5HMTgpPj0wOyliXj1mLkcxODw8Zi5nZXRCQ0hEaWdpdChiKS1mLmdldEJDSERpZ2l0KGYuRzE4KTtyZXR1cm4gYTw8MTJ8Yn0sZ2V0QkNIRGlnaXQ6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPTA7MCE9YTspYisrLGE+Pj49MTtyZXR1cm4gYn0sZ2V0UGF0dGVyblBvc2l0aW9uOmZ1bmN0aW9uKGEpe3JldHVybiBmLlBBVFRFUk5fUE9TSVRJT05fVEFCTEVbYS0xXX0sZ2V0TWFzazpmdW5jdGlvbihhLGIsYyl7c3dpdGNoKGEpe2Nhc2UgZS5QQVRURVJOMDAwOnJldHVybiAwPT0oYitjKSUyO2Nhc2UgZS5QQVRURVJOMDAxOnJldHVybiAwPT1iJTI7Y2FzZSBlLlBBVFRFUk4wMTA6cmV0dXJuIDA9PWMlMztjYXNlIGUuUEFUVEVSTjAxMTpyZXR1cm4gMD09KGIrYyklMztjYXNlIGUuUEFUVEVSTjEwMDpyZXR1cm4gMD09KE1hdGguZmxvb3IoYi8yKStNYXRoLmZsb29yKGMvMykpJTI7Y2FzZSBlLlBBVFRFUk4xMDE6cmV0dXJuIDA9PWIqYyUyK2IqYyUzO2Nhc2UgZS5QQVRURVJOMTEwOnJldHVybiAwPT0oYipjJTIrYipjJTMpJTI7Y2FzZSBlLlBBVFRFUk4xMTE6cmV0dXJuIDA9PShiKmMlMysoYitjKSUyKSUyO2RlZmF1bHQ6dGhyb3cgbmV3IEVycm9yKCJiYWQgbWFza1BhdHRlcm46IithKX19LGdldEVycm9yQ29ycmVjdFBvbHlub21pYWw6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPW5ldyBpKFsxXSwwKSxjPTA7YT5jO2MrKyliPWIubXVsdGlwbHkobmV3IGkoWzEsZy5nZXhwKGMpXSwwKSk7cmV0dXJuIGJ9LGdldExlbmd0aEluQml0czpmdW5jdGlvbihhLGIpe2lmKGI+PTEmJjEwPmIpc3dpdGNoKGEpe2Nhc2UgYy5NT0RFX05VTUJFUjpyZXR1cm4gMTA7Y2FzZSBjLk1PREVfQUxQSEFfTlVNOnJldHVybiA5O2Nhc2UgYy5NT0RFXzhCSVRfQllURTpyZXR1cm4gODtjYXNlIGMuTU9ERV9LQU5KSTpyZXR1cm4gODtkZWZhdWx0OnRocm93IG5ldyBFcnJvcigibW9kZToiK2EpfWVsc2UgaWYoMjc+Yilzd2l0Y2goYSl7Y2FzZSBjLk1PREVfTlVNQkVSOnJldHVybiAxMjtjYXNlIGMuTU9ERV9BTFBIQV9OVU06cmV0dXJuIDExO2Nhc2UgYy5NT0RFXzhCSVRfQllURTpyZXR1cm4gMTY7Y2FzZSBjLk1PREVfS0FOSkk6cmV0dXJuIDEwO2RlZmF1bHQ6dGhyb3cgbmV3IEVycm9yKCJtb2RlOiIrYSl9ZWxzZXtpZighKDQxPmIpKXRocm93IG5ldyBFcnJvcigidHlwZToiK2IpO3N3aXRjaChhKXtjYXNlIGMuTU9ERV9OVU1CRVI6cmV0dXJuIDE0O2Nhc2UgYy5NT0RFX0FMUEhBX05VTTpyZXR1cm4gMTM7Y2FzZSBjLk1PREVfOEJJVF9CWVRFOnJldHVybiAxNjtjYXNlIGMuTU9ERV9LQU5KSTpyZXR1cm4gMTI7ZGVmYXVsdDp0aHJvdyBuZXcgRXJyb3IoIm1vZGU6IithKX19fSxnZXRMb3N0UG9pbnQ6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPWEuZ2V0TW9kdWxlQ291bnQoKSxjPTAsZD0wO2I+ZDtkKyspZm9yKHZhciBlPTA7Yj5lO2UrKyl7Zm9yKHZhciBmPTAsZz1hLmlzRGFyayhkLGUpLGg9LTE7MT49aDtoKyspaWYoISgwPmQraHx8ZCtoPj1iKSlmb3IodmFyIGk9LTE7MT49aTtpKyspMD5lK2l8fGUraT49Ynx8KDAhPWh8fDAhPWkpJiZnPT1hLmlzRGFyayhkK2gsZStpKSYmZisrO2Y+NSYmKGMrPTMrZi01KX1mb3IodmFyIGQ9MDtiLTE+ZDtkKyspZm9yKHZhciBlPTA7Yi0xPmU7ZSsrKXt2YXIgaj0wO2EuaXNEYXJrKGQsZSkmJmorKyxhLmlzRGFyayhkKzEsZSkmJmorKyxhLmlzRGFyayhkLGUrMSkmJmorKyxhLmlzRGFyayhkKzEsZSsxKSYmaisrLCgwPT1qfHw0PT1qKSYmKGMrPTMpfWZvcih2YXIgZD0wO2I+ZDtkKyspZm9yKHZhciBlPTA7Yi02PmU7ZSsrKWEuaXNEYXJrKGQsZSkmJiFhLmlzRGFyayhkLGUrMSkmJmEuaXNEYXJrKGQsZSsyKSYmYS5pc0RhcmsoZCxlKzMpJiZhLmlzRGFyayhkLGUrNCkmJiFhLmlzRGFyayhkLGUrNSkmJmEuaXNEYXJrKGQsZSs2KSYmKGMrPTQwKTtmb3IodmFyIGU9MDtiPmU7ZSsrKWZvcih2YXIgZD0wO2ItNj5kO2QrKylhLmlzRGFyayhkLGUpJiYhYS5pc0RhcmsoZCsxLGUpJiZhLmlzRGFyayhkKzIsZSkmJmEuaXNEYXJrKGQrMyxlKSYmYS5pc0RhcmsoZCs0LGUpJiYhYS5pc0RhcmsoZCs1LGUpJiZhLmlzRGFyayhkKzYsZSkmJihjKz00MCk7Zm9yKHZhciBrPTAsZT0wO2I+ZTtlKyspZm9yKHZhciBkPTA7Yj5kO2QrKylhLmlzRGFyayhkLGUpJiZrKys7dmFyIGw9TWF0aC5hYnMoMTAwKmsvYi9iLTUwKS81O3JldHVybiBjKz0xMCpsfX0sZz17Z2xvZzpmdW5jdGlvbihhKXtpZigxPmEpdGhyb3cgbmV3IEVycm9yKCJnbG9nKCIrYSsiKSIpO3JldHVybiBnLkxPR19UQUJMRVthXX0sZ2V4cDpmdW5jdGlvbihhKXtmb3IoOzA+YTspYSs9MjU1O2Zvcig7YT49MjU2OylhLT0yNTU7cmV0dXJuIGcuRVhQX1RBQkxFW2FdfSxFWFBfVEFCTEU6bmV3IEFycmF5KDI1NiksTE9HX1RBQkxFOm5ldyBBcnJheSgyNTYpfSxoPTA7OD5oO2grKylnLkVYUF9UQUJMRVtoXT0xPDxoO2Zvcih2YXIgaD04OzI1Nj5oO2grKylnLkVYUF9UQUJMRVtoXT1nLkVYUF9UQUJMRVtoLTRdXmcuRVhQX1RBQkxFW2gtNV1eZy5FWFBfVEFCTEVbaC02XV5nLkVYUF9UQUJMRVtoLThdO2Zvcih2YXIgaD0wOzI1NT5oO2grKylnLkxPR19UQUJMRVtnLkVYUF9UQUJMRVtoXV09aDtpLnByb3RvdHlwZT17Z2V0OmZ1bmN0aW9uKGEpe3JldHVybiB0aGlzLm51bVthXX0sZ2V0TGVuZ3RoOmZ1bmN0aW9uKCl7cmV0dXJuIHRoaXMubnVtLmxlbmd0aH0sbXVsdGlwbHk6ZnVuY3Rpb24oYSl7Zm9yKHZhciBiPW5ldyBBcnJheSh0aGlzLmdldExlbmd0aCgpK2EuZ2V0TGVuZ3RoKCktMSksYz0wO2M8dGhpcy5nZXRMZW5ndGgoKTtjKyspZm9yKHZhciBkPTA7ZDxhLmdldExlbmd0aCgpO2QrKyliW2MrZF1ePWcuZ2V4cChnLmdsb2codGhpcy5nZXQoYykpK2cuZ2xvZyhhLmdldChkKSkpO3JldHVybiBuZXcgaShiLDApfSxtb2Q6ZnVuY3Rpb24oYSl7aWYodGhpcy5nZXRMZW5ndGgoKS1hLmdldExlbmd0aCgpPDApcmV0dXJuIHRoaXM7Zm9yKHZhciBiPWcuZ2xvZyh0aGlzLmdldCgwKSktZy5nbG9nKGEuZ2V0KDApKSxjPW5ldyBBcnJheSh0aGlzLmdldExlbmd0aCgpKSxkPTA7ZDx0aGlzLmdldExlbmd0aCgpO2QrKyljW2RdPXRoaXMuZ2V0KGQpO2Zvcih2YXIgZD0wO2Q8YS5nZXRMZW5ndGgoKTtkKyspY1tkXV49Zy5nZXhwKGcuZ2xvZyhhLmdldChkKSkrYik7cmV0dXJuIG5ldyBpKGMsMCkubW9kKGEpfX0sai5SU19CTE9DS19UQUJMRT1bWzEsMjYsMTldLFsxLDI2LDE2XSxbMSwyNiwxM10sWzEsMjYsOV0sWzEsNDQsMzRdLFsxLDQ0LDI4XSxbMSw0NCwyMl0sWzEsNDQsMTZdLFsxLDcwLDU1XSxbMSw3MCw0NF0sWzIsMzUsMTddLFsyLDM1LDEzXSxbMSwxMDAsODBdLFsyLDUwLDMyXSxbMiw1MCwyNF0sWzQsMjUsOV0sWzEsMTM0LDEwOF0sWzIsNjcsNDNdLFsyLDMzLDE1LDIsMzQsMTZdLFsyLDMzLDExLDIsMzQsMTJdLFsyLDg2LDY4XSxbNCw0MywyN10sWzQsNDMsMTldLFs0LDQzLDE1XSxbMiw5OCw3OF0sWzQsNDksMzFdLFsyLDMyLDE0LDQsMzMsMTVdLFs0LDM5LDEzLDEsNDAsMTRdLFsyLDEyMSw5N10sWzIsNjAsMzgsMiw2MSwzOV0sWzQsNDAsMTgsMiw0MSwxOV0sWzQsNDAsMTQsMiw0MSwxNV0sWzIsMTQ2LDExNl0sWzMsNTgsMzYsMiw1OSwzN10sWzQsMzYsMTYsNCwzNywxN10sWzQsMzYsMTIsNCwzNywxM10sWzIsODYsNjgsMiw4Nyw2OV0sWzQsNjksNDMsMSw3MCw0NF0sWzYsNDMsMTksMiw0NCwyMF0sWzYsNDMsMTUsMiw0NCwxNl0sWzQsMTAxLDgxXSxbMSw4MCw1MCw0LDgxLDUxXSxbNCw1MCwyMiw0LDUxLDIzXSxbMywzNiwxMiw4LDM3LDEzXSxbMiwxMTYsOTIsMiwxMTcsOTNdLFs2LDU4LDM2LDIsNTksMzddLFs0LDQ2LDIwLDYsNDcsMjFdLFs3LDQyLDE0LDQsNDMsMTVdLFs0LDEzMywxMDddLFs4LDU5LDM3LDEsNjAsMzhdLFs4LDQ0LDIwLDQsNDUsMjFdLFsxMiwzMywxMSw0LDM0LDEyXSxbMywxNDUsMTE1LDEsMTQ2LDExNl0sWzQsNjQsNDAsNSw2NSw0MV0sWzExLDM2LDE2LDUsMzcsMTddLFsxMSwzNiwxMiw1LDM3LDEzXSxbNSwxMDksODcsMSwxMTAsODhdLFs1LDY1LDQxLDUsNjYsNDJdLFs1LDU0LDI0LDcsNTUsMjVdLFsxMSwzNiwxMl0sWzUsMTIyLDk4LDEsMTIzLDk5XSxbNyw3Myw0NSwzLDc0LDQ2XSxbMTUsNDMsMTksMiw0NCwyMF0sWzMsNDUsMTUsMTMsNDYsMTZdLFsxLDEzNSwxMDcsNSwxMzYsMTA4XSxbMTAsNzQsNDYsMSw3NSw0N10sWzEsNTAsMjIsMTUsNTEsMjNdLFsyLDQyLDE0LDE3LDQzLDE1XSxbNSwxNTAsMTIwLDEsMTUxLDEyMV0sWzksNjksNDMsNCw3MCw0NF0sWzE3LDUwLDIyLDEsNTEsMjNdLFsyLDQyLDE0LDE5LDQzLDE1XSxbMywxNDEsMTEzLDQsMTQyLDExNF0sWzMsNzAsNDQsMTEsNzEsNDVdLFsxNyw0NywyMSw0LDQ4LDIyXSxbOSwzOSwxMywxNiw0MCwxNF0sWzMsMTM1LDEwNyw1LDEzNiwxMDhdLFszLDY3LDQxLDEzLDY4LDQyXSxbMTUsNTQsMjQsNSw1NSwyNV0sWzE1LDQzLDE1LDEwLDQ0LDE2XSxbNCwxNDQsMTE2LDQsMTQ1LDExN10sWzE3LDY4LDQyXSxbMTcsNTAsMjIsNiw1MSwyM10sWzE5LDQ2LDE2LDYsNDcsMTddLFsyLDEzOSwxMTEsNywxNDAsMTEyXSxbMTcsNzQsNDZdLFs3LDU0LDI0LDE2LDU1LDI1XSxbMzQsMzcsMTNdLFs0LDE1MSwxMjEsNSwxNTIsMTIyXSxbNCw3NSw0NywxNCw3Niw0OF0sWzExLDU0LDI0LDE0LDU1LDI1XSxbMTYsNDUsMTUsMTQsNDYsMTZdLFs2LDE0NywxMTcsNCwxNDgsMTE4XSxbNiw3Myw0NSwxNCw3NCw0Nl0sWzExLDU0LDI0LDE2LDU1LDI1XSxbMzAsNDYsMTYsMiw0NywxN10sWzgsMTMyLDEwNiw0LDEzMywxMDddLFs4LDc1LDQ3LDEzLDc2LDQ4XSxbNyw1NCwyNCwyMiw1NSwyNV0sWzIyLDQ1LDE1LDEzLDQ2LDE2XSxbMTAsMTQyLDExNCwyLDE0MywxMTVdLFsxOSw3NCw0Niw0LDc1LDQ3XSxbMjgsNTAsMjIsNiw1MSwyM10sWzMzLDQ2LDE2LDQsNDcsMTddLFs4LDE1MiwxMjIsNCwxNTMsMTIzXSxbMjIsNzMsNDUsMyw3NCw0Nl0sWzgsNTMsMjMsMjYsNTQsMjRdLFsxMiw0NSwxNSwyOCw0NiwxNl0sWzMsMTQ3LDExNywxMCwxNDgsMTE4XSxbMyw3Myw0NSwyMyw3NCw0Nl0sWzQsNTQsMjQsMzEsNTUsMjVdLFsxMSw0NSwxNSwzMSw0NiwxNl0sWzcsMTQ2LDExNiw3LDE0NywxMTddLFsyMSw3Myw0NSw3LDc0LDQ2XSxbMSw1MywyMywzNyw1NCwyNF0sWzE5LDQ1LDE1LDI2LDQ2LDE2XSxbNSwxNDUsMTE1LDEwLDE0NiwxMTZdLFsxOSw3NSw0NywxMCw3Niw0OF0sWzE1LDU0LDI0LDI1LDU1LDI1XSxbMjMsNDUsMTUsMjUsNDYsMTZdLFsxMywxNDUsMTE1LDMsMTQ2LDExNl0sWzIsNzQsNDYsMjksNzUsNDddLFs0Miw1NCwyNCwxLDU1LDI1XSxbMjMsNDUsMTUsMjgsNDYsMTZdLFsxNywxNDUsMTE1XSxbMTAsNzQsNDYsMjMsNzUsNDddLFsxMCw1NCwyNCwzNSw1NSwyNV0sWzE5LDQ1LDE1LDM1LDQ2LDE2XSxbMTcsMTQ1LDExNSwxLDE0NiwxMTZdLFsxNCw3NCw0NiwyMSw3NSw0N10sWzI5LDU0LDI0LDE5LDU1LDI1XSxbMTEsNDUsMTUsNDYsNDYsMTZdLFsxMywxNDUsMTE1LDYsMTQ2LDExNl0sWzE0LDc0LDQ2LDIzLDc1LDQ3XSxbNDQsNTQsMjQsNyw1NSwyNV0sWzU5LDQ2LDE2LDEsNDcsMTddLFsxMiwxNTEsMTIxLDcsMTUyLDEyMl0sWzEyLDc1LDQ3LDI2LDc2LDQ4XSxbMzksNTQsMjQsMTQsNTUsMjVdLFsyMiw0NSwxNSw0MSw0NiwxNl0sWzYsMTUxLDEyMSwxNCwxNTIsMTIyXSxbNiw3NSw0NywzNCw3Niw0OF0sWzQ2LDU0LDI0LDEwLDU1LDI1XSxbMiw0NSwxNSw2NCw0NiwxNl0sWzE3LDE1MiwxMjIsNCwxNTMsMTIzXSxbMjksNzQsNDYsMTQsNzUsNDddLFs0OSw1NCwyNCwxMCw1NSwyNV0sWzI0LDQ1LDE1LDQ2LDQ2LDE2XSxbNCwxNTIsMTIyLDE4LDE1MywxMjNdLFsxMyw3NCw0NiwzMiw3NSw0N10sWzQ4LDU0LDI0LDE0LDU1LDI1XSxbNDIsNDUsMTUsMzIsNDYsMTZdLFsyMCwxNDcsMTE3LDQsMTQ4LDExOF0sWzQwLDc1LDQ3LDcsNzYsNDhdLFs0Myw1NCwyNCwyMiw1NSwyNV0sWzEwLDQ1LDE1LDY3LDQ2LDE2XSxbMTksMTQ4LDExOCw2LDE0OSwxMTldLFsxOCw3NSw0NywzMSw3Niw0OF0sWzM0LDU0LDI0LDM0LDU1LDI1XSxbMjAsNDUsMTUsNjEsNDYsMTZdXSxqLmdldFJTQmxvY2tzPWZ1bmN0aW9uKGEsYil7dmFyIGM9ai5nZXRSc0Jsb2NrVGFibGUoYSxiKTtpZih2b2lkIDA9PWMpdGhyb3cgbmV3IEVycm9yKCJiYWQgcnMgYmxvY2sgQCB0eXBlTnVtYmVyOiIrYSsiL2Vycm9yQ29ycmVjdExldmVsOiIrYik7Zm9yKHZhciBkPWMubGVuZ3RoLzMsZT1bXSxmPTA7ZD5mO2YrKylmb3IodmFyIGc9Y1szKmYrMF0saD1jWzMqZisxXSxpPWNbMypmKzJdLGs9MDtnPms7aysrKWUucHVzaChuZXcgaihoLGkpKTtyZXR1cm4gZX0sai5nZXRSc0Jsb2NrVGFibGU9ZnVuY3Rpb24oYSxiKXtzd2l0Y2goYil7Y2FzZSBkLkw6cmV0dXJuIGouUlNfQkxPQ0tfVEFCTEVbNCooYS0xKSswXTtjYXNlIGQuTTpyZXR1cm4gai5SU19CTE9DS19UQUJMRVs0KihhLTEpKzFdO2Nhc2UgZC5ROnJldHVybiBqLlJTX0JMT0NLX1RBQkxFWzQqKGEtMSkrMl07Y2FzZSBkLkg6cmV0dXJuIGouUlNfQkxPQ0tfVEFCTEVbNCooYS0xKSszXTtkZWZhdWx0OnJldHVybiB2b2lkIDB9fSxrLnByb3RvdHlwZT17Z2V0OmZ1bmN0aW9uKGEpe3ZhciBiPU1hdGguZmxvb3IoYS84KTtyZXR1cm4gMT09KDEmdGhpcy5idWZmZXJbYl0+Pj43LWElOCl9LHB1dDpmdW5jdGlvbihhLGIpe2Zvcih2YXIgYz0wO2I+YztjKyspdGhpcy5wdXRCaXQoMT09KDEmYT4+PmItYy0xKSl9LGdldExlbmd0aEluQml0czpmdW5jdGlvbigpe3JldHVybiB0aGlzLmxlbmd0aH0scHV0Qml0OmZ1bmN0aW9uKGEpe3ZhciBiPU1hdGguZmxvb3IodGhpcy5sZW5ndGgvOCk7dGhpcy5idWZmZXIubGVuZ3RoPD1iJiZ0aGlzLmJ1ZmZlci5wdXNoKDApLGEmJih0aGlzLmJ1ZmZlcltiXXw9MTI4Pj4+dGhpcy5sZW5ndGglOCksdGhpcy5sZW5ndGgrK319O3ZhciBsPVtbMTcsMTQsMTEsN10sWzMyLDI2LDIwLDE0XSxbNTMsNDIsMzIsMjRdLFs3OCw2Miw0NiwzNF0sWzEwNiw4NCw2MCw0NF0sWzEzNCwxMDYsNzQsNThdLFsxNTQsMTIyLDg2LDY0XSxbMTkyLDE1MiwxMDgsODRdLFsyMzAsMTgwLDEzMCw5OF0sWzI3MSwyMTMsMTUxLDExOV0sWzMyMSwyNTEsMTc3LDEzN10sWzM2NywyODcsMjAzLDE1NV0sWzQyNSwzMzEsMjQxLDE3N10sWzQ1OCwzNjIsMjU4LDE5NF0sWzUyMCw0MTIsMjkyLDIyMF0sWzU4Niw0NTAsMzIyLDI1MF0sWzY0NCw1MDQsMzY0LDI4MF0sWzcxOCw1NjAsMzk0LDMxMF0sWzc5Miw2MjQsNDQyLDMzOF0sWzg1OCw2NjYsNDgyLDM4Ml0sWzkyOSw3MTEsNTA5LDQwM10sWzEwMDMsNzc5LDU2NSw0MzldLFsxMDkxLDg1Nyw2MTEsNDYxXSxbMTE3MSw5MTEsNjYxLDUxMV0sWzEyNzMsOTk3LDcxNSw1MzVdLFsxMzY3LDEwNTksNzUxLDU5M10sWzE0NjUsMTEyNSw4MDUsNjI1XSxbMTUyOCwxMTkwLDg2OCw2NThdLFsxNjI4LDEyNjQsOTA4LDY5OF0sWzE3MzIsMTM3MCw5ODIsNzQyXSxbMTg0MCwxNDUyLDEwMzAsNzkwXSxbMTk1MiwxNTM4LDExMTIsODQyXSxbMjA2OCwxNjI4LDExNjgsODk4XSxbMjE4OCwxNzIyLDEyMjgsOTU4XSxbMjMwMywxODA5LDEyODMsOTgzXSxbMjQzMSwxOTExLDEzNTEsMTA1MV0sWzI1NjMsMTk4OSwxNDIzLDEwOTNdLFsyNjk5LDIwOTksMTQ5OSwxMTM5XSxbMjgwOSwyMjEzLDE1NzksMTIxOV0sWzI5NTMsMjMzMSwxNjYzLDEyNzNdXSxvPWZ1bmN0aW9uKCl7dmFyIGE9ZnVuY3Rpb24oYSxiKXt0aGlzLl9lbD1hLHRoaXMuX2h0T3B0aW9uPWJ9O3JldHVybiBhLnByb3RvdHlwZS5kcmF3PWZ1bmN0aW9uKGEpe2Z1bmN0aW9uIGcoYSxiKXt2YXIgYz1kb2N1bWVudC5jcmVhdGVFbGVtZW50TlMoImh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIixhKTtmb3IodmFyIGQgaW4gYiliLmhhc093blByb3BlcnR5KGQpJiZjLnNldEF0dHJpYnV0ZShkLGJbZF0pO3JldHVybiBjfXZhciBiPXRoaXMuX2h0T3B0aW9uLGM9dGhpcy5fZWwsZD1hLmdldE1vZHVsZUNvdW50KCk7TWF0aC5mbG9vcihiLndpZHRoL2QpLE1hdGguZmxvb3IoYi5oZWlnaHQvZCksdGhpcy5jbGVhcigpO3ZhciBoPWcoInN2ZyIse3ZpZXdCb3g6IjAgMCAiK1N0cmluZyhkKSsiICIrU3RyaW5nKGQpLHdpZHRoOiIxMDAlIixoZWlnaHQ6IjEwMCUiLGZpbGw6Yi5jb2xvckxpZ2h0fSk7aC5zZXRBdHRyaWJ1dGVOUygiaHR0cDovL3d3dy53My5vcmcvMjAwMC94bWxucy8iLCJ4bWxuczp4bGluayIsImh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiKSxjLmFwcGVuZENoaWxkKGgpLGguYXBwZW5kQ2hpbGQoZygicmVjdCIse2ZpbGw6Yi5jb2xvckRhcmssd2lkdGg6IjEiLGhlaWdodDoiMSIsaWQ6InRlbXBsYXRlIn0pKTtmb3IodmFyIGk9MDtkPmk7aSsrKWZvcih2YXIgaj0wO2Q+ajtqKyspaWYoYS5pc0RhcmsoaSxqKSl7dmFyIGs9ZygidXNlIix7eDpTdHJpbmcoaSkseTpTdHJpbmcoail9KTtrLnNldEF0dHJpYnV0ZU5TKCJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiwiaHJlZiIsIiN0ZW1wbGF0ZSIpLGguYXBwZW5kQ2hpbGQoayl9fSxhLnByb3RvdHlwZS5jbGVhcj1mdW5jdGlvbigpe2Zvcig7dGhpcy5fZWwuaGFzQ2hpbGROb2RlcygpOyl0aGlzLl9lbC5yZW1vdmVDaGlsZCh0aGlzLl9lbC5sYXN0Q2hpbGQpfSxhfSgpLHA9InN2ZyI9PT1kb2N1bWVudC5kb2N1bWVudEVsZW1lbnQudGFnTmFtZS50b0xvd2VyQ2FzZSgpLHE9cD9vOm0oKT9mdW5jdGlvbigpe2Z1bmN0aW9uIGEoKXt0aGlzLl9lbEltYWdlLnNyYz10aGlzLl9lbENhbnZhcy50b0RhdGFVUkwoImltYWdlL3BuZyIpLHRoaXMuX2VsSW1hZ2Uuc3R5bGUuZGlzcGxheT0iYmxvY2siLHRoaXMuX2VsQ2FudmFzLnN0eWxlLmRpc3BsYXk9Im5vbmUifWZ1bmN0aW9uIGQoYSxiKXt2YXIgYz10aGlzO2lmKGMuX2ZGYWlsPWIsYy5fZlN1Y2Nlc3M9YSxudWxsPT09Yy5fYlN1cHBvcnREYXRhVVJJKXt2YXIgZD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCJpbWciKSxlPWZ1bmN0aW9uKCl7Yy5fYlN1cHBvcnREYXRhVVJJPSExLGMuX2ZGYWlsJiZfZkZhaWwuY2FsbChjKX0sZj1mdW5jdGlvbigpe2MuX2JTdXBwb3J0RGF0YVVSST0hMCxjLl9mU3VjY2VzcyYmYy5fZlN1Y2Nlc3MuY2FsbChjKX07cmV0dXJuIGQub25hYm9ydD1lLGQub25lcnJvcj1lLGQub25sb2FkPWYsZC5zcmM9ImRhdGE6aW1hZ2UvZ2lmO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBQVVBQUFBRkNBWUFBQUNOYnlibEFBQUFIRWxFUVZRSTEyUDQvLzgvdzM4R0lBWERJQktFMERIeGdsak5CQUFPOVRYTDBZNE9Id0FBQUFCSlJVNUVya0pnZ2c9PSIsdm9pZCAwfWMuX2JTdXBwb3J0RGF0YVVSST09PSEwJiZjLl9mU3VjY2Vzcz9jLl9mU3VjY2Vzcy5jYWxsKGMpOmMuX2JTdXBwb3J0RGF0YVVSST09PSExJiZjLl9mRmFpbCYmYy5fZkZhaWwuY2FsbChjKX1pZih0aGlzLl9hbmRyb2lkJiZ0aGlzLl9hbmRyb2lkPD0yLjEpe3ZhciBiPTEvd2luZG93LmRldmljZVBpeGVsUmF0aW8sYz1DYW52YXNSZW5kZXJpbmdDb250ZXh0MkQucHJvdG90eXBlLmRyYXdJbWFnZTtDYW52YXNSZW5kZXJpbmdDb250ZXh0MkQucHJvdG90eXBlLmRyYXdJbWFnZT1mdW5jdGlvbihhLGQsZSxmLGcsaCxpLGope2lmKCJub2RlTmFtZSJpbiBhJiYvaW1nL2kudGVzdChhLm5vZGVOYW1lKSlmb3IodmFyIGw9YXJndW1lbnRzLmxlbmd0aC0xO2w+PTE7bC0tKWFyZ3VtZW50c1tsXT1hcmd1bWVudHNbbF0qYjtlbHNlInVuZGVmaW5lZCI9PXR5cGVvZiBqJiYoYXJndW1lbnRzWzFdKj1iLGFyZ3VtZW50c1syXSo9Yixhcmd1bWVudHNbM10qPWIsYXJndW1lbnRzWzRdKj1iKTtjLmFwcGx5KHRoaXMsYXJndW1lbnRzKX19dmFyIGU9ZnVuY3Rpb24oYSxiKXt0aGlzLl9iSXNQYWludGVkPSExLHRoaXMuX2FuZHJvaWQ9bigpLHRoaXMuX2h0T3B0aW9uPWIsdGhpcy5fZWxDYW52YXM9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgiY2FudmFzIiksdGhpcy5fZWxDYW52YXMud2lkdGg9Yi53aWR0aCx0aGlzLl9lbENhbnZhcy5oZWlnaHQ9Yi5oZWlnaHQsYS5hcHBlbmRDaGlsZCh0aGlzLl9lbENhbnZhcyksdGhpcy5fZWw9YSx0aGlzLl9vQ29udGV4dD10aGlzLl9lbENhbnZhcy5nZXRDb250ZXh0KCIyZCIpLHRoaXMuX2JJc1BhaW50ZWQ9ITEsdGhpcy5fZWxJbWFnZT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCJpbWciKSx0aGlzLl9lbEltYWdlLnN0eWxlLmRpc3BsYXk9Im5vbmUiLHRoaXMuX2VsLmFwcGVuZENoaWxkKHRoaXMuX2VsSW1hZ2UpLHRoaXMuX2JTdXBwb3J0RGF0YVVSST1udWxsfTtyZXR1cm4gZS5wcm90b3R5cGUuZHJhdz1mdW5jdGlvbihhKXt2YXIgYj10aGlzLl9lbEltYWdlLGM9dGhpcy5fb0NvbnRleHQsZD10aGlzLl9odE9wdGlvbixlPWEuZ2V0TW9kdWxlQ291bnQoKSxmPWQud2lkdGgvZSxnPWQuaGVpZ2h0L2UsaD1NYXRoLnJvdW5kKGYpLGk9TWF0aC5yb3VuZChnKTtiLnN0eWxlLmRpc3BsYXk9Im5vbmUiLHRoaXMuY2xlYXIoKTtmb3IodmFyIGo9MDtlPmo7aisrKWZvcih2YXIgaz0wO2U+aztrKyspe3ZhciBsPWEuaXNEYXJrKGosayksbT1rKmYsbj1qKmc7Yy5zdHJva2VTdHlsZT1sP2QuY29sb3JEYXJrOmQuY29sb3JMaWdodCxjLmxpbmVXaWR0aD0xLGMuZmlsbFN0eWxlPWw/ZC5jb2xvckRhcms6ZC5jb2xvckxpZ2h0LGMuZmlsbFJlY3QobSxuLGYsZyksYy5zdHJva2VSZWN0KE1hdGguZmxvb3IobSkrLjUsTWF0aC5mbG9vcihuKSsuNSxoLGkpLGMuc3Ryb2tlUmVjdChNYXRoLmNlaWwobSktLjUsTWF0aC5jZWlsKG4pLS41LGgsaSl9dGhpcy5fYklzUGFpbnRlZD0hMH0sZS5wcm90b3R5cGUubWFrZUltYWdlPWZ1bmN0aW9uKCl7dGhpcy5fYklzUGFpbnRlZCYmZC5jYWxsKHRoaXMsYSl9LGUucHJvdG90eXBlLmlzUGFpbnRlZD1mdW5jdGlvbigpe3JldHVybiB0aGlzLl9iSXNQYWludGVkfSxlLnByb3RvdHlwZS5jbGVhcj1mdW5jdGlvbigpe3RoaXMuX29Db250ZXh0LmNsZWFyUmVjdCgwLDAsdGhpcy5fZWxDYW52YXMud2lkdGgsdGhpcy5fZWxDYW52YXMuaGVpZ2h0KSx0aGlzLl9iSXNQYWludGVkPSExfSxlLnByb3RvdHlwZS5yb3VuZD1mdW5jdGlvbihhKXtyZXR1cm4gYT9NYXRoLmZsb29yKDFlMyphKS8xZTM6YX0sZX0oKTpmdW5jdGlvbigpe3ZhciBhPWZ1bmN0aW9uKGEsYil7dGhpcy5fZWw9YSx0aGlzLl9odE9wdGlvbj1ifTtyZXR1cm4gYS5wcm90b3R5cGUuZHJhdz1mdW5jdGlvbihhKXtmb3IodmFyIGI9dGhpcy5faHRPcHRpb24sYz10aGlzLl9lbCxkPWEuZ2V0TW9kdWxlQ291bnQoKSxlPU1hdGguZmxvb3IoYi53aWR0aC9kKSxmPU1hdGguZmxvb3IoYi5oZWlnaHQvZCksZz1bJzx0YWJsZSBzdHlsZT0iYm9yZGVyOjA7Ym9yZGVyLWNvbGxhcHNlOmNvbGxhcHNlOyI+J10saD0wO2Q+aDtoKyspe2cucHVzaCgiPHRyPiIpO2Zvcih2YXIgaT0wO2Q+aTtpKyspZy5wdXNoKCc8dGQgc3R5bGU9ImJvcmRlcjowO2JvcmRlci1jb2xsYXBzZTpjb2xsYXBzZTtwYWRkaW5nOjA7bWFyZ2luOjA7d2lkdGg6JytlKyJweDtoZWlnaHQ6IitmKyJweDtiYWNrZ3JvdW5kLWNvbG9yOiIrKGEuaXNEYXJrKGgsaSk/Yi5jb2xvckRhcms6Yi5jb2xvckxpZ2h0KSsnOyI+PC90ZD4nKTtnLnB1c2goIjwvdHI+Iil9Zy5wdXNoKCI8L3RhYmxlPiIpLGMuaW5uZXJIVE1MPWcuam9pbigiIik7dmFyIGo9Yy5jaGlsZE5vZGVzWzBdLGs9KGIud2lkdGgtai5vZmZzZXRXaWR0aCkvMixsPShiLmhlaWdodC1qLm9mZnNldEhlaWdodCkvMjtrPjAmJmw+MCYmKGouc3R5bGUubWFyZ2luPWwrInB4ICIraysicHgiKX0sYS5wcm90b3R5cGUuY2xlYXI9ZnVuY3Rpb24oKXt0aGlzLl9lbC5pbm5lckhUTUw9IiJ9LGF9KCk7UVJDb2RlPWZ1bmN0aW9uKGEsYil7aWYodGhpcy5faHRPcHRpb249e3dpZHRoOjI1NixoZWlnaHQ6MjU2LHR5cGVOdW1iZXI6NCxjb2xvckRhcms6IiMwMDAwMDAiLGNvbG9yTGlnaHQ6IiNmZmZmZmYiLGNvcnJlY3RMZXZlbDpkLkh9LCJzdHJpbmciPT10eXBlb2YgYiYmKGI9e3RleHQ6Yn0pLGIpZm9yKHZhciBjIGluIGIpdGhpcy5faHRPcHRpb25bY109YltjXTsic3RyaW5nIj09dHlwZW9mIGEmJihhPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGEpKSx0aGlzLl9hbmRyb2lkPW4oKSx0aGlzLl9lbD1hLHRoaXMuX29RUkNvZGU9bnVsbCx0aGlzLl9vRHJhd2luZz1uZXcgcSh0aGlzLl9lbCx0aGlzLl9odE9wdGlvbiksdGhpcy5faHRPcHRpb24udGV4dCYmdGhpcy5tYWtlQ29kZSh0aGlzLl9odE9wdGlvbi50ZXh0KX0sUVJDb2RlLnByb3RvdHlwZS5tYWtlQ29kZT1mdW5jdGlvbihhKXt0aGlzLl9vUVJDb2RlPW5ldyBiKHIoYSx0aGlzLl9odE9wdGlvbi5jb3JyZWN0TGV2ZWwpLHRoaXMuX2h0T3B0aW9uLmNvcnJlY3RMZXZlbCksdGhpcy5fb1FSQ29kZS5hZGREYXRhKGEpLHRoaXMuX29RUkNvZGUubWFrZSgpLHRoaXMuX2VsLnRpdGxlPWEsdGhpcy5fb0RyYXdpbmcuZHJhdyh0aGlzLl9vUVJDb2RlKSx0aGlzLm1ha2VJbWFnZSgpfSxRUkNvZGUucHJvdG90eXBlLm1ha2VJbWFnZT1mdW5jdGlvbigpeyJmdW5jdGlvbiI9PXR5cGVvZiB0aGlzLl9vRHJhd2luZy5tYWtlSW1hZ2UmJighdGhpcy5fYW5kcm9pZHx8dGhpcy5fYW5kcm9pZD49MykmJnRoaXMuX29EcmF3aW5nLm1ha2VJbWFnZSgpfSxRUkNvZGUucHJvdG90eXBlLmNsZWFyPWZ1bmN0aW9uKCl7dGhpcy5fb0RyYXdpbmcuY2xlYXIoKX0sUVJDb2RlLkNvcnJlY3RMZXZlbD1kfSgpOw=="></script>
 <script>
 (function(){
@@ -970,11 +1563,25 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
     var info = phoneInfo(phone);
     return info.valid ? info.digits : "";
   }
+  function qrSafeText(s){
+    /* The bundled QR encoder corrupts multi-byte characters (₹, —, é) and
+       inflates the payload past capacity, so QR payloads are plain ASCII.
+       Copyable text elsewhere keeps the original characters. */
+    var v = String(s == null ? "" : s)
+      .replace(/\u20B9/g, "Rs. ")
+      .replace(/[\u2014\u2013]/g, "-")
+      .replace(/[\u00B7\u2022]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2026/g, "...");
+    try { v = v.normalize("NFD").replace(/[\u0300-\u036F]/g, ""); } catch(e){}
+    return v.replace(/[^\x09\x0A\x20-\x7E]/g, "").replace(/[ \t]+/g, " ");
+  }
   function makeQR(elId, text){
     var el = $(elId); el.innerHTML = "";
     if (typeof QRCode === "undefined"){ el.textContent = "QR unavailable in this browser"; return false; }
     try {
-      new QRCode(el, { text: text, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
+      new QRCode(el, { text: qrSafeText(text), width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
       return true;
     } catch(e){
       el.innerHTML = "";
@@ -1048,10 +1655,7 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
     white:  { bg:"#ffffff", fg:"#171410" }
   };
 
-  /* ---------- Banner ---------- */
-  $("bannerClose").addEventListener("click", function(){
-    $("banner").classList.add("hidden");
-  });
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Tool 1: WhatsApp ---------- */
   var waState = { link: "", valid: false };
@@ -1062,7 +1666,6 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
       .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, "")
       .replace(/\{business\}/g, function(){ return biz; });
     $("waPosterBiz").textContent = biz;
-    var hb=$("heroBiz"); if(hb) hb.textContent = biz;
     if (!info.valid){
       waState.link = ""; waState.valid = false;
       $("waErr").textContent = info.reason;
@@ -1250,12 +1853,13 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
     var biz = cleanText($("bBiz").value, 40) || "our business";
     $("leadList").innerHTML = shown.map(function(l, i){
       var follow = "https://wa.me/" + digitsOf(l.phone) + "?text=" + safeEncode(
-        "Hi " + l.name.split(" ")[0] + ", thanks for your enquiry at " + biz +
+        "Hi " + l.name.split(" ")[0] + ", thanks for your enquiry at " + (l.biz || biz) +
         " about " + l.service + ". How can we help?");
       return '<div class="lead">' +
         '<div class="lead-top"><b>' + esc(l.name) + '</b>' +
         '<span class="status' + (l.status === "Contacted" ? " done" : "") + '">' + esc(l.status) + "</span>" +
         (l.sample ? '<span class="sample-tag">sample lead</span>' : "") +
+        (l.source ? '<span class="sample-tag">' + esc(l.source) + "</span>" : "") +
         '<span class="hint">' + esc(l.when) + "</span></div>" +
         "<p><b>" + esc(l.service) + "</b>" + (l.msg ? " — " + esc(l.msg) : "") + "</p>" +
         '<div class="lead-actions">' +
@@ -1327,11 +1931,13 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
       phone: info.digits,
       service: service,
       msg: cleanText($("lfMsg").value, 120),
+      biz: cleanText($("bBiz").value, 40) || "our business",
+      source: "Enquiry page",
       status: "New", when: "Just now", sample: false, ts: now
     });
     this.reset(); updateBuilder(); renderLeads();
     toast("Enquiry received. See it in the lead inbox");
-    document.querySelector(".inbox-col").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    $("leadInbox").scrollIntoView({ behavior:"smooth", block:"nearest" });
   });
   function setPlan(p){
     plan = p;
@@ -1339,75 +1945,437 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
     $("planPro").setAttribute("aria-pressed", p === "pro" ? "true" : "false");
     $("planNote").textContent = p === "free"
       ? "Free: 1 page, first 10 leads shown, “Made with LeadPage” branding on your page."
-      : "Pro: unlimited leads, follow-up queue, analytics, no branding, 3 offer pages.";
+      : "Pro: unlimited leads, follow-up queue, analytics, no branding, hosted menu + bio pages, 3 offer pages.";
     updateBuilder(); renderLeads();
   }
   $("planFree").addEventListener("click", function(){ setPlan("free"); });
   $("planPro").addEventListener("click", function(){ setPlan("pro"); });
 
-  /* ---------- Validation tracker ---------- */
-  var counters = [
-    { key:"offers",   label:"Offers made",        sub:"Walk-ins + DMs with a sample page", target:20, value:0 },
-    { key:"replies",  label:"Replies",            sub:"Any real response, even a no",       target:8,  value:0 },
-    { key:"samples",  label:"Samples accepted",   sub:"“Yes, show me / send it”",           target:5,  value:0 },
-    { key:"deposits", label:"Deposits taken",     sub:"₹500+ paid = build signal",          target:3,  value:0 }
-  ];
-  function renderCounters(){
-    $("counters").innerHTML = "<h3 style='margin-bottom:8px'>This week's sprint</h3>" +
-      counters.map(function(c, i){
-        var pct = Math.min(100, Math.round(c.value / c.target * 100));
-        var cap = i === 0 ? 999 : counters[i - 1].value;
-        return '<div class="counter"><div class="c-label"><b>' + c.label + "</b><span>" + c.sub +
-          '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-          '<div class="c-btns"><button type="button" data-dec="' + i + '" aria-label="Decrease ' + c.label + '"' +
-            (c.value <= 0 ? " disabled" : "") + '>−</button>' +
-          '<span class="c-num">' + c.value + "/" + c.target + "</span>" +
-          '<button type="button" data-inc="' + i + '" aria-label="Increase ' + c.label + '"' +
-            (c.value >= cap ? " disabled" : "") + '>+</button></div></div>';
-      }).join("") +
-      '<div class="verdict" id="verdict"></div>';
-    var v = {};
-    counters.forEach(function(c){ v[c.key] = c.value; });
-    var el = $("verdict");
-    if (v.deposits >= 3 && v.samples >= 5 && v.replies >= 8){
-      el.className = "verdict good";
-      el.textContent = "Build signal hit: 8+ replies, 5+ samples, 3+ deposits. Build the full inbox + payments next.";
-    } else if (v.offers >= 20 && v.deposits < 3){
-      el.className = "verdict bad";
-      el.textContent = "20 offers done with fewer than 3 deposits. Kill / pivot rule applies. Do not build the dashboard. Try idea #2 or a new niche.";
-    } else if (v.offers >= 20){
-      el.className = "verdict";
-      el.textContent = "20 offers done and deposits are in. Still short of the build signal: need " +
-        Math.max(0, 8 - v.replies) + " more replies and " + Math.max(0, 5 - v.samples) +
-        " more samples accepted. Keep selling before building.";
-    } else {
-      el.className = "verdict";
-      el.textContent = "Keep going: " + Math.max(0, 20 - v.offers) + " offers to go. Judge only after all 20. Early silence is normal.";
-    }
-  }
-  $("counters").addEventListener("click", function(e){
-    var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-    if (inc){
-      var ii = Number(inc.getAttribute("data-inc"));
-      var cap = ii === 0 ? 999 : counters[ii - 1].value;
-      if (counters[ii].value >= cap){
-        toast(counters[ii].label + " cannot be more than " + counters[ii - 1].label.toLowerCase() +
-          ". Count the step before it first");
+  /* ---------- Tool 3: Menu QR ---------- */
+  var mnTheme = "ink";
+  var mnState = { text: "", valid: false };
+  function parseMenu(){
+    var seen = {}, entries = [], notes = [], items = 0;
+    var negative = false, dup = false, overflow = false;
+    $("mnItems").value.split("\n").forEach(function(line){
+      var raw = String(line).trim();
+      if (!raw) return;
+      if (/^#{1,3}\s*/.test(raw)){
+        var cat = cleanText(raw.replace(/^#{1,3}\s*/, ""), 40);
+        if (cat && entries.length < 30) entries.push({ cat: cat });
         return;
       }
-      counters[ii].value = Math.min(999, cap, counters[ii].value + 1);
-    }
-    else if (dec){
-      var di = Number(dec.getAttribute("data-dec"));
-      counters[di].value = Math.max(0, counters[di].value - 1);
-      for (var j = di + 1; j < counters.length; j++){
-        counters[j].value = Math.min(counters[j].value, counters[j - 1].value);
+      var parts = raw.split("|");
+      var name = cleanText(parts[0], 60);
+      var price = cleanText(parts.slice(1).join(" "), 30);
+      if (!name) return;
+      if (/^(?:\u20B9|\$|Rs\.?|INR)?\s*-\s*\d/i.test(price) || /-\s*(?:\u20B9|\$)/.test(price)){
+        negative = true; return;
       }
-    } else return;
-    renderCounters();
+      var key = name.toLowerCase();
+      if (seen[key]){ dup = true; return; }
+      seen[key] = true;
+      if (items >= 20){ overflow = true; return; }
+      items++;
+      entries.push({ name: name, price: price });
+    });
+    /* drop headings with no item under them */
+    entries = entries.filter(function(e, i){
+      if (!e.cat) return true;
+      var next = entries[i + 1];
+      return !!next && !next.cat;
+    });
+    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Free for a free item.");
+    if (dup) notes.push("Duplicate item names are shown once.");
+    if (overflow) notes.push("Only the first 20 items fit the menu QR. Extra lines are hidden.");
+    return { entries: entries, items: items, notes: notes };
+  }
+  function updateMenu(){
+    var biz = cleanText($("mnBiz").value, 40) || "Your business";
+    var tag = cleanText($("mnTag").value, 70);
+    var note = cleanText($("mnNote").value, 90);
+    var menu = parseMenu();
+    var phoneRaw = $("mnPhone").value.trim();
+    var info = phoneInfo(phoneRaw);
+    var notes = menu.notes.slice();
+    if (phoneRaw && !info.valid) notes.push(info.reason + " The order button is paused until it is fixed.");
+    $("mnPBiz").textContent = biz;
+    $("mnPTag").textContent = tag;
+    $("mnPosterBiz").textContent = biz;
+    $("mnPoster").setAttribute("data-theme", mnTheme);
+    $("mnPItems").innerHTML = menu.entries.map(function(e){
+      if (e.cat) return '<div class="menu-cat">' + esc(e.cat) + "</div>";
+      var label = '<span>' + esc(e.name) + '</span><span>' + esc(e.price) + "</span>";
+      if (info.valid){
+        var order = "https://wa.me/" + info.digits + "?text=" + safeEncode(
+          "Hi " + biz + "! I would like to order: " + e.name + (e.price ? " (" + e.price + ")" : ""));
+        return '<a class="svc" href="' + esc(order) + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
+      }
+      return '<div class="svc">' + label + "</div>";
+    }).join("") || '<p class="phone-note">Add at least one menu item, like Cappuccino | ₹149.</p>';
+    $("mnPNote").textContent = note;
+    $("mnPNote").style.display = note ? "block" : "none";
+    if (info.valid){
+      $("mnPWa").href = "https://wa.me/" + info.digits + "?text=" +
+        safeEncode("Hi " + biz + "! I want to place an order.");
+      $("mnPWa").classList.remove("is-disabled");
+      $("mnPWa").removeAttribute("aria-disabled");
+      $("mnPosterFoot").textContent = "Order on WhatsApp: wa.me/" + info.digits;
+    } else {
+      $("mnPWa").href = "#";
+      $("mnPWa").classList.add("is-disabled");
+      $("mnPWa").setAttribute("aria-disabled", "true");
+      $("mnPosterFoot").textContent = "Scan to see the full menu";
+    }
+    var lines = [biz + " — Menu"];
+    if (tag) lines.push(tag);
+    menu.entries.forEach(function(e){
+      if (e.cat) lines.push("", e.cat.toUpperCase());
+      else lines.push(e.name + (e.price ? " — " + e.price : ""));
+    });
+    if (note) lines.push("", note);
+    if (info.valid) lines.push("", "Order on WhatsApp: https://wa.me/" + info.digits);
+    mnState.text = menu.items ? lines.join("\n") : "";
+    if (!menu.items){
+      mnState.valid = false;
+      qrPlaceholder("mnQr", "Your menu QR appears here once you add an item.");
+    } else if (qrSafeText(mnState.text).length > 650){
+      mnState.valid = false;
+      notes.push("This menu is too long for one QR code. Shorten item names or keep it to your best sellers.");
+      qrPlaceholder("mnQr", "Menu too long for one QR. Shorten it and the QR will appear.");
+    } else {
+      mnState.valid = makeQR("mnQr", mnState.text);
+    }
+    $("mnErr").textContent = notes.join(" ");
+    $("mnErr").style.display = notes.length ? "block" : "none";
+  }
+  ["mnBiz","mnTag","mnItems","mnNote","mnPhone"].forEach(function(id){
+    $(id).addEventListener("input", updateMenu);
   });
-  $("copyScript").addEventListener("click", function(){
-    copyText($("scriptBox").textContent.trim(), "Outreach script copied");
+  $("mnThemes").addEventListener("click", function(e){
+    var btn = e.target.closest(".preset"); if (!btn) return;
+    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    mnTheme = btn.getAttribute("data-theme");
+    updateMenu();
+  });
+  $("mnCopy").addEventListener("click", function(){ copyText(mnState.text, "Menu text copied. Paste it anywhere"); });
+  $("mnDlQr").addEventListener("click", function(){ downloadQR("mnQr", "menu-qr.png"); });
+  $("mnDlPoster").addEventListener("click", function(){
+    if (!mnState.valid){ toast("Add a menu item first, then download the poster"); return; }
+    var theme = THEMES[mnTheme] || THEMES.ink;
+    var info = phoneInfo($("mnPhone").value);
+    downloadPoster({ qrId:"mnQr", biz:cleanText($("mnBiz").value, 40) || "Your business",
+      title:"Scan for our menu", sub:"Full menu and prices, right on your phone.",
+      footer: info.valid ? "Order on WhatsApp: wa.me/" + info.digits : "Scan to see the full menu",
+      bg:theme.bg, fg:theme.fg, name:"menu-qr-poster.png" });
+  });
+
+  /* ---------- Tool 4: Instagram bio link page ---------- */
+  var bioShow = { wa:true, offer:true, menu:true, review:true, ig:true };
+  var bioState = { waLink: "", text: "", valid: false };
+  function handleInfo(raw){
+    var v = String(raw == null ? "" : raw).trim().replace(/^@+/, "");
+    if (!v) return { handle:"", valid:false, empty:true, reason:"" };
+    if (v.length > 30 || !/^[A-Za-z0-9._]+$/.test(v) || /^\./.test(v) || /\.$/.test(v) || /\.\./.test(v))
+      return { handle:"", valid:false, empty:false,
+        reason:"That Instagram handle does not look right. Use only letters, numbers, dots and underscores, without @." };
+    return { handle:v, valid:true, empty:false, reason:"" };
+  }
+  function updateBio(){
+    var biz = cleanText($("bioBiz").value, 40) || "Your business";
+    var tag = cleanText($("bioTag").value, 70);
+    var handle = handleInfo($("bioHandle").value);
+    var phoneRaw = $("bioPhone").value.trim();
+    var info = phoneInfo(phoneRaw);
+    var reviewRaw = $("bioReview").value.trim();
+    var review = reviewRaw ? reviewUrlInfo(reviewRaw) : { link:"", valid:false, reason:"" };
+    var notes = [];
+    if (!handle.empty && !handle.valid) notes.push(handle.reason);
+    if (phoneRaw && !info.valid) notes.push(info.reason + " The WhatsApp button is paused until it is fixed.");
+    if (reviewRaw && !review.valid) notes.push(review.reason + " The review button is hidden until it is fixed.");
+    var waLink = info.valid
+      ? "https://wa.me/" + info.digits + "?text=" + safeEncode("Hi " + biz + "! I found you on Instagram and have an enquiry.")
+      : "";
+    var igLink = handle.valid ? "https://www.instagram.com/" + handle.handle + "/" : "";
+    bioState.waLink = waLink;
+    $("bioPBiz").textContent = biz;
+    $("bioPTag").textContent = tag;
+    $("bioPosterBiz").textContent = biz;
+    $("bioPHandle").textContent = handle.valid ? "@" + handle.handle : "";
+    $("bioPHandle").style.display = handle.valid ? "block" : "none";
+    $("bioPosterFoot").textContent = handle.valid ? "@" + handle.handle + " · Chat · Menu · Offers" : "Chat · Menu · Offers · Reviews";
+    var buttons = [];
+    if (bioShow.wa && waLink)
+      buttons.push({ href:waLink, ext:true, primary:true, title:"Chat on WhatsApp", sub:"Fastest reply" });
+    if (bioShow.offer)
+      buttons.push({ href:"#offer", ext:false, title:"Today's offer", sub:"Book a slot in seconds" });
+    if (bioShow.menu)
+      buttons.push({ href:"#menu", ext:false, title:"Menu & prices", sub:"Tap an item to order" });
+    if (bioShow.review && review.valid)
+      buttons.push({ href:review.link, ext:true, title:"Review us on Google", sub:"Takes 30 seconds" });
+    if (bioShow.ig && igLink)
+      buttons.push({ href:igLink, ext:true, title:"Follow on Instagram", sub:"@" + handle.handle });
+    $("bioPButtons").innerHTML = buttons.map(function(b){
+      return '<a class="link-btn' + (b.primary ? " primary" : "") + '" href="' + esc(b.href) + '"' +
+        (b.ext ? ' target="_blank" rel="noopener noreferrer"' : "") +
+        '><span><b>' + esc(b.title) + "</b><small>" + esc(b.sub) + '</small></span><span class="arr" aria-hidden="true">&rarr;</span></a>';
+    }).join("") || '<p class="phone-note">Turn on a button and add your WhatsApp number, handle or review link.</p>';
+    var textLines = [biz];
+    if (tag) textLines.push(tag);
+    if (waLink) textLines.push("WhatsApp: " + waLink);
+    if (igLink) textLines.push("Instagram: " + igLink);
+    if (review.valid) textLines.push("Review us: " + review.link);
+    bioState.text = (waLink || igLink || review.valid) ? textLines.join("\n") : "";
+    if (bioState.text){
+      bioState.valid = makeQR("bioQr", bioState.text);
+    } else {
+      bioState.valid = false;
+      qrPlaceholder("bioQr", "Add a WhatsApp number, Instagram handle or review link and your QR appears here.");
+    }
+    $("bioErr").textContent = notes.join(" ");
+    $("bioErr").style.display = notes.length ? "block" : "none";
+  }
+  ["bioBiz","bioTag","bioHandle","bioPhone","bioReview"].forEach(function(id){
+    $(id).addEventListener("input", updateBio);
+  });
+  $("bioToggles").addEventListener("click", function(e){
+    var btn = e.target.closest(".preset"); if (!btn) return;
+    var key = btn.getAttribute("data-btn");
+    bioShow[key] = !bioShow[key];
+    btn.setAttribute("aria-pressed", bioShow[key] ? "true" : "false");
+    updateBio();
+  });
+  $("bioCopyWa").addEventListener("click", function(){ copyText(bioState.waLink, "WhatsApp link copied. Paste it in your Instagram bio"); });
+  $("bioCopyText").addEventListener("click", function(){ copyText(bioState.text, "Bio text copied"); });
+  $("bioDlQr").addEventListener("click", function(){ downloadQR("bioQr", "bio-links-qr.png"); });
+  $("bioDlPoster").addEventListener("click", function(){
+    if (!bioState.valid){ toast("Add at least one link first, then download the poster"); return; }
+    var handle = handleInfo($("bioHandle").value);
+    downloadPoster({ qrId:"bioQr", biz:cleanText($("bioBiz").value, 40) || "Your business",
+      title:"Scan for all our links", sub:"WhatsApp, menu, offers and reviews in one place.",
+      footer: handle.valid ? "@" + handle.handle : "Chat · Menu · Offers · Reviews",
+      bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"bio-links-poster.png" });
+  });
+
+  /* ---------- Tool 5: Offer booking page ---------- */
+  var ofState = { valid: false, title: "" };
+  function priceInfo(raw){
+    var v = String(raw == null ? "" : raw).trim()
+      .replace(/^(?:\u20B9|Rs\.?|INR)\s*/i, "").replace(/,/g, "").trim();
+    if (!v) return { value:null, valid:true, reason:"" };
+    if (/^-/.test(v)) return { value:null, valid:false, reason:"A price cannot be negative." };
+    if (!/^\d+(?:\.\d{1,2})?$/.test(v))
+      return { value:null, valid:false, reason:"Prices must be numbers only, like 149 or 149.50." };
+    var n = Number(v);
+    if (!(n >= 0) || n > 1000000)
+      return { value:null, valid:false, reason:"That price looks too large. Check it and try again." };
+    return { value:n, valid:true, reason:"" };
+  }
+  function fmtPrice(n){
+    return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+  function parseSlots(){
+    var seen = {}, out = [];
+    $("ofSlots").value.split("\n").forEach(function(line){
+      var s = cleanText(line, 40);
+      if (!s || seen[s.toLowerCase()]) return;
+      seen[s.toLowerCase()] = true;
+      if (out.length < 8) out.push(s);
+    });
+    return out.length ? out : ["Any time"];
+  }
+  function updateOffer(){
+    var biz = cleanText($("ofBiz").value, 40) || "Your business";
+    var title = cleanText($("ofTitle").value, 48) || "Special offer";
+    var detail = cleanText($("ofDetail").value, 160);
+    var validity = cleanText($("ofValid").value, 40);
+    var mrp = priceInfo($("ofMrp").value);
+    var price = priceInfo($("ofPrice").value);
+    var phoneRaw = $("ofPhone").value.trim();
+    var info = phoneInfo(phoneRaw);
+    var notes = [];
+    if (!mrp.valid) notes.push("Regular price: " + mrp.reason);
+    if (!price.valid) notes.push("Offer price: " + price.reason);
+    if (mrp.valid && price.valid && mrp.value !== null && price.value !== null && price.value > mrp.value)
+      notes.push("The offer price is higher than the regular price, so prices are hidden until you fix them.");
+    if (!info.valid) notes.push(info.reason + " The claim button and poster QR are paused until it is fixed.");
+    var showPrices = mrp.valid && price.valid &&
+      !(mrp.value !== null && price.value !== null && price.value > mrp.value) &&
+      (mrp.value !== null || price.value !== null);
+    ofState.title = title;
+    $("ofPBiz").textContent = biz;
+    $("ofPValid").textContent = validity;
+    $("ofPTitle").textContent = title;
+    $("ofPDetail").textContent = detail;
+    $("ofPDetail").style.display = detail ? "block" : "none";
+    var priceHtml = "";
+    if (showPrices){
+      if (mrp.value !== null && price.value !== null && mrp.value > price.value){
+        var pct = Math.round((1 - price.value / mrp.value) * 100);
+        priceHtml = '<span class="strike">' + esc(fmtPrice(mrp.value)) + "</span>" +
+          esc(fmtPrice(price.value)) +
+          (pct > 0 ? '<span class="save">Save ' + pct + "%</span>" : "");
+      } else {
+        priceHtml = esc(fmtPrice(price.value !== null ? price.value : mrp.value));
+      }
+    }
+    $("ofPPrice").innerHTML = priceHtml;
+    $("ofPPrice").style.display = priceHtml ? "block" : "none";
+    var slots = parseSlots();
+    var sel = $("offSlot"), prev = sel.value;
+    sel.innerHTML = slots.map(function(s){
+      return '<option value="' + esc(s) + '">' + esc(s) + "</option>";
+    }).join("");
+    var prevExists = Array.prototype.some.call(sel.options, function(o){ return o.value === prev; });
+    sel.value = prevExists ? prev : sel.options[0].value;
+    $("ofPosterBiz").textContent = biz;
+    $("ofPosterTitle").textContent = title;
+    $("ofPosterDetail").textContent = detail || "Scan to claim this offer on WhatsApp.";
+    $("ofPosterFoot").textContent = validity || "Scan to claim on WhatsApp";
+    if (info.valid){
+      var claim = "https://wa.me/" + info.digits + "?text=" + safeEncode(
+        "Hi " + biz + "! I want to claim this offer: " + title +
+        (validity ? " (" + validity + ")" : "") + ". Please confirm availability.");
+      $("ofPWa").href = claim;
+      $("ofPWa").classList.remove("is-disabled");
+      $("ofPWa").removeAttribute("aria-disabled");
+      ofState.valid = makeQR("ofQr", claim);
+    } else {
+      $("ofPWa").href = "#";
+      $("ofPWa").classList.add("is-disabled");
+      $("ofPWa").setAttribute("aria-disabled", "true");
+      ofState.valid = false;
+      qrPlaceholder("ofQr", "Your claim QR appears here once the WhatsApp number is complete.");
+    }
+    $("ofErr").textContent = notes.join(" ");
+    $("ofErr").style.display = notes.length ? "block" : "none";
+  }
+  ["ofBiz","ofTitle","ofDetail","ofMrp","ofPrice","ofValid","ofSlots","ofPhone"].forEach(function(id){
+    $(id).addEventListener("input", updateOffer);
+  });
+  $("ofDlQr").addEventListener("click", function(){ downloadQR("ofQr", "offer-claim-qr.png"); });
+  $("ofDlPoster").addEventListener("click", function(){
+    if (!ofState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    downloadPoster({ qrId:"ofQr", biz:cleanText($("ofBiz").value, 40) || "Your business",
+      title:ofState.title,
+      sub:cleanText($("ofDetail").value, 160) || "Scan to claim this offer on WhatsApp.",
+      footer:cleanText($("ofValid").value, 40) || "Scan to claim on WhatsApp",
+      bg:THEMES.orange.bg, fg:THEMES.orange.fg, name:"offer-poster.png" });
+  });
+  ["offName","offPhone"].forEach(function(id){
+    $(id).addEventListener("input", function(){ $("offErr").style.display = "none"; });
+  });
+  $("offerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = cleanText($("offName").value, 40);
+    var info = phoneInfo($("offPhone").value);
+    var nameOk = !!name && /[A-Za-z\u00C0-\uFFFF]/.test(name);
+    if (!nameOk || !info.valid){
+      $("offErr").textContent = !nameOk
+        ? "Please add your name (letters, not just numbers or symbols)."
+        : info.reason;
+      $("offErr").style.display = "block";
+      (!nameOk ? $("offName") : $("offPhone")).focus();
+      return;
+    }
+    if (leads.length >= 500){ toast("Inbox preview is full. Refresh to reset the sample"); return; }
+    var slots = parseSlots();
+    var slot = slots.indexOf($("offSlot").value) !== -1 ? $("offSlot").value : slots[0];
+    var qty = ["1","2","3","4","5","6+"].indexOf($("offQty").value) !== -1 ? $("offQty").value : "2";
+    var biz = cleanText($("ofBiz").value, 40) || "our business";
+    var service = "Offer: " + ofState.title;
+    var now = Date.now();
+    var duplicate = leads.some(function(l){
+      return !l.sample && l.phone === info.digits && l.service === service &&
+        l.name.toLowerCase() === name.toLowerCase() && now - (l.ts || 0) < 120000;
+    });
+    if (duplicate){
+      toast("That booking is already in the inbox. No need to send it twice");
+      return;
+    }
+    $("offErr").style.display = "none";
+    var submitBtn = this.querySelector("button[type=submit]");
+    if (submitBtn){ submitBtn.disabled = true;
+      setTimeout(function(){ submitBtn.disabled = false; }, 900); }
+    leads.unshift({
+      name: name,
+      phone: info.digits,
+      service: service,
+      msg: "Slot: " + slot + " · For " + qty +
+        (cleanText($("ofValid").value, 40) ? " · " + cleanText($("ofValid").value, 40) : ""),
+      biz: biz,
+      source: "Offer booking",
+      status: "New", when: "Just now", sample: false, ts: now
+    });
+    this.reset(); updateOffer(); renderLeads();
+    toast("Offer booked. See it in the lead inbox below");
+    $("leadInbox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  });
+
+  /* ---------- Pricing / modal ---------- */
+  var currency = "inr";
+  function setCurrency(c){
+    currency = c;
+    $("curInr").setAttribute("aria-pressed", c === "inr" ? "true" : "false");
+    $("curUsd").setAttribute("aria-pressed", c === "usd" ? "true" : "false");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-inr]"), function(el){
+      el.textContent = el.getAttribute(c === "inr" ? "data-inr" : "data-usd");
+    });
+  }
+  if ($("curInr")) $("curInr").addEventListener("click", function(){ setCurrency("inr"); });
+  if ($("curUsd")) $("curUsd").addEventListener("click", function(){ setCurrency("usd"); });
+
+  var lastFocused = null;
+  function openModal(title, body, msg){
+    lastFocused = document.activeElement;
+    $("modalTitle").textContent = title;
+    $("modalBody").textContent = body;
+    $("modalMsg").textContent = msg;
+    $("modalAgree").checked = false;
+    $("modalCopy").disabled = true;
+    $("modalBack").classList.add("open");
+    $("modalAgree").focus();
+  }
+  $("modalAgree").addEventListener("change", function(){
+    $("modalCopy").disabled = !this.checked;
+  });
+  function closeModal(){
+    if (!$("modalBack").classList.contains("open")) return;
+    $("modalBack").classList.remove("open");
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+  $("modalClose").addEventListener("click", closeModal);
+  $("modalBack").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if (!$("modalBack").classList.contains("open")) return;
+    if (e.key === "Escape"){ closeModal(); return; }
+    if (e.key !== "Tab") return;
+    var focusables = Array.prototype.filter.call(
+      $("modalBack").querySelectorAll("button, input, a[href]"),
+      function(el){ return !el.disabled; });
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+  $("modalCopy").addEventListener("click", function(){
+    if (!$("modalAgree").checked){
+      toast("Please tick the box agreeing to the Terms and Privacy Notice first");
+      return;
+    }
+    copyText($("modalMsg").textContent, "Message copied. Paste it on WhatsApp or DM");
+  });
+  if ($("proCta")) $("proCta").addEventListener("click", function(){
+    var price = currency === "inr" ? "₹999/month" : "$19/month";
+    openModal("Get LeadPage Pro",
+      "Payments switch on after the founding batch. Reserve your slot with this message. No payment taken today.",
+      "Hi! I want LeadPage Pro (" + price + ") for my business. Please reserve my founding slot and share the next steps.");
+  });
+  if ($("setupCta")) $("setupCta").addEventListener("click", function(){
+    var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro free)" : "$99 founding setup (first month of Pro free)";
+    openModal("Book done-for-you setup",
+      "Founding batch: 5 businesses. We build your page, posters and review setup, then train you in 30 minutes.",
+      "Hi! I want the LeadPage done-for-you setup, " + price + ". My business is [name, area]. When can we start?");
   });
 
   /* ---------- Legal pages + cookie consent ---------- */
@@ -1466,52 +2434,15 @@ Want me to show you the sample? It takes 2 minutes, and the posters are free to 
   $("cookieReject").addEventListener("click", function(){ setCookieChoice("rejected"); });
   $("cookieChoices").addEventListener("click", function(){
     $("cookieBar").classList.add("show");
-    $("cookieAccept").focus();
+    $("cookieBar").scrollIntoView({ block: "center" });
+    $("cookieAccept").focus({ preventScroll: true });
   });
   $("cookieBar").classList.add("show");
 
 
-  /* ---------- Tools 4-6: menu / bio / offer ---------- */
-  function extraOut(id){ var o=$(id); o.hidden=false; o.textContent=""; return o; }
-  function extraHead(o,t){ var h=document.createElement("h3"); h.textContent=t; o.appendChild(h); }
-  function extraWarn(o,t){ var w=document.createElement("p"); w.className="hint"; w.textContent=t; o.appendChild(w); }
-  $("mnGen").addEventListener("click", function(){
-    var o=extraOut("mnOut"); extraHead(o, cleanText($("mnBiz").value,80)||"Your business");
-    var seen={}, warned=false;
-    $("mnItems").value.split("\n").forEach(function(line){
-      var p=line.split(",").map(function(x){return x.trim();});
-      if(!p[0]) return;
-      var price=(p[1]===""||p[1]==null)?null:Number(p[1]);
-      if(price!==null&&(!isFinite(price)||price<0)){warned=true;return;}
-      var k=p[0].toLowerCase(); if(seen[k]){warned=true;return;} seen[k]=1;
-      var r=document.createElement("p"); r.textContent=cleanText(p[0],80)+(price!==null?" \u2014 \u20B9"+price:""); o.appendChild(r);
-    });
-    if(warned) extraWarn(o,"Some items were hidden: negative/invalid prices or duplicates are not shown.");
-  });
-  $("bioGen").addEventListener("click", function(){
-    var o=extraOut("bioOut"); extraHead(o, cleanText($("bioBiz").value,80)||"Your business");
-    var seen={}, warned=false;
-    $("bioLinks").value.split("\n").forEach(function(line){
-      var i=line.indexOf(","); if(i<0) return;
-      var label=cleanText(line.slice(0,i),60), url=line.slice(i+1).trim(), u;
-      try{ u=new URL(url); }catch(e){ warned=true; return; }
-      if(u.protocol!=="https:"||u.username||u.password||u.port||seen[u.href]){warned=true;return;}
-      seen[u.href]=1;
-      var p=document.createElement("p"), a=document.createElement("a");
-      a.href=u.href; a.textContent=label||u.hostname; a.rel="noopener noreferrer"; p.appendChild(a); o.appendChild(p);
-    });
-    if(warned) extraWarn(o,"Some links were hidden: only clean https links, no duplicates.");
-  });
-  $("ofGen").addEventListener("click", function(){
-    var o=extraOut("ofOut");
-    var raw=$("ofDisc").value, disc=raw===""?null:Number(raw);
-    if(disc!==null&&(!isFinite(disc)||disc<0||disc>90)){ extraWarn(o,"Discount must be between 0 and 90. Negative or over-90 values are rejected."); return; }
-    extraHead(o,(cleanText($("ofBiz").value,80)||"Your business")+" \u2014 "+(cleanText($("ofTitle").value,80)||"Special offer"));
-    if(disc!==null){ var p=document.createElement("p"); p.textContent=disc+"% off, limited period."; o.appendChild(p); }
-    var c=document.createElement("p"); c.textContent="Customers enquire on WhatsApp; you see every lead in one list and follow up in one tap."; o.appendChild(c);
-  });
   /* init */
-  updateWA(); updateRV(); updateBuilder(); renderLeads(); renderCounters();
+  updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
+  updateBuilder(); renderLeads();
 })();
 </script>
 </body>
