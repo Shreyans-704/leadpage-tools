@@ -19,11 +19,16 @@ for verification evidence, cancelled claims, and open decisions.
 - 16 Dec 2026 (later): broader tagline "Everything your customers need.
   One scan away.", concise copy home + tools, handwritten note removed,
   one professional font (Plus Jakarta Sans) site-wide including posters.
+- 16 Dec 2026 (later): every QR poster shows the business name biggest,
+  headline medium, sub/footer small; per-tool backgrounds (WhatsApp deep
+  green, Instagram purple-pink-orange gradient, Google white with blue top
+  bar, menu amber, offer orange); downloaded PNG matches including
+  gradient, long names auto-shrink.
 - Screenshots recaptured from the synced codebase and visually verified
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 27/27 + live smoke)
+## Works now (locally, tested: 28/28 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),

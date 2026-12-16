@@ -368,6 +368,39 @@ test('mobile UX: compact cards, sticky one-tool switcher, favicon logo', async (
   assert.ok(tools.includes('.tool-nav a[href="#builder"]'));
 });
 
+test('poster hierarchy and per-tool colors synced from Space', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const html of [home, tools]) {
+    // business name biggest, headline medium, sub/footer small
+    assert.match(html, /\.poster \.p-biz\{font-weight:800;[^}]*font-size:clamp\(2\.5rem,7vw,3\.4rem\)/);
+    assert.match(html, /\.poster h3\{font-size:1\.32rem/);
+    assert.match(html, /\.poster \.p-sub\{[^}]*font-size:\.97rem/);
+    assert.match(html, /\.poster \.p-foot\{[^}]*font-size:\.85rem/);
+    assert.match(html, /\.poster-mini \.pm-biz\{font-size:2rem;font-weight:800/);
+    // per-tool backgrounds
+    assert.match(html, /\.poster\[data-theme=whatsapp\]\{--poster-bg:#075e54/);
+    assert.match(html, /\.poster\[data-theme=instagram\]\{[^}]*linear-gradient\(140deg,#5b2a86 0%,#833ab4 22%,#c13584 48%,#e1306c 68%,#f77737 92%\)/);
+    assert.match(html, /\.poster\[data-theme=google\]\{--poster-bg:#ffffff;[^}]*box-shadow:inset 0 6px 0 #4285f4/);
+    assert.match(html, /\.poster\[data-theme=amber\]\{--poster-bg:#f6b73c/);
+    assert.match(html, /\.poster\[data-theme=orange\]\{--poster-bg:#ff6b35/);
+    // mobile poster hierarchy
+    assert.match(html, /\.poster \.p-biz\{font-size:2\.35rem\}/);
+    assert.match(html, /\.poster h3\{font-size:1\.18rem/);
+  }
+  // default poster themes per tool
+  for (const [id, theme] of [['waPoster','whatsapp'],['rvPoster','google'],
+      ['mnPoster','amber'],['bioPoster','instagram'],['ofPoster','orange']])
+    assert.ok(tools.includes(`id="${id}" data-theme="${theme}"`), id + ' ' + theme);
+  assert.ok(tools.includes('data-theme="google" aria-pressed="true">Google white'));
+  assert.ok(tools.includes('data-theme="amber" aria-pressed="true">Amber'));
+  // downloaded PNG matches: gradient + accent + auto-shrink long names
+  for (const s of ['createLinearGradient', 'opts.gradient', 'opts.accent',
+      'var bizSize = 118', 'while (bizSize > 64', 'THEMES.whatsapp', 'THEMES.instagram',
+      'gradient:THEMES.instagram.gradient', 'accent:theme.accent'])
+    assert.ok(tools.includes(s), s);
+});
+
 test('magic-link stub never returns dev token by default', async () => {
   const r = await req('POST', '/api/auth/magic-link', { email: 'owner@example.com' });
   assert.equal(r.status, 202);

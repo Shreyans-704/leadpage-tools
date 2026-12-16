@@ -250,13 +250,20 @@
   /* poster */
   .poster{border-radius:18px;padding:38px 28px;text-align:center;background:var(--poster-bg);
     color:var(--poster-fg);transition:background .2s,color .2s;border:1px solid var(--line)}
-  .poster .p-biz{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;opacity:.85}
-  .poster h3{font-size:2.15rem;margin:12px 0 6px}
-  .poster .p-sub{opacity:.88;margin:0 0 24px}
+  .poster .p-biz{font-weight:800;letter-spacing:-.03em;font-size:clamp(2.5rem,7vw,3.4rem);
+    line-height:1.04;overflow-wrap:break-word}
+  .poster h3{font-size:1.32rem;font-weight:700;margin:14px 0 6px;line-height:1.25}
+  .poster .p-sub{opacity:.88;margin:0 0 24px;font-size:.97rem;line-height:1.5}
   .qr-box{background:#fff;color:#171410;border-radius:16px;padding:16px;display:inline-grid;place-items:center;
     width:242px;max-width:100%;min-height:242px;line-height:1.45;font-weight:600;font-size:.95rem}
   .qr-box img,.qr-box canvas{width:210px!important;height:210px!important}
-  .poster .p-foot{margin-top:20px;font-weight:600;font-size:.93rem;opacity:.9;word-break:break-all}
+  .poster .p-foot{margin-top:18px;font-weight:600;font-size:.85rem;opacity:.88;word-break:break-all}
+  .poster[data-theme=whatsapp]{--poster-bg:#075e54;--poster-fg:#ffffff}
+  .poster[data-theme=instagram]{--poster-fg:#ffffff;
+    background:linear-gradient(140deg,#5b2a86 0%,#833ab4 22%,#c13584 48%,#e1306c 68%,#f77737 92%)}
+  .poster[data-theme=google]{--poster-bg:#ffffff;--poster-fg:#171410;
+    box-shadow:inset 0 6px 0 #4285f4}
+  .poster[data-theme=amber]{--poster-bg:#f6b73c;--poster-fg:#33200a}
   .poster[data-theme=lime]{--poster-bg:#b8e33d;--poster-fg:#14300f}
   .poster[data-theme=orange]{--poster-bg:#ff6b35;--poster-fg:#fff}
   .poster[data-theme=ink]{--poster-bg:#0b3d2e;--poster-fg:#fff}
@@ -322,7 +329,7 @@
   .price-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .price-row label{margin-top:20px}
   @media(max-width:420px){.price-row{grid-template-columns:1fr;gap:0}}
-  .poster .p-offer{font-size:1.02rem;font-weight:600;opacity:.94;margin:0 0 24px;line-height:1.5}
+  .poster .p-offer{font-size:.97rem;font-weight:500;opacity:.92;margin:0 0 24px;line-height:1.55}
 
   /* comparison */
   .versus{padding-top:130px}
@@ -704,14 +711,14 @@
   .biz-card small:first-of-type{margin-top:0}
   .biz-card b{font-size:.97rem}
   .poster-mini{text-align:center;padding:30px 22px}
-  .poster-mini .pm-biz{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-  .poster-mini h3{font-size:1.7rem;margin:10px 0 18px}
+  .poster-mini .pm-biz{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+  .poster-mini h3{font-size:1.08rem;font-weight:600;color:var(--muted);margin:8px 0 18px}
   .poster-mini .ui-qr{width:150px;height:150px;position:relative}
   .scan-line{position:absolute;left:8px;right:8px;height:3px;border-radius:2px;background:var(--blue);
     box-shadow:0 0 14px rgba(59,139,255,.9);top:10px}
   .scene.active .scan-line{animation:scanSweep 1.8s ease-in-out infinite alternate}
   @keyframes scanSweep{from{top:10px}to{top:calc(100% - 13px)}}
-  .poster-mini .pm-foot{color:var(--muted);font-weight:600;font-size:.92rem;margin-top:16px}
+  .poster-mini .pm-foot{color:var(--faint);font-weight:600;font-size:.82rem;margin-top:16px}
   .chat{display:grid;gap:12px}
   .bubble{max-width:82%;padding:13px 16px;border-radius:16px;line-height:1.5;font-size:.96rem}
   .bubble.in{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px;justify-self:start}
@@ -899,7 +906,8 @@
     .flow-src .src .t-icon{width:36px;height:36px;border-radius:10px}
     .biz-card{padding:14px}
     .poster-mini{padding:20px 14px}
-    .poster-mini h3{font-size:1.45rem;margin-bottom:14px}
+    .poster-mini .pm-biz{font-size:1.7rem}
+    .poster-mini h3{font-size:1rem;margin-bottom:14px}
     .poster-mini .ui-qr{width:128px;height:128px}
     .bubble{font-size:.92rem;padding:11px 13px}
     .tl-panel,.cv-panel{padding:18px 14px}
@@ -968,9 +976,10 @@
     .steps{margin-top:18px}
     .steps li{padding:10px 0 10px 38px;font-size:.94rem}
     .steps li::before{top:8px;width:25px;height:25px}
-    .poster{padding:24px 16px;border-radius:16px}
-    .poster h3{font-size:1.65rem;margin:8px 0 4px}
-    .poster .p-sub,.poster .p-offer{margin-bottom:16px;font-size:.94rem}
+    .poster{padding:26px 16px;border-radius:16px}
+    .poster .p-biz{font-size:2.35rem}
+    .poster h3{font-size:1.18rem;margin:10px 0 4px}
+    .poster .p-sub,.poster .p-offer{margin-bottom:16px;font-size:.92rem}
     .qr-box{width:202px;min-height:202px;padding:12px}
     .qr-box img,.qr-box canvas{width:178px!important;height:178px!important}
     .poster .p-foot{margin-top:14px}
@@ -1085,7 +1094,7 @@
         </ol>
       </div>
       <div>
-        <div class="poster" id="waPoster" data-theme="ink">
+        <div class="poster" id="waPoster" data-theme="whatsapp">
           <div class="p-biz" id="waPosterBiz">Sample Café</div>
           <h3>Scan to chat on WhatsApp</h3>
           <p class="p-sub">Ask prices, book, or order. We reply fast.</p>
@@ -1125,10 +1134,10 @@
         </select>
         <label>Poster colour</label>
         <div class="presets" id="rvThemes" role="group" aria-label="Poster colour">
-          <button type="button" class="preset" data-theme="ink" aria-pressed="true">Deep green</button>
+          <button type="button" class="preset" data-theme="google" aria-pressed="true">Google white</button>
+          <button type="button" class="preset" data-theme="ink" aria-pressed="false">Deep green</button>
           <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
           <button type="button" class="preset" data-theme="orange" aria-pressed="false">Orange</button>
-          <button type="button" class="preset" data-theme="white" aria-pressed="false">White</button>
         </div>
         <p class="err" id="rvErr" role="alert">Paste your Google review link. Only Google https:// links are accepted.</p>
         <div class="link-out">
@@ -1142,7 +1151,7 @@
         </ol>
       </div>
       <div>
-        <div class="poster" id="rvPoster" data-theme="ink">
+        <div class="poster" id="rvPoster" data-theme="google">
           <div class="p-biz" id="rvPosterBiz">Sample Café</div>
           <h3 id="rvPosterHead">Loved it? Review us on Google</h3>
           <p class="p-sub">Scan with your phone camera. Takes 30 seconds.</p>
@@ -1189,9 +1198,9 @@ Coffee + Sandwich | ₹249</textarea>
         <input type="tel" id="mnPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
         <label>Poster colour</label>
         <div class="presets" id="mnThemes" role="group" aria-label="Menu poster colour">
-          <button type="button" class="preset" data-theme="ink" aria-pressed="true">Deep green</button>
+          <button type="button" class="preset" data-theme="amber" aria-pressed="true">Amber</button>
+          <button type="button" class="preset" data-theme="ink" aria-pressed="false">Deep green</button>
           <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
-          <button type="button" class="preset" data-theme="orange" aria-pressed="false">Orange</button>
           <button type="button" class="preset" data-theme="white" aria-pressed="false">White</button>
         </div>
         <p class="err" id="mnErr" role="alert"></p>
@@ -1218,7 +1227,7 @@ Coffee + Sandwich | ₹249</textarea>
       </div>
 
       <div class="inbox-col">
-        <div class="poster" id="mnPoster" data-theme="ink">
+        <div class="poster" id="mnPoster" data-theme="amber">
           <div class="p-biz" id="mnPosterBiz">Sample Café</div>
           <h3>Scan for our menu</h3>
           <p class="p-sub">Full menu and prices, right on your phone.</p>
@@ -1286,7 +1295,7 @@ Coffee + Sandwich | ₹249</textarea>
       </div>
 
       <div class="inbox-col">
-        <div class="poster" id="bioPoster" data-theme="ink">
+        <div class="poster" id="bioPoster" data-theme="instagram">
           <div class="p-biz" id="bioPosterBiz">Sample Café</div>
           <h3>Scan for all our links</h3>
           <p class="p-sub">WhatsApp, menu, offers and reviews in one place.</p>
@@ -1893,20 +1902,32 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var W = 1080, H = 1350;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
-    ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, W, H);
+    if (opts.gradient && opts.gradient.length){
+      var grad = ctx.createLinearGradient(0, 0, W * .75, H);
+      opts.gradient.forEach(function(stop){ grad.addColorStop(stop[0], stop[1]); });
+      ctx.fillStyle = grad;
+    } else ctx.fillStyle = opts.bg;
+    ctx.fillRect(0, 0, W, H);
+    if (opts.accent){ ctx.fillStyle = opts.accent; ctx.fillRect(0, 0, W, 18); }
     ctx.fillStyle = opts.fg; ctx.textAlign = "center";
-    ctx.font = "700 42px 'Plus Jakarta Sans', sans-serif";
-    ctx.globalAlpha = .85;
-    var bizY = wrapText(ctx, cleanText(opts.biz, 40).toUpperCase(), W/2, 112, W - 160, 54);
-    ctx.globalAlpha = 1;
-    ctx.font = "700 92px 'Plus Jakarta Sans', sans-serif";
-    var y = wrapText(ctx, opts.title, W/2, Math.max(246, bizY + 66), W - 140, 108);
-    ctx.font = "400 42px 'Plus Jakarta Sans', sans-serif";
+    /* business name is the biggest thing on the poster; shrink it
+       only as far as a long name needs to fit on two lines */
+    var biz = cleanText(opts.biz, 40) || "Your business";
+    var bizSize = 118;
+    ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
+    while (bizSize > 64 && ctx.measureText(biz).width > (W - 150) * 1.9){
+      bizSize -= 8;
+      ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
+    }
+    var bizY = wrapText(ctx, biz, W/2, 138 + bizSize * .55, W - 150, bizSize * 1.08);
+    ctx.font = "700 58px 'Plus Jakarta Sans', sans-serif";
+    var y = wrapText(ctx, opts.title, W/2, bizY + 58, W - 170, 70);
+    ctx.font = "400 40px 'Plus Jakarta Sans', sans-serif";
     ctx.globalAlpha = .9;
-    y = wrapText(ctx, opts.sub, W/2, y + 28, W - 180, 54);
+    y = wrapText(ctx, opts.sub, W/2, y + 24, W - 200, 52);
     ctx.globalAlpha = 1;
-    var qy = Math.max(y + 44, 600);
-    var qrSize = Math.max(300, Math.min(560, H - qy - 190));
+    var qy = Math.max(y + 40, 620);
+    var qrSize = Math.max(240, Math.min(560, H - qy - 200));
     var qx = (W - qrSize) / 2;
     ctx.fillStyle = "#ffffff";
     var pad = 36, r = 36;
@@ -1916,12 +1937,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     ctx.fill();
     ctx.drawImage(c, qx, qy, qrSize, qrSize);
     ctx.fillStyle = opts.fg;
-    ctx.font = "600 40px 'Plus Jakarta Sans', sans-serif";
+    ctx.font = "600 36px 'Plus Jakarta Sans', sans-serif";
+    ctx.globalAlpha = .9;
     wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 160, 50);
     try { downloadURI(cv.toDataURL("image/png"), opts.name); toast("Poster downloaded. Print it A5 or A4"); }
     catch(e){ toast("Download failed in this browser"); }
   }
   var THEMES = {
+    whatsapp:  { bg:"#075e54", fg:"#ffffff" },
+    instagram: { bg:"#c13584", fg:"#ffffff",
+      gradient:[[0,"#5b2a86"],[.22,"#833ab4"],[.48,"#c13584"],[.68,"#e1306c"],[.92,"#f77737"]] },
+    google: { bg:"#ffffff", fg:"#171410", accent:"#4285f4" },
+    amber:  { bg:"#f6b73c", fg:"#33200a" },
     ink:    { bg:"#0b3d2e", fg:"#ffffff" },
     lime:   { bg:"#b8e33d", fg:"#14300f" },
     orange: { bg:"#ff6b35", fg:"#ffffff" },
@@ -1975,11 +2002,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     downloadPoster({ qrId:"waQr", biz:cleanText($("waBiz").value, 40) || "Your business",
       title:"Scan to chat on WhatsApp", sub:"Ask prices, book, or order. We reply fast.",
       footer:"wa.me/" + phoneInfo($("waPhone").value).digits,
-      bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"whatsapp-qr-poster.png" });
+      bg:THEMES.whatsapp.bg, fg:THEMES.whatsapp.fg, name:"whatsapp-qr-poster.png" });
   });
 
   /* ---------- Tool 2: Review ---------- */
-  var rvTheme = "ink";
+  var rvTheme = "google";
   var rvState = { link: "", valid: false };
   function reviewUrlInfo(raw){
     var v = String(raw == null ? "" : raw).trim();
@@ -2041,7 +2068,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     downloadPoster({ qrId:"rvQr", biz:cleanText($("rvBiz").value, 40) || "Your business",
       title:$("rvHeadline").value, sub:"Scan with your phone camera. Takes 30 seconds.",
       footer:"Thank you for supporting a local business",
-      bg:theme.bg, fg:theme.fg, name:"google-review-poster.png" });
+      bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"google-review-poster.png" });
   });
 
   /* ---------- Builder + inbox ---------- */
@@ -2225,7 +2252,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("planPro").addEventListener("click", function(){ setPlan("pro"); });
 
   /* ---------- Tool 3: Menu QR ---------- */
-  var mnTheme = "ink";
+  var mnTheme = "amber";
   var mnState = { text: "", valid: false };
   function parseMenu(){
     var seen = {}, entries = [], notes = [], items = 0;
@@ -2341,7 +2368,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     downloadPoster({ qrId:"mnQr", biz:cleanText($("mnBiz").value, 40) || "Your business",
       title:"Scan for our menu", sub:"Full menu and prices, right on your phone.",
       footer: info.valid ? "Order on WhatsApp: wa.me/" + info.digits : "Scan to see the full menu",
-      bg:theme.bg, fg:theme.fg, name:"menu-qr-poster.png" });
+      bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"menu-qr-poster.png" });
   });
 
   /* ---------- Tool 4: Instagram bio link page ---------- */
@@ -2428,7 +2455,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     downloadPoster({ qrId:"bioQr", biz:cleanText($("bioBiz").value, 40) || "Your business",
       title:"Scan for all our links", sub:"WhatsApp, menu, offers and reviews in one place.",
       footer: handle.valid ? "@" + handle.handle : "Chat · Menu · Offers · Reviews",
-      bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"bio-links-poster.png" });
+      bg:THEMES.instagram.bg, fg:THEMES.instagram.fg, gradient:THEMES.instagram.gradient, name:"bio-links-poster.png" });
   });
 
   /* ---------- Tool 5: Offer booking page ---------- */
