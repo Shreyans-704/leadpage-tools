@@ -144,7 +144,7 @@ export function createApp(config = {}) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   function qrDestinationOk(tool, d) {
     if (typeof d !== 'string' || !d || d.length > 2000) return false;
-    if (tool === 'menu' || tool === 'bio') {
+    if (tool === 'menu') {
       // Plain text rendered as a page; reject control chars except newline.
       return !/[\u0000-\u0008\u000B-\u001F\u007F]/.test(d);
     }
@@ -152,6 +152,11 @@ export function createApp(config = {}) {
     try { u = new URL(d); } catch { return false; }
     if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
     const h = u.hostname.toLowerCase();
+    if (tool === 'bio') {
+      // Instagram tool: scan/copy link goes straight to the profile.
+      return (h === 'instagram.com' || h === 'www.instagram.com') &&
+        /^\/[A-Za-z0-9._]{1,30}\/?$/.test(u.pathname) && !u.search && !u.hash;
+    }
     if (tool === 'whatsapp' || tool === 'offer' || tool === 'enquiry') {
       return h === 'wa.me' && /^\/[1-9][0-9]{7,14}$/.test(u.pathname);
     }
@@ -197,7 +202,7 @@ export function createApp(config = {}) {
     res.end(html);
   }
   function renderQrTextPage(res, payload) {
-    // Menu/bio destination is plain text. Escape everything, then linkify
+    // Menu destination is plain text. Escape everything, then linkify
     // only allowlisted https URLs (wa.me / Instagram / Google).
     const linked = escHtml(payload.d).replace(/https:\/\/[^\s<]+/g, m => {
       let u; try { u = new URL(m.replace(/&amp;/g, '&')); } catch { return m; }
@@ -207,7 +212,7 @@ export function createApp(config = {}) {
          h === 'g.page' || h === 'maps.app.goo.gl' || /(^|\.)google\.[a-z.]+$/.test(h));
       return ok ? '<a href="' + m + '" rel="noopener noreferrer">' + m + '</a>' : m;
     });
-    const title = payload.tool === 'menu' ? 'Menu' : 'Links';
+    const title = 'Menu';
     sendQrPage(res, 200, title, '<h1>' + title + '</h1><pre>' + linked + '</pre>');
   }
   async function handleQr(req, res, url) {
@@ -246,14 +251,11 @@ export function createApp(config = {}) {
       return sendQrPage(res, 410, 'QR expired',
         '<h1>This ' + escHtml(toolLabel) + ' QR has expired</h1>' +
         '<p>Starter QR codes stay valid for 7 days. If this is your business, ' +
-        'revisit LeadPage, open the same tool with the same details and tap ' +
-        '&ldquo;Renew QR&rdquo; — your already-printed poster starts working ' +
-        'again for another 7 days, no reprint needed. Pro QR codes stay permanent.</p>' +
-        '<a class="btn" href="/tools.html#' +
-        (payload.tool === 'enquiry' ? 'builder' : payload.tool) +
-        '">Renew on LeadPage</a>');
+        'renew or go permanent from pricing — your already-printed poster ' +
+        'keeps working, no reprint needed. Pro QR codes stay permanent.</p>' +
+        '<a class="btn" href="/#pricing">Renew or go permanent</a>');
     }
-    if (payload.tool === 'menu' || payload.tool === 'bio') return renderQrTextPage(res, payload);
+    if (payload.tool === 'menu') return renderQrTextPage(res, payload);
     res.writeHead(302, { ...SECURITY_HEADERS, location: payload.d, 'cache-control': 'no-store' });
     return res.end();
   }

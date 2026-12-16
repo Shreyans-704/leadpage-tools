@@ -423,11 +423,11 @@ test('versus comparison section synced from Space (main page, before pricing)', 
 test('trimmed tools, scroll-driven steps, boxed inbox synced from Space', async () => {
   const home = await (await fetch(base + '/')).text();
   const tools = await (await fetch(base + '/tools.html')).text();
-  // Instagram: WhatsApp/review details only asked when toggled on
-  assert.ok(tools.includes('<div id="bioPhoneWrap" hidden>'));
-  assert.ok(tools.includes('<div id="bioReviewWrap" hidden>'));
-  assert.ok(tools.includes('$("bioPhoneWrap").hidden = !bioShow.wa;'));
-  assert.ok(tools.includes('$("bioReviewWrap").hidden = !bioShow.review;'));
+  // Instagram: only business name + handle, no buttons picker or extra fields
+  for (const gone of ['Buttons on your page', 'id="bioToggles"', 'id="bioPhoneWrap"',
+      'id="bioReviewWrap"', 'id="bioPhone"', 'id="bioReview"', 'bioShow'])
+    assert.equal(tools.includes(gone), false, gone + ' removed');
+  assert.ok(tools.includes('id="bioBiz"')); assert.ok(tools.includes('id="bioHandle"'));
   // unnecessary fields/buttons/step blocks removed
   for (const gone of ['id="waPresets"', 'id="waTest"', 'id="waDlQr"', 'id="rvHeadline"',
       'id="rvDlQr"', 'id="mnTag"', 'id="mnNote"', 'id="bTag"', 'id="bOffer"',
@@ -510,7 +510,8 @@ test('qr: expired token shows renew page, renew extends same key, old token work
   const expired = await fetch(base + '/q?t=' + old, { redirect: 'manual' });
   assert.equal(expired.status, 410);
   const body = await expired.text();
-  assert.match(body, /expired/); assert.match(body, /Renew on LeadPage/);
+  assert.match(body, /expired/); assert.match(body, /Renew or go permanent/);
+  assert.ok(body.includes('href="/#pricing"'), 'expired page renew goes to pricing');
   assert.equal(/\bfree\b/i.test(body), false);
   const renew = await req('POST', '/q/renew?t=' + old);
   assert.equal(renew.status, 200);
@@ -534,7 +535,7 @@ test('qr: invalid/tampered/unsafe tokens rejected', async () => {
   const credDest = qrToken('review', 'https://user:pass@google.com/maps', nowSec());
   assert.equal((await fetch(base + '/q?t=' + credDest)).status, 400);
 });
-test('qr: menu/bio text token renders escaped page', async () => {
+test('qr: menu text token renders escaped page', async () => {
   const text = 'Sample Café\nCoffee — ₹120\nOrder: https://wa.me/919999999999\n<script>alert(1)</script>';
   const res = await fetch(base + '/q?t=' + qrToken('menu', text, nowSec()));
   assert.equal(res.status, 200);
@@ -668,9 +669,9 @@ test('laptop view: menu copy link, cookie persistence, anchor offset, favicon.ic
     assert.match(html, /rel="icon" href="\/favicon\.ico" sizes="any"/);
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
   }
-  // menu: Copy menu link primary, Copy menu text secondary
+  // menu: Copy link to share primary, Copy menu text secondary
   assert.match(tools, /id="mnLinkOut" readonly aria-label="Your menu link"/);
-  assert.match(tools, /class="btn btn-primary" id="mnCopyLink">Copy menu link</);
+  assert.match(tools, /class="btn btn-primary" id="mnCopyLink" aria-label="Copy menu link to share">Copy link to share</);
   assert.match(tools, /class="btn btn-ghost" id="mnCopy">Copy menu text</);
   assert.ok(tools.indexOf('id="mnCopyLink"') < tools.indexOf('id="mnCopy"'), 'copy link first');
   for (const s of ['mnState.link = mnRec.url', '$("mnLinkOut").value = mnState.link',
@@ -751,8 +752,9 @@ test('cafe table booking in menu tool synced from Space', async () => {
   for (const s of ['Add table booking for cafés.',
       'id="mnBookToggle" aria-pressed="false" aria-controls="mnBookSlotsWrap">Table booking</button>',
       'Guests reserve on WhatsApp',
-      'id="mnBookSlotsWrap"', 'for="mnBookSlots">Booking times',
-      'id="mnBookSlots" value="" placeholder="12–3 pm · 6–10 pm" maxlength="60"',
+      'id="mnBookSlotsWrap"', 'id="mnBookTimesLabel">Booking times',
+      'id="mnBookFrom1"', 'id="mnBookTill1"', 'id="mnBookFrom2"', 'id="mnBookTill2"',
+      'Session 1', 'Session 2',
       'id="mnPhoneLabel">WhatsApp number for orders',
       'id="mnPBookTimes"', 'class="wa-btn reserve" id="mnPReserve" hidden',
       '>Reserve a table</a>', 'class="p-book" id="mnPosterBook" hidden>Reserve a table on WhatsApp</div>',
@@ -760,15 +762,18 @@ test('cafe table booking in menu tool synced from Space', async () => {
     assert.ok(tools.includes(s), s);
   // logic: WhatsApp required when booking on, QR/link/copy pause until valid
   for (const s of ['var mnBooking = false;',
-      'var bookingBlocked = booking && !info.valid;',
+      'var bookingBlocked = booking && (!info.valid || !!bookErr);',
+      'Session 1 till time must be after the from time.',
+      'Pick both Session 2 times, or leave both as None.',
       'Table booking needs a complete WhatsApp number.',
       'Add a WhatsApp number for table bookings — guests reserve by messaging you.',
       '(required for table booking)',
       '$("mnBookSlotsWrap").hidden = !booking;',
       'mnState.text = (menu.items && !bookingBlocked) ? lines.join("\\n") : "";',
-      'qrPlaceholder("mnQr", "Add a WhatsApp number to switch on table booking.");',
+      '"Fix the booking times and your menu QR will appear."',
+      '"Add a WhatsApp number to switch on table booking."',
       '"Add a WhatsApp number for table booking"',
-      'toast(mnBooking && !info.valid',
+      'toast(mnBooking && bookingTimes().error',
       '"Add a WhatsApp number for table booking first"'])
     assert.ok(tools.includes(s), s);
   // generated menu text/page: RESERVE A TABLE section, times, prefilled WhatsApp
@@ -779,13 +784,57 @@ test('cafe table booking in menu tool synced from Space', async () => {
       '(booking times: ',
       '"Table booking · " + slots',
       '$("mnPReserve").hidden = !reserveLink;',
-      '$("mnPosterBook").hidden = !booking;',
-      'Order or reserve a table on WhatsApp: wa.me/'])
+      '$("mnPosterBook").hidden = !(booking && slots);',
+      '"Reserve a table · " + slots',
+      '"Reserve a table · " + bookingTimes().label + " · wa.me/" + info.digits'])
     assert.ok(tools.includes(s), s);
   // toggle wiring + booking-times input listener; 7-day QR unchanged
-  assert.ok(tools.includes('["mnBiz","mnItems","mnPhone","mnBookSlots"]'));
+  assert.ok(tools.includes('["mnBiz","mnItems","mnPhone"]'));
+  assert.ok(tools.includes('["mnBookFrom1","mnBookTill1","mnBookFrom2","mnBookTill2"]'));
+  assert.equal(tools.includes('id="mnBookSlots"'), false, 'free-text booking times gone');
   assert.ok(tools.includes('$("mnBookToggle").addEventListener("click"'));
   assert.ok(tools.includes('Starter QR valid 7 days. Pro permanent.'));
+  const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.equal(style(home), style(tools), 'style identical home/tools');
+  for (const html of [home, tools])
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+});
+
+test('time dropdowns, instagram direct, copy share, renew to pricing synced', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  // dropdowns: menu sessions + offer slots, 30-min steps, None optionals, Custom time
+  for (const id of ['mnBookFrom1','mnBookTill1','mnBookFrom2','mnBookTill2',
+      'ofSlotFrom1','ofSlotTill1','ofSlotFrom2','ofSlotTill2','ofSlotFrom3','ofSlotTill3'])
+    assert.ok(tools.includes(`<select id="${id}"`), id);
+  for (const s of ['t += 30', "'<option value=\"\">None</option>'",
+      '\'<option value="custom">Custom time</option>\'',
+      'inp.type = "time"', 'resolveBookTime', 'fillBookSelect("ofSlotFrom1", false, "600")',
+      'Slot " + i + " till time must be after the from time.',
+      'Pick a custom time for '])
+    assert.ok(tools.includes(s), s);
+  assert.equal(tools.includes('id="ofSlots"'), false, 'free-text offer slots gone');
+  // Instagram: name + handle only, QR/copy straight to profile, poster handle/scan
+  for (const s of ['Scan goes straight to your Instagram profile.',
+      'id="bioPosterHandle">@yourhandle</h3>', 'Scan to follow us on Instagram',
+      'QR code linking to the Instagram profile',
+      '"https://www.instagram.com/" + handle.handle + "/"',
+      'instagram.com/" + handle.handle'])
+    assert.ok(tools.includes(s), s);
+  assert.ok(home.includes('Scan goes straight to your profile.'));
+  // backend: bio token redirects straight to Instagram, unsafe bio rejected
+  const ig = 'https://www.instagram.com/sample.cafe/';
+  const res = await fetch(base + '/q?t=' + qrToken('bio', ig, nowSec()), { redirect: 'manual' });
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), ig);
+  const evilBio = qrToken('bio', 'https://www.instagram.com.evil.example/sample/', nowSec());
+  assert.equal((await fetch(base + '/q?t=' + evilBio)).status, 400);
+  // copy buttons + renew-to-pricing everywhere, no instant renew handler
+  assert.equal((tools.match(/>Copy link to share</g) || []).length, 6);
+  assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b)Renew" href="\/#pricing">Renew QR \(7 days\)/g) || []).length, 6);
+  assert.equal((tools.match(/class="renew-note" href="\/#pricing">Renew or go permanent/g) || []).length, 6);
+  assert.equal(tools.includes('function renewQR'), false, 'instant renew gone');
+  assert.match(tools, /Valid 7 days/);
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.equal(style(home), style(tools), 'style identical home/tools');
   for (const html of [home, tools])

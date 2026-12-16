@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 47/47 + live smoke)
+## Works now (locally, tested: 48/48 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -140,4 +140,11 @@ for verification evidence, cancelled claims, and open decisions.
   generated menu link/page + copied text carry a RESERVE A TABLE section
   with times and a WhatsApp message prefilled for date/time/guests/name;
   toggle off unchanged. Home menu card "Menu by scan. Order or book a
-  table.", Pro copy hosted menu with table booking. Tests 47/47.
+  table.", Pro copy hosted menu with table booking. Tests 48/48.
+- Synced 17 Dec 2026: menu table-booking + offer slots use From/Till
+  dropdowns (30-min steps, optional sessions/slots as None, Custom time
+  reveals a native picker, invalid range pauses QR/link); Instagram tool
+  asks only business name + handle and QR/copy link redirect straight to
+  instagram.com/<handle> via /q; copy buttons read "Copy link to share";
+  every Renew QR button and the backend expired-QR page go to /#pricing
+  instead of instant renew. Tests 48/48.

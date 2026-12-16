@@ -1231,6 +1231,18 @@
   .wa-btn.reserve:hover{border-color:#5fd68f}
   .book-times{text-align:center;font-weight:600;color:var(--muted)}
   .poster .p-book{margin-top:10px;font-size:.86rem;font-weight:700;opacity:.92}
+  .book-session{margin-top:14px}
+  .book-session-name{font-size:.88rem;font-weight:600;color:var(--muted)}
+  .book-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .book-time-grid label{margin:0 0 5px;font-size:.82rem;font-weight:500;color:var(--muted)}
+  .book-time-grid select{min-height:46px;padding:10px 12px}
+  .book-custom{width:100%;margin-top:8px;border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;background:#171410;min-height:46px;color:var(--ink)}
+  .book-custom:focus{outline:2px solid rgba(59,139,255,.55);border-color:var(--blue)}
+  .renew-note{display:inline-flex;align-items:center;min-height:44px;
+    font-size:.88rem;font-weight:600;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px}
+  .renew-note:hover{color:var(--ink)}
   @media(max-width:700px){.book-row{margin-top:14px}}
 </style>
 </head>
@@ -1286,7 +1298,7 @@
         <p class="err" id="waErr" role="alert">Use country code + number, e.g. +91 98765 43210.</p>
         <div class="link-out">
           <input type="text" id="waLink" readonly aria-label="Your WhatsApp link" placeholder="Enter a valid WhatsApp number">
-          <button type="button" class="btn btn-primary" id="waCopy">Copy WhatsApp link</button>
+          <button type="button" class="btn btn-primary" id="waCopy" aria-label="Copy WhatsApp link to share">Copy link to share</button>
         </div>
       </div>
       <div>
@@ -1297,10 +1309,11 @@
           <div class="qr-box" id="waQr" role="img" aria-label="QR code linking to WhatsApp chat"></div>
           <div class="p-foot" id="waPosterFoot">wa.me/919999999999</div>
         </div>
-        <p class="validity-note" id="waValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="waValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="waDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="waRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="waRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
     </div>
@@ -1325,7 +1338,7 @@
         <p class="err" id="rvErr" role="alert">Paste your Google review link. Only Google https:// links are accepted.</p>
         <div class="link-out">
           <input type="text" id="rvLinkOut" readonly aria-label="Your review link" placeholder="Enter a valid https:// review link">
-          <button type="button" class="btn btn-primary" id="rvCopy">Copy review link</button>
+          <button type="button" class="btn btn-primary" id="rvCopy" aria-label="Copy review link to share">Copy link to share</button>
         </div>
       </div>
       <div>
@@ -1336,10 +1349,11 @@
           <div class="qr-box" id="rvQr" role="img" aria-label="QR code linking to Google review page"></div>
           <div class="p-foot">Thank you for supporting a local business</div>
         </div>
-        <p class="validity-note" id="rvValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="rvValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="rvDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="rvRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="rvRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
     </div>
@@ -1373,15 +1387,40 @@ Coffee + Sandwich | ₹249</textarea>
           <span class="hint">Guests reserve on WhatsApp</span>
         </div>
         <div id="mnBookSlotsWrap" hidden>
-          <label for="mnBookSlots">Booking times <span class="hint">(optional)</span></label>
-          <input type="text" id="mnBookSlots" value="" placeholder="12–3 pm · 6–10 pm" maxlength="60" autocomplete="off">
+          <label id="mnBookTimesLabel">Booking times</label>
+          <div class="book-session" role="group" aria-label="Session 1 booking times">
+            <span class="book-session-name">Session 1</span>
+            <div class="book-time-grid">
+              <div>
+                <label for="mnBookFrom1">From</label>
+                <select id="mnBookFrom1" aria-describedby="mnErr"></select>
+              </div>
+              <div>
+                <label for="mnBookTill1">Till</label>
+                <select id="mnBookTill1" aria-describedby="mnErr"></select>
+              </div>
+            </div>
+          </div>
+          <div class="book-session" role="group" aria-label="Session 2 booking times">
+            <span class="book-session-name">Session 2 <span class="hint">(optional)</span></span>
+            <div class="book-time-grid">
+              <div>
+                <label for="mnBookFrom2">From</label>
+                <select id="mnBookFrom2" aria-describedby="mnErr"></select>
+              </div>
+              <div>
+                <label for="mnBookTill2">Till</label>
+                <select id="mnBookTill2" aria-describedby="mnErr"></select>
+              </div>
+            </div>
+          </div>
         </div>
         <label for="mnPhone" id="mnPhoneLabel">WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span></label>
         <input type="tel" id="mnPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
         <p class="err" id="mnErr" role="alert"></p>
         <div class="link-out">
           <input type="text" id="mnLinkOut" readonly aria-label="Your menu link" placeholder="Add a menu item to get your link">
-          <button type="button" class="btn btn-primary" id="mnCopyLink">Copy menu link</button>
+          <button type="button" class="btn btn-primary" id="mnCopyLink" aria-label="Copy menu link to share">Copy link to share</button>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-ghost" id="mnCopy">Copy menu text</button>
@@ -1412,10 +1451,11 @@ Coffee + Sandwich | ₹249</textarea>
           <div class="p-foot" id="mnPosterFoot">Order on WhatsApp</div>
           <div class="p-book" id="mnPosterBook" hidden>Reserve a table on WhatsApp</div>
         </div>
-        <p class="validity-note" id="mnValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="mnValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="mnDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="mnRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="mnRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
     </div>
@@ -1428,7 +1468,7 @@ Coffee + Sandwich | ₹249</textarea>
     <div class="sec-head">
       <span class="eyebrow">Tool 04</span>
       <h2>Instagram bio link page</h2>
-      <p>One link page for your Instagram bio. Add only the buttons you want.</p>
+      <p>Scan goes straight to your Instagram profile.</p>
     </div>
     <div class="builder-grid">
       <div class="card">
@@ -1436,26 +1476,10 @@ Coffee + Sandwich | ₹249</textarea>
         <input type="text" id="bioBiz" value="Sample Café" maxlength="40" autocomplete="organization">
         <label for="bioHandle">Instagram handle <span class="hint">(without @)</span></label>
         <input type="text" id="bioHandle" value="" placeholder="yourcafe.jalandhar" maxlength="31" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
-        <label>Buttons on your page <span class="hint">(tap to add)</span></label>
-        <div class="presets" id="bioToggles" role="group" aria-label="Buttons to show">
-          <button type="button" class="preset" data-btn="wa" aria-pressed="false">WhatsApp</button>
-          <button type="button" class="preset" data-btn="offer" aria-pressed="false">Today's offer</button>
-          <button type="button" class="preset" data-btn="menu" aria-pressed="false">Menu</button>
-          <button type="button" class="preset" data-btn="review" aria-pressed="false">Google review</button>
-          <button type="button" class="preset" data-btn="ig" aria-pressed="true">Instagram</button>
-        </div>
-        <div id="bioPhoneWrap" hidden>
-          <label for="bioPhone">WhatsApp number</label>
-          <input type="tel" id="bioPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bioErr">
-        </div>
-        <div id="bioReviewWrap" hidden>
-          <label for="bioReview">Google review link</label>
-          <input type="text" id="bioReview" value="" placeholder="https://g.page/r/…" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
-        </div>
         <p class="err" id="bioErr" role="alert"></p>
         <div class="link-out">
           <input type="text" id="bioLinkOut" readonly aria-label="Your bio link" placeholder="Add your Instagram handle">
-          <button type="button" class="btn btn-primary" id="bioCopy">Copy bio link</button>
+          <button type="button" class="btn btn-primary" id="bioCopy" aria-label="Copy Instagram link to share">Copy link to share</button>
         </div>
       </div>
 
@@ -1475,15 +1499,16 @@ Coffee + Sandwich | ₹249</textarea>
       <div class="inbox-col">
         <div class="poster" id="bioPoster" data-theme="instagram">
           <div class="p-biz" id="bioPosterBiz">Sample Café</div>
-          <h3>Scan for all our links</h3>
-          <p class="p-sub">All our links in one place.</p>
-          <div class="qr-box" id="bioQr" role="img" aria-label="QR code containing the business links"></div>
-          <div class="p-foot" id="bioPosterFoot">Scan to open</div>
+          <h3 id="bioPosterHandle">@yourhandle</h3>
+          <p class="p-sub">Scan to follow us on Instagram</p>
+          <div class="qr-box" id="bioQr" role="img" aria-label="QR code linking to the Instagram profile"></div>
+          <div class="p-foot" id="bioPosterFoot">instagram.com/yourhandle</div>
         </div>
-        <p class="validity-note" id="bioValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="bioValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="bioDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="bioRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="bioRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
     </div>
@@ -1506,17 +1531,52 @@ Coffee + Sandwich | ₹249</textarea>
         <input type="text" id="ofTitle" value="Buy 1, Get 1 on Cappuccino" maxlength="48">
         <label for="ofPrice">Offer price ₹ <span class="hint">(optional)</span></label>
         <input type="text" id="ofPrice" value="149" inputmode="numeric" maxlength="9" autocomplete="off">
-        <label for="ofSlots">Booking slots <span class="hint">(one per line)</span></label>
-        <textarea id="ofSlots" rows="4" maxlength="400">Today, 4-6 PM
-Today, 6-8 PM
-Tomorrow, 11 AM-1 PM
-Tomorrow, 4-6 PM</textarea>
+        <label>Booking slots</label>
+        <div class="book-session" role="group" aria-label="Slot 1 booking times" style="margin-top:0">
+          <span class="book-session-name">Slot 1</span>
+          <div class="book-time-grid">
+            <div>
+              <label for="ofSlotFrom1">From</label>
+              <select id="ofSlotFrom1" aria-describedby="ofErr"></select>
+            </div>
+            <div>
+              <label for="ofSlotTill1">Till</label>
+              <select id="ofSlotTill1" aria-describedby="ofErr"></select>
+            </div>
+          </div>
+        </div>
+        <div class="book-session" role="group" aria-label="Slot 2 booking times">
+          <span class="book-session-name">Slot 2 <span class="hint">(optional)</span></span>
+          <div class="book-time-grid">
+            <div>
+              <label for="ofSlotFrom2">From</label>
+              <select id="ofSlotFrom2" aria-describedby="ofErr"></select>
+            </div>
+            <div>
+              <label for="ofSlotTill2">Till</label>
+              <select id="ofSlotTill2" aria-describedby="ofErr"></select>
+            </div>
+          </div>
+        </div>
+        <div class="book-session" role="group" aria-label="Slot 3 booking times">
+          <span class="book-session-name">Slot 3 <span class="hint">(optional)</span></span>
+          <div class="book-time-grid">
+            <div>
+              <label for="ofSlotFrom3">From</label>
+              <select id="ofSlotFrom3" aria-describedby="ofErr"></select>
+            </div>
+            <div>
+              <label for="ofSlotTill3">Till</label>
+              <select id="ofSlotTill3" aria-describedby="ofErr"></select>
+            </div>
+          </div>
+        </div>
         <label for="ofPhone">WhatsApp number for bookings</label>
         <input type="tel" id="ofPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="ofErr">
         <p class="err" id="ofErr" role="alert"></p>
         <div class="link-out">
           <input type="text" id="ofLinkOut" readonly aria-label="Your offer booking link" placeholder="Enter a valid WhatsApp number">
-          <button type="button" class="btn btn-primary" id="ofCopy">Copy booking link</button>
+          <button type="button" class="btn btn-primary" id="ofCopy" aria-label="Copy booking link to share">Copy link to share</button>
         </div>
       </div>
 
@@ -1551,10 +1611,11 @@ Tomorrow, 4-6 PM</textarea>
           <div class="qr-box" id="ofQr" role="img" aria-label="QR code to claim the offer on WhatsApp"></div>
           <div class="p-foot" id="ofPosterFoot">Scan to book</div>
         </div>
-        <p class="validity-note" id="ofValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="ofValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="ofDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="ofRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="ofRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
     </div>
@@ -1584,7 +1645,7 @@ Table booking | Included</textarea>
         <p class="err" id="bPhoneErr" role="alert">That WhatsApp number doesn't look complete, so the enquiry link is paused.</p>
         <div class="link-out">
           <input type="text" id="bLinkOut" readonly aria-label="Your WhatsApp enquiry link" placeholder="Enter a valid WhatsApp number">
-          <button type="button" class="btn btn-primary" id="bCopy">Copy enquiry link</button>
+          <button type="button" class="btn btn-primary" id="bCopy" aria-label="Copy enquiry link to share">Copy link to share</button>
         </div>
         <div class="poster" id="bPoster" data-theme="ink" style="margin-top:24px">
           <div class="p-biz" id="bPosterBiz">Sample Café</div>
@@ -1593,10 +1654,11 @@ Table booking | Included</textarea>
           <div class="qr-box" id="bQr" role="img" aria-label="QR code linking to WhatsApp enquiry chat"></div>
           <div class="p-foot" id="bPosterFoot">wa.me/919999999999</div>
         </div>
-        <p class="validity-note" id="bValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
+        <p class="validity-note" id="bValidity"><b>Valid 7 days.</b> Renew or go permanent from pricing to keep this same printed poster working.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="bDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="bRenew">Renew QR (7 days)</button>
+          <a class="btn btn-ghost" id="bRenew" href="/#pricing">Renew QR (7 days)</a>
+          <a class="renew-note" href="/#pricing">Renew or go permanent</a>
         </div>
       </div>
 
@@ -2128,20 +2190,22 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             same k, so the backend can extend validity for k and the
             already-printed poster keeps working with no reprint.
        tool whatsapp | review | menu | bio | offer | enquiry
-       d    destination: an https URL for whatsapp/review/offer/
-            enquiry; plain text for menu/bio, which the backend
-            renders as a page.
+       d    destination: an https URL for whatsapp/review/bio/
+            offer/enquiry (bio is the Instagram profile URL, so a
+            scan redirects straight there); plain text for menu,
+            which the backend renders as a page.
        i,e  issued / expiry, epoch seconds. e is always i + 7 days;
             the backend rejects starter tokens with a longer window.
 
      Backend contract for the codebase sync (/q endpoint):
        decode t; validate d (https wa.me / Google / Instagram URL,
-       or text for menu/bio); if now <= e OR a renewal registered
-       for k covers now, redirect to d (or render the menu/bio
-       page); otherwise show an expired page with a renew call to
-       action. POST/GET /q/renew?t=<token> registers k -> e.
+       or text for menu); if now <= e OR a renewal registered
+       for k covers now, redirect to d (or render the menu
+       page); otherwise show an expired page whose renew call to
+       action links to /#pricing (pick a plan; no instant renew).
+       POST/GET /q/renew?t=<token> registers k -> e.
      This static page mints tokens and fires the renew beacon on
-     Download / Renew; where /q does not exist yet it fails silently. */
+     Download; where /q does not exist yet it fails silently. */
   var QR_BASE = "https://leadpage-tools.vercel.app/q";
   var QR_VALID_DAYS = 7;
   var qrTokens = {};
@@ -2181,11 +2245,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var el = $(id); if (!el) return;
     el.innerHTML = rec
       ? "<b>Valid 7 days — until " + fmtExpiry(rec.expiry) + ".</b> " +
-        "After that, revisit LeadPage and renew this QR with the same details; " +
+        "After that, renew or go permanent from pricing; " +
         "your printed poster keeps working, no reprint needed. " +
-        "The copied link carries the same validity. Pro QR codes stay permanent."
-      : "<b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this " +
-        "same printed poster working. Pro QR codes stay permanent.";
+        "The copied link carries the same validity."
+      : "<b>Valid 7 days.</b> Renew or go permanent from pricing to keep this " +
+        "same printed poster working.";
   }
   function registerRenewal(tool){
     var rec = qrTokens[tool]; if (!rec) return;
@@ -2196,15 +2260,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (navigator.sendBeacon) navigator.sendBeacon(u);
       else { var img = new Image(); img.src = u; }
     } catch(e){}
-  }
-  function renewQR(tool, updateFn){
-    var rec = qrTokens[tool];
-    if (!rec){ toast("Create your QR first, then renew it here"); return; }
-    qrLink(tool, rec.dest, true);
-    registerRenewal(tool);
-    updateFn();
-    toast("Renewed until " + fmtExpiry(qrTokens[tool].expiry) +
-          ". Same printed poster keeps working");
   }
 
   /* ---------- Tool 1: WhatsApp ---------- */
@@ -2246,7 +2301,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       validUntil:fmtExpiry(qrTokens.whatsapp.expiry),
       bg:THEMES.whatsapp.bg, fg:THEMES.whatsapp.fg, name:"whatsapp-qr-poster.png" });
   });
-  $("waRenew").addEventListener("click", function(){ renewQR("whatsapp", updateWA); });
 
   /* ---------- Tool 2: Review ---------- */
   var rvTheme = "google";
@@ -2311,7 +2365,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       validUntil:fmtExpiry(qrTokens.review.expiry),
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"google-review-poster.png" });
   });
-  $("rvRenew").addEventListener("click", function(){ renewQR("review", updateRV); });
 
   /* ---------- Builder + inbox ---------- */
   var plan = "starter";
@@ -2401,7 +2454,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       validUntil:fmtExpiry(qrTokens.enquiry.expiry),
       bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"enquiry-qr-poster.png" });
   });
-  $("bRenew").addEventListener("click", function(){ renewQR("enquiry", updateBuilder); });
   function renderLeads(){
     var shown = leads;
     var biz = cleanText($("bBiz").value, 40) || "our business";
@@ -2517,6 +2569,81 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (overflow) notes.push("Only the first 20 items fit the menu QR. Extra lines are hidden.");
     return { entries: entries, items: items, notes: notes };
   }
+  function fmtBookTime(mins){
+    var h24 = Math.floor(mins / 60) % 24;
+    var m = mins % 60;
+    var h = h24 % 12; if (h === 0) h = 12;
+    return h + ":" + (m < 10 ? "0" : "") + m + " " + (h24 < 12 ? "am" : "pm");
+  }
+  function fillBookSelect(id, allowNone, def){
+    var html = allowNone ? '<option value="">None</option>' : "";
+    for (var t = 0; t <= 1440; t += 30){
+      if (t === 1440 && id.indexOf("From") > -1) continue;
+      html += '<option value="' + t + '">' + fmtBookTime(t) + "</option>";
+    }
+    html += '<option value="custom">Custom time</option>';
+    var sel = $(id);
+    sel.innerHTML = html;
+    sel.value = def;
+    /* native picker, revealed only when Custom time is picked */
+    if (!$(id + "Custom")){
+      var inp = document.createElement("input");
+      inp.type = "time";
+      inp.id = id + "Custom";
+      inp.className = "book-custom";
+      inp.hidden = true;
+      var group = sel.closest(".book-session");
+      var lab = document.querySelector('label[for="' + id + '"]');
+      inp.setAttribute("aria-label", "Custom " +
+        (group ? group.getAttribute("aria-label").replace(" booking times", "") + " " : "") +
+        (lab ? lab.textContent.trim().toLowerCase() : "") + " time");
+      sel.parentNode.appendChild(inp);
+      var onCustom = function(){
+        if (id.indexOf("mn") === 0) updateMenu(); else updateOffer();
+      };
+      inp.addEventListener("input", onCustom);
+      inp.addEventListener("change", onCustom);
+      sel.addEventListener("change", function(){
+        inp.hidden = sel.value !== "custom";
+        if (sel.value === "custom") inp.focus();
+      });
+    }
+  }
+  function resolveBookTime(id, name){
+    var sel = $(id), inp = $(id + "Custom");
+    if (inp) inp.hidden = sel.value !== "custom";
+    if (!sel.value) return { empty:true };
+    if (sel.value === "custom"){
+      if (!inp || !inp.value)
+        return { error:"Pick a custom time for " + name + "." };
+      var parts = inp.value.split(":");
+      return { mins:Number(parts[0]) * 60 + Number(parts[1]) };
+    }
+    return { mins:Number(sel.value) };
+  }
+  fillBookSelect("mnBookFrom1", false, "720");
+  fillBookSelect("mnBookTill1", false, "1320");
+  fillBookSelect("mnBookFrom2", true, "");
+  fillBookSelect("mnBookTill2", true, "");
+  function bookingTimes(){
+    var from1 = resolveBookTime("mnBookFrom1", "Session 1 from");
+    var till1 = resolveBookTime("mnBookTill1", "Session 1 till");
+    if (from1.error || till1.error)
+      return { label:"", error:from1.error || till1.error };
+    if (!(till1.mins > from1.mins))
+      return { label:"", error:"Session 1 till time must be after the from time." };
+    var label = fmtBookTime(from1.mins) + " - " + fmtBookTime(till1.mins);
+    var from2 = resolveBookTime("mnBookFrom2", "Session 2 from");
+    var till2 = resolveBookTime("mnBookTill2", "Session 2 till");
+    if (from2.error || till2.error)
+      return { label:"", error:from2.error || till2.error };
+    if (from2.empty && till2.empty) return { label:label, error:"" };
+    if (from2.empty || till2.empty)
+      return { label:"", error:"Pick both Session 2 times, or leave both as None." };
+    if (!(till2.mins > from2.mins))
+      return { label:"", error:"Session 2 till time must be after the from time." };
+    return { label:label + ", " + fmtBookTime(from2.mins) + " - " + fmtBookTime(till2.mins), error:"" };
+  }
   function updateMenu(){
     var biz = cleanText($("mnBiz").value, 40) || "Your business";
     var tag = "";
@@ -2525,10 +2652,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var phoneRaw = $("mnPhone").value.trim();
     var info = phoneInfo(phoneRaw);
     var booking = mnBooking;
-    var slots = cleanText($("mnBookSlots").value, 60);
-    var bookingBlocked = booking && !info.valid;
+    var book = bookingTimes();
+    var slots = book.label;
+    var bookErr = booking ? book.error : "";
+    var bookingBlocked = booking && (!info.valid || !!bookErr);
     var reserveLink = "";
-    if (booking && info.valid){
+    if (booking && info.valid && !bookErr){
       reserveLink = "https://wa.me/" + info.digits + "?text=" + safeEncode(
         "Hi " + biz + "! I would like to reserve a table.\n" +
         "Date: \n" +
@@ -2537,7 +2666,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         "Name: ");
     }
     var notes = menu.notes.slice();
-    if (bookingBlocked)
+    if (bookErr) notes.push(bookErr);
+    if (booking && !info.valid)
       notes.push(phoneRaw
         ? info.reason + " Table booking needs a complete WhatsApp number."
         : "Add a WhatsApp number for table bookings — guests reserve by messaging you.");
@@ -2576,10 +2706,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("mnPosterFoot").textContent = "Scan to see the full menu";
     }
     $("mnPBookTimes").hidden = !(booking && slots);
-    $("mnPBookTimes").textContent = slots ? "Table booking · " + slots : "";
+    $("mnPBookTimes").textContent = (booking && slots) ? "Table booking · " + slots : "";
     $("mnPReserve").hidden = !reserveLink;
+    $("mnPReserve").textContent = reserveLink ? "Reserve a table" : "";
     $("mnPReserve").href = reserveLink || "#";
-    $("mnPosterBook").hidden = !booking;
+    $("mnPosterBook").hidden = !(booking && slots);
+    $("mnPosterBook").textContent = (booking && slots) ? "Reserve a table · " + slots : "";
     var lines = [biz + " — Menu"];
     if (tag) lines.push(tag);
     menu.entries.forEach(function(e){
@@ -2602,7 +2734,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } else if (bookingBlocked){
       mnState.valid = false;
       mnState.link = "";
-      qrPlaceholder("mnQr", "Add a WhatsApp number to switch on table booking.");
+      qrPlaceholder("mnQr", bookErr
+        ? "Fix the booking times and your menu QR will appear."
+        : "Add a WhatsApp number to switch on table booking.");
       setValidity("mnValidity", null);
     } else if (qrSafeText(mnState.text).length > 650){
       mnState.valid = false;
@@ -2617,14 +2751,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       setValidity("mnValidity", mnRec);
     }
     $("mnLinkOut").value = mnState.link;
-    $("mnLinkOut").placeholder = bookingBlocked
-      ? "Add a WhatsApp number for table booking"
-      : "Add a menu item to get your link";
+    $("mnLinkOut").placeholder = bookErr
+      ? "Fix booking times to get your link"
+      : bookingBlocked
+        ? "Add a WhatsApp number for table booking"
+        : "Add a menu item to get your link";
     $("mnErr").textContent = notes.join(" ");
     $("mnErr").style.display = notes.length ? "block" : "none";
   }
-  ["mnBiz","mnItems","mnPhone","mnBookSlots"].forEach(function(id){
+  ["mnBiz","mnItems","mnPhone"].forEach(function(id){
     $(id).addEventListener("input", updateMenu);
+  });
+  ["mnBookFrom1","mnBookTill1","mnBookFrom2","mnBookTill2"].forEach(function(id){
+    $(id).addEventListener("change", updateMenu);
   });
   $("mnBookToggle").addEventListener("click", function(){
     mnBooking = !mnBooking;
@@ -2636,9 +2775,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("mnDlPoster").addEventListener("click", function(){
     var info = phoneInfo($("mnPhone").value);
     if (!mnState.valid){
-      toast(mnBooking && !info.valid
-        ? "Add a WhatsApp number for table booking first"
-        : "Add a menu item first, then download the poster");
+      toast(mnBooking && bookingTimes().error
+        ? bookingTimes().error
+        : mnBooking && !info.valid
+          ? "Add a WhatsApp number for table booking first"
+          : "Add a menu item first, then download the poster");
       return;
     }
     registerRenewal("menu");
@@ -2646,22 +2787,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     downloadPoster({ qrId:"mnQr", biz:cleanText($("mnBiz").value, 40) || "Your business",
       title:"Scan for our menu", sub:"Full menu and prices, right on your phone.",
       footer: info.valid
-        ? (mnBooking ? "Order or reserve a table on WhatsApp: wa.me/" + info.digits
+        ? (mnBooking ? "Reserve a table · " + bookingTimes().label + " · wa.me/" + info.digits
                      : "Order on WhatsApp: wa.me/" + info.digits)
         : "Scan to see the full menu",
       validUntil:fmtExpiry(qrTokens.menu.expiry),
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"menu-qr-poster.png" });
   });
-  $("mnRenew").addEventListener("click", function(){
-    if (mnBooking && !phoneInfo($("mnPhone").value).valid){
-      toast("Add a WhatsApp number for table booking first"); return;
-    }
-    renewQR("menu", updateMenu);
-  });
 
   /* ---------- Tool 4: Instagram bio link page ---------- */
-  var bioShow = { wa:false, offer:false, menu:false, review:false, ig:true };
-  var bioState = { waLink: "", link: "", text: "", valid: false };
+  var bioState = { link: "", valid: false };
   function handleInfo(raw){
     var v = String(raw == null ? "" : raw).trim().replace(/^@+/, "");
     if (!v) return { handle:"", valid:false, empty:true, reason:"" };
@@ -2672,56 +2806,28 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function updateBio(){
     var biz = cleanText($("bioBiz").value, 40) || "Your business";
-    var tag = "";
-    /* only ask for a detail when its button is switched on */
-    $("bioPhoneWrap").hidden = !bioShow.wa;
-    $("bioReviewWrap").hidden = !bioShow.review;
     var handle = handleInfo($("bioHandle").value);
-    var phoneRaw = $("bioPhone").value.trim();
-    var info = phoneInfo(phoneRaw);
-    var reviewRaw = $("bioReview").value.trim();
-    var review = reviewRaw ? reviewUrlInfo(reviewRaw) : { link:"", valid:false, reason:"" };
+    /* QR and copied link go straight to the profile via the
+       7-day /q redirect; there is no intermediate page. */
+    var igLink = handle.valid ? "https://www.instagram.com/" + handle.handle + "/" : "";
     var notes = [];
     if (!handle.empty && !handle.valid) notes.push(handle.reason);
-    if (bioShow.wa && !info.valid) notes.push(phoneRaw ? info.reason : "Add your WhatsApp number, or switch the WhatsApp button off.");
-    if (bioShow.review && reviewRaw && !review.valid) notes.push(review.reason + " The review button is hidden until it is fixed.");
-    if (bioShow.review && !reviewRaw) notes.push("Paste your Google review link, or switch the review button off.");
-    var waLink = (bioShow.wa && info.valid)
-      ? "https://wa.me/" + info.digits + "?text=" + safeEncode("Hi " + biz + "! I found you on Instagram and have an enquiry.")
-      : "";
-    var igLink = handle.valid ? "https://www.instagram.com/" + handle.handle + "/" : "";
-    bioState.waLink = waLink;
-    bioState.link = ""; /* set below once the link-page text is built */
+    bioState.link = "";
     $("bioLinkOut").value = "";
     $("bioPBiz").textContent = biz;
     $("bioPosterBiz").textContent = biz;
     $("bioPHandle").textContent = handle.valid ? "@" + handle.handle : "";
     $("bioPHandle").style.display = handle.valid ? "block" : "none";
-    $("bioPosterFoot").textContent = handle.valid ? "@" + handle.handle : "Scan to open";
-    var buttons = [];
-    if (bioShow.wa && waLink)
-      buttons.push({ href:waLink, ext:true, primary:true, title:"Chat on WhatsApp", sub:"Fastest reply" });
-    if (bioShow.offer)
-      buttons.push({ href:"#offer", ext:false, title:"Today's offer", sub:"Book a slot in seconds" });
-    if (bioShow.menu)
-      buttons.push({ href:"#menu", ext:false, title:"Menu & prices", sub:"Tap an item to order" });
-    if (bioShow.review && review.valid)
-      buttons.push({ href:review.link, ext:true, title:"Review us on Google", sub:"Takes 30 seconds" });
-    if (bioShow.ig && igLink)
-      buttons.push({ href:igLink, ext:true, title:"Follow on Instagram", sub:"@" + handle.handle });
-    $("bioPButtons").innerHTML = buttons.map(function(b){
-      return '<a class="link-btn' + (b.primary ? " primary" : "") + '" href="' + esc(b.href) + '"' +
-        (b.ext ? ' target="_blank" rel="noopener noreferrer"' : "") +
-        '><span><b>' + esc(b.title) + "</b><small>" + esc(b.sub) + '</small></span><span class="arr" aria-hidden="true">&rarr;</span></a>';
-    }).join("") || '<p class="phone-note">Add your Instagram handle to see your page.</p>';
-    var textLines = [biz];
-    if (tag) textLines.push(tag);
-    if (waLink) textLines.push("WhatsApp: " + waLink);
-    if (igLink) textLines.push("Instagram: " + igLink);
-    if (bioShow.review && review.valid) textLines.push("Review us: " + review.link);
-    bioState.text = (waLink || igLink || (bioShow.review && review.valid)) ? textLines.join("\n") : "";
-    if (bioState.text){
-      var bioRec = qrLink("bio", bioState.text);
+    $("bioPosterHandle").textContent = handle.valid ? "@" + handle.handle : "@yourhandle";
+    $("bioPosterFoot").textContent = handle.valid
+      ? "instagram.com/" + handle.handle : "instagram.com/yourhandle";
+    $("bioPButtons").innerHTML = igLink
+      ? '<a class="link-btn" href="' + esc(igLink) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span><b>Follow on Instagram</b><small>@' + esc(handle.handle) + '</small></span>' +
+        '<span class="arr" aria-hidden="true">&rarr;</span></a>'
+      : '<p class="phone-note">Add your Instagram handle to see your page.</p>';
+    if (igLink){
+      var bioRec = qrLink("bio", igLink);
       bioState.link = bioRec.url;
       $("bioLinkOut").value = bioRec.url;
       bioState.valid = makeQR("bioQr", bioRec.url);
@@ -2734,28 +2840,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("bioErr").textContent = notes.join(" ");
     $("bioErr").style.display = notes.length ? "block" : "none";
   }
-  ["bioBiz","bioHandle","bioPhone","bioReview"].forEach(function(id){
+  ["bioBiz","bioHandle"].forEach(function(id){
     $(id).addEventListener("input", updateBio);
   });
-  $("bioToggles").addEventListener("click", function(e){
-    var btn = e.target.closest(".preset"); if (!btn) return;
-    var key = btn.getAttribute("data-btn");
-    bioShow[key] = !bioShow[key];
-    btn.setAttribute("aria-pressed", bioShow[key] ? "true" : "false");
-    updateBio();
-  });
-  $("bioCopy").addEventListener("click", function(){ copyText(bioState.link, "Link copied. Paste it in your Instagram bio"); });
+  $("bioCopy").addEventListener("click", function(){ copyText(bioState.link, "Link copied. It opens your Instagram profile"); });
   $("bioDlPoster").addEventListener("click", function(){
     if (!bioState.valid){ toast("Add your Instagram handle first, then download the poster"); return; }
     registerRenewal("bio");
     var handle = handleInfo($("bioHandle").value);
     downloadPoster({ qrId:"bioQr", biz:cleanText($("bioBiz").value, 40) || "Your business",
-      title:"Scan for all our links", sub:"All our links in one place.",
-      footer: handle.valid ? "@" + handle.handle : "Scan to open",
+      title: handle.valid ? "@" + handle.handle : "@yourhandle",
+      sub:"Scan to follow us on Instagram",
+      footer: handle.valid ? "instagram.com/" + handle.handle : "instagram.com/yourhandle",
       validUntil:fmtExpiry(qrTokens.bio.expiry),
       bg:THEMES.instagram.bg, fg:THEMES.instagram.fg, gradient:THEMES.instagram.gradient, name:"bio-links-poster.png" });
   });
-  $("bioRenew").addEventListener("click", function(){ renewQR("bio", updateBio); });
 
   /* ---------- Tool 5: Offer booking page ---------- */
   var ofState = { valid: false, title: "", link: "" };
@@ -2774,15 +2873,28 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function fmtPrice(n){
     return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   }
-  function parseSlots(){
-    var seen = {}, out = [];
-    $("ofSlots").value.split("\n").forEach(function(line){
-      var s = cleanText(line, 40);
-      if (!s || seen[s.toLowerCase()]) return;
-      seen[s.toLowerCase()] = true;
-      if (out.length < 8) out.push(s);
-    });
-    return out.length ? out : ["Any time"];
+  fillBookSelect("ofSlotFrom1", false, "600");
+  fillBookSelect("ofSlotTill1", false, "1200");
+  fillBookSelect("ofSlotFrom2", true, "");
+  fillBookSelect("ofSlotTill2", true, "");
+  fillBookSelect("ofSlotFrom3", true, "");
+  fillBookSelect("ofSlotTill3", true, "");
+  function offerSlots(){
+    var list = [], seen = {};
+    for (var i = 1; i <= 3; i++){
+      var from = resolveBookTime("ofSlotFrom" + i, "Slot " + i + " from");
+      var till = resolveBookTime("ofSlotTill" + i, "Slot " + i + " till");
+      if (from.error || till.error)
+        return { list:[], label:"", error:from.error || till.error };
+      if (i > 1 && from.empty && till.empty) continue;
+      if (from.empty || till.empty)
+        return { list:[], label:"", error:"Pick both Slot " + i + " times, or leave both as None." };
+      if (!(till.mins > from.mins))
+        return { list:[], label:"", error:"Slot " + i + " till time must be after the from time." };
+      var label = fmtBookTime(from.mins) + " - " + fmtBookTime(till.mins);
+      if (!seen[label]){ seen[label] = true; list.push(label); }
+    }
+    return { list:list, label:list.join(", "), error:"" };
   }
   function updateOffer(){
     var biz = cleanText($("ofBiz").value, 40) || "Your business";
@@ -2792,8 +2904,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var price = priceInfo($("ofPrice").value);
     var phoneRaw = $("ofPhone").value.trim();
     var info = phoneInfo(phoneRaw);
+    var slotInfo = offerSlots();
     var notes = [];
     if (!price.valid) notes.push("Offer price: " + price.reason);
+    if (slotInfo.error) notes.push(slotInfo.error);
     if (!info.valid) notes.push(info.reason + " The booking button and poster QR are paused until it is fixed.");
     var showPrices = price.valid && price.value !== null;
     ofState.title = title;
@@ -2802,20 +2916,24 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var priceHtml = showPrices ? esc(fmtPrice(price.value)) : "";
     $("ofPPrice").innerHTML = priceHtml;
     $("ofPPrice").style.display = priceHtml ? "block" : "none";
-    var slots = parseSlots();
+    var slots = slotInfo.list;
     var sel = $("offSlot"), prev = sel.value;
-    sel.innerHTML = slots.map(function(s){
+    sel.innerHTML = slots.length ? slots.map(function(s){
       return '<option value="' + esc(s) + '">' + esc(s) + "</option>";
-    }).join("");
+    }).join("") : '<option value="">Fix booking slots</option>';
     var prevExists = Array.prototype.some.call(sel.options, function(o){ return o.value === prev; });
     sel.value = prevExists ? prev : sel.options[0].value;
     $("ofPosterBiz").textContent = biz;
     $("ofPosterTitle").textContent = title;
-    $("ofPosterDetail").textContent = "Scan to book this offer on WhatsApp.";
+    $("ofPosterDetail").textContent = slotInfo.label
+      ? "Scan to book · " + slotInfo.label
+      : "Scan to book this offer on WhatsApp.";
     $("ofPosterFoot").textContent = showPrices ? fmtPrice(price.value) : "Scan to book";
-    if (info.valid){
+    if (info.valid && !slotInfo.error){
       var claim = "https://wa.me/" + info.digits + "?text=" + safeEncode(
-        "Hi " + biz + "! I want to book this offer: " + title + ". Please confirm availability.");
+        "Hi " + biz + "! I want to book this offer: " + title + ".\n" +
+        "Slots: " + slotInfo.label + "\n" +
+        "Please confirm availability.");
       var ofRec = qrLink("offer", claim);
       ofState.link = ofRec.url;
       $("ofLinkOut").value = ofRec.url;
@@ -2825,27 +2943,36 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       ofState.link = "";
       $("ofLinkOut").value = "";
       ofState.valid = false;
-      qrPlaceholder("ofQr", "Your booking QR appears here once the WhatsApp number is complete.");
+      qrPlaceholder("ofQr", slotInfo.error
+        ? "Fix the booking slots and your QR will appear."
+        : "Your booking QR appears here once the WhatsApp number is complete.");
       setValidity("ofValidity", null);
     }
+    $("ofLinkOut").placeholder = slotInfo.error
+      ? "Fix booking slots to get your link"
+      : "Enter a valid WhatsApp number";
     $("ofErr").textContent = notes.join(" ");
     $("ofErr").style.display = notes.length ? "block" : "none";
   }
-  ["ofBiz","ofTitle","ofPrice","ofSlots","ofPhone"].forEach(function(id){
+  ["ofBiz","ofTitle","ofPrice","ofPhone"].forEach(function(id){
     $(id).addEventListener("input", updateOffer);
+  });
+  ["ofSlotFrom1","ofSlotTill1","ofSlotFrom2","ofSlotTill2","ofSlotFrom3","ofSlotTill3"].forEach(function(id){
+    $(id).addEventListener("change", updateOffer);
   });
   $("ofCopy").addEventListener("click", function(){ copyText(ofState.link, "Link copied"); });
   $("ofDlPoster").addEventListener("click", function(){
-    if (!ofState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    if (!ofState.valid){
+      toast(offerSlots().error || "Enter a complete WhatsApp number first"); return;
+    }
     registerRenewal("offer");
     downloadPoster({ qrId:"ofQr", biz:cleanText($("ofBiz").value, 40) || "Your business",
       title:ofState.title,
-      sub:"Scan to book this offer on WhatsApp.",
+      sub:"Scan to book · " + offerSlots().label,
       footer:$("ofPosterFoot").textContent,
       validUntil:fmtExpiry(qrTokens.offer.expiry),
       bg:THEMES.orange.bg, fg:THEMES.orange.fg, name:"offer-poster.png" });
   });
-  $("ofRenew").addEventListener("click", function(){ renewQR("offer", updateOffer); });
   ["offName","offPhone"].forEach(function(id){
     $(id).addEventListener("input", function(){ $("offErr").style.display = "none"; });
   });
@@ -2862,8 +2989,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       (!nameOk ? $("offName") : $("offPhone")).focus();
       return;
     }
+    if (offerSlots().error){
+      $("offErr").textContent = offerSlots().error;
+      $("offErr").style.display = "block";
+      return;
+    }
     if (leads.length >= 500){ toast("Inbox preview is full. Refresh to reset the sample"); return; }
-    var slots = parseSlots();
+    var slots = offerSlots().list;
     var slot = slots.indexOf($("offSlot").value) !== -1 ? $("offSlot").value : slots[0];
     var biz = cleanText($("ofBiz").value, 40) || "our business";
     var service = "Offer: " + ofState.title;
@@ -2898,15 +3030,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var currency = "inr";
   function setCurrency(c){
     currency = c;
-    if (!$("curInr")) return;
     $("curInr").setAttribute("aria-pressed", c === "inr" ? "true" : "false");
     $("curUsd").setAttribute("aria-pressed", c === "usd" ? "true" : "false");
     Array.prototype.forEach.call(document.querySelectorAll("[data-inr]"), function(el){
       el.textContent = el.getAttribute(c === "inr" ? "data-inr" : "data-usd");
     });
   }
-  if ($("curInr")) $("curInr").addEventListener("click", function(){ setCurrency("inr"); });
-  if ($("curUsd")) $("curUsd").addEventListener("click", function(){ setCurrency("usd"); });
+  $("curInr").addEventListener("click", function(){ setCurrency("inr"); });
+  $("curUsd").addEventListener("click", function(){ setCurrency("usd"); });
 
   var lastFocused = null;
   function openModal(title, body, msg){
@@ -2947,13 +3078,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     copyText($("modalMsg").textContent, "Message copied. Paste it on WhatsApp or DM");
   });
-  if ($("proCta")) $("proCta").addEventListener("click", function(){
+  $("proCta").addEventListener("click", function(){
     var price = currency === "inr" ? "₹999/month" : "$19/month";
     openModal("Get LeadPage Pro",
       "Payments switch on after the founding batch. Reserve your slot with this message. No payment taken today.",
       "Hi! I want LeadPage Pro (" + price + ") for my business. Please reserve my founding slot and share the next steps.");
   });
-  if ($("setupCta")) $("setupCta").addEventListener("click", function(){
+  $("setupCta").addEventListener("click", function(){
     var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro included)" : "$99 founding setup (first month of Pro included)";
     openModal("Book done-for-you setup",
       "Founding batch: 5 businesses. We build your page, posters and review setup, then train you in 30 minutes.",

@@ -97,7 +97,7 @@ page. Each one ends at the same place: the enquiry page + lead inbox.
 | 2 | Google review QR poster | QR poster that lands customers straight on the review page (Google https links only) | `/tools.html#review` |
 | 3 | Enquiry page + lead inbox | Menu, prices, today's offer and a form; every enquiry in one list | `/tools.html#builder` |
 | 4 | Menu / price-list QR | Menu page + QR poster, tap-to-order items, optional café table booking on WhatsApp | `/tools.html#menu` |
-| 5 | Instagram bio link page | One bio link with WhatsApp / offer / menu / review buttons | `/tools.html#bio` |
+| 5 | Instagram bio link | Business name + handle only; QR/copy link go straight to the Instagram profile | `/tools.html#bio` |
 | 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
 
 Standalone SEO pages also exist for menu QR, bio link, and offer booking
@@ -174,7 +174,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 47 tests, no dependencies
+├── test/api.test.js       node:test suite — 48 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -201,7 +201,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 47 tests, node:test, no dependencies
+npm test                 # 48 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -247,7 +247,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | POST | `/api/events` | – | Allowlisted analytics events |
 | POST | `/api/reserve` | – | Founding setup / Pro intent (terms agreement required) |
 | POST | `/api/auth/magic-link` | – | Stub; no email sent until provider configured |
-| GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu/bio render as page), expired → renew page, invalid → 400 |
+| GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu renders as page, bio redirects to Instagram), expired → renew page linking to /#pricing, invalid → 400 |
 | GET/POST | `/q/renew?t=<token>` | – | Extend same stable QR key +7 days, rate limited |
 | POST | `/api/webhooks/razorpay` | HMAC signature | Payment captured → page upgraded to Pro, idempotent by payment id |
 
@@ -257,7 +257,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-47 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+48 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,
