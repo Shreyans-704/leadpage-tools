@@ -285,14 +285,14 @@ test('SEO tool pages served with meta', async () => {
   assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
   assert.equal((home.match(/class="flash-card"/g) || []).length, 6);
   for (const s of ['Everything your customers need.', 'One scan away.',
-    'Free QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
+    'QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
     'Choose a tool to get started.', 'Scan opens chat, message ready.',
     'Poster that lands on your review page.', 'Full menu by scan, tap to order.',
     'Slots for weekend &amp; festival offers.', 'Open preview',
     'From first scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
     'Every enquiry. One inbox.', 'Where your customers already are.',
-    'Free to start. Pro when you need more.', 'All six tools above',
+    'Included to start. Pro when you need more.', 'All six tools above',
     'Do offer bookings go to the same inbox?', 'Questions &amp; answers',
     'Menu, reviews, offers, bookings and enquiries — in one place.'])
     assert.ok(home.includes(s), s);
@@ -316,9 +316,9 @@ test('SEO tool pages served with meta', async () => {
     assert.match(tools, new RegExp('id="' + a + '"'), a);
   assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
   assert.match(tools, /og:title/);
-  for (const s of ['All six free tools,', 'in one place.',
+  for (const s of ['All six business tools,', 'in one place.',
     'Create a QR poster or page in minutes. No sign-up to start.',
-    'Free tool 01', 'Free tool 05', 'Lead inbox'])
+    'Tool 01', 'Tool 05', 'Lead inbox'])
     assert.ok(tools.includes(s), s);
   assert.match(tools, /family=Plus\+Jakarta\+Sans/);
   for (const f of ['Newsreader', 'Caveat', 'Public Sans'])
@@ -399,6 +399,25 @@ test('poster hierarchy and per-tool colors synced from Space', async () => {
       'var bizSize = 118', 'while (bizSize > 64', 'THEMES.whatsapp', 'THEMES.instagram',
       'gradient:THEMES.instagram.gradient', 'accent:theme.accent'])
     assert.ok(tools.includes(s), s);
+});
+
+test('versus comparison section synced from Space (main page, before pricing)', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const s of ['class="wrap versus"', 'LeadPage versus', 'your current workflow',
+      'Links scattered everywhere', 'Enquiries lost in chats',
+      'One QR for everything', 'Every enquiry in one list',
+      '.versus-card .v-row b::before{content:"\u2713"',
+      '.versus-col .v-row b::before{content:"\u2212"'])
+    assert.ok(home.includes(s), s);
+  assert.ok(home.indexOf('wrap versus') < home.indexOf('id="pricing"'), 'versus before pricing');
+  assert.ok(home.indexOf('id="flashcards"') < home.indexOf('wrap versus'), 'flashcards first');
+  assert.equal(tools.includes('class="wrap versus"'), false, 'versus main page only');
+  for (const html of [home, tools]) {
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+    for (const s of ['Business tools', 'Starter', 'first month of Pro included'])
+      assert.ok(html.includes(s) || s !== 'Business tools', s);
+  }
 });
 
 test('magic-link stub never returns dev token by default', async () => {

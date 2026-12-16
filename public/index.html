@@ -11,10 +11,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>LeadPage Tools — Menu, Reviews, Offers, Bookings &amp; Enquiries in One Place</title>
-<meta name="description" content="Free QR posters and pages for local businesses: WhatsApp chat, menu, Google reviews, Instagram bio link, offer bookings and enquiries — all in one place." />
+<meta name="description" content="QR posters and pages for local businesses: WhatsApp chat, menu, Google reviews, Instagram bio link, offer bookings and enquiries — all in one place." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="LeadPage Tools — Menu, Reviews, Offers, Bookings &amp; Enquiries in One Place" />
-<meta property="og:description" content="Free QR posters and pages for local businesses: WhatsApp chat, menu, Google reviews, Instagram bio link, offer bookings and enquiries — all in one place." />
+<meta property="og:description" content="QR posters and pages for local businesses: WhatsApp chat, menu, Google reviews, Instagram bio link, offer bookings and enquiries — all in one place." />
 <meta property="og:url" content="https://leadpage.example/" />
 <meta name="twitter:card" content="summary" />
 <link rel="canonical" href="https://leadpage.example/" />
@@ -492,7 +492,7 @@
   .legal-body .fill{color:#ffb877;font-weight:600}
   .legal-updated{font-size:.86rem;color:var(--faint)}
 
-  /* two pages in one file: home (pageHome) + free tools (pageTools) */
+  /* two pages in one file: home (pageHome) + business tools (pageTools) */
   [hidden]{display:none!important}
   .nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
   .bento-sub{text-align:center;color:var(--muted);font-size:1.05rem;
@@ -1018,6 +1018,41 @@
     .hero-lead{font-size:.98rem}
     .tools-hero h1{font-size:2rem}
   }
+
+  /* comparison: LeadPage versus your current workflow (main page) */
+  #pageHome .versus{padding-top:120px}
+  .versus h2{font-weight:800;margin-bottom:56px;max-width:none}
+  .versus h2 .v-logo{display:inline-grid;place-items:center;width:.92em;height:.92em;
+    border-radius:.24em;background:var(--blue);vertical-align:-.1em;margin-right:.16em}
+  .versus h2 .v-logo svg{width:58%;height:58%}
+  .versus h2 .dim{display:block;color:var(--faint)}
+  .versus-col{padding-top:30px}
+  .versus .v-head{display:flex;align-items:center;gap:10px;margin:0 0 16px;
+    font-size:1rem;font-weight:600}
+  .versus-col .v-head{color:var(--muted)}
+  .versus .v-dot{width:9px;height:9px;border:1.5px solid var(--faint);
+    border-radius:50%;flex:none;margin-left:3px}
+  .versus-card{background:#201b14;padding:30px 32px 12px}
+  .versus-card .v-head{color:var(--ink)}
+  .versus-card .v-head .brand-mark{width:23px;height:23px;border-radius:7px}
+  .versus-card .v-head .brand-mark svg{width:13px;height:13px}
+  .versus .v-row{padding:19px 0}
+  .versus .v-row b{font-size:1rem;line-height:1.4}
+  .versus .v-row span{line-height:1.55}
+  .versus-col .v-row b{display:flex;gap:12px;align-items:baseline}
+  .versus-col .v-row b::before{content:"−";color:var(--faint);font-weight:400;flex:none}
+  .versus-col .v-row span{display:block;padding-left:26px}
+  @media(max-width:860px){
+    #pageHome .versus{padding-top:64px}
+    .versus h2{font-size:clamp(1.75rem,7.4vw,2.1rem);margin-bottom:32px;line-height:1.18}
+    .versus-grid{gap:26px}
+    .versus-col{padding-top:0}
+    .versus .v-head{margin-bottom:8px;font-size:.95rem}
+    .versus .v-row{padding:12px 0}
+    .versus .v-row b{font-size:.97rem;margin-bottom:2px}
+    .versus .v-row span{font-size:.9rem;line-height:1.45}
+    .versus-card{padding:20px 20px 6px;border-radius:16px}
+  }
 </style>
 </head>
 </head>
@@ -1025,7 +1060,7 @@
 
 <header>
   <div class="nav">
-    <a href="/tools.html" id="navTools">Free tools</a>
+    <a href="/tools.html" id="navTools">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
@@ -1035,7 +1070,7 @@
     </a>
     <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
-    <a class="cta" href="/tools.html">Make mine free &rarr;</a>
+    <a class="cta" href="/tools.html">Start now &rarr;</a>
   </div>
 </header>
 
@@ -1043,17 +1078,17 @@
 <div class="wrap hero" id="top">
   <div class="hero-proof">
     <span class="dot" aria-hidden="true"></span>
-    <span>Free tools for local businesses</span>
+    <span>Business tools for local businesses</span>
     <span class="sep" aria-hidden="true"></span>
     <span>No sign-up to start</span>
   </div>
   <h1>Everything your customers need. <span class="accent">One scan away.</span></h1>
-  <p class="hero-lead">Free QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries — all in one place.</p>
+  <p class="hero-lead">QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries — all in one place.</p>
 </div>
 
-<section class="wrap flashcards" id="flashcards" aria-label="Free tools">
+<section class="wrap flashcards" id="flashcards" aria-label="Business tools">
   <div class="flash-head">
-    <h2>Free tools</h2>
+    <h2>Business tools</h2>
     <p>Choose a tool to get started.</p>
   </div>
   <div class="flash-grid">
@@ -1246,7 +1281,7 @@
     <div>
       <h2>Where your customers already are.</h2>
       <p class="m-lead">WhatsApp, Instagram, Google, your menu and your offers — connected to one page and one inbox.</p>
-      <a class="m-link" href="/tools.html">See all six free tools <i aria-hidden="true">&rarr;</i></a>
+      <a class="m-link" href="/tools.html">See all six business tools <i aria-hidden="true">&rarr;</i></a>
     </div>
     <div class="m-panel dots cv-panel" aria-hidden="true">
       <div class="cv-icons">
@@ -1273,11 +1308,34 @@
   </div>
 </section>
 
+<!-- comparison: LeadPage versus your current workflow -->
+<section class="wrap versus" aria-labelledby="versusTitle">
+  <h2 id="versusTitle"><span class="v-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg></span>LeadPage versus <span class="dim">your current workflow</span></h2>
+  <div class="versus-grid">
+    <div class="versus-col">
+      <h3 class="v-head"><span class="v-dot" aria-hidden="true"></span>Your current workflow</h3>
+      <div class="v-row"><b>Links scattered everywhere</b><span>Menu on WhatsApp, reviews on Google, offers somewhere else.</span></div>
+      <div class="v-row"><b>Prices asked on every call</b><span>Customers call or message just to ask what is available.</span></div>
+      <div class="v-row"><b>Reviews get forgotten</b><span>Happy customers leave without a prompt at the counter.</span></div>
+      <div class="v-row"><b>Offers disappear in a day</b><span>An Instagram story is gone before most people see it.</span></div>
+      <div class="v-row"><b>Enquiries lost in chats</b><span>Names and numbers buried under everyday messages.</span></div>
+    </div>
+    <div class="versus-card">
+      <h3 class="v-head"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg></span>LeadPage</h3>
+      <div class="v-row"><b>One QR for everything</b><span>Chat, menu, reviews, offers and bookings in one place.</span></div>
+      <div class="v-row"><b>Menu &amp; prices, always current</b><span>Change them once and your page shows the latest.</span></div>
+      <div class="v-row"><b>Review QR at the counter</b><span>Ask at the right moment, land straight on Google.</span></div>
+      <div class="v-row"><b>Offer &amp; booking page</b><span>Slots customers can book any time, not just today.</span></div>
+      <div class="v-row"><b>Every enquiry in one list</b><span>Name, number and request together, ready to reply.</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="pricing">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Pricing</span>
-      <h2>Free to start. Pro when you need more.</h2>
+      <h2>Included to start. Pro when you need more.</h2>
     </div>
     <div style="margin-bottom:26px">
       <div class="toggle" role="group" aria-label="Currency">
@@ -1287,7 +1345,7 @@
     </div>
     <div class="price-grid">
       <div class="price-card">
-        <h3>Free</h3>
+        <h3>Starter</h3>
         <div class="amount" data-inr="₹0" data-usd="$0">₹0</div>
         <div class="hint">forever</div>
         <ul>
@@ -1296,7 +1354,7 @@
           <li>First 10 leads shown</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
         </ul>
-        <a class="btn btn-ghost" href="/tools.html#whatsapp">Start free</a>
+        <a class="btn btn-ghost" href="/tools.html#whatsapp">Get started</a>
       </div>
       <div class="price-card featured">
         <h3>Pro</h3>
@@ -1313,7 +1371,7 @@
       <div class="price-card">
         <h3>Done-for-you setup</h3>
         <div class="amount"><span data-inr="₹4,999" data-usd="$149">₹4,999</span><small> one-time</small></div>
-        <div class="hint" data-inr="Founding 5 businesses: ₹2,999 + first month of Pro free" data-usd="Founding 5 businesses: $99 + first month of Pro free">Founding 5 businesses: ₹2,999 + first month of Pro free</div>
+        <div class="hint" data-inr="Founding 5 businesses: ₹2,999 + first month of Pro included" data-usd="Founding 5 businesses: $99 + first month of Pro included">Founding 5 businesses: ₹2,999 + first month of Pro included</div>
         <ul>
           <li>Page, menu, offers &amp; posters built for you</li>
           <li>Google profile + review link set up</li>
@@ -1333,12 +1391,12 @@
     <div class="faq-list">
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
-    <details><summary>What stays free forever?</summary>
+    <details><summary>What is included to start?</summary>
       <p>All six tools, plus one enquiry page showing your first 10 leads.</p></details>
     <details><summary>Can I change prices after printing the QR?</summary>
-      <p>Yes on your enquiry page and Pro hosted pages. The free menu QR holds the menu itself, so reprint that poster when prices change.</p></details>
+      <p>Yes on your enquiry page and Pro hosted pages. The Starter menu QR holds the menu itself, so reprint that poster when prices change.</p></details>
     <details><summary>Do offer bookings go to the same inbox?</summary>
-      <p>Yes — tagged with the offer and slot, counting towards the 10 free leads.</p></details>
+      <p>Yes — tagged with the offer and slot, counting towards the 10 Starter leads.</p></details>
     </div>
   </div>
 </section>
@@ -1368,7 +1426,7 @@
       <div class="f-tag">Menu, reviews, offers, bookings and enquiries — in one place.</div>
     </div>
     <nav aria-label="Footer">
-      <a href="/tools.html">All free tools</a>
+      <a href="/tools.html">All business tools</a>
       <a href="/tools.html#whatsapp">WhatsApp QR</a>
       <a href="/tools.html#review">Review QR</a>
       <a href="/tools.html#menu">Menu QR</a>
@@ -1405,7 +1463,7 @@
 <div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal legal-modal">
     <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
-    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its free generators, enquiry pages, lead inbox and paid plans.</p>
+    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
     <div class="legal-nav">
       <button type="button" data-legal-jump="legal-terms">Terms</button>
       <button type="button" data-legal-jump="legal-privacy">Privacy</button>
@@ -1416,7 +1474,7 @@
     <div class="legal-body">
       <h4 id="legal-terms">Terms of Service</h4>
       <h5>1. Who we are and what this is</h5>
-      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide free WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
       <h5>2. Accepting these terms</h5>
       <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
       <h5>3. Your content and your responsibility to check it</h5>
@@ -1432,14 +1490,14 @@
       <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
-        <li>Free tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
+        <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
         <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
         <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
       </ul>
       <h5>7. Availability and changes</h5>
-      <p>We work to keep the service available but do not promise uninterrupted or error-free operation. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
+      <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
       <h5>8. Liability</h5>
-      <p>To the extent permitted by law, the free tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <p>To the extent permitted by law, the Starter tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
       <h5>9. Indemnity</h5>
       <p>You agree to indemnify us against claims and reasonable costs arising from your content, your misuse of the service, or your breach of these Terms or of WhatsApp/Google policies.</p>
       <h5>10. Ending the service</h5>
@@ -1450,7 +1508,7 @@
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
       <h5>What happens on this website today</h5>
-      <p>The free generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -1474,7 +1532,7 @@
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the free tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
@@ -1642,7 +1700,7 @@
       "Hi! I want LeadPage Pro (" + price + ") for my business. Please reserve my founding slot and share the next steps.");
   });
   $("setupCta").addEventListener("click", function(){
-    var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro free)" : "$99 founding setup (first month of Pro free)";
+    var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro included)" : "$99 founding setup (first month of Pro included)";
     openModal("Book done-for-you setup",
       "Founding batch: 5 businesses. We build your page, posters and review setup, then train you in 30 minutes.",
       "Hi! I want the LeadPage done-for-you setup, " + price + ". My business is [name, area]. When can we start?");
@@ -1821,8 +1879,9 @@
     howTimer = setInterval(tickStep, 4200);
   }
 
-  /* pricing + questions ease in as they are scrolled to */
+  /* comparison, pricing + questions ease in as they are scrolled to */
   var revealEls = document.querySelectorAll(
+    "#pageHome .versus h2, #pageHome .versus-col, #pageHome .versus-card, " +
     "#pageHome #pricing .sec-head, #pageHome .price-card, #pageHome #faq .faq-left, #pageHome #faq details");
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function(entries){

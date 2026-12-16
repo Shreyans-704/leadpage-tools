@@ -2,7 +2,7 @@
 
 **Everything your customers need. One scan away.**
 
-Free QR posters and pages for WhatsApp chat, menus, Google reviews, offers,
+QR posters and pages for WhatsApp chat, menus, Google reviews, offers,
 bookings and enquiries — all in one place, feeding one paid product: an
 enquiry page + lead inbox. Every enquiry lands in one list the business
 can follow up, instead of getting lost in chat scroll.
@@ -10,9 +10,9 @@ can follow up, instead of getting lost in chat scroll.
 ## 🚀 Live demo
 
 **👉 [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app)** — live
-on Vercel since 16 Dec 2026. Free tools: [leadpage-tools.vercel.app/tools.html](https://leadpage-tools.vercel.app/tools.html)
+on Vercel since 16 Dec 2026. Business tools: [leadpage-tools.vercel.app/tools.html](https://leadpage-tools.vercel.app/tools.html)
 
-![LeadPage Tools home page — hero and free-tool flashcards](docs/screenshots/home.png)
+![LeadPage Tools home page — hero and business-tool flashcards](docs/screenshots/home.png)
 
 > **Status: live demo, pre-revenue.** Deployed to Vercel on 16 Dec 2026 at
 > [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app) for
@@ -28,29 +28,29 @@ on Vercel since 16 Dec 2026. Free tools: [leadpage-tools.vercel.app/tools.html](
 ## Screenshots
 
 In product-flow order: main page first, then the full main page, then the
-free tools page the flashcards open, then the mobile views.
+business tools page the flashcards open, then the mobile views.
 
-### 1. Main page — hero and free-tool flashcards
+### 1. Main page — hero and business-tool flashcards
 
 The clean main website. Six flashcards sit right under the headline; tapping
 any card opens that exact tool on the tools page.
 
-![LeadPage Tools main page — hero and six free-tool flashcards](docs/screenshots/home.png)
+![LeadPage Tools main page — hero and six business-tool flashcards](docs/screenshots/home.png)
 
-### 2. Full main page — motion sections
+### 2. Full main page — motion and comparison sections
 
 The complete main page: flashcards, then the animated product story
 (steps accordion with live visual panel, three-enquiries timeline, channels
 flowing into LeadPage), pricing, and Questions & answers.
 
-![LeadPage Tools full main page — flashcards, motion sections, pricing and questions](docs/screenshots/home-full.png)
+![LeadPage Tools full main page — flashcards, motion and comparison sections, pricing and questions](docs/screenshots/home-full.png)
 
-### 3. Free tools page — all six generators
+### 3. Business tools page — all six generators
 
 Where every flashcard lands: WhatsApp QR, Google review QR, menu/price QR,
 Instagram bio link, offer booking, and the enquiry page + lead inbox.
 
-![LeadPage Tools free tools page — all six generators](docs/screenshots/tools.png)
+![LeadPage Tools business tools page — all six generators](docs/screenshots/tools.png)
 
 ### 4. Mobile main page — compact tool cards
 
@@ -72,20 +72,20 @@ Desktop keeps every tool on the page.
 
 ## What it is
 
-LeadPage Tools is a free-to-paid micro-SaaS for cafés, salons, clinics,
+LeadPage Tools is a starter-to-paid micro-SaaS for cafés, salons, clinics,
 coaching institutes, and other local businesses — India first, with global
 pricing ready.
 
-1. **Free generators get discovered** — businesses search for a WhatsApp QR
-   or Google review QR, use the tool free with unlimited uses, and share the
+1. **Generators get discovered** — businesses search for a WhatsApp QR
+   or Google review QR, use the tool with unlimited uses, and share the
    poster/page publicly. Every shared output advertises the product.
 2. **The paid core captures the value** — an enquiry page with menu/prices,
    offer, WhatsApp button, and a lead inbox with status and one-tap WhatsApp
    follow-up.
 3. **The paywall hits after proof, not before** — generators are never
-   metered. Free shows the first 10 leads; lead 11 is where Pro starts.
+   metered. Starter shows the first 10 leads; lead 11 is where Pro starts.
 
-## The six free tools
+## The six business tools
 
 All six live on `/tools.html`, anchor-linked from flashcards on the home
 page. Each one ends at the same place: the enquiry page + lead inbox.
@@ -106,12 +106,12 @@ under `/tools/*.html`. See screenshot 3 above for the tools page.
 
 | Plan | Price | Includes |
 |---|---|---|
-| Free | ₹0 | All generators, unlimited uses · 1 enquiry page · first 10 leads shown · LeadPage branding |
+| Starter | ₹0 | All generators, unlimited uses · 1 enquiry page · first 10 leads shown · LeadPage branding |
 | Pro (India) | ₹999/month | Unlimited leads shown · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
 | Pro (global) | $19/month | Same as Pro India |
 | Founding setup | ₹2,999 + ₹999 first month = **₹3,998** | Done-for-you setup for the first founding businesses |
 
-The 10-lead cap is enforced **server-side**: free-plan API responses mask
+The 10-lead cap is enforced **server-side**: starter-plan API responses mask
 leads beyond 10, so hidden lead data never reaches the browser.
 
 > Payments are **not connected yet**. Planned route: Razorpay Payment Link
@@ -124,7 +124,7 @@ leads beyond 10, so hidden lead data never reaches the browser.
 
 - **Clean marketing home page** — serif/italic editorial hero, six tool
   flashcards on the first screen deep-linking to each tool, video-like
-  motion sections (auto-advancing steps accordion synced to a visual panel,
+  motion and comparison sections (auto-advancing steps accordion synced to a visual panel,
   enquiry timeline, channel tiles converging into the LeadPage mark),
   pricing, and Questions & answers. CSS/JS/SVG only, no video files,
   `prefers-reduced-motion` safe.
@@ -159,14 +159,14 @@ leadpage-tools/
 │   └── store.js           storage interface: MemoryStore + optional FileStore,
 │                          owner-token auth, rate limiter
 ├── public/
-│   ├── index.html         home page: hero, flashcards, motion sections, pricing, FAQ
-│   ├── tools.html         all six free tools, anchor-linked
+│   ├── index.html         home page: hero, flashcards, motion and comparison sections, pricing, FAQ
+│   ├── tools.html         all six business tools, anchor-linked
 │   ├── tools/             standalone SEO pages (menu-qr, bio-link, offer-booking)
 │   ├── robots.txt
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 28 tests, no dependencies
+├── test/api.test.js       node:test suite — 29 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -193,7 +193,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 28 tests, node:test, no dependencies
+npm test                 # 29 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -232,7 +232,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | GET | `/api/pages` | owner token | List own pages |
 | GET | `/api/pages/:slug` | – | Public page view |
 | POST | `/api/pages/:slug/enquiries` | – | Public enquiry (honeypot, rate limit, duplicate window, consent required) |
-| GET | `/api/pages/:slug/leads` | owner token | Lead inbox; free plan masks leads beyond 10 server-side |
+| GET | `/api/pages/:slug/leads` | owner token | Lead inbox; starter plan masks leads beyond 10 server-side |
 | PATCH | `/api/pages/:slug/leads/:id` | owner token | Status: new / contacted / converted / lost |
 | GET | `/api/pages/:slug/analytics` | owner token | Lead + event summary |
 | POST | `/api/pages/:slug/upgrade` | owner token | Manual stub, only if `ALLOW_MANUAL_UPGRADE=true` |
@@ -247,10 +247,10 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-28 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+29 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
-inert, free-plan cap masking and Pro unlock, lead status, analytics,
+inert, starter-plan cap masking and Pro unlock, lead status, analytics,
 reserve terms gate, Razorpay webhook bad/good signature + idempotency,
 rate limiting, static pages/robots/sitemap/traversal, page types, menu/bio/
 offer validation, flashcard deep-links and motion-section markup, mobile compact-card/
@@ -295,7 +295,7 @@ Known residual risks (honest list):
 ## Honest status / limitations
 
 **Works now (locally, tested):** home + tools pages, six generators,
-flashcard routing, motion sections, REST API, validation, cap enforcement,
+flashcard routing, motion and comparison sections, REST API, validation, cap enforcement,
 webhook verification, optional local file persistence.
 
 **Stubbed / not real yet:**
@@ -341,7 +341,10 @@ Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
 to the current Space (same markup/CSS/copy split across `/` and
 `/tools.html`: broader tagline, concise copy, one professional font —
 Plus Jakarta Sans — across the whole site including posters; poster
-business name biggest with per-tool background colours), and
+business name biggest with per-tool background colours; "LeadPage versus
+your current workflow" comparison section before Pricing; no removed-word
+wording anywhere visible — Business tools / Starter plan / Included to
+start / first month of Pro included), and
 visually verified against the Space. Captured in a network-isolated
 sandbox, so Google Fonts fell back in the captures; the live site loads
 the real font. Full-page capture:

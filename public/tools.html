@@ -10,11 +10,11 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<title>Free Tools — LeadPage Tools</title>
-<meta name="description" content="Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
+<title>Business Tools — LeadPage Tools</title>
+<meta name="description" content="Five generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Free Tools — LeadPage Tools" />
-<meta property="og:description" content="Five free generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
+<meta property="og:title" content="Business Tools — LeadPage Tools" />
+<meta property="og:description" content="Five generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
 <meta property="og:url" content="https://leadpage.example/tools.html" />
 <meta name="twitter:card" content="summary" />
 <link rel="canonical" href="https://leadpage.example/tools.html" />
@@ -492,7 +492,7 @@
   .legal-body .fill{color:#ffb877;font-weight:600}
   .legal-updated{font-size:.86rem;color:var(--faint)}
 
-  /* two pages in one file: home (pageHome) + free tools (pageTools) */
+  /* two pages in one file: home (pageHome) + business tools (pageTools) */
   [hidden]{display:none!important}
   .nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
   .bento-sub{text-align:center;color:var(--muted);font-size:1.05rem;
@@ -1018,6 +1018,41 @@
     .hero-lead{font-size:.98rem}
     .tools-hero h1{font-size:2rem}
   }
+
+  /* comparison: LeadPage versus your current workflow (main page) */
+  #pageHome .versus{padding-top:120px}
+  .versus h2{font-weight:800;margin-bottom:56px;max-width:none}
+  .versus h2 .v-logo{display:inline-grid;place-items:center;width:.92em;height:.92em;
+    border-radius:.24em;background:var(--blue);vertical-align:-.1em;margin-right:.16em}
+  .versus h2 .v-logo svg{width:58%;height:58%}
+  .versus h2 .dim{display:block;color:var(--faint)}
+  .versus-col{padding-top:30px}
+  .versus .v-head{display:flex;align-items:center;gap:10px;margin:0 0 16px;
+    font-size:1rem;font-weight:600}
+  .versus-col .v-head{color:var(--muted)}
+  .versus .v-dot{width:9px;height:9px;border:1.5px solid var(--faint);
+    border-radius:50%;flex:none;margin-left:3px}
+  .versus-card{background:#201b14;padding:30px 32px 12px}
+  .versus-card .v-head{color:var(--ink)}
+  .versus-card .v-head .brand-mark{width:23px;height:23px;border-radius:7px}
+  .versus-card .v-head .brand-mark svg{width:13px;height:13px}
+  .versus .v-row{padding:19px 0}
+  .versus .v-row b{font-size:1rem;line-height:1.4}
+  .versus .v-row span{line-height:1.55}
+  .versus-col .v-row b{display:flex;gap:12px;align-items:baseline}
+  .versus-col .v-row b::before{content:"−";color:var(--faint);font-weight:400;flex:none}
+  .versus-col .v-row span{display:block;padding-left:26px}
+  @media(max-width:860px){
+    #pageHome .versus{padding-top:64px}
+    .versus h2{font-size:clamp(1.75rem,7.4vw,2.1rem);margin-bottom:32px;line-height:1.18}
+    .versus-grid{gap:26px}
+    .versus-col{padding-top:0}
+    .versus .v-head{margin-bottom:8px;font-size:.95rem}
+    .versus .v-row{padding:12px 0}
+    .versus .v-row b{font-size:.97rem;margin-bottom:2px}
+    .versus .v-row span{font-size:.9rem;line-height:1.45}
+    .versus-card{padding:20px 20px 6px;border-radius:16px}
+  }
 </style>
 </head>
 </head>
@@ -1025,7 +1060,7 @@
 
 <header>
   <div class="nav">
-    <a href="/tools.html" id="navTools">Free tools</a>
+    <a href="/tools.html" id="navTools">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
@@ -1035,14 +1070,14 @@
     </a>
     <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
-    <a class="cta" href="/tools.html">Make mine free &rarr;</a>
+    <a class="cta" href="/tools.html">Start now &rarr;</a>
   </div>
 </header>
 
 <main id="pageTools">
 <div class="wrap tools-hero">
-  <span class="eyebrow">Free tools</span>
-  <h1 id="toolsTitle" tabindex="-1">All six free tools, <span class="accent">in one place.</span></h1>
+  <span class="eyebrow">Business tools</span>
+  <h1 id="toolsTitle" tabindex="-1">All six business tools, <span class="accent">in one place.</span></h1>
   <p class="tools-lead">Create a QR poster or page in minutes. No sign-up to start.</p>
 </div>
   <nav class="tool-nav" aria-label="Choose a tool">
@@ -1058,7 +1093,7 @@
 <section class="block" id="whatsapp">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Free tool 01</span>
+      <span class="eyebrow">Tool 01</span>
       <h2>WhatsApp link + QR generator</h2>
       <p>Enter your number, choose a message, and download the poster. Scanning opens WhatsApp with the message ready.</p>
     </div>
@@ -1114,7 +1149,7 @@
 <section class="block" id="review">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Free tool 02</span>
+      <span class="eyebrow">Tool 02</span>
       <h2>Google review QR poster</h2>
       <p>Paste your Google review link and print a poster for your counter.</p>
     </div>
@@ -1171,7 +1206,7 @@
 <section class="block" id="menu">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Free tool 03</span>
+      <span class="eyebrow">Tool 03</span>
       <h2>Menu / price list QR page</h2>
       <p>Customers scan to see your menu and prices, then tap an item to order.</p>
     </div>
@@ -1208,7 +1243,7 @@ Coffee + Sandwich | ₹249</textarea>
           <button type="button" class="btn btn-primary" id="mnCopy">Copy menu text</button>
           <button type="button" class="btn btn-ghost" id="mnDlQr">QR only</button>
         </div>
-        <p class="hint" style="margin-top:16px;line-height:1.65">Free QR holds the menu itself — reprint when prices change. Pro updates prices behind the same poster.</p>
+        <p class="hint" style="margin-top:16px;line-height:1.65">Starter QR holds the menu itself — reprint when prices change. Pro updates prices behind the same poster.</p>
       </div>
 
       <div class="phone" style="margin:0 auto">
@@ -1247,7 +1282,7 @@ Coffee + Sandwich | ₹249</textarea>
 <section class="block" id="bio">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Free tool 04</span>
+      <span class="eyebrow">Tool 04</span>
       <h2>Instagram bio link page</h2>
       <p>One bio link for WhatsApp, menu, offers and Google reviews.</p>
     </div>
@@ -1316,7 +1351,7 @@ Coffee + Sandwich | ₹249</textarea>
 <section class="block" id="offer">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Free tool 05</span>
+      <span class="eyebrow">Tool 05</span>
       <h2>Offer booking page</h2>
       <p>Customers pick a slot and book. Every booking lands in your lead inbox.</p>
     </div>
@@ -1326,9 +1361,9 @@ Coffee + Sandwich | ₹249</textarea>
         <label for="ofBiz">Business name</label>
         <input type="text" id="ofBiz" value="Sample Café" maxlength="40" autocomplete="organization">
         <label for="ofTitle">Offer headline</label>
-        <input type="text" id="ofTitle" value="Buy 1 Get 1 Free on Cappuccino" maxlength="48">
+        <input type="text" id="ofTitle" value="Buy 1, Get 1 on Cappuccino" maxlength="48">
         <label for="ofDetail">Offer details</label>
-        <textarea id="ofDetail" rows="3" maxlength="160">Show this page at the counter. One free cappuccino with every cappuccino you buy, dine-in only.</textarea>
+        <textarea id="ofDetail" rows="3" maxlength="160">Show this page at the counter. A second cappuccino on the house with every cappuccino you buy, dine-in only.</textarea>
         <div class="price-row">
           <div>
             <label for="ofMrp">Regular price ₹ <span class="hint">(optional)</span></label>
@@ -1349,7 +1384,7 @@ Tomorrow, 4-6 PM</textarea>
         <label for="ofPhone">WhatsApp number for claims</label>
         <input type="tel" id="ofPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="ofErr">
         <p class="err" id="ofErr" role="alert"></p>
-        <p class="hint" style="margin-top:14px;line-height:1.65">Free: 1 offer page. Pro: 3 offer pages at once.</p>
+        <p class="hint" style="margin-top:14px;line-height:1.65">Starter: 1 offer page. Pro: 3 offer pages at once.</p>
       </div>
 
       <div class="phone" style="margin:0 auto">
@@ -1360,7 +1395,7 @@ Tomorrow, 4-6 PM</textarea>
           </div>
           <div class="phone-body">
             <div class="offer">
-              <div id="ofPTitle" style="font-size:1.02rem">Buy 1 Get 1 Free on Cappuccino</div>
+              <div id="ofPTitle" style="font-size:1.02rem">Buy 1, Get 1 on Cappuccino</div>
               <div id="ofPDetail" style="font-weight:400;color:var(--muted);margin-top:5px;line-height:1.55"></div>
               <div class="offer-price" id="ofPPrice" style="margin-top:10px"></div>
             </div>
@@ -1389,7 +1424,7 @@ Tomorrow, 4-6 PM</textarea>
       <div class="inbox-col">
         <div class="poster" id="ofPoster" data-theme="orange">
           <div class="p-biz" id="ofPosterBiz">Sample Café</div>
-          <h3 id="ofPosterTitle">Buy 1 Get 1 Free</h3>
+          <h3 id="ofPosterTitle">Buy 1, Get 1</h3>
           <p class="p-offer" id="ofPosterDetail">Scan to claim this offer on WhatsApp.</p>
           <div class="qr-box" id="ofQr" role="img" aria-label="QR code to claim the offer on WhatsApp"></div>
           <div class="p-foot" id="ofPosterFoot">Valid till Sunday</div>
@@ -1415,10 +1450,10 @@ Tomorrow, 4-6 PM</textarea>
 
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:28px">
       <div class="toggle" role="group" aria-label="Plan preview">
-        <button type="button" id="planFree" aria-pressed="true">Free plan</button>
+        <button type="button" id="planStarter" aria-pressed="true">Starter plan</button>
         <button type="button" id="planPro" aria-pressed="false">Pro plan</button>
       </div>
-      <span class="hint" id="planNote">Free: 1 page, first 10 leads shown, &ldquo;Made with LeadPage&rdquo; branding on your page.</span>
+      <span class="hint" id="planNote">Starter: 1 page, first 10 leads shown, &ldquo;Made with LeadPage&rdquo; branding on your page.</span>
     </div>
 
     <div class="builder-grid">
@@ -1429,12 +1464,12 @@ Tomorrow, 4-6 PM</textarea>
         <label for="bTag">One-line tagline</label>
         <input type="text" id="bTag" value="Fresh coffee · Jalandhar" maxlength="70">
         <label for="bOffer">Today's offer <span class="hint">(leave blank to hide)</span></label>
-        <input type="text" id="bOffer" value="Free cookie with a cappuccino" maxlength="70">
+        <input type="text" id="bOffer" value="Cookie on the house with a cappuccino" maxlength="70">
         <label for="bServices">Services &amp; prices <span class="hint">(one per line: Name | Price)</span></label>
         <textarea id="bServices" rows="5" maxlength="1200">Cappuccino | ₹149
 Masala Maggi | ₹99
 Grilled Sandwich | ₹129
-Table booking | Free</textarea>
+Table booking | Included</textarea>
         <p class="err" id="bSvcErr" role="alert"></p>
         <label for="bPhone">WhatsApp number for enquiries</label>
         <input type="tel" id="bPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bPhoneErr">
@@ -1449,7 +1484,7 @@ Table booking | Free</textarea>
             <div class="tag" id="pTag">Fresh coffee · Jalandhar</div>
           </div>
           <div class="phone-body">
-            <div class="offer" id="pOffer">Free cookie with a cappuccino</div>
+            <div class="offer" id="pOffer">Cookie on the house with a cappuccino</div>
             <div id="pServices" style="display:grid;gap:10px"></div>
             <form class="enquiry-form" id="leadForm">
               <input type="text" id="lfName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
@@ -1479,7 +1514,7 @@ Table booking | Free</textarea>
 <div class="wrap">
   <div class="tools-end">
     <h2>Ready when you are.</h2>
-    <p>Tools stay free. Pro adds unlimited leads, follow-ups and no branding.</p>
+    <p>Every tool is included to start. Pro adds unlimited leads, follow-ups and no branding.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="/#pricing">See pricing</a>
       <a class="btn btn-ghost" href="/">&larr; Back to the home page</a>
@@ -1509,7 +1544,7 @@ Table booking | Free</textarea>
       <div class="f-tag">Menu, reviews, offers, bookings and enquiries — in one place.</div>
     </div>
     <nav aria-label="Footer">
-      <a href="/tools.html">All free tools</a>
+      <a href="/tools.html">All business tools</a>
       <a href="/tools.html#whatsapp">WhatsApp QR</a>
       <a href="/tools.html#review">Review QR</a>
       <a href="/tools.html#menu">Menu QR</a>
@@ -1546,7 +1581,7 @@ Table booking | Free</textarea>
 <div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal legal-modal">
     <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
-    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its free generators, enquiry pages, lead inbox and paid plans.</p>
+    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
     <div class="legal-nav">
       <button type="button" data-legal-jump="legal-terms">Terms</button>
       <button type="button" data-legal-jump="legal-privacy">Privacy</button>
@@ -1557,7 +1592,7 @@ Table booking | Free</textarea>
     <div class="legal-body">
       <h4 id="legal-terms">Terms of Service</h4>
       <h5>1. Who we are and what this is</h5>
-      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide free WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
       <h5>2. Accepting these terms</h5>
       <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
       <h5>3. Your content and your responsibility to check it</h5>
@@ -1573,14 +1608,14 @@ Table booking | Free</textarea>
       <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
-        <li>Free tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
+        <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
         <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
         <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
       </ul>
       <h5>7. Availability and changes</h5>
-      <p>We work to keep the service available but do not promise uninterrupted or error-free operation. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
+      <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
       <h5>8. Liability</h5>
-      <p>To the extent permitted by law, the free tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <p>To the extent permitted by law, the Starter tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
       <h5>9. Indemnity</h5>
       <p>You agree to indemnify us against claims and reasonable costs arising from your content, your misuse of the service, or your breach of these Terms or of WhatsApp/Google policies.</p>
       <h5>10. Ending the service</h5>
@@ -1591,7 +1626,7 @@ Table booking | Free</textarea>
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
       <h5>What happens on this website today</h5>
-      <p>The free generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -1615,7 +1650,7 @@ Table booking | Free</textarea>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the free tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
@@ -1705,7 +1740,7 @@ Table booking | Free</textarea>
   function apply(opts){
     opts = opts || {};
     var id = (typeof opts.id === "string") ? opts.id : hashId();
-    document.title = TITLES[id] || "Free Tools — LeadPage Tools";
+    document.title = TITLES[id] || "Business Tools — LeadPage Tools";
     var nav = $("navTools");
     if (nav) nav.setAttribute("aria-current", "page");
     syncMobileTools(id);
@@ -2072,7 +2107,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
 
   /* ---------- Builder + inbox ---------- */
-  var plan = "free";
+  var plan = "starter";
   var leads = [
     { name:"Priya Sharma", phone:"919999999999", service:"Table booking", msg:"Table for 4, Saturday 7pm?", status:"New", when:"Sample", sample:true },
     { name:"Rohan Gupta", phone:"919999999999", service:"Cappuccino", msg:"Do you have oat milk?", status:"Contacted", when:"Sample", sample:true },
@@ -2095,7 +2130,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       out.push({ name:name, price:price });
     });
     var notes = [];
-    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Free for a free item.");
+    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Included for a complimentary item.");
     if (dup) notes.push("Duplicate service names are shown once.");
     if (overflow) notes.push("Only the first 12 services are shown on the page.");
     var err = $("bSvcErr");
@@ -2141,14 +2176,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("pWa").classList.add("is-disabled");
       $("pWa").setAttribute("aria-disabled", "true");
     }
-    $("pBranding").style.display = plan === "free" ? "block" : "none";
+    $("pBranding").style.display = plan === "starter" ? "block" : "none";
     renderLeads();
   }
   ["bBiz","bTag","bOffer","bServices","bPhone"].forEach(function(id){
     $(id).addEventListener("input", updateBuilder);
   });
   function renderLeads(){
-    var limit = plan === "free" ? 10 : Infinity;
+    var limit = plan === "starter" ? 10 : Infinity;
     var shown = leads.slice(0, limit);
     var biz = cleanText($("bBiz").value, 40) || "our business";
     $("leadList").innerHTML = shown.map(function(l, i){
@@ -2169,10 +2204,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         "</div></div>";
     }).join("") || '<p class="hint">No leads yet. Send a test enquiry from the phone preview.</p>';
     var hidden = leads.length - shown.length;
-    $("leadLimitNote").textContent = plan === "free"
+    $("leadLimitNote").textContent = plan === "starter"
       ? (hidden > 0
-          ? hidden + " more lead(s) hidden on the Free plan. Pro shows every lead."
-          : "Free plan shows your first 10 leads. Pro shows every lead, with follow-up status.")
+          ? hidden + " more lead(s) hidden on the Starter plan. Pro shows every lead."
+          : "Starter plan shows your first 10 leads. Pro shows every lead, with follow-up status.")
       : "Pro: every lead shown, no branding on your page.";
     if (plan === "pro"){
       var contacted = leads.filter(function(l){ return l.status === "Contacted"; }).length;
@@ -2241,14 +2276,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
   function setPlan(p){
     plan = p;
-    $("planFree").setAttribute("aria-pressed", p === "free" ? "true" : "false");
+    $("planStarter").setAttribute("aria-pressed", p === "starter" ? "true" : "false");
     $("planPro").setAttribute("aria-pressed", p === "pro" ? "true" : "false");
-    $("planNote").textContent = p === "free"
-      ? "Free: 1 page, first 10 leads shown, “Made with LeadPage” branding on your page."
+    $("planNote").textContent = p === "starter"
+      ? "Starter: 1 page, first 10 leads shown, “Made with LeadPage” branding on your page."
       : "Pro: unlimited leads, follow-up queue, analytics, no branding, hosted menu + bio pages, 3 offer pages.";
     updateBuilder(); renderLeads();
   }
-  $("planFree").addEventListener("click", function(){ setPlan("free"); });
+  $("planStarter").addEventListener("click", function(){ setPlan("starter"); });
   $("planPro").addEventListener("click", function(){ setPlan("pro"); });
 
   /* ---------- Tool 3: Menu QR ---------- */
@@ -2285,7 +2320,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       var next = entries[i + 1];
       return !!next && !next.cat;
     });
-    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Free for a free item.");
+    if (negative) notes.push("A price cannot be negative, so that line is hidden until you fix it. Write Included for a complimentary item.");
     if (dup) notes.push("Duplicate item names are shown once.");
     if (overflow) notes.push("Only the first 20 items fit the menu QR. Extra lines are hidden.");
     return { entries: entries, items: items, notes: notes };
@@ -2672,7 +2707,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       "Hi! I want LeadPage Pro (" + price + ") for my business. Please reserve my founding slot and share the next steps.");
   });
   if ($("setupCta")) $("setupCta").addEventListener("click", function(){
-    var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro free)" : "$99 founding setup (first month of Pro free)";
+    var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro included)" : "$99 founding setup (first month of Pro included)";
     openModal("Book done-for-you setup",
       "Founding batch: 5 businesses. We build your page, posters and review setup, then train you in 30 minutes.",
       "Hi! I want the LeadPage done-for-you setup, " + price + ". My business is [name, area]. When can we start?");

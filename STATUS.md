@@ -40,11 +40,11 @@ for verification evidence, cancelled claims, and open decisions.
   offer booking) + validation tracker. Standalone SEO pages for menu QR,
   bio link, offer booking under `/tools/*.html`.
 - REST API: health, page create/list (types enquiry/menu/bio/offer, slug +
-  reserved-slug validation, plan page limits free 1 / pro 3), public
+  reserved-slug validation, plan page limits starter (API enum `free`) 1 / pro 3), public
   enquiry submit (strict phone rules incl. minus rejection and
   country-code handling, consent required, honeypot, per-IP+page rate
   limit, 10-minute duplicate window, XSS stored inert), owner lead inbox
-  with server-side free-plan 10-lead masking, lead status updates,
+  with server-side starter-plan (API enum `free`) 10-lead masking, lead status updates,
   analytics events + summary, reserve/setup intent, Razorpay webhook with
   HMAC verification and payment-id idempotency.
 - Security headers on every response (CSP, nosniff, no-referrer, frame
@@ -85,6 +85,12 @@ for verification evidence, cancelled claims, and open decisions.
 - Legal details: legal name, address, support email/phone, grievance
   officer, refund windows; GST position; lawyer review before charging
 - Real phone QR scan/download/enquiry test
+
+- Synced 16 Dec 2026: "LeadPage versus your current workflow" comparison
+  section on main page before Pricing, and visible "free" wording removed
+  everywhere (Business tools / Starter plan / Included to start / first
+  month of Pro included). Backend API plan enum remains `free`/`pro` for
+  compatibility; only visible copy changed. Tests 29/29.
 
 ## Hold
 - **Live on Vercel** (approved and deployed 16 Dec 2026):
