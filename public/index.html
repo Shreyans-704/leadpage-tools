@@ -1594,7 +1594,13 @@
     .versus .v-row{padding:13px 0}
     .versus .v-row b{margin-bottom:0}
     .motion-sec h2{margin-bottom:6px}
-    .myqrs-head p{margin-top:4px}
+    .myqrs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;gap:6px 12px}
+    .myqrs-head>div{display:contents}
+    .myqrs-head h2{grid-column:1;grid-row:1}
+    .myqrs-head .btn{grid-column:2;grid-row:1;margin-left:0;
+      padding:10px 16px;white-space:nowrap}
+    .myqrs-head p{grid-column:1/-1;grid-row:2;margin-top:4px}
     .about-box .about-lead{font-size:1rem}
     .price-card li{line-height:1.45}
     #cookieBar p{white-space:normal}
@@ -1630,7 +1636,6 @@
       </span>
       LeadPage
     </a>
-    <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
     <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>

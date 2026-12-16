@@ -1553,7 +1553,13 @@
     .versus .v-row{padding:13px 0}
     .versus .v-row b{margin-bottom:0}
     .motion-sec h2{margin-bottom:6px}
-    .myqrs-head p{margin-top:4px}
+    .myqrs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;gap:6px 12px}
+    .myqrs-head>div{display:contents}
+    .myqrs-head h2{grid-column:1;grid-row:1}
+    .myqrs-head .btn{grid-column:2;grid-row:1;margin-left:0;
+      padding:10px 16px;white-space:nowrap}
+    .myqrs-head p{grid-column:1/-1;grid-row:2;margin-top:4px}
     .about-box .about-lead{font-size:1rem}
     .price-card li{line-height:1.45}
     #cookieBar p{white-space:normal}
@@ -1589,7 +1595,6 @@
       </span>
       LeadPage
     </a>
-    <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
     <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
@@ -2172,32 +2177,91 @@ Table booking | Included</textarea>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* Codebase routing equivalent of the Space hash router: home and tools
-   are separate routes (/ and /tools.html), so this script only handles
-   the tools page — per-tool title, deep-link landing below the fixed
-   nav, and on phones the sticky switcher showing one tool at a time
-   (tap a chip, only that tool shows; desktop keeps every tool). */
+/* Two pages in one file: home (flashcards, pricing, questions) + business
+   tools (every generator). This router is deliberately its own script,
+   loaded before the generators, and it never depends on history or
+   hash writes succeeding (sandboxed iframes can refuse both): a tap on
+   a flashcard always switches the page and scrolls to that tool. */
 (function(){
   "use strict";
-  var TOOL_IDS = { whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
-  var TOOL_ORDER = ["whatsapp","review","menu","bio","offer","builder"];
-  var TITLES = {
-    whatsapp: "WhatsApp Link + QR Generator — LeadPage Tools",
-    review: "Google Review QR Poster — LeadPage Tools",
-    menu: "Menu / Price QR Page — LeadPage Tools",
-    bio: "Instagram Bio Link Page — LeadPage Tools",
-    offer: "Offer Booking Page — LeadPage Tools",
-    builder: "Enquiry Page + Lead Inbox — LeadPage Tools"
+  var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
+  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
+  /* Per-view titles/descriptions for search snippets and shares.
+     The canonical URL stays the site root for every view: the tools
+     are hash routes on one page, and search engines index the page,
+     not its fragments. */
+  var TOOL_TITLES = {
+    tools: "QR Code Generator Tools for Small Businesses | LeadPage Tools",
+    whatsapp: "WhatsApp QR Code Generator — Chat Link & Poster | LeadPage Tools",
+    review: "Google Review QR Code Generator & Poster | LeadPage Tools",
+    menu: "QR Menu Generator with Table Booking for Cafés | LeadPage Tools",
+    bio: "Instagram QR Code & Bio Link Generator | LeadPage Tools",
+    offer: "Offer Booking QR Page for Salons, Clinics & Cafés | LeadPage Tools",
+    builder: "Enquiry Page & Lead Inbox for Small Businesses | LeadPage Tools"
   };
+  var TOOL_DESCRIPTIONS = {
+    tools: "Six QR tools for small businesses: WhatsApp QR, Google review QR, QR menu with table booking, Instagram QR, offer booking and an enquiry page.",
+    whatsapp: "Create a WhatsApp QR code and chat link with the customer's message ready to send. Print the poster for your counter, table or shop window.",
+    review: "Make a Google review QR code poster that takes happy customers straight to your review page. For cafés, salons, clinics and local shops.",
+    menu: "Build a QR menu with prices and table booking for your café or restaurant. Customers scan, see the menu and book on WhatsApp — no app needed.",
+    bio: "Create an Instagram QR code and bio link that takes customers straight to your profile, menu, offers and WhatsApp chat from one scan.",
+    offer: "Turn an offer into a bookable QR page with time slots for salons, clinics and cafés. Bookings land in your inbox, ready to confirm.",
+    builder: "An enquiry page with services, prices and a lead inbox for small businesses. Every scan, booking and enquiry in one list, ready to reply."
+  };
+  var HOME_TITLE = document.title;
+  var metaDesc = document.querySelector('meta[name="description"]');
+  var HOME_DESCRIPTION = metaDesc ? metaDesc.getAttribute("content") : "";
+  function setMeta(selector, value){
+    var el = document.querySelector(selector);
+    if (el && value) el.setAttribute("content", value);
+  }
+  function syncSeoMeta(page, id){
+    var title = page === "tools" ? (TOOL_TITLES[id] || TOOL_TITLES.tools) : HOME_TITLE;
+    var desc = page === "tools" ? (TOOL_DESCRIPTIONS[id] || TOOL_DESCRIPTIONS.tools) : HOME_DESCRIPTION;
+    document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[property="og:url"]',
+      "https://leadpage-tools.vercel.app/tools.html" + (id && id !== "tools" ? "#" + id : ""));
+  }
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
-  function $(id){ return document.getElementById(id); }
+  var currentPage = null;
+  var TOOL_ORDER = ["whatsapp","review","menu","bio","offer","builder"];
   function isMobile(){
     try { return window.matchMedia("(max-width: 700px)").matches; }
     catch(e){ return window.innerWidth <= 700; }
   }
   var wasMobile = isMobile();
-  var activeTool = "whatsapp";
+  /* Phones show one tool at a time under the sticky switcher, so
+     switching tools is one tap instead of a long scroll past the
+     other five. Desktop keeps every tool on the page. */
+  function syncMobileTools(id){
+    var mobile = isMobile();
+    document.documentElement.classList.toggle("mobile-tools",
+      mobile && currentPage === "tools");
+    var specific = !!(TOOL_IDS[id] && id !== "tools");
+    if (specific) syncMobileTools._active = id;
+    var sectionActive = syncMobileTools._active || "whatsapp";
+    TOOL_ORDER.forEach(function(tid){
+      var sec = $(tid);
+      if (sec) sec.classList.toggle("mobile-active", tid === sectionActive);
+    });
+    var links = document.querySelectorAll(".tool-nav a");
+    Array.prototype.forEach.call(links, function(a){
+      var lid = a.getAttribute("href").slice(1);
+      var on = currentPage === "tools" &&
+        (specific ? lid === id : (mobile && lid === sectionActive));
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  function $(id){ return document.getElementById(id); }
   function hashId(){
     try { return location.hash.replace(/^#\/?/, ""); } catch(e){ return ""; }
   }
@@ -2205,82 +2269,94 @@ Table booking | Included</textarea>
     if (smooth && !reduced){
       try { window.scrollTo({ top: y, behavior: "smooth" }); return; } catch(e){}
     }
+    /* plain scrollTo with CSS smooth temporarily off: behaviour
+       "instant" is not understood by every mobile browser */
     var root = document.documentElement, prev = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
     window.scrollTo(0, y);
     root.style.scrollBehavior = prev;
   }
-  function syncMobileTools(id){
-    var mobile = isMobile();
-    document.documentElement.classList.toggle("mobile-tools", mobile);
-    var specific = !!TOOL_IDS[id];
-    if (specific) activeTool = id;
-    TOOL_ORDER.forEach(function(tid){
-      var sec = $(tid);
-      if (sec) sec.classList.toggle("mobile-active", tid === activeTool);
-    });
-    var links = document.querySelectorAll(".tool-nav a");
-    Array.prototype.forEach.call(links, function(a){
-      var lid = a.getAttribute("href").slice(1);
-      var on = specific ? lid === id : (mobile && lid === activeTool);
-      a.classList.toggle("active", on);
-      if (on) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
-    });
-  }
-  function offsetFor(id){
-    if (!isMobile()) return 92;
-    if (TOOL_IDS[id]){
-      var sw = document.querySelector(".tool-nav");
-      return 64 + (sw ? sw.offsetHeight : 96) + 12;
-    }
-    return 76;
-  }
-  function place(id, smooth){
-    var target = TOOL_IDS[id] ? $(id) : null;
-    if (target){
-      var y = target.getBoundingClientRect().top + window.pageYOffset - offsetFor(id);
-      jumpTo(Math.max(0, y), smooth);
-    }
-  }
-  function apply(opts){
+  function route(opts){
     opts = opts || {};
     var id = (typeof opts.id === "string") ? opts.id : hashId();
-    document.title = TITLES[id] || "Business Tools — LeadPage Tools";
+    var page = "tools"; if (!TOOL_IDS[id]) id = "tools";
+    var pageChanged = page !== currentPage;
+    currentPage = page;
+    var _ph = $("pageHome"); if (_ph) _ph.hidden = page !== "home";
+    $("pageTools").hidden = page !== "tools";
     var nav = $("navTools");
-    if (nav) nav.setAttribute("aria-current", "page");
+    if (nav){
+      if (page === "tools") nav.setAttribute("aria-current", "page");
+      else nav.removeAttribute("aria-current");
+    }
+    syncSeoMeta(page, id);
     syncMobileTools(id);
+    var target = (id && id !== "tools" && id !== "top") ? $(id) : null;
     /* a phone tool switch is an instant swap, not a scroll */
-    var smooth = !!opts.smooth && !isMobile();
+    var smooth = !!opts.smooth && !pageChanged &&
+      !(isMobile() && page === "tools");
+    function place(){
+      if (target && (TOOL_IDS[id] || HOME_IDS[id])){
+        /* matches the scroll-margin-top on anchored sections, so a
+           router jump and a native anchor jump land in the same
+           place, clear of the sticky header / tool switcher */
+        var offset = 112;
+        if (isMobile()){
+          offset = 84;
+          if (page === "tools" && TOOL_IDS[id] && id !== "tools"){
+            var sw = document.querySelector(".tool-nav");
+            offset = 64 + (sw ? sw.offsetHeight : 110) + 12;
+          }
+        }
+        var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        jumpTo(Math.max(0, y), smooth);
+      } else if (pageChanged || opts.initial || id === "tools" || id === "top" || !id){
+        jumpTo(0, smooth);
+      }
+    }
+    /* wait two frames so the newly shown page has laid out before
+       measuring where the tool actually is */
     if (window.requestAnimationFrame){
-      window.requestAnimationFrame(function(){
-        window.requestAnimationFrame(function(){ place(id, smooth); });
-      });
-    } else { place(id, smooth); }
+      window.requestAnimationFrame(function(){ window.requestAnimationFrame(place); });
+    } else { place(); }
+    if (pageChanged && !opts.initial){
+      var head = target ? target.querySelector("h2") :
+        (page === "tools" ? $("toolsTitle") : document.querySelector(".hero h1"));
+      if (head){
+        if (!head.hasAttribute("tabindex")) head.setAttribute("tabindex", "-1");
+        try { head.focus({ preventScroll: true }); } catch(e){}
+      }
+    }
   }
   document.addEventListener("click", function(e){
     var a = (e.target && e.target.closest) ? e.target.closest("a[href^='#']") : null;
     if (!a || a.target === "_blank") return;
     var id = a.getAttribute("href").slice(1).replace(/^\//, "");
-    if (!TOOL_IDS[id]) return;
+    if (!TOOL_IDS[id] && !HOME_IDS[id]) return;
     e.preventDefault();
+    /* best-effort URL update; navigation below happens regardless */
     try {
       if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     } catch(err){
       try { location.hash = id; } catch(err2){}
     }
-    apply({ id: id, smooth: true });
+    route({ id: id, smooth: true });
   });
   window.addEventListener("resize", function(){
     var mobile = isMobile();
     if (mobile === wasMobile) return;
     wasMobile = mobile;
     syncMobileTools(hashId());
-    if (mobile) place(activeTool, false);
+    if (mobile && currentPage === "tools"){
+      var t = $(syncMobileTools._active || "whatsapp");
+      var sw = document.querySelector(".tool-nav");
+      if (t) jumpTo(Math.max(0, t.getBoundingClientRect().top +
+        window.pageYOffset - (64 + (sw ? sw.offsetHeight : 110) + 12)), false);
+    }
   });
-  window.addEventListener("hashchange", function(){ apply({}); });
-  window.addEventListener("popstate", function(){ apply({}); });
-  apply({ initial: true });
+  window.addEventListener("hashchange", function(){ route({}); });
+  window.addEventListener("popstate", function(){ route({}); });
+  route({ initial: true });
 })();
 </script>
 <script>

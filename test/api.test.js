@@ -452,7 +452,7 @@ test('trimmed tools, scroll-driven steps, boxed inbox synced from Space', async 
   // unnecessary fields/buttons/step blocks removed
   for (const gone of ['id="waPresets"', 'id="waTest"', 'id="waDlQr"', 'id="rvHeadline"',
       'id="rvDlQr"', 'id="mnTag"', 'id="mnNote"', 'id="bTag"', 'id="bOffer"',
-      'id="planStarter"', 'id="planPro"', 'Print the poster', 'Share the link in your'])
+      'id="planStarter"', 'id="planPro"', '>Print the poster<', 'Share the link in your'])
     assert.equal(tools.includes(gone), false, gone + ' removed');
   // one copy-link + Download poster per tool, enquiry included
   for (const id of ['waCopy','rvCopy','mnCopy','bioCopy','ofCopy','bCopy',
@@ -889,6 +889,11 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
         'Sync your QRs across devices.'])
       assert.ok(html.includes(s), s);
     assert.equal(html.includes('leadpage_signed_in'), false, 'no fake auth flag');
+    // header floating bar: no Enquiry page item (tool itself stays)
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    assert.equal(header.includes('Enquiry'), false, 'no Enquiry in header');
+    for (const s of ['Business tools', 'Pricing', 'About', 'My QRs', 'Sign in'])
+      assert.ok(header.includes(s), 'header ' + s);
     // zero Jalandhar, zero visible free word anywhere
     assert.equal(/jalandhar/i.test(html), false, 'no Jalandhar');
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
