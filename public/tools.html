@@ -9,6 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>Business Tools — LeadPage Tools</title>
 <meta name="description" content="Five generators plus the enquiry page and lead inbox preview. No sign-up to start: fill in your details, download the poster or copy the link." />
@@ -1130,6 +1131,18 @@
     .versus-box{padding:28px 18px 20px}
     .versus-box h2{margin-bottom:26px}
   }
+
+  /* anchored sections land clear of the sticky header (and, on
+     phones, the sticky tool switcher): the margin on the target
+     is the single offset, so html scroll-padding is switched off
+     to stop the two adding together on a native anchor jump */
+  html{scroll-padding-top:0}
+  section[id],.flashcards,#leadInbox,#top{scroll-margin-top:112px}
+  @media(max-width:700px){
+    section[id],.flashcards,#leadInbox,#top{scroll-margin-top:84px}
+    html.mobile-tools #pageTools section[id],
+    html.mobile-tools #leadInbox{scroll-margin-top:186px}
+  }
 </style>
 </head>
 <body>
@@ -1269,8 +1282,12 @@ Coffee + Sandwich | ₹249</textarea>
         <label for="mnPhone">WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span></label>
         <input type="tel" id="mnPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
         <p class="err" id="mnErr" role="alert"></p>
+        <div class="link-out">
+          <input type="text" id="mnLinkOut" readonly aria-label="Your menu link" placeholder="Add a menu item to get your link">
+          <button type="button" class="btn btn-primary" id="mnCopyLink">Copy menu link</button>
+        </div>
         <div class="actions">
-          <button type="button" class="btn btn-primary" id="mnCopy">Copy menu text</button>
+          <button type="button" class="btn btn-ghost" id="mnCopy">Copy menu text</button>
         </div>
       </div>
 
@@ -1653,7 +1670,7 @@ Table booking | Included</textarea>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. Your Accept / Reject choice on this site is remembered only in this tab's memory for this visit; it is not stored in a cookie, so you may see the banner again on a later visit. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work.</p>
+            <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. Your Accept / Reject choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. You can change it any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
@@ -2362,7 +2379,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   /* ---------- Tool 3: Menu QR ---------- */
   var mnTheme = "amber";
-  var mnState = { text: "", valid: false };
+  var mnState = { text: "", link: "", valid: false };
   function parseMenu(){
     var seen = {}, entries = [], notes = [], items = 0;
     var negative = false, dup = false, overflow = false;
@@ -2445,24 +2462,29 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     mnState.text = menu.items ? lines.join("\n") : "";
     if (!menu.items){
       mnState.valid = false;
+      mnState.link = "";
       qrPlaceholder("mnQr", "Your menu QR appears here once you add an item.");
       setValidity("mnValidity", null);
     } else if (qrSafeText(mnState.text).length > 650){
       mnState.valid = false;
+      mnState.link = "";
       notes.push("This menu is too long for one QR code. Shorten item names or keep it to your best sellers.");
       qrPlaceholder("mnQr", "Menu too long for one QR. Shorten it and the QR will appear.");
       setValidity("mnValidity", null);
     } else {
       var mnRec = qrLink("menu", mnState.text);
+      mnState.link = mnRec.url;
       mnState.valid = makeQR("mnQr", mnRec.url);
       setValidity("mnValidity", mnRec);
     }
+    $("mnLinkOut").value = mnState.link;
     $("mnErr").textContent = notes.join(" ");
     $("mnErr").style.display = notes.length ? "block" : "none";
   }
   ["mnBiz","mnItems","mnPhone"].forEach(function(id){
     $(id).addEventListener("input", updateMenu);
   });
+  $("mnCopyLink").addEventListener("click", function(){ copyText(mnState.link, "Menu link copied"); });
   $("mnCopy").addEventListener("click", function(){ copyText(mnState.text, "Menu text copied. Paste it anywhere"); });
   $("mnDlPoster").addEventListener("click", function(){
     if (!mnState.valid){ toast("Add a menu item first, then download the poster"); return; }
@@ -2822,9 +2844,40 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
   });
+  /* The choice is remembered on this device (a first-party cookie,
+     mirrored in local storage) so the bar stays away across pages,
+     reloads and back navigation. Either store alone is enough,
+     which covers browsers that block one of them; if both are
+     unavailable the bar simply shows again next visit. */
+  var COOKIE_KEY = "leadpage_cookie_choice";
   var cookieChoice = "";
+  function readCookieChoice(){
+    try {
+      var m = document.cookie.match(
+        new RegExp("(?:^|; )" + COOKIE_KEY + "=(accepted|rejected)"));
+      if (m) return m[1];
+    } catch(e){}
+    try {
+      var v = window.localStorage.getItem(COOKIE_KEY);
+      if (v === "accepted" || v === "rejected") return v;
+    } catch(e){}
+    return "";
+  }
+  function storeCookieChoice(choice){
+    try {
+      document.cookie = COOKIE_KEY + "=" + choice +
+        "; Max-Age=" + (180 * 24 * 60 * 60) + "; Path=/; SameSite=Lax" +
+        (window.location.protocol === "https:" ? "; Secure" : "");
+    } catch(e){}
+    try { window.localStorage.setItem(COOKIE_KEY, choice); } catch(e){}
+  }
+  function syncCookieBar(){
+    cookieChoice = readCookieChoice();
+    $("cookieBar").classList.toggle("show", !cookieChoice);
+  }
   function setCookieChoice(choice){
     cookieChoice = choice;
+    storeCookieChoice(choice);
     $("cookieBar").classList.remove("show");
     toast(choice === "accepted"
       ? "Thanks. No tracking cookies are set on this site"
@@ -2837,7 +2890,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("cookieBar").scrollIntoView({ block: "center" });
     $("cookieAccept").focus({ preventScroll: true });
   });
-  $("cookieBar").classList.add("show");
+  /* back/forward restores and other tabs pick up the stored choice */
+  window.addEventListener("pageshow", syncCookieBar);
+  window.addEventListener("storage", function(e){
+    if (!e || e.key === COOKIE_KEY || e.key === null) syncCookieBar();
+  });
+  syncCookieBar();
 
 
   /* init */

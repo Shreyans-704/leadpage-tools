@@ -648,3 +648,38 @@ test('security: no upload endpoint, oversized body rejected', async () => {
   });
   assert.ok([400, 413].includes(big.status));
 });
+
+test('laptop view: menu copy link, cookie persistence, anchor offset, favicon.ico', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const html of [home, tools]) {
+    // cookie choice persists 180 days, first-party cookie + localStorage mirror
+    for (const s of ['leadpage_cookie_choice', '180 * 24 * 60 * 60', 'SameSite=Lax',
+        'window.localStorage.setItem(COOKIE_KEY, choice)',
+        'window.localStorage.getItem(COOKIE_KEY)', 'syncCookieBar',
+        'id="cookieChoices"', 'Cookie choices', 'remembered on your device for 180 days'])
+      assert.ok(html.includes(s), s);
+    // anchored sections clear sticky header desktop, switcher on mobile
+    assert.match(html, /html\{scroll-padding-top:0\}/);
+    assert.match(html, /section\[id\],\.flashcards,#leadInbox,#top\{scroll-margin-top:112px\}/);
+    assert.match(html, /@media\(max-width:700px\)\{[^}]*section\[id\],\.flashcards,#leadInbox,#top\{scroll-margin-top:84px\}/s);
+    assert.match(html, /html\.mobile-tools #leadInbox\{scroll-margin-top:186px\}/);
+    // favicon brand set incl .ico fallback
+    assert.match(html, /rel="icon" href="\/favicon\.ico" sizes="any"/);
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+  }
+  // menu: Copy menu link primary, Copy menu text secondary
+  assert.match(tools, /id="mnLinkOut" readonly aria-label="Your menu link"/);
+  assert.match(tools, /class="btn btn-primary" id="mnCopyLink">Copy menu link</);
+  assert.match(tools, /class="btn btn-ghost" id="mnCopy">Copy menu text</);
+  assert.ok(tools.indexOf('id="mnCopyLink"') < tools.indexOf('id="mnCopy"'), 'copy link first');
+  for (const s of ['mnState.link = mnRec.url', '$("mnLinkOut").value = mnState.link',
+      'copyText(mnState.link, "Menu link copied")'])
+    assert.ok(tools.includes(s), s);
+  const ico = await fetch(base + '/favicon.ico');
+  assert.equal(ico.status, 200);
+  assert.match(ico.headers.get('content-type') || '', /image\/(x-icon|vnd\.microsoft\.icon)/);
+  const bytes = Buffer.from(await ico.arrayBuffer());
+  assert.deepEqual([...bytes.subarray(0, 4)], [0, 0, 1, 0], 'ICO magic');
+  assert.ok(bytes.readUInt16LE(4) >= 4, 'multi-size ICO');
+});
