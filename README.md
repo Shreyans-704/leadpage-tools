@@ -174,7 +174,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 35 tests, no dependencies
+├── test/api.test.js       node:test suite — 36 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -201,7 +201,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 35 tests, node:test, no dependencies
+npm test                 # 36 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -257,7 +257,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-35 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+36 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,

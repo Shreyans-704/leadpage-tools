@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 35/35 + live smoke)
+## Works now (locally, tested: 36/36 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -104,7 +104,7 @@ for verification evidence, cancelled claims, and open decisions.
   section on main page before Pricing, and visible "free" wording removed
   everywhere (Business tools / Starter plan / Included to start / first
   month of Pro included). Backend API plan enum remains `free`/`pro` for
-  compatibility; only visible copy changed. Tests 35/35.
+  compatibility; only visible copy changed. Tests 36/36.
 
 ## Hold
 - **Live on Vercel** (approved and deployed 16 Dec 2026):
@@ -112,3 +112,8 @@ for verification evidence, cancelled claims, and open decisions.
   customer leads until Postgres + env vars + real domain are sorted.
 - Validation still pending: 20 offers → 8+ replies, 5+ samples, 3+
   deposits before building beyond this.
+- Synced 16 Dec 2026 (evening): three main sections in contained tinted
+  rounded boxes matching the inbox box — From first scan (teal,
+  scroll-driven inside box), Where your customers already are (blue),
+  LeadPage versus (warm). Tests 36/36. Screenshots kept from earlier
+  16 Dec capture (headless Chrome policy-blocked in sandbox).

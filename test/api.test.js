@@ -557,3 +557,21 @@ test('qr frontend: 7-day validity, renew buttons, no free/10-lead wording', asyn
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /7 days/); assert.match(home, /permanent/);
 });
+test('boxed main sections synced from Space (how/converge/versus tinted boxes)', async () => {
+  const home = await (await fetch(base + '/')).text();
+  for (const s of ['<div class="motion-how section-box how-box">',
+      '<div class="motion-split section-box converge-box">',
+      '<div class="section-box versus-box">',
+      '<div class="motion-split inbox-box">'])
+    assert.ok(home.includes(s), s);
+  assert.match(home, /\.section-box\{background:[\s\S]*?border-radius:22px;padding:48px/);
+  assert.match(home, /\.how-box\{background:[\s\S]*?rgba\(20,82,76,\.35\)/);
+  assert.match(home, /\.converge-box\{gap:44px\}/);
+  assert.match(home, /\.versus-box\{background:[\s\S]*?rgba\(255,166,88,\.1\)/);
+  assert.match(home, /#howMotion\.scroll-driven \.motion-how\{top:88px\}/);
+  assert.ok(home.indexOf('section-box how-box') < home.indexOf('motion-split inbox-box'));
+  assert.ok(home.indexOf('motion-split inbox-box') < home.indexOf('section-box converge-box'));
+  assert.ok(home.indexOf('section-box converge-box') < home.indexOf('section-box versus-box'));
+  const tools = await (await fetch(base + '/tools.html')).text();
+  assert.equal(tools.includes('section-box versus-box'), false, 'boxes main page only');
+});
