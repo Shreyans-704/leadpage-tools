@@ -316,8 +316,8 @@ Known residual risks (honest list):
 - Legal pages contain `[fill before launch]` placeholders (legal name,
   address, support email/phone, grievance officer) and need lawyer review
   before charging.
-- Canonical/OG/sitemap URLs still use the `leadpage.example` placeholder
-  domain.
+- Canonical/OG/sitemap/robots use https://leadpage-tools.vercel.app;
+  OG image at /og-image.png (1200x630). Update if a custom domain lands.
 
 ## Honest status / limitations
 

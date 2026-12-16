@@ -84,8 +84,9 @@ for verification evidence, cancelled claims, and open decisions.
   configured; reserve endpoint records intent only. No money taken.
 - Generators run client-side; not yet wired to save pages/leads via API.
   Hosted public enquiry pages are not live.
-- Legal identity fields are `[fill before launch]` placeholders; canonical/
-  OG/sitemap still use `leadpage.example` placeholder domain.
+- Legal contact fields are `[fill before launch]` placeholders; canonical/
+  OG/sitemap/robots use https://leadpage-tools.vercel.app, OG image
+  /og-image.png exists.
 - CSP allows `unsafe-inline` (inline JS/CSS); rate limiting is
   per-instance; no captcha, backups, monitoring, or analytics/Search
   Console yet.
@@ -94,7 +95,7 @@ for verification evidence, cancelled claims, and open decisions.
 - Repo visibility (public/private) + license choice for `leadpage-tools`
 - Postgres database (Neon/Supabase/etc.) → `DATABASE_URL` + adapter wiring
 - Razorpay account + KYC → keys, webhook secret, ₹3,998 founding link
-- Real domain (replace `leadpage.example`) + trademark check
+- Custom domain (optional; update canonical/OG/sitemap/robots) + trademark check
 - Email provider (Resend/Postmark) → API key + from-address
 - Legal details: legal name, address, support email/phone, grievance
   officer, refund windows; GST position; lawyer review before charging

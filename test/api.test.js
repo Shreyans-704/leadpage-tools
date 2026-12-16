@@ -292,7 +292,7 @@ test('SEO tool pages served with meta', async () => {
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
     'Every enquiry. One inbox.', 'Where customers are.',
     'Start included. Pro is permanent.', 'Six tools.',
-    'Do offer bookings go to the same inbox?', 'Questions &amp; answers',
+    'Do offer bookings go to the same inbox?', 'QR code questions &amp; answers',
     'One scan away.'])
     assert.ok(home.includes(s), s);
   // broader tagline + one professional font; old WhatsApp-only hero/handwritten note gone
@@ -313,9 +313,30 @@ test('SEO tool pages served with meta', async () => {
   const tools = await toolsRes.text();
   for (const a of ['whatsapp','review','builder','menu','bio','offer'])
     assert.match(tools, new RegExp('id="' + a + '"'), a);
-  assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
+  assert.match(tools, /canonical" href="https:\/\/leadpage-tools\.vercel\.app\/tools\.html"/);
   assert.match(tools, /og:title/);
-  for (const s of ['Six tools.', 'One place.',
+  assert.match(home, /og:image" content="https:\/\/leadpage-tools\.vercel\.app\/og-image\.png"/);
+  assert.match(tools, /og:image" content="https:\/\/leadpage-tools\.vercel\.app\/og-image\.png"/);
+  assert.equal((await fetch(base + '/og-image.png')).status, 200);
+  // SEO: keyword titles, meta description, JSON-LD graph on both pages
+  assert.match(home, /<title>WhatsApp QR Code Generator, Menu QR &amp; Google Review QR \| LeadPage Tools<\/title>/);
+  assert.match(tools, /<title>WhatsApp, Menu, Review &amp; Instagram QR Code Generators \| LeadPage Tools<\/title>/);
+  for (const html of [home, tools]) {
+    assert.match(html, /name="description" content="[^"]*QR/);
+    assert.match(html, /name="robots" content="index, follow/);
+    assert.match(html, /twitter:card" content="summary_large_image"/);
+    const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ld, 'JSON-LD present');
+    const types = JSON.parse(ld[1])['@graph'].map(n => n['@type']);
+    assert.ok(types.includes('WebSite') && types.includes('SoftwareApplication'), 'JSON-LD graph ' + types);
+    assert.equal(/founder/i.test(html), false, 'no founder');
+  }
+  assert.match(JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].map(n=>n['@type']).join(','), /FAQPage/);
+  assert.ok((await (await fetch(base + '/robots.txt')).text())
+    .includes('Sitemap: https://leadpage-tools.vercel.app/sitemap.xml'));
+  assert.ok((await (await fetch(base + '/sitemap.xml')).text())
+    .includes('<loc>https://leadpage-tools.vercel.app/</loc>'));
+  for (const s of ['WhatsApp QR code generator', 'Google review QR code generator',
     'Starter QR valid 7 days. Pro permanent.',
     'Lead inbox'])
     assert.ok(tools.includes(s), s);
@@ -730,7 +751,7 @@ test('tools page trimmed text, heading-led on mobile synced from Space', async (
   assert.ok(tools.includes('<p class="tools-lead">Starter QR valid 7 days. Pro permanent.</p>'));
   assert.ok(!tools.includes('Create a QR poster or page in minutes'), 'long intro gone');
   assert.ok(!tools.includes('Every tool is included to start, with QR codes valid 7 days at a time'), 'long tools-end gone');
-  assert.ok(tools.includes('Six tools.'), 'heading kept');
+  assert.ok(tools.includes('WhatsApp QR code generator'), 'SEO tool heading kept');
   // mobile: eyebrows + per-tool descriptions hidden, spacing tightened
   for (const html of [home, tools]) {
     assert.match(html, /\.tools-hero \.tools-lead\{font-size:1\.02rem;margin-bottom:22px\}/);
