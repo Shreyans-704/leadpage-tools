@@ -15,7 +15,7 @@ what decisions are still yours.
 
 ## 1. Verified working (evidence from 16 Dec 2026 run)
 
-### Automated tests — 26/26 pass
+### Automated tests — 27/27 pass
 
 `npm test` (`node --test`, zero dependencies):
 
@@ -182,7 +182,7 @@ Repo: **`leadpage-tools`** under **Shreyans-704**
 
 ### Pre-push checklist
 
-- [x] `npm test` 26/26 before push.
+- [x] `npm test` 27/27 before push.
 - [x] No `.env`, no `data/`, no `node_modules`, secrets grep clean.
 - [x] Visibility: public. License: MIT.
 
@@ -235,7 +235,7 @@ Every previously claimed passed test/feature checked against actual code:
 
 | Claim | In code | In tests | Verdict |
 |---|---|---|---|
-| 26 tests pass | test/api.test.js | `npm test` 26/26 | ✅ |
+| 27 tests pass | test/api.test.js | `npm test` 27/27 | ✅ |
 | APIs: health/pages/enquiries/inbox/status/events/reserve/webhook | src/app.js | API flow tests | ✅ |
 | FileStore persistence (local only) | src/store.js FileStore, atomic, 0600 | restart test | ✅ local only |
 | Production persistence | schema only, no adapter/DATABASE_URL | — | ❌ not wired, docs say so |

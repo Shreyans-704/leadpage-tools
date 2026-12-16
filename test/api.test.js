@@ -320,6 +320,40 @@ test('SEO tool pages served with meta', async () => {
   assert.match(sitemap, /tools\.html/);
 });
 
+test('mobile UX: compact cards, sticky one-tool switcher, favicon logo', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const html of [home, tools]) {
+    // favicon logo preserved on every page
+    assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
+    assert.match(html, /rel="icon" type="image\/png" sizes="32x32" href="\/favicon-32\.png"/);
+    assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+    // mobile CSS synced from the Space: compact cards + one tool at a time
+    assert.ok(html.includes('mobile: compact cards + one tool at a time'));
+    assert.match(html, /html\.mobile-tools #pageTools section\.block\{display:none\}/);
+    assert.match(html, /html\.mobile-tools #pageTools section\.block\.mobile-active\{display:block\}/);
+    assert.match(html, /@media\(max-width:700px\)/);
+    assert.match(html, /\.flash-card\{padding:14px;min-height:0/);
+    assert.match(html, /\.tool-nav\{position:sticky;top:64px/);
+  }
+  assert.equal((await fetch(base + '/favicon.svg')).status, 200);
+  assert.equal((await fetch(base + '/favicon-32.png')).status, 200);
+  assert.equal((await fetch(base + '/apple-touch-icon.png')).status, 200);
+  // sticky switcher markup: short labels for phones, long for desktop
+  assert.match(tools, /<nav class="tool-nav" aria-label="Choose a tool">/);
+  for (const [id, short] of [['whatsapp','WhatsApp'],['review','Reviews'],['menu','Menu'],
+      ['bio','Bio link'],['offer','Offer'],['builder','Inbox']])
+    assert.ok(tools.includes(`href="#${id}"`), id),
+    assert.ok(tools.includes(`<span class="tn-short">${short}</span>`), short);
+  // router: mobile class toggle, active section/chip, resize + hash handling
+  for (const s of ['classList.toggle("mobile-tools"', 'mobile-active',
+      'aria-current', 'max-width: 700px', 'hashchange'])
+    assert.ok(tools.includes(s), s);
+  // offer booking reveals the inbox by switching tools on phones
+  assert.ok(tools.includes('function showInbox()'));
+  assert.ok(tools.includes('.tool-nav a[href="#builder"]'));
+});
+
 test('magic-link stub never returns dev token by default', async () => {
   const r = await req('POST', '/api/auth/magic-link', { email: 'owner@example.com' });
   assert.equal(r.status, 202);

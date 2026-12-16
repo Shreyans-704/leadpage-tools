@@ -18,7 +18,7 @@ for verification evidence, cancelled claims, and open decisions.
 - Screenshots recaptured from the synced codebase with real fonts and
   visually verified against the Space before pushing.
 
-## Works now (locally, tested: 26/26 + live smoke)
+## Works now (locally, tested: 27/27 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),

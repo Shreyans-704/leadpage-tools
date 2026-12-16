@@ -27,7 +27,7 @@ on Vercel since 16 Dec 2026. Free tools: [leadpage-tools.vercel.app/tools.html](
 ## Screenshots
 
 In product-flow order: main page first, then the full main page, then the
-free tools page the flashcards open.
+free tools page the flashcards open, then the mobile views.
 
 ### 1. Main page — hero and free-tool flashcards
 
@@ -50,6 +50,22 @@ Where every flashcard lands: WhatsApp QR, Google review QR, menu/price QR,
 Instagram bio link, offer booking, and the enquiry page + lead inbox.
 
 ![LeadPage Tools free tools page — all six generators](docs/screenshots/tools.png)
+
+### 4. Mobile main page — compact tool cards
+
+On phones the hero and all six compact tool cards fit about one screen;
+tapping a card opens that exact tool.
+
+![LeadPage Tools mobile main page — hero and six compact tool cards](docs/screenshots/home-mobile.png)
+
+### 5. Mobile tools page — sticky switcher, one tool at a time
+
+On phones the tool nav becomes a sticky switcher pinned under the header
+(WhatsApp / Reviews / Menu / Bio link / Offer / Inbox); only the selected
+tool shows, so switching tools never means scrolling past the other five.
+Desktop keeps every tool on the page.
+
+![LeadPage Tools mobile tools page — sticky switcher with Menu tool open](docs/screenshots/tools-mobile.png)
 
 ---
 
@@ -149,7 +165,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 26 tests, no dependencies
+├── test/api.test.js       node:test suite — 27 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -176,7 +192,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 26 tests, node:test, no dependencies
+npm test                 # 27 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -230,13 +246,14 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-26 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+27 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, free-plan cap masking and Pro unlock, lead status, analytics,
 reserve terms gate, Razorpay webhook bad/good signature + idempotency,
 rate limiting, static pages/robots/sitemap/traversal, page types, menu/bio/
-offer validation, flashcard deep-links and motion-section markup,
+offer validation, flashcard deep-links and motion-section markup, mobile compact-card/
+sticky-switcher markup and favicon links,
 magic-link token non-leakage, and `FileStore` persistence across restart.
 
 ## Security

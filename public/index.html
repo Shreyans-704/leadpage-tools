@@ -20,13 +20,6 @@
 <link rel="canonical" href="https://leadpage.example/" />
 <!-- TODO before launch: replace leadpage.example with the real domain in canonical/OG/sitemap/robots -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<meta property="og:type" content="website" />
-<meta property="og:title" content="LeadPage Tools — Free WhatsApp, Menu, Review &amp; Offer QR Generators" />
-<meta property="og:description" content="Free WhatsApp link + QR, Google review QR, menu QR poster, Instagram bio link page and offer booking page for local businesses. Turn scans into enquiries, then manage every lead in one list." />
-<meta property="og:url" content="https://leadpage.example/" />
-<meta name="twitter:card" content="summary" />
-<link rel="canonical" href="https://leadpage.example/" />
-<!-- TODO before launch: replace leadpage.example with the real domain in canonical/OG/sitemap/robots -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -848,6 +841,156 @@
     .ti-bar i{width:72%}
     .scene.active .typing-wrap{display:none}
   }
+
+  /* ===== mobile: compact cards + one tool at a time =====
+     On phones the six tools used to stack into one very long page.
+     The tool nav becomes a sticky switcher (see router script):
+     tap a chip and only that tool shows, so switching tools never
+     means scrolling past the other five. Home cards, motion
+     panels, pricing and forms are tightened to match. Desktop
+     layout is untouched. */
+  .tool-nav{width:min(1112px,calc(100% - 48px));margin:0 auto}
+  .tool-nav .tn-short{display:none}
+  .tool-nav a.active{background:var(--cream);color:#171410;border-color:var(--cream)}
+  .tool-nav a.active b{color:#171410}
+  .link-out .btn{padding:11px 20px;white-space:nowrap}
+  html.mobile-tools #pageTools section.block{display:none}
+  html.mobile-tools #pageTools section.block.mobile-active{display:block}
+  @media(max-width:700px){
+    html{scroll-padding-top:76px}
+    html.mobile-tools{scroll-padding-top:178px}
+    .wrap{padding-left:16px;padding-right:16px}
+    header{top:8px;padding:0 12px}
+    .nav{padding:6px 8px;border-radius:14px}
+    .nav .brand{font-size:1.12rem;padding:5px 8px}
+    .nav .cta{padding:8px 15px;min-height:40px;font-size:.9rem;margin-left:0}
+
+    /* home: hero + tool cards fit the first screens */
+    .hero{padding-top:20px}
+    .hero-proof{font-size:.84rem;margin-bottom:12px;gap:8px}
+    .hero h1{font-size:2.05rem;margin-bottom:10px;line-height:1.08}
+    .hero-lead{font-size:.98rem;line-height:1.5}
+    .flashcards{padding-top:24px}
+    .flash-head{margin-bottom:12px;gap:8px;align-items:center}
+    .flash-head h2{font-size:1.55rem}
+    .flash-head p{font-size:.9rem}
+    .flash-grid{gap:9px}
+    .flash-card{padding:14px;min-height:0;border-radius:14px;display:grid;
+      grid-template-columns:34px 1fr;column-gap:10px;align-content:start}
+    .flash-card .t-icon{width:34px;height:34px;border-radius:10px;margin:0}
+    .flash-card b{font-size:.95rem;margin:0;line-height:1.25;align-self:center}
+    .flash-card .fc-desc{font-size:.8rem;line-height:1.4;grid-column:1/-1;margin-top:10px}
+    .flash-card .open{margin-top:9px;font-size:.82rem;grid-column:1/-1}
+
+    /* home: motion sections, pricing, questions */
+    .motion-sec{padding-top:54px}
+    .motion-sec h2{font-size:1.72rem}
+    .motion-sec .m-lead{font-size:.98rem;margin-top:12px;line-height:1.55}
+    .m-link{margin-top:8px;min-height:40px}
+    .motion-how,.motion-split,.faq-grid{gap:22px}
+    .motion-how h2{margin-bottom:18px}
+    .mrow-btn{padding:14px 2px;font-size:1rem}
+    .mrow-body{padding:0 2px 16px 32px;font-size:.95rem}
+    .how-stage{padding:18px 14px}
+    .ui-card{padding:16px}
+    .flow-lines{width:34px}
+    .flow-src{gap:10px}
+    .flow-src .src{font-size:.88rem;gap:8px}
+    .flow-src .src .t-icon{width:36px;height:36px;border-radius:10px}
+    .biz-card{padding:14px}
+    .poster-mini{padding:20px 14px}
+    .poster-mini h3{font-size:1.45rem;margin-bottom:14px}
+    .poster-mini .ui-qr{width:128px;height:128px}
+    .bubble{font-size:.92rem;padding:11px 13px}
+    .tl-panel,.cv-panel{padding:18px 14px}
+    .tl-cards{grid-template-columns:repeat(3,1fr);gap:8px}
+    .tl-card{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}
+    .tl-card b{font-size:.8rem}
+    .tl-card span span{font-size:.72rem;line-height:1.35}
+    .tl-track{height:46px}
+    .tl-inbox{padding:14px 16px}
+    .cv-icons{gap:12px 6px}
+    .cv-icon{font-size:.78rem;gap:7px}
+    .cv-icon .t-icon{width:44px;height:44px;border-radius:12px}
+    .cv-icon .t-icon svg{width:22px;height:22px}
+    .cv-lines{height:62px}
+    .cv-core{width:62px;height:62px;border-radius:17px;margin-top:-8px}
+    .cv-core svg{width:32px;height:32px}
+    .cv-caption{margin-top:14px;font-size:.88rem}
+    #pageHome section.block{padding-top:54px}
+    .sec-head{margin-bottom:22px}
+    .sec-head h2{font-size:1.8rem;margin-bottom:10px}
+    .sec-head p{font-size:1rem;line-height:1.55}
+    .eyebrow{margin-bottom:12px}
+    .price-grid{gap:12px}
+    .price-card{padding:20px;border-radius:16px}
+    .amount{font-size:2.3rem;margin:10px 0 0}
+    .price-card ul{margin:16px 0 20px;gap:9px;font-size:.95rem}
+    .toggle button{padding:8px 16px;min-height:40px}
+    .faq-left h2{font-size:1.8rem}
+    #faq summary{padding:16px 34px 16px 2px;font-size:.98rem}
+    details p{margin-bottom:16px;font-size:.95rem}
+    footer{margin-top:56px;padding-top:28px}
+    footer nav a,footer nav button{padding:8px 10px}
+    #cookieBar{margin-top:40px}
+
+    /* tools: sticky switcher, one tool visible at a time */
+    .tools-hero{padding-top:22px}
+    .tools-hero h1{font-size:1.95rem;margin-bottom:10px}
+    .tools-hero .tools-lead{font-size:.97rem;line-height:1.55;margin-bottom:16px}
+    .tool-nav{position:sticky;top:64px;z-index:40;width:calc(100% - 32px);
+      display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+      background:rgba(28,24,18,.94);backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
+      border-radius:16px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+    .tool-nav a{justify-content:center;min-height:40px;padding:7px 4px;
+      font-size:.84rem;border-radius:11px;text-align:center}
+    .tool-nav a b{display:none}
+    .tool-nav .tn-long{display:none}
+    .tool-nav .tn-short{display:inline}
+    #pageTools section.block,#pageTools #whatsapp{padding-top:26px}
+    .tools-end{display:none}
+    #leadInbox{scroll-margin-top:178px}
+
+    /* tools: tighter forms, posters and previews */
+    .card{padding:18px;border-radius:16px}
+    .card h3{font-size:1.25rem}
+    label{margin:14px 0 6px;font-size:.9rem}
+    input[type=text],input[type=tel],select,textarea{min-height:46px;padding:10px 12px}
+    textarea{min-height:72px}
+    .presets{gap:6px}
+    .preset{padding:7px 13px;min-height:40px;font-size:.87rem}
+    .gen-grid,.builder-grid{gap:18px}
+    .link-out{gap:8px;margin-top:16px}
+    .link-out .btn{padding:10px 14px;font-size:.9rem}
+    .actions{gap:8px;margin-top:14px}
+    .actions .btn{flex:1 1 auto;padding:10px 16px;min-height:46px}
+    .steps{margin-top:18px}
+    .steps li{padding:10px 0 10px 38px;font-size:.94rem}
+    .steps li::before{top:8px;width:25px;height:25px}
+    .poster{padding:24px 16px;border-radius:16px}
+    .poster h3{font-size:1.65rem;margin:8px 0 4px}
+    .poster .p-sub,.poster .p-offer{margin-bottom:16px;font-size:.94rem}
+    .qr-box{width:202px;min-height:202px;padding:12px}
+    .qr-box img,.qr-box canvas{width:178px!important;height:178px!important}
+    .poster .p-foot{margin-top:14px}
+    .phone{width:min(322px,100%)}
+    .phone-head{padding:16px}
+    .phone-body{padding:12px;gap:8px}
+    .svc{padding:10px 12px;font-size:.9rem}
+    .price-row{grid-template-columns:1fr 1fr;gap:10px}
+    .lead{padding:14px}
+    .analytics{gap:8px}
+    .stat{padding:10px 6px}
+    .stat b{font-size:1.5rem}
+    .modal{padding:22px}
+    .legal-nav button{min-height:40px;padding:7px 13px}
+  }
+  @media(max-width:380px){
+    .hero h1{font-size:1.9rem}
+    .tool-nav a{font-size:.8rem}
+    .flash-card .fc-desc{font-size:.78rem}
+  }
 </style>
 </head>
 <body>
@@ -1319,6 +1462,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+
 <script>
 (function(){
   "use strict";
@@ -1345,6 +1489,7 @@
       document.body.removeChild(ta);
     }
   }
+
   /* ---------- Pricing / modal ---------- */
   var currency = "inr";
   function setCurrency(c){
