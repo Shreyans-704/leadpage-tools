@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 30/30 + live smoke)
+## Works now (locally, tested: 35/35 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -50,7 +50,7 @@ for verification evidence, cancelled claims, and open decisions.
   enquiry submit (strict phone rules incl. minus rejection and
   country-code handling, consent required, honeypot, per-IP+page rate
   limit, 10-minute duplicate window, XSS stored inert), owner lead inbox
-  with server-side starter-plan (API enum `free`) 10-lead masking, lead status updates,
+  with all leads visible (Starter limit is 7-day QR validity, not leads), lead status updates,
   analytics events + summary, reserve/setup intent, Razorpay webhook with
   HMAC verification and payment-id idempotency.
 - Security headers on every response (CSP, nosniff, no-referrer, frame
@@ -60,7 +60,15 @@ for verification evidence, cancelled claims, and open decisions.
 - Optional local persistence: `DATA_FILE=./data/leadpage.json npm start`
   (`FileStore`, atomic writes, `0600`) survives local restarts — verified
   by rebooting the server mid-smoke-test.
-- Screenshots of current UI in `docs/screenshots/` (captured 16 Dec 2026).
+- Starter QR 7-day validity backend: `GET /q?t=<token>` validates exact
+  7-day window + stable key + per-tool destination allowlist, redirects
+  while valid (menu/bio text renders as escaped page), expired page with
+  renew CTA after day 7; `GET/POST /q/renew` extends same stable key +7
+  days (rate limited, `qr_renewals` in store + schema.sql). Caveat:
+  production renewal records are in-memory until Postgres, so renewal may
+  not survive serverless restart; token expiry is stateless/enforced.
+- Screenshots in `docs/screenshots/` (16 Dec 2026; validity-note UI added
+  after capture, recapture pending headless browser availability).
 
 ## Stubbed / not real yet
 - **Production storage does not exist.** Default `MemoryStore` resets on
@@ -96,7 +104,7 @@ for verification evidence, cancelled claims, and open decisions.
   section on main page before Pricing, and visible "free" wording removed
   everywhere (Business tools / Starter plan / Included to start / first
   month of Pro included). Backend API plan enum remains `free`/`pro` for
-  compatibility; only visible copy changed. Tests 30/30.
+  compatibility; only visible copy changed. Tests 35/35.
 
 ## Hold
 - **Live on Vercel** (approved and deployed 16 Dec 2026):

@@ -1075,6 +1075,12 @@
   .versus-col .v-row b{display:flex;gap:12px;align-items:baseline}
   .versus-col .v-row b::before{content:"−";color:var(--faint);font-weight:400;flex:none}
   .versus-col .v-row span{display:block;padding-left:26px}
+  /* 7-day Starter QR validity note, shown above every Download button */
+  .validity-note{margin:14px auto 0;max-width:560px;text-align:center;
+    background:rgba(255,166,88,.09);border:1px solid rgba(255,166,88,.38);
+    color:#f0dcc4;border-radius:12px;padding:11px 16px;font-size:.9rem;line-height:1.55}
+  .validity-note b{color:#ffb877}
+  @media(max-width:640px){.validity-note{font-size:.86rem;padding:10px 12px}}
   @media(max-width:860px){
     #pageHome .versus{padding-top:64px}
     .versus h2{font-size:clamp(1.75rem,7.4vw,2.1rem);margin-bottom:32px;line-height:1.18}
@@ -1367,7 +1373,7 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Pricing</span>
-      <h2>Included to start. Pro when you need more.</h2>
+      <h2>Included to start. Pro when you want it permanent.</h2>
     </div>
     <div style="margin-bottom:26px">
       <div class="toggle" role="group" aria-label="Currency">
@@ -1379,11 +1385,12 @@
       <div class="price-card">
         <h3>Starter</h3>
         <div class="amount" data-inr="₹0" data-usd="$0">₹0</div>
-        <div class="hint">forever</div>
+        <div class="hint">QR codes valid 7 days</div>
         <ul>
           <li>All six tools above</li>
+          <li>QR codes and copied links valid for 7 days</li>
+          <li>Renew on LeadPage every 7 days — the same printed poster keeps working, no reprint</li>
           <li>1 enquiry page + 1 offer booking page</li>
-          <li>First 10 leads shown</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
         </ul>
         <a class="btn btn-ghost" href="/tools.html#whatsapp">Get started</a>
@@ -1393,8 +1400,8 @@
         <div class="amount"><span data-inr="₹999" data-usd="$19">₹999</span><small>/month</small></div>
         <div class="hint">cancel anytime</div>
         <ul>
-          <li>Unlimited leads + follow-up queue</li>
-          <li>Scans &amp; conversion analytics</li>
+          <li>Permanent QR codes — print once, never renew</li>
+          <li>Follow-up queue + scans &amp; conversion analytics</li>
           <li>No branding</li>
           <li>3 offer pages, hosted menu + bio pages</li>
         </ul>
@@ -1424,17 +1431,20 @@
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
     <details><summary>What is included to start?</summary>
-      <p>All six tools, plus one enquiry page showing your first 10 leads.</p></details>
+      <p>All six tools, plus one enquiry page and one offer booking page. Starter QR codes and copied links stay valid for 7 days at a time.</p></details>
+    <details><summary>How long does a Starter QR code work?</summary>
+      <p>7 days from the day you create it. The expiry date is shown above the Download button on every tool, so you know exactly when to come back.</p></details>
+    <details><summary>What happens after 7 days? Do I reprint the poster?</summary>
+      <p>No reprint needed. Revisit LeadPage, open the same tool with the same details and tap &ldquo;Renew QR&rdquo; — your already-printed poster starts working again for another 7 days. Until you renew, scans land on a LeadPage page asking you to renew. Pro QR codes stay permanent, so there is nothing to renew.</p></details>
     <details><summary>Can I change prices after printing the QR?</summary>
-      <p>Yes on your enquiry page and Pro hosted pages. The Starter menu QR holds the menu itself, so reprint that poster when prices change.</p></details>
+      <p>Yes on your enquiry page and Pro hosted pages. The Starter menu QR holds the menu itself, so create and reprint that poster when prices change. Renewing with the same menu keeps the printed poster working.</p></details>
     <details><summary>Do offer bookings go to the same inbox?</summary>
-      <p>Yes — tagged with the offer and slot, counting towards the 10 Starter leads.</p></details>
+      <p>Yes — tagged with the offer and slot, in the same lead inbox as your enquiries.</p></details>
     </div>
   </div>
 </section>
 
 </main>
-
 
 <div id="cookieBar" role="region" aria-label="Cookie consent">
   <h3>Cookies on LeadPage Tools</h3>
@@ -1521,6 +1531,7 @@
       <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
+        <li>Starter QR codes and copied links stay valid for 7 days from creation. After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes do not expire. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal.</li>
         <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
         <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
         <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
@@ -1539,7 +1550,7 @@
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
       <h5>What happens on this website today</h5>
-      <p>The generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -1577,7 +1588,6 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-
 
 <script>
 (function(){
@@ -1672,6 +1682,125 @@
       return bad("Check the area code after +1. It cannot start with 0 or 1.");
     return { digits:d, valid:true, reason:"" };
   }
+  function digitsOf(phone){
+    var info = phoneInfo(phone);
+    return info.valid ? info.digits : "";
+  }
+  function qrSafeText(s){
+    /* The bundled QR encoder corrupts multi-byte characters (₹, —, é) and
+       inflates the payload past capacity, so QR payloads are plain ASCII.
+       Copyable text elsewhere keeps the original characters. */
+    var v = String(s == null ? "" : s)
+      .replace(/\u20B9/g, "Rs. ")
+      .replace(/[\u2014\u2013]/g, "-")
+      .replace(/[\u00B7\u2022]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2026/g, "...");
+    try { v = v.normalize("NFD").replace(/[\u0300-\u036F]/g, ""); } catch(e){}
+    return v.replace(/[^\x09\x0A\x20-\x7E]/g, "").replace(/[ \t]+/g, " ");
+  }
+  function makeQR(elId, text){
+    var el = $(elId); el.innerHTML = "";
+    if (typeof QRCode === "undefined"){ el.textContent = "QR unavailable in this browser"; return false; }
+    try {
+      new QRCode(el, { text: qrSafeText(text), width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
+      return true;
+    } catch(e){
+      el.innerHTML = "";
+      el.textContent = "That text is too long for a QR code. Shorten it and try again.";
+      return false;
+    }
+  }
+  function qrPlaceholder(elId, msg){
+    var el = $(elId); el.innerHTML = ""; el.textContent = msg;
+  }
+  function qrCanvas(elId){ return $(elId).querySelector("canvas"); }
+  function downloadURI(uri, name){
+    var a = document.createElement("a"); a.href = uri; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function downloadQR(elId, name){
+    var c = qrCanvas(elId);
+    if (!c){ toast("Fix the highlighted field first, then download"); return; }
+    try { downloadURI(c.toDataURL("image/png"), name); toast("QR downloaded"); }
+    catch(e){ toast("Download failed in this browser"); }
+  }
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    var words = String(text).split(/\s+/), line = "", lines = [];
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lineHeight); });
+    return y + lines.length * lineHeight;
+  }
+  function downloadPoster(opts){
+    var c = qrCanvas(opts.qrId);
+    if (!c){ toast("Fix the highlighted field first, then download"); return; }
+    var W = 1080, H = 1350;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    if (opts.gradient && opts.gradient.length){
+      var grad = ctx.createLinearGradient(0, 0, W * .75, H);
+      opts.gradient.forEach(function(stop){ grad.addColorStop(stop[0], stop[1]); });
+      ctx.fillStyle = grad;
+    } else ctx.fillStyle = opts.bg;
+    ctx.fillRect(0, 0, W, H);
+    if (opts.accent){ ctx.fillStyle = opts.accent; ctx.fillRect(0, 0, W, 18); }
+    ctx.fillStyle = opts.fg; ctx.textAlign = "center";
+    /* business name is the biggest thing on the poster; shrink it
+       only as far as a long name needs to fit on two lines */
+    var biz = cleanText(opts.biz, 40) || "Your business";
+    var bizSize = 118;
+    ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
+    while (bizSize > 64 && ctx.measureText(biz).width > (W - 150) * 1.9){
+      bizSize -= 8;
+      ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
+    }
+    var bizY = wrapText(ctx, biz, W/2, 138 + bizSize * .55, W - 150, bizSize * 1.08);
+    ctx.font = "700 58px 'Plus Jakarta Sans', sans-serif";
+    var y = wrapText(ctx, opts.title, W/2, bizY + 58, W - 170, 70);
+    ctx.font = "400 40px 'Plus Jakarta Sans', sans-serif";
+    ctx.globalAlpha = .9;
+    y = wrapText(ctx, opts.sub, W/2, y + 24, W - 200, 52);
+    ctx.globalAlpha = 1;
+    var qy = Math.max(y + 40, 620);
+    var qrSize = Math.max(240, Math.min(560, H - qy - 200));
+    var qx = (W - qrSize) / 2;
+    ctx.fillStyle = "#ffffff";
+    var pad = 36, r = 36;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(qx - pad, qy - pad, qrSize + pad*2, qrSize + pad*2, r);
+    else ctx.rect(qx - pad, qy - pad, qrSize + pad*2, qrSize + pad*2);
+    ctx.fill();
+    ctx.drawImage(c, qx, qy, qrSize, qrSize);
+    ctx.fillStyle = opts.fg;
+    ctx.font = "600 36px 'Plus Jakarta Sans', sans-serif";
+    ctx.globalAlpha = .9;
+    wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 160, 50);
+    try { downloadURI(cv.toDataURL("image/png"), opts.name);
+      toast(opts.validUntil
+        ? "Poster downloaded. Valid until " + opts.validUntil + " — renew on LeadPage to keep it working"
+        : "Poster downloaded. Print it A5 or A4"); }
+    catch(e){ toast("Download failed in this browser"); }
+  }
+  var THEMES = {
+    whatsapp:  { bg:"#075e54", fg:"#ffffff" },
+    instagram: { bg:"#c13584", fg:"#ffffff",
+      gradient:[[0,"#5b2a86"],[.22,"#833ab4"],[.48,"#c13584"],[.68,"#e1306c"],[.92,"#f77737"]] },
+    google: { bg:"#ffffff", fg:"#171410", accent:"#4285f4" },
+    amber:  { bg:"#f6b73c", fg:"#33200a" },
+    ink:    { bg:"#0b3d2e", fg:"#ffffff" },
+    lime:   { bg:"#b8e33d", fg:"#14300f" },
+    orange: { bg:"#ff6b35", fg:"#ffffff" },
+    white:  { bg:"#ffffff", fg:"#171410" }
+  };
+
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 
   /* ---------- Pricing / modal ---------- */
   var currency = "inr";
@@ -1800,6 +1929,9 @@
   $("cookieBar").classList.add("show");
 
 
+  /* init */
+  updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
+  updateBuilder(); renderLeads();
 })();
 </script>
 <script>

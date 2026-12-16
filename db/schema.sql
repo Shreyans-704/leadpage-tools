@@ -69,3 +69,14 @@ CREATE TABLE IF NOT EXISTS magic_tokens (
   used_at    TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Starter QR 7-day validity: one row per stable QR key (hash of tool +
+-- destination). Renewal extends expires_at; the printed poster keeps
+-- working because /q checks this row after the token expiry.
+CREATE TABLE IF NOT EXISTS qr_renewals (
+  qr_key     TEXT PRIMARY KEY,
+  tool       TEXT NOT NULL CHECK (tool IN ('whatsapp','review','menu','bio','offer','enquiry')),
+  expires_at TIMESTAMPTZ NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_qr_renewals_expiry ON qr_renewals (expires_at);

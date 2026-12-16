@@ -1075,6 +1075,12 @@
   .versus-col .v-row b{display:flex;gap:12px;align-items:baseline}
   .versus-col .v-row b::before{content:"−";color:var(--faint);font-weight:400;flex:none}
   .versus-col .v-row span{display:block;padding-left:26px}
+  /* 7-day Starter QR validity note, shown above every Download button */
+  .validity-note{margin:14px auto 0;max-width:560px;text-align:center;
+    background:rgba(255,166,88,.09);border:1px solid rgba(255,166,88,.38);
+    color:#f0dcc4;border-radius:12px;padding:11px 16px;font-size:.9rem;line-height:1.55}
+  .validity-note b{color:#ffb877}
+  @media(max-width:640px){.validity-note{font-size:.86rem;padding:10px 12px}}
   @media(max-width:860px){
     #pageHome .versus{padding-top:64px}
     .versus h2{font-size:clamp(1.75rem,7.4vw,2.1rem);margin-bottom:32px;line-height:1.18}
@@ -1110,7 +1116,7 @@
 <div class="wrap tools-hero">
   <span class="eyebrow">Business tools</span>
   <h1 id="toolsTitle" tabindex="-1">All six business tools, <span class="accent">in one place.</span></h1>
-  <p class="tools-lead">Create a QR poster or page in minutes. No sign-up to start.</p>
+  <p class="tools-lead">Create a QR poster or page in minutes. No sign-up to start. Starter QR codes and copied links stay valid for 7 days — renew on LeadPage and the same printed poster keeps working. Pro QR codes stay permanent.</p>
 </div>
   <nav class="tool-nav" aria-label="Choose a tool">
     <a href="#whatsapp"><b>01</b> <span class="tn-long">WhatsApp QR</span><span class="tn-short">WhatsApp</span></a>
@@ -1151,8 +1157,10 @@
           <div class="qr-box" id="waQr" role="img" aria-label="QR code linking to WhatsApp chat"></div>
           <div class="p-foot" id="waPosterFoot">wa.me/919999999999</div>
         </div>
+        <p class="validity-note" id="waValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="waDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="waRenew">Renew QR (7 days)</button>
         </div>
       </div>
     </div>
@@ -1188,8 +1196,10 @@
           <div class="qr-box" id="rvQr" role="img" aria-label="QR code linking to Google review page"></div>
           <div class="p-foot">Thank you for supporting a local business</div>
         </div>
+        <p class="validity-note" id="rvValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="rvDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="rvRenew">Renew QR (7 days)</button>
         </div>
       </div>
     </div>
@@ -1247,8 +1257,10 @@ Coffee + Sandwich | ₹249</textarea>
           <div class="qr-box" id="mnQr" role="img" aria-label="QR code containing the menu and prices"></div>
           <div class="p-foot" id="mnPosterFoot">Order on WhatsApp</div>
         </div>
+        <p class="validity-note" id="mnValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="mnDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="mnRenew">Renew QR (7 days)</button>
         </div>
       </div>
     </div>
@@ -1313,8 +1325,10 @@ Coffee + Sandwich | ₹249</textarea>
           <div class="qr-box" id="bioQr" role="img" aria-label="QR code containing the business links"></div>
           <div class="p-foot" id="bioPosterFoot">Scan to open</div>
         </div>
+        <p class="validity-note" id="bioValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="bioDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="bioRenew">Renew QR (7 days)</button>
         </div>
       </div>
     </div>
@@ -1382,8 +1396,10 @@ Tomorrow, 4-6 PM</textarea>
           <div class="qr-box" id="ofQr" role="img" aria-label="QR code to claim the offer on WhatsApp"></div>
           <div class="p-foot" id="ofPosterFoot">Scan to book</div>
         </div>
+        <p class="validity-note" id="ofValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="ofDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="ofRenew">Renew QR (7 days)</button>
         </div>
       </div>
     </div>
@@ -1422,8 +1438,10 @@ Table booking | Included</textarea>
           <div class="qr-box" id="bQr" role="img" aria-label="QR code linking to WhatsApp enquiry chat"></div>
           <div class="p-foot" id="bPosterFoot">wa.me/919999999999</div>
         </div>
+        <p class="validity-note" id="bValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="bDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="bRenew">Renew QR (7 days)</button>
         </div>
       </div>
 
@@ -1460,15 +1478,14 @@ Table booking | Included</textarea>
 <div class="wrap">
   <div class="tools-end">
     <h2>Ready when you are.</h2>
-    <p>Every tool is included to start. Pro adds unlimited leads, follow-ups and no branding.</p>
+    <p>Every tool is included to start, with QR codes valid 7 days at a time. Pro makes your QR codes permanent and adds follow-ups and no branding.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="/#pricing">See pricing</a>
-      <a class="btn btn-ghost" href="/">&larr; Back to the home page</a>
+      <a class="btn btn-ghost" href="#top">&larr; Back to the home page</a>
     </div>
   </div>
 </div>
 </main>
-
 
 <div id="cookieBar" role="region" aria-label="Cookie consent">
   <h3>Cookies on LeadPage Tools</h3>
@@ -1555,6 +1572,7 @@ Table booking | Included</textarea>
       <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
+        <li>Starter QR codes and copied links stay valid for 7 days from creation. After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes do not expire. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal.</li>
         <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
         <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
         <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
@@ -1573,7 +1591,7 @@ Table booking | Included</textarea>
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
       <h5>What happens on this website today</h5>
-      <p>The generators and the preview on this page run in your browser. Numbers, links, page content and test enquiries you type here are <b>not sent to or stored on our servers</b>; preview leads exist only in this tab's memory and disappear on reload. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -1611,7 +1629,6 @@ Table booking | Included</textarea>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-
 
 <script>
 /* Codebase routing equivalent of the Space hash router: home and tools
@@ -1923,7 +1940,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     ctx.font = "600 36px 'Plus Jakarta Sans', sans-serif";
     ctx.globalAlpha = .9;
     wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 160, 50);
-    try { downloadURI(cv.toDataURL("image/png"), opts.name); toast("Poster downloaded. Print it A5 or A4"); }
+    try { downloadURI(cv.toDataURL("image/png"), opts.name);
+      toast(opts.validUntil
+        ? "Poster downloaded. Valid until " + opts.validUntil + " — renew on LeadPage to keep it working"
+        : "Poster downloaded. Print it A5 or A4"); }
     catch(e){ toast("Download failed in this browser"); }
   }
   var THEMES = {
@@ -1939,6 +1959,98 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   };
 
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+  /* ---------- 7-day Starter QR validity ----------
+     Every Starter QR (and every copied link) points at a LeadPage
+     redirect URL instead of the destination directly:
+
+       https://leadpage-tools.vercel.app/q?t=<token>
+       token = base64url(JSON { v:1, k, tool, d, i, e })
+
+       k    stable key: deterministic hash of tool + destination.
+            Recreating/renewing with the same details produces the
+            same k, so the backend can extend validity for k and the
+            already-printed poster keeps working with no reprint.
+       tool whatsapp | review | menu | bio | offer | enquiry
+       d    destination: an https URL for whatsapp/review/offer/
+            enquiry; plain text for menu/bio, which the backend
+            renders as a page.
+       i,e  issued / expiry, epoch seconds. e is always i + 7 days;
+            the backend rejects starter tokens with a longer window.
+
+     Backend contract for the codebase sync (/q endpoint):
+       decode t; validate d (https wa.me / Google / Instagram URL,
+       or text for menu/bio); if now <= e OR a renewal registered
+       for k covers now, redirect to d (or render the menu/bio
+       page); otherwise show an expired page with a renew call to
+       action. POST/GET /q/renew?t=<token> registers k -> e.
+     This static page mints tokens and fires the renew beacon on
+     Download / Renew; where /q does not exist yet it fails silently. */
+  var QR_BASE = "https://leadpage-tools.vercel.app/q";
+  var QR_VALID_DAYS = 7;
+  var qrTokens = {};
+  function stableKey(tool, dest){
+    var str = tool + "|" + dest, h1 = 0x811c9dc5, h2 = 5381, i, c;
+    for (i = 0; i < str.length; i++){
+      c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2, 33) ^ c;
+    }
+    return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
+  function b64urlUtf8(str){
+    var bin;
+    try { bin = unescape(encodeURIComponent(str)); }
+    catch(e){ bin = String(str).replace(/[^\x00-\xFF]/g, ""); }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function fmtExpiry(epochSec){
+    try {
+      return new Date(epochSec * 1000).toLocaleDateString("en-IN",
+        { day:"numeric", month:"short", year:"numeric" });
+    } catch(e){ return new Date(epochSec * 1000).toDateString(); }
+  }
+  function qrLink(tool, dest, forceRenew){
+    var cached = qrTokens[tool];
+    if (!forceRenew && cached && cached.dest === dest) return cached;
+    var now = Math.floor(Date.now() / 1000);
+    var exp = now + QR_VALID_DAYS * 86400;
+    var payload = { v:1, k:stableKey(tool, dest), tool:tool, d:dest, i:now, e:exp };
+    var rec = { dest:dest, expiry:exp, key:payload.k,
+                url: QR_BASE + "?t=" + b64urlUtf8(JSON.stringify(payload)) };
+    qrTokens[tool] = rec;
+    return rec;
+  }
+  function setValidity(id, rec){
+    var el = $(id); if (!el) return;
+    el.innerHTML = rec
+      ? "<b>Valid 7 days — until " + fmtExpiry(rec.expiry) + ".</b> " +
+        "After that, revisit LeadPage and renew this QR with the same details; " +
+        "your printed poster keeps working, no reprint needed. " +
+        "The copied link carries the same validity. Pro QR codes stay permanent."
+      : "<b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this " +
+        "same printed poster working. Pro QR codes stay permanent.";
+  }
+  function registerRenewal(tool){
+    var rec = qrTokens[tool]; if (!rec) return;
+    /* only the live site has the /q backend; previews skip silently */
+    if (window.location.hostname !== "leadpage-tools.vercel.app") return;
+    try {
+      var u = QR_BASE + "/renew?t=" + encodeURIComponent(rec.url.split("?t=")[1] || "");
+      if (navigator.sendBeacon) navigator.sendBeacon(u);
+      else { var img = new Image(); img.src = u; }
+    } catch(e){}
+  }
+  function renewQR(tool, updateFn){
+    var rec = qrTokens[tool];
+    if (!rec){ toast("Create your QR first, then renew it here"); return; }
+    qrLink(tool, rec.dest, true);
+    registerRenewal(tool);
+    updateFn();
+    toast("Renewed until " + fmtExpiry(qrTokens[tool].expiry) +
+          ". Same printed poster keeps working");
+  }
 
   /* ---------- Tool 1: WhatsApp ---------- */
   var waState = { link: "", valid: false };
@@ -1956,23 +2068,30 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("waLink").value = "";
       $("waPosterFoot").textContent = "Enter a valid WhatsApp number";
       qrPlaceholder("waQr", "Your QR appears here once the number is complete.");
+      setValidity("waValidity", null);
       return;
     }
     $("waErr").style.display = "none";
-    waState.link = "https://wa.me/" + info.digits + (msg ? "?text=" + safeEncode(msg) : "");
+    var dest = "https://wa.me/" + info.digits + (msg ? "?text=" + safeEncode(msg) : "");
+    var rec = qrLink("whatsapp", dest);
+    waState.link = rec.url;
     $("waLink").value = waState.link;
     $("waPosterFoot").textContent = "wa.me/" + info.digits;
-    waState.valid = makeQR("waQr", waState.link);
+    waState.valid = makeQR("waQr", rec.url);
+    setValidity("waValidity", rec);
   }
   ["waBiz","waPhone","waMsg"].forEach(function(id){ $(id).addEventListener("input", updateWA); });
   $("waCopy").addEventListener("click", function(){ copyText(waState.link, "Link copied"); });
   $("waDlPoster").addEventListener("click", function(){
     if (!waState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    registerRenewal("whatsapp");
     downloadPoster({ qrId:"waQr", biz:cleanText($("waBiz").value, 40) || "Your business",
       title:"Scan to chat on WhatsApp", sub:"Ask prices, book, or order. We reply fast.",
       footer:"wa.me/" + phoneInfo($("waPhone").value).digits,
+      validUntil:fmtExpiry(qrTokens.whatsapp.expiry),
       bg:THEMES.whatsapp.bg, fg:THEMES.whatsapp.fg, name:"whatsapp-qr-poster.png" });
   });
+  $("waRenew").addEventListener("click", function(){ renewQR("whatsapp", updateWA); });
 
   /* ---------- Tool 2: Review ---------- */
   var rvTheme = "google";
@@ -2012,12 +2131,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("rvErr").style.display = "block";
       $("rvLinkOut").value = "";
       qrPlaceholder("rvQr", "Your review QR appears here once the https:// link is valid.");
+      setValidity("rvValidity", null);
       return;
     }
     $("rvErr").style.display = "none";
-    rvState.link = link;
-    $("rvLinkOut").value = link;
-    rvState.valid = makeQR("rvQr", link);
+    var rec = qrLink("review", link);
+    rvState.link = rec.url;
+    $("rvLinkOut").value = rec.url;
+    rvState.valid = makeQR("rvQr", rec.url);
+    setValidity("rvValidity", rec);
   }
   ["rvBiz","rvLink"].forEach(function(id){
     $(id).addEventListener("input", updateRV);
@@ -2026,12 +2148,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("rvCopy").addEventListener("click", function(){ copyText(rvState.link, "Link copied"); });
   $("rvDlPoster").addEventListener("click", function(){
     if (!rvState.valid){ toast("Paste a valid Google review link first"); return; }
+    registerRenewal("review");
     var theme = THEMES[rvTheme] || THEMES.ink;
     downloadPoster({ qrId:"rvQr", biz:cleanText($("rvBiz").value, 40) || "Your business",
       title:RV_HEADLINE, sub:"Scan with your phone camera. Takes 30 seconds.",
       footer:"Thank you for supporting a local business",
+      validUntil:fmtExpiry(qrTokens.review.expiry),
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"google-review-poster.png" });
   });
+  $("rvRenew").addEventListener("click", function(){ renewQR("review", updateRV); });
 
   /* ---------- Builder + inbox ---------- */
   var plan = "starter";
@@ -2090,17 +2215,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("bPhoneErr").textContent = info.valid ? "" :
       info.reason + " The enquiry link is paused until it is fixed.";
     $("bPhoneErr").style.display = info.valid ? "none" : "block";
-    bState.link = info.valid ? "https://wa.me/" + info.digits + "?text=" +
-        safeEncode("Hi " + biz + "! I have an enquiry.") : "";
+    var bRec = info.valid ? qrLink("enquiry", "https://wa.me/" + info.digits +
+        "?text=" + safeEncode("Hi " + biz + "! I have an enquiry.")) : null;
+    bState.link = bRec ? bRec.url : "";
     $("bLinkOut").value = bState.link;
     $("bPosterBiz").textContent = biz;
     if (info.valid){
       $("bPosterFoot").textContent = "wa.me/" + info.digits;
       bState.valid = makeQR("bQr", bState.link);
+      setValidity("bValidity", bRec);
     } else {
       bState.valid = false;
       $("bPosterFoot").textContent = "Enter a valid WhatsApp number";
       qrPlaceholder("bQr", "Your QR appears here once the number is complete.");
+      setValidity("bValidity", null);
     }
     $("pBranding").style.display = plan === "starter" ? "block" : "none";
     renderLeads();
@@ -2111,14 +2239,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("bCopy").addEventListener("click", function(){ copyText(bState.link, "Link copied"); });
   $("bDlPoster").addEventListener("click", function(){
     if (!bState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    registerRenewal("enquiry");
     downloadPoster({ qrId:"bQr", biz:cleanText($("bBiz").value, 40) || "Your business",
       title:"Scan to enquire", sub:"See our services and prices, then message us.",
       footer:"wa.me/" + phoneInfo($("bPhone").value).digits,
+      validUntil:fmtExpiry(qrTokens.enquiry.expiry),
       bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"enquiry-qr-poster.png" });
   });
+  $("bRenew").addEventListener("click", function(){ renewQR("enquiry", updateBuilder); });
   function renderLeads(){
-    var limit = plan === "starter" ? 10 : Infinity;
-    var shown = leads.slice(0, limit);
+    var shown = leads;
     var biz = cleanText($("bBiz").value, 40) || "our business";
     $("leadList").innerHTML = shown.map(function(l, i){
       var follow = "https://wa.me/" + digitsOf(l.phone) + "?text=" + safeEncode(
@@ -2137,10 +2267,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           (l.status === "New" ? "Mark contacted" : "Mark new") + "</button>" +
         "</div></div>";
     }).join("") || '<p class="hint">No leads yet. Send a test enquiry from the phone preview.</p>';
-    var hidden = leads.length - shown.length;
-    $("leadLimitNote").textContent = hidden > 0
-      ? hidden + " more lead(s) not shown here."
-      : "";
+    $("leadLimitNote").textContent = "";
     $("analyticsWrap").innerHTML = "";
   }
   $("leadList").addEventListener("click", function(e){
@@ -2281,12 +2408,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!menu.items){
       mnState.valid = false;
       qrPlaceholder("mnQr", "Your menu QR appears here once you add an item.");
+      setValidity("mnValidity", null);
     } else if (qrSafeText(mnState.text).length > 650){
       mnState.valid = false;
       notes.push("This menu is too long for one QR code. Shorten item names or keep it to your best sellers.");
       qrPlaceholder("mnQr", "Menu too long for one QR. Shorten it and the QR will appear.");
+      setValidity("mnValidity", null);
     } else {
-      mnState.valid = makeQR("mnQr", mnState.text);
+      var mnRec = qrLink("menu", mnState.text);
+      mnState.valid = makeQR("mnQr", mnRec.url);
+      setValidity("mnValidity", mnRec);
     }
     $("mnErr").textContent = notes.join(" ");
     $("mnErr").style.display = notes.length ? "block" : "none";
@@ -2297,13 +2428,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("mnCopy").addEventListener("click", function(){ copyText(mnState.text, "Menu text copied. Paste it anywhere"); });
   $("mnDlPoster").addEventListener("click", function(){
     if (!mnState.valid){ toast("Add a menu item first, then download the poster"); return; }
+    registerRenewal("menu");
     var theme = THEMES[mnTheme] || THEMES.ink;
     var info = phoneInfo($("mnPhone").value);
     downloadPoster({ qrId:"mnQr", biz:cleanText($("mnBiz").value, 40) || "Your business",
       title:"Scan for our menu", sub:"Full menu and prices, right on your phone.",
       footer: info.valid ? "Order on WhatsApp: wa.me/" + info.digits : "Scan to see the full menu",
+      validUntil:fmtExpiry(qrTokens.menu.expiry),
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"menu-qr-poster.png" });
   });
+  $("mnRenew").addEventListener("click", function(){ renewQR("menu", updateMenu); });
 
   /* ---------- Tool 4: Instagram bio link page ---------- */
   var bioShow = { wa:false, offer:false, menu:false, review:false, ig:true };
@@ -2337,8 +2471,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       : "";
     var igLink = handle.valid ? "https://www.instagram.com/" + handle.handle + "/" : "";
     bioState.waLink = waLink;
-    bioState.link = igLink || waLink || (bioShow.review && review.valid ? review.link : "");
-    $("bioLinkOut").value = bioState.link;
+    bioState.link = ""; /* set below once the link-page text is built */
+    $("bioLinkOut").value = "";
     $("bioPBiz").textContent = biz;
     $("bioPosterBiz").textContent = biz;
     $("bioPHandle").textContent = handle.valid ? "@" + handle.handle : "";
@@ -2367,10 +2501,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (bioShow.review && review.valid) textLines.push("Review us: " + review.link);
     bioState.text = (waLink || igLink || (bioShow.review && review.valid)) ? textLines.join("\n") : "";
     if (bioState.text){
-      bioState.valid = makeQR("bioQr", bioState.text);
+      var bioRec = qrLink("bio", bioState.text);
+      bioState.link = bioRec.url;
+      $("bioLinkOut").value = bioRec.url;
+      bioState.valid = makeQR("bioQr", bioRec.url);
+      setValidity("bioValidity", bioRec);
     } else {
       bioState.valid = false;
       qrPlaceholder("bioQr", "Add your Instagram handle and your QR appears here.");
+      setValidity("bioValidity", null);
     }
     $("bioErr").textContent = notes.join(" ");
     $("bioErr").style.display = notes.length ? "block" : "none";
@@ -2388,12 +2527,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("bioCopy").addEventListener("click", function(){ copyText(bioState.link, "Link copied. Paste it in your Instagram bio"); });
   $("bioDlPoster").addEventListener("click", function(){
     if (!bioState.valid){ toast("Add your Instagram handle first, then download the poster"); return; }
+    registerRenewal("bio");
     var handle = handleInfo($("bioHandle").value);
     downloadPoster({ qrId:"bioQr", biz:cleanText($("bioBiz").value, 40) || "Your business",
       title:"Scan for all our links", sub:"All our links in one place.",
       footer: handle.valid ? "@" + handle.handle : "Scan to open",
+      validUntil:fmtExpiry(qrTokens.bio.expiry),
       bg:THEMES.instagram.bg, fg:THEMES.instagram.fg, gradient:THEMES.instagram.gradient, name:"bio-links-poster.png" });
   });
+  $("bioRenew").addEventListener("click", function(){ renewQR("bio", updateBio); });
 
   /* ---------- Tool 5: Offer booking page ---------- */
   var ofState = { valid: false, title: "", link: "" };
@@ -2454,14 +2596,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (info.valid){
       var claim = "https://wa.me/" + info.digits + "?text=" + safeEncode(
         "Hi " + biz + "! I want to book this offer: " + title + ". Please confirm availability.");
-      ofState.link = claim;
-      $("ofLinkOut").value = claim;
-      ofState.valid = makeQR("ofQr", claim);
+      var ofRec = qrLink("offer", claim);
+      ofState.link = ofRec.url;
+      $("ofLinkOut").value = ofRec.url;
+      ofState.valid = makeQR("ofQr", ofRec.url);
+      setValidity("ofValidity", ofRec);
     } else {
       ofState.link = "";
       $("ofLinkOut").value = "";
       ofState.valid = false;
       qrPlaceholder("ofQr", "Your booking QR appears here once the WhatsApp number is complete.");
+      setValidity("ofValidity", null);
     }
     $("ofErr").textContent = notes.join(" ");
     $("ofErr").style.display = notes.length ? "block" : "none";
@@ -2472,12 +2617,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("ofCopy").addEventListener("click", function(){ copyText(ofState.link, "Link copied"); });
   $("ofDlPoster").addEventListener("click", function(){
     if (!ofState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    registerRenewal("offer");
     downloadPoster({ qrId:"ofQr", biz:cleanText($("ofBiz").value, 40) || "Your business",
       title:ofState.title,
       sub:"Scan to book this offer on WhatsApp.",
       footer:$("ofPosterFoot").textContent,
+      validUntil:fmtExpiry(qrTokens.offer.expiry),
       bg:THEMES.orange.bg, fg:THEMES.orange.fg, name:"offer-poster.png" });
   });
+  $("ofRenew").addEventListener("click", function(){ renewQR("offer", updateOffer); });
   ["offName","offPhone"].forEach(function(id){
     $(id).addEventListener("input", function(){ $("offErr").style.display = "none"; });
   });
@@ -2530,6 +2678,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var currency = "inr";
   function setCurrency(c){
     currency = c;
+    if (!$("curInr")) return;
     $("curInr").setAttribute("aria-pressed", c === "inr" ? "true" : "false");
     $("curUsd").setAttribute("aria-pressed", c === "usd" ? "true" : "false");
     Array.prototype.forEach.call(document.querySelectorAll("[data-inr]"), function(el){
@@ -2657,6 +2806,5 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
   updateBuilder(); renderLeads();
 })();
-</script>
-</body>
+</script></body>
 </html>

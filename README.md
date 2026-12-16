@@ -83,7 +83,8 @@ pricing ready.
    offer, WhatsApp button, and a lead inbox with status and one-tap WhatsApp
    follow-up.
 3. **The paywall hits after proof, not before** — generators are never
-   metered. Starter shows the first 10 leads; lead 11 is where Pro starts.
+   metered. Starter QR codes stay valid 7 days, then the owner revisits
+   LeadPage to renew the same printed poster; Pro QR codes stay permanent.
 
 ## The six business tools
 
@@ -106,13 +107,20 @@ under `/tools/*.html`. See screenshot 3 above for the tools page.
 
 | Plan | Price | Includes |
 |---|---|---|
-| Starter | ₹0 | All generators, unlimited uses · 1 enquiry page · first 10 leads shown · LeadPage branding |
-| Pro (India) | ₹999/month | Unlimited leads shown · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
+| Starter | ₹0 | All generators, unlimited uses · QR valid 7 days, renewable with same poster · 1 enquiry page · LeadPage branding |
+| Pro (India) | ₹999/month | Permanent QR codes · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
 | Pro (global) | $19/month | Same as Pro India |
 | Founding setup | ₹2,999 + ₹999 first month = **₹3,998** | Done-for-you setup for the first founding businesses |
 
-The 10-lead cap is enforced **server-side**: starter-plan API responses mask
-leads beyond 10, so hidden lead data never reaches the browser.
+7-day validity is enforced **server-side**: every Starter QR and copied link
+points at `GET /q?t=<token>` (destination + issued/expiry + stable key of
+tool+destination). The backend validates the exact 7-day window, recomputes
+the stable key, allowlists the destination per tool, redirects while valid,
+shows an expired page after day 7, and `POST /q/renew?t=<token>` extends the
+same stable key another 7 days so the already-printed poster works again.
+Honest caveat: renewal records live in the store — in production that is
+in-memory until Postgres is wired, so a renewal may not survive a serverless
+restart yet. Token expiry itself is stateless and always enforced.
 
 > Payments are **not connected yet**. Planned route: Razorpay Payment Link
 > for the ₹3,998 founding offer first, then Razorpay Subscriptions (UPI
@@ -166,7 +174,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 30 tests, no dependencies
+├── test/api.test.js       node:test suite — 35 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -193,7 +201,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 30 tests, node:test, no dependencies
+npm test                 # 35 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -239,6 +247,8 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | POST | `/api/events` | – | Allowlisted analytics events |
 | POST | `/api/reserve` | – | Founding setup / Pro intent (terms agreement required) |
 | POST | `/api/auth/magic-link` | – | Stub; no email sent until provider configured |
+| GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu/bio render as page), expired → renew page, invalid → 400 |
+| GET/POST | `/q/renew?t=<token>` | – | Extend same stable QR key +7 days, rate limited |
 | POST | `/api/webhooks/razorpay` | HMAC signature | Payment captured → page upgraded to Pro, idempotent by payment id |
 
 ## Testing
@@ -247,10 +257,10 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-30 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+35 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
-inert, starter-plan cap masking and Pro unlock, lead status, analytics,
+inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,
 reserve terms gate, Razorpay webhook bad/good signature + idempotency,
 rate limiting, static pages/robots/sitemap/traversal, page types, menu/bio/
 offer validation, flashcard deep-links and motion-section markup, mobile compact-card/

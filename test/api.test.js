@@ -127,7 +127,7 @@ test('inbox requires owner token', async () => {
   assert.equal((await req('GET', '/api/pages/test-cafe/leads', undefined,
     { authorization: 'Bearer lp_wrong' })).status, 401);
 });
-test('free cap: leads beyond 10 masked server-side, pro unlocks', async () => {
+test('no lead cap: all leads visible on Starter (limit is QR validity)', async () => {
   for (let i = 0; i < 11; i++) {
     const phone = '98123000' + String(i).padStart(2, '0');
     const r = await req('POST', '/api/pages/test-cafe/enquiries',
@@ -136,10 +136,9 @@ test('free cap: leads beyond 10 masked server-side, pro unlocks', async () => {
   }
   const inbox = await req('GET', '/api/pages/test-cafe/leads', undefined, auth());
   assert.equal(inbox.json.totalLeads, 13);
-  assert.equal(inbox.json.leads.length, 10);
-  assert.equal(inbox.json.hiddenCount, 3);
-  assert.equal(inbox.json.masked.length, 3);
-  assert.ok(!JSON.stringify(inbox.json.masked).includes('98123'));
+  assert.equal(inbox.json.leads.length, 13);
+  assert.equal(inbox.json.hiddenCount, 0);
+  assert.equal(inbox.json.masked.length, 0);
   const up = await req('POST', '/api/pages/test-cafe/upgrade', { plan: 'pro' }, auth());
   assert.equal(up.status, 200);
   const proInbox = await req('GET', '/api/pages/test-cafe/leads', undefined, auth());
@@ -292,7 +291,7 @@ test('SEO tool pages served with meta', async () => {
     'From first scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
     'Every enquiry. One inbox.', 'Where your customers already are.',
-    'Included to start. Pro when you need more.', 'All six tools above',
+    'Included to start. Pro when you want it permanent.', 'All six tools above',
     'Do offer bookings go to the same inbox?', 'Questions &amp; answers',
     'Menu, reviews, offers, bookings and enquiries — in one place.'])
     assert.ok(home.includes(s), s);
@@ -483,4 +482,78 @@ test('FileStore persists pages/leads across restart (local only)', async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// --- 7-day Starter QR validity (/q + /q/renew) ---
+function qrKey(tool, dest) {
+  const str = tool + '|' + dest; let h1 = 0x811c9dc5, h2 = 5381;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193); h2 = Math.imul(h2, 33) ^ c;
+  }
+  return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+}
+function qrToken(tool, dest, issued) {
+  const payload = { v: 1, k: qrKey(tool, dest), tool, d: dest, i: issued, e: issued + 7 * 86400 };
+  return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+}
+const nowSec = () => Math.floor(Date.now() / 1000);
+test('qr: valid token redirects to destination', async () => {
+  const dest = 'https://wa.me/919999999999?text=Hi';
+  const res = await fetch(base + '/q?t=' + qrToken('whatsapp', dest, nowSec()), { redirect: 'manual' });
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), dest);
+});
+test('qr: expired token shows renew page, renew extends same key, old token works', async () => {
+  const dest = 'https://wa.me/918888888888';
+  const old = qrToken('whatsapp', dest, nowSec() - 8 * 86400);
+  const expired = await fetch(base + '/q?t=' + old, { redirect: 'manual' });
+  assert.equal(expired.status, 410);
+  const body = await expired.text();
+  assert.match(body, /expired/); assert.match(body, /Renew on LeadPage/);
+  assert.equal(/\bfree\b/i.test(body), false);
+  const renew = await req('POST', '/q/renew?t=' + old);
+  assert.equal(renew.status, 200);
+  assert.ok(renew.json.expiresAt >= nowSec() + 7 * 86400 - 5);
+  const after = await fetch(base + '/q?t=' + old, { redirect: 'manual' });
+  assert.equal(after.status, 302);
+  assert.equal(after.headers.get('location'), dest);
+});
+test('qr: invalid/tampered/unsafe tokens rejected', async () => {
+  assert.equal((await fetch(base + '/q?t=garbage!!')).status, 400);
+  const dest = 'https://wa.me/919999999999';
+  const good = JSON.parse(Buffer.from(qrToken('whatsapp', dest, nowSec()), 'base64url').toString());
+  const tampered = Buffer.from(JSON.stringify({ ...good, d: 'https://wa.me/911111111111' })).toString('base64url');
+  assert.equal((await fetch(base + '/q?t=' + tampered)).status, 400);
+  const longWindow = Buffer.from(JSON.stringify({ ...good, e: good.i + 30 * 86400 })).toString('base64url');
+  assert.equal((await fetch(base + '/q?t=' + longWindow)).status, 400);
+  const evil = qrToken('whatsapp', 'https://evil.example/phish', nowSec());
+  assert.equal((await fetch(base + '/q?t=' + evil)).status, 400);
+  const httpDest = qrToken('review', 'http://google.com/maps', nowSec());
+  assert.equal((await fetch(base + '/q?t=' + httpDest)).status, 400);
+  const credDest = qrToken('review', 'https://user:pass@google.com/maps', nowSec());
+  assert.equal((await fetch(base + '/q?t=' + credDest)).status, 400);
+});
+test('qr: menu/bio text token renders escaped page', async () => {
+  const text = 'Sample Café\nCoffee — ₹120\nOrder: https://wa.me/919999999999\n<script>alert(1)</script>';
+  const res = await fetch(base + '/q?t=' + qrToken('menu', text, nowSec()));
+  assert.equal(res.status, 200);
+  const body = await res.text();
+  assert.match(body, /Coffee/);
+  assert.ok(!body.includes('<script>alert(1)</script>'), 'markup escaped');
+  assert.match(body, /href="https:\/\/wa\.me\/919999999999"/);
+});
+test('qr frontend: 7-day validity, renew buttons, no free/10-lead wording', async () => {
+  for (const path of ['/', '/tools.html']) {
+    const html = await (await fetch(base + path)).text();
+    assert.equal(/\bfree\b/i.test(html), false, path + ' no free wording');
+    assert.ok(!/10 leads|first 10/i.test(html), path + ' no 10-lead wording');
+  }
+  const tools = await (await fetch(base + '/tools.html')).text();
+  assert.match(tools, /QR_VALID_DAYS = 7/);
+  assert.match(tools, /Valid 7 days/);
+  assert.equal((tools.match(/Renew QR \(7 days\)/g) || []).length, 6);
+  assert.match(tools, /leadpage-tools\.vercel\.app\/q/);
+  const home = await (await fetch(base + '/')).text();
+  assert.match(home, /7 days/); assert.match(home, /permanent/);
 });

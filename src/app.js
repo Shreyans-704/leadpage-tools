@@ -5,7 +5,6 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { MemoryStore, RateLimiter, newId, newOwnerToken, hashToken, tokenMatches } from './store.js';
 import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from './validate.js';
 
-export const FREE_LEAD_CAP = 10;
 export const PLAN_PAGE_LIMIT = { free: 1, pro: 3 };
 const LEAD_STATUSES = new Set(['new', 'contacted', 'converted', 'lost']);
 const EVENT_TYPES = new Set(['page_view', 'generator_used', 'qr_downloaded', 'enquiry_started', 'reserve_clicked']);
@@ -99,6 +98,146 @@ export function createApp(config = {}) {
       out.push({ label, url: u.href });
     }
     return { ok: true, links: out };
+  }
+
+
+  // ---- Starter QR 7-day validity (/q redirect + /q/renew) ----
+  // Token: base64url(JSON {v:1,k,tool,d,i,e}) minted by the frontend.
+  // k is a deterministic hash of tool|destination (stable key), e = i + 7d.
+  // The token is unsigned by design (static frontend cannot hold a secret),
+  // so the server enforces every invariant itself: exact 7-day window,
+  // issued not in the future, k recomputed and compared, destination
+  // allowlisted per tool. Forging a token gains nothing beyond what the
+  // public generator already mints, and never a longer window.
+  const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry']);
+  const QR_VALID_SEC = 7 * 86400;
+  const qrRenewLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 60 });
+  function qrStableKey(tool, dest) {
+    const str = tool + '|' + dest;
+    let h1 = 0x811c9dc5, h2 = 5381;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2, 33) ^ c;
+    }
+    return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
+  const escHtml = s => String(s).replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  function qrDestinationOk(tool, d) {
+    if (typeof d !== 'string' || !d || d.length > 2000) return false;
+    if (tool === 'menu' || tool === 'bio') {
+      // Plain text rendered as a page; reject control chars except newline.
+      return !/[\u0000-\u0008\u000B-\u001F\u007F]/.test(d);
+    }
+    let u;
+    try { u = new URL(d); } catch { return false; }
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+    const h = u.hostname.toLowerCase();
+    if (tool === 'whatsapp' || tool === 'offer' || tool === 'enquiry') {
+      return h === 'wa.me' && /^\/[1-9][0-9]{7,14}$/.test(u.pathname);
+    }
+    if (tool === 'review') {
+      return h === 'g.page' || h === 'goo.gl' || h === 'maps.app.goo.gl' ||
+        /^([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx)$/.test(h);
+    }
+    return false;
+  }
+  function parseQrToken(raw) {
+    if (typeof raw !== 'string' || !raw || raw.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+    let payload;
+    try { payload = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')); }
+    catch { return null; }
+    if (!payload || payload.v !== 1 || !QR_TOOLS.has(payload.tool)) return null;
+    const { k, tool, d, i, e } = payload;
+    if (typeof k !== 'string' || !Number.isInteger(i) || !Number.isInteger(e)) return null;
+    if (e - i !== QR_VALID_SEC) return null;               // exact 7-day window
+    if (i > Math.floor(Date.now() / 1000) + 300) return null; // not from the future
+    const expected = qrStableKey(tool, d);
+    const a = Buffer.from(k), b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    if (!qrDestinationOk(tool, d)) return null;
+    return payload;
+  }
+  function sendQrPage(res, status, title, bodyHtml) {
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + escHtml(title) + ' — LeadPage Tools</title>' +
+      '<style>body{font-family:system-ui,sans-serif;background:#14110d;color:#f2ecdf;' +
+      'display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}' +
+      '.card{max-width:520px;background:#1d1913;border:1px solid rgba(242,236,223,.15);' +
+      'border-radius:18px;padding:32px}h1{font-size:1.6rem;margin:0 0 12px}' +
+      'p{color:#a89f8f;line-height:1.6}a.btn{display:inline-block;margin-top:14px;' +
+      'background:#3b8bff;color:#fff;text-decoration:none;padding:12px 22px;' +
+      'border-radius:999px;font-weight:600}pre{white-space:pre-wrap;font:inherit;' +
+      'color:#f2ecdf;line-height:1.7;margin:0}a{color:#7db4ff}</style></head>' +
+      '<body><div class="card">' + bodyHtml + '</div></body></html>';
+    res.writeHead(status, {
+      ...SECURITY_HEADERS, 'content-security-policy': HTML_CSP,
+      'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store'
+    });
+    res.end(html);
+  }
+  function renderQrTextPage(res, payload) {
+    // Menu/bio destination is plain text. Escape everything, then linkify
+    // only allowlisted https URLs (wa.me / Instagram / Google).
+    const linked = escHtml(payload.d).replace(/https:\/\/[^\s<]+/g, m => {
+      let u; try { u = new URL(m.replace(/&amp;/g, '&')); } catch { return m; }
+      const h = u.hostname.toLowerCase();
+      const ok = !u.username && !u.password && !u.port &&
+        (h === 'wa.me' || h === 'instagram.com' || h === 'www.instagram.com' ||
+         h === 'g.page' || h === 'maps.app.goo.gl' || /(^|\.)google\.[a-z.]+$/.test(h));
+      return ok ? '<a href="' + m + '" rel="noopener noreferrer">' + m + '</a>' : m;
+    });
+    const title = payload.tool === 'menu' ? 'Menu' : 'Links';
+    sendQrPage(res, 200, title, '<h1>' + title + '</h1><pre>' + linked + '</pre>');
+  }
+  async function handleQr(req, res, url) {
+    if (url.pathname === '/q/renew') {
+      if (req.method !== 'GET' && req.method !== 'POST') return fail(res, 405, 'method_not_allowed');
+      if (!qrRenewLimiter.allow('qr-renew:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+      if (req.method === 'POST') await readBody(req); // drain, body cap enforced
+      const payload = parseQrToken(url.searchParams.get('t'));
+      if (!payload) return fail(res, 400, 'invalid_token');
+      const now = Math.floor(Date.now() / 1000);
+      // Fresh token carries its own 7-day expiry; an old token renews from now.
+      const expiresAt = Math.max(payload.e, now + QR_VALID_SEC);
+      const rec = store.setQrRenewal({
+        key: payload.k, tool: payload.tool, expiresAt,
+        updatedAt: new Date().toISOString()
+      });
+      return sendJson(res, 200, {
+        ok: true, key: rec.key, tool: rec.tool, expiresAt: rec.expiresAt,
+        expiresAtIso: new Date(rec.expiresAt * 1000).toISOString()
+      });
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'method_not_allowed');
+    const payload = parseQrToken(url.searchParams.get('t'));
+    if (!payload) {
+      return sendQrPage(res, 400, 'Invalid QR link',
+        '<h1>This QR link is not valid</h1><p>The link may be incomplete or ' +
+        'changed. Ask the business for a fresh QR, or create your own on LeadPage.</p>' +
+        '<a class="btn" href="/tools.html">Open LeadPage tools</a>');
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const renewal = store.getQrRenewal(payload.k);
+    const validUntil = Math.max(payload.e, renewal ? renewal.expiresAt : 0);
+    if (now > validUntil) {
+      const toolLabel = { whatsapp: 'WhatsApp', review: 'Google review', menu: 'Menu',
+        bio: 'Bio link', offer: 'Offer booking', enquiry: 'Enquiry' }[payload.tool];
+      return sendQrPage(res, 410, 'QR expired',
+        '<h1>This ' + escHtml(toolLabel) + ' QR has expired</h1>' +
+        '<p>Starter QR codes stay valid for 7 days. If this is your business, ' +
+        'revisit LeadPage, open the same tool with the same details and tap ' +
+        '&ldquo;Renew QR&rdquo; — your already-printed poster starts working ' +
+        'again for another 7 days, no reprint needed. Pro QR codes stay permanent.</p>' +
+        '<a class="btn" href="/tools.html#' +
+        (payload.tool === 'enquiry' ? 'builder' : payload.tool) +
+        '">Renew on LeadPage</a>');
+    }
+    if (payload.tool === 'menu' || payload.tool === 'bio') return renderQrTextPage(res, payload);
+    res.writeHead(302, { ...SECURITY_HEADERS, location: payload.d, 'cache-control': 'no-store' });
+    return res.end();
   }
 
   async function handleApi(req, res, url) {
@@ -217,16 +356,13 @@ export function createApp(config = {}) {
         return sendJson(res, 201, { ok: true, leadId: lead.id });
       }
 
-      // Owner lead inbox with server-side free-plan cap.
+      // Owner lead inbox. Starter limit is QR validity (7 days), not leads.
       if (rest === '/leads' && method === 'GET') {
         if (!requireOwner(req, res, page)) return;
         const leads = store.leadsForPage(slug);
-        const visible = page.plan === 'pro' ? leads : leads.slice(0, FREE_LEAD_CAP);
-        const hiddenCount = leads.length - visible.length;
         return sendJson(res, 200, {
-          ok: true, plan: page.plan, totalLeads: leads.length, hiddenCount,
-          leads: visible,
-          masked: Array.from({ length: hiddenCount }, () => ({ masked: true, reason: 'free_plan_cap' }))
+          ok: true, plan: page.plan, totalLeads: leads.length, hiddenCount: 0,
+          leads, masked: []
         });
       }
 
@@ -370,7 +506,8 @@ export function createApp(config = {}) {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
+      if (url.pathname === '/q' || url.pathname === '/q/renew') await handleQr(req, res, url);
+      else if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
       else if (req.method === 'GET' || req.method === 'HEAD') await handleStatic(req, res, url);
       else { res.writeHead(405, SECURITY_HEADERS); res.end('Method not allowed'); }
     } catch (err) {

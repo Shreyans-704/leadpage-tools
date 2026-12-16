@@ -16,6 +16,7 @@ export class MemoryStore {
     this.reserveIntents = [];
     this.processedPayments = new Set(); // Razorpay payment ids (idempotency)
     this.magicTokens = new Map();  // tokenHash -> {email, expiresAt}
+    this.qrRenewals = new Map();   // stable QR key -> {key, tool, expiresAt, updatedAt}
   }
   createPage(page) { this.pages.set(page.slug, page); return page; }
   getPage(slug) { return this.pages.get(slug) || null; }
@@ -32,6 +33,8 @@ export class MemoryStore {
   markPaymentProcessed(id) { this.processedPayments.add(id); }
   saveMagicToken(hash, rec) { this.magicTokens.set(hash, rec); }
   getMagicToken(hash) { return this.magicTokens.get(hash) || null; }
+  getQrRenewal(key) { return this.qrRenewals.get(key) || null; }
+  setQrRenewal(rec) { this.qrRenewals.set(rec.key, rec); return rec; }
 }
 
 export class FileStore extends MemoryStore {
@@ -49,6 +52,7 @@ export class FileStore extends MemoryStore {
       this.reserveIntents = data.reserveIntents || [];
       this.processedPayments = new Set(data.processedPayments || []);
       this.magicTokens = new Map(data.magicTokens || []);
+      this.qrRenewals = new Map(data.qrRenewals || []);
     } else {
       this.persist();
     }
@@ -58,7 +62,8 @@ export class FileStore extends MemoryStore {
       pages: [...this.pages.values()], leads: this.leads, events: this.events,
       reserveIntents: this.reserveIntents,
       processedPayments: [...this.processedPayments],
-      magicTokens: [...this.magicTokens.entries()]
+      magicTokens: [...this.magicTokens.entries()],
+      qrRenewals: [...this.qrRenewals.entries()]
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -72,6 +77,7 @@ export class FileStore extends MemoryStore {
   addReserveIntent(intent) { const r = super.addReserveIntent(intent); this.persist(); return r; }
   markPaymentProcessed(id) { super.markPaymentProcessed(id); this.persist(); }
   saveMagicToken(hash, rec) { super.saveMagicToken(hash, rec); this.persist(); }
+  setQrRenewal(rec) { const r = super.setQrRenewal(rec); this.persist(); return r; }
 }
 
 export function newId(prefix) {
