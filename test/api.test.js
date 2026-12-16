@@ -284,18 +284,25 @@ test('SEO tool pages served with meta', async () => {
   assert.ok(home.indexOf('id="convergeMotion"') < home.indexOf('id="pricing"'), 'motion before pricing');
   assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
   assert.equal((home.match(/class="flash-card"/g) || []).length, 6);
-  for (const s of ['Pick a tool below and make your QR poster or page in minutes.',
-    'pick one, it opens right away', 'Scan opens chat, message ready.',
+  for (const s of ['Everything your customers need.', 'One scan away.',
+    'Free QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
+    'Choose a tool to get started.', 'Scan opens chat, message ready.',
     'Poster that lands on your review page.', 'Full menu by scan, tap to order.',
     'Slots for weekend &amp; festival offers.', 'Open preview',
-    'From a scan to a customer you can follow up.', 'Put it where customers are',
-    'They message you on WhatsApp', 'Every lead in one list',
-    'Three enquiries. One list to follow up.', 'Lives where your customers already are.',
-    'Free to start. Pro when leads matter.', 'All six tools above',
-    'Do offer bookings go to the same inbox?', 'Questions &amp; answers'])
+    'From first scan to follow-up.', 'Knows your business',
+    'Share it everywhere', 'Customers reach you', 'Every lead in one list',
+    'Every enquiry. One inbox.', 'Where your customers already are.',
+    'Free to start. Pro when you need more.', 'All six tools above',
+    'Do offer bookings go to the same inbox?', 'Questions &amp; answers',
+    'Menu, reviews, offers, bookings and enquiries — in one place.'])
     assert.ok(home.includes(s), s);
-  assert.match(home, /class="scribble"/);
-  assert.match(home, /class="hand-note"/);
+  // broader tagline + one professional font; old WhatsApp-only hero/handwritten note gone
+  assert.ok(!home.includes('Turn every scan into a'), 'old WhatsApp-only tagline gone');
+  assert.ok(!home.includes('pick one, it opens right away'), 'handwritten note gone');
+  assert.doesNotMatch(home, /class="hand-note"/);
+  assert.match(home, /family=Plus\+Jakarta\+Sans/);
+  for (const f of ['Newsreader', 'Caveat', 'Public Sans'])
+    assert.ok(!home.includes(f), f + ' gone from home');
   assert.equal((home.match(/class="wrap motion-sec"/g) || []).length, 3);
   assert.match(home, /prefers-reduced-motion:reduce/);
   assert.match(home, /#cookieBar\{position:fixed/);
@@ -309,9 +316,16 @@ test('SEO tool pages served with meta', async () => {
     assert.match(tools, new RegExp('id="' + a + '"'), a);
   assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
   assert.match(tools, /og:title/);
-  for (const s of ['The <em>free tools</em>, all on one page.', 'Free tool 01', 'Free tool 05',
-    'Lead inbox', 'That is the whole toolkit.'])
+  for (const s of ['All six free tools,', 'in one place.',
+    'Create a QR poster or page in minutes. No sign-up to start.',
+    'Free tool 01', 'Free tool 05', 'Lead inbox'])
     assert.ok(tools.includes(s), s);
+  assert.match(tools, /family=Plus\+Jakarta\+Sans/);
+  for (const f of ['Newsreader', 'Caveat', 'Public Sans'])
+    assert.ok(!tools.includes(f), f + ' gone from tools');
+  // QR encoder inlined (CSP-safe), never a data: URI script
+  assert.ok(tools.includes('var QRCode;'), 'QR encoder inlined');
+  assert.ok(!tools.includes('data:application/javascript'), 'no data: URI script');
   // identical header/footer on both pages
   const grab = (html, tag) => html.match(new RegExp('<' + tag + '>[\\s\\S]*?</' + tag + '>'))[0];
   assert.equal(grab(home, 'header'), grab(tools, 'header'));

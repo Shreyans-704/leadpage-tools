@@ -11,12 +11,17 @@ for verification evidence, cancelled claims, and open decisions.
 
 ## Space sync (16 Dec 2026)
 - Frontend rebuilt from the current Space export verbatim (markup, CSS,
-  copy, scribble/handwritten note/spotlight, motion scenes, pricing, FAQ,
-  legal, cookie bar, generators), split across `/` (home) and
-  `/tools.html` (tools) with route deep-links instead of hash routing.
-  Backend, API, security headers, SEO meta/sitemap preserved.
-- Screenshots recaptured from the synced codebase with real fonts and
-  visually verified against the Space before pushing.
+  copy, motion scenes, pricing, FAQ, legal, cookie bar, generators),
+  split across `/` (home) and `/tools.html` (tools) with route deep-links
+  instead of hash routing. Backend, API, security headers, SEO
+  meta/sitemap, favicon logo, mobile sticky tool switcher and the
+  inlined CSP-safe QR encoder preserved.
+- 16 Dec 2026 (later): broader tagline "Everything your customers need.
+  One scan away.", concise copy home + tools, handwritten note removed,
+  one professional font (Plus Jakarta Sans) site-wide including posters.
+- Screenshots recaptured from the synced codebase and visually verified
+  against the Space before pushing (sandbox captures use fallback fonts;
+  live site loads the real Google Font).
 
 ## Works now (locally, tested: 27/27 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen

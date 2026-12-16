@@ -1,10 +1,11 @@
 # LeadPage Tools
 
-**Free QR tools for local businesses, feeding one paid product: an enquiry
-page + lead inbox.**
+**Everything your customers need. One scan away.**
 
-Customers scan, WhatsApp opens, and every enquiry lands in one list the
-business can follow up — instead of getting lost in chat scroll.
+Free QR posters and pages for WhatsApp chat, menus, Google reviews, offers,
+bookings and enquiries — all in one place, feeding one paid product: an
+enquiry page + lead inbox. Every enquiry lands in one list the business
+can follow up, instead of getting lost in chat scroll.
 
 ## 🚀 Live demo
 
@@ -338,7 +339,9 @@ Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
 
 *Screenshots recaptured 16 December 2026 from the codebase after syncing it
 to the current Space (same markup/CSS/copy split across `/` and
-`/tools.html`), with real Google Fonts loaded, and visually verified
-against the Space: scribble underline, handwritten note, flashcards and
-motion sections match. Full-page capture:
+`/tools.html`: broader tagline, concise copy, one professional font —
+Plus Jakarta Sans — across the whole site including posters), and
+visually verified against the Space. Captured in a network-isolated
+sandbox, so Google Fonts fell back in the captures; the live site loads
+the real font. Full-page capture:
 [`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*
