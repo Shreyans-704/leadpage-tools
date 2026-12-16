@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 44/44 + live smoke)
+## Works now (locally, tested: 45/45 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -122,4 +122,10 @@ for verification evidence, cancelled claims, and open decisions.
   text secondary; cookie choice persists 180 days (first-party cookie +
   localStorage, reopen via Cookie choices); scroll-margin anchor offsets
   desktop/mobile/switcher; favicon brand SVG + multi-size favicon.ico.
-  Tests 44/44.
+  Tests 44/44 at that sync.
+- Synced 16 Dec 2026 (late night): mobile home trimmed — short hero
+  subline, proof line "No sign-up to start" only, tool cards logo tile +
+  name + Open on phones (descriptions hidden, six fit one screen);
+  brand logo tiles for all six tools (WhatsApp green, Google star/G,
+  menu amber, Instagram gradient, offer orange, enquiry blue), desktop
+  descriptions kept. Tests 45/45.

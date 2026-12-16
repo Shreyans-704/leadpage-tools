@@ -1143,6 +1143,68 @@
     html.mobile-tools #pageTools section[id],
     html.mobile-tools #leadInbox{scroll-margin-top:186px}
   }
+
+  /* brand logo tiles on the tool cards + lean mobile home:
+     each tool gets a big recognisable logo tile in its own
+     colours (inline SVG, no external images). On phones the
+     hero subline shortens and cards show tile + name + Open
+     only, so all six fit on one screen. Desktop keeps the
+     descriptions. */
+  .hero-lead .lead-short{display:none}
+  .flash-card{min-height:190px}
+  .flash-card .t-icon{width:56px;height:56px;border-radius:16px;border:0;
+    margin-bottom:auto;box-shadow:0 10px 22px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.28)}
+  .flash-card .t-icon svg{width:30px;height:30px;stroke:none;fill:none}
+  .flash-card .t-icon .ic-s{stroke:#fff;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .flash-card .t-icon .ic-f{fill:#fff;stroke:none}
+  .flash-card .t-icon .ic-star{fill:#f9ab00;stroke:#e37400;stroke-width:.7;
+    stroke-linejoin:round}
+  .flash-card .t-icon .ic-menu{stroke:#b45309;fill:none;stroke-width:1.8;
+    stroke-linecap:round}
+  .flash-card .t-icon .ic-fold{fill:#fde68a;stroke:none}
+  .flash-card .t-icon .ic-mail{stroke:#1d4ed8;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .flash-card.tool-wa .t-icon{background:linear-gradient(145deg,#25d366,#128c4a)}
+  .flash-card.tool-review .t-icon{background:linear-gradient(145deg,#ffffff,#f1ead9)}
+  .flash-card.tool-menu .t-icon{background:linear-gradient(145deg,#f59e0b,#b45309)}
+  .flash-card.tool-ig .t-icon{background:linear-gradient(45deg,#feda75 0%,
+    #fa7e1e 28%,#d62976 55%,#962fbf 78%,#4f5bd5 100%)}
+  .flash-card.tool-offer .t-icon{background:linear-gradient(145deg,#fb923c,#ea580c)}
+  .flash-card.tool-enquiry .t-icon{background:linear-gradient(145deg,#3b8bff,#1d4ed8)}
+  /* the auto spotlight keeps the brand tile instead of turning blue */
+  .flash-card.spot .t-icon{border-color:transparent}
+  .flash-card.spot .t-icon svg{stroke:none}
+  @media(max-width:700px){
+    .hero{padding-top:16px}
+    .hero-proof{margin-bottom:10px}
+    .hero-proof .proof-long,.hero-proof .sep{display:none}
+    .hero h1{font-size:2rem;margin-bottom:8px}
+    .hero-lead{font-size:.98rem;line-height:1.45}
+    .hero-lead .lead-long{display:none}
+    .hero-lead .lead-short{display:inline}
+    .flashcards{padding-top:20px}
+    .flash-head{margin-bottom:10px}
+    .flash-head h2{font-size:1.45rem}
+    .flash-head p{display:none}
+    .flash-grid{gap:9px}
+    .flash-card{padding:12px;min-height:88px;border-radius:16px;display:grid;
+      grid-template-columns:52px 1fr;grid-template-rows:1fr auto;
+      column-gap:11px;align-items:center}
+    .flash-card .t-icon{width:52px;height:52px;border-radius:15px;margin:0;
+      grid-row:1/3}
+    .flash-card .t-icon svg{width:28px;height:28px}
+    .flash-card b{font-size:.94rem;margin:0;line-height:1.22;align-self:end}
+    .flash-card .fc-desc{display:none}
+    .flash-card .open{margin-top:3px;font-size:.8rem;grid-column:2;
+      align-self:start;white-space:nowrap}
+  }
+  @media(max-width:380px){
+    .flash-card{grid-template-columns:48px 1fr;min-height:82px}
+    .flash-card .t-icon{width:48px;height:48px}
+    .flash-card b{font-size:.9rem}
+  }
 </style>
 </head>
 <body>
@@ -1167,12 +1229,12 @@
 <div class="wrap hero" id="top">
   <div class="hero-proof">
     <span class="dot" aria-hidden="true"></span>
-    <span>Business tools for local businesses</span>
+    <span class="proof-long">Business tools for local businesses</span>
     <span class="sep" aria-hidden="true"></span>
     <span>No sign-up to start</span>
   </div>
   <h1>Everything your customers need. <span class="accent">One scan away.</span></h1>
-  <p class="hero-lead">QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries — all in one place.</p>
+  <p class="hero-lead"><span class="lead-long">QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries — all in one place.</span><span class="lead-short">WhatsApp, menus, reviews, offers &amp; enquiries — one scan.</span></p>
 </div>
 
 <section class="wrap flashcards" id="flashcards" aria-label="Business tools">
@@ -1181,38 +1243,38 @@
     <p>Choose a tool to get started.</p>
   </div>
   <div class="flash-grid">
-    <a class="flash-card" href="/tools.html#whatsapp">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></span>
+    <a class="flash-card tool-wa" href="/tools.html#whatsapp" aria-label="Open WhatsApp link and QR tool">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-s" d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path class="ic-f" d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z"/></svg></span>
       <b>WhatsApp link + QR</b>
       <span class="fc-desc">Scan opens chat, message ready.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card" href="/tools.html#review">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></span>
+    <a class="flash-card tool-review" href="/tools.html#review" aria-label="Open Google review QR tool">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="4.2" cy="4.2" r="1.6" fill="#ea4335"/><circle cx="19.8" cy="4.2" r="1.6" fill="#34a853"/><path class="ic-star" d="M11 3.4l2.3 4.7 5.2.7-3.8 3.6.9 5.1L11 15l-4.6 2.5.9-5.1L3.5 8.8l5.2-.7z"/><circle cx="18.2" cy="17.9" r="4.3" fill="#4285f4"/><text x="18.2" y="20.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial,sans-serif">G</text></svg></span>
       <b>Google review QR</b>
       <span class="fc-desc">Poster that lands on your review page.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card" href="/tools.html#menu">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 3h14v18H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
+    <a class="flash-card tool-menu" href="/tools.html#menu" aria-label="Open menu and price QR tool">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M6 3h8l4 4v14H6z"/><path class="ic-fold" d="M14 3v4h4z"/><path class="ic-menu" d="M8.8 11h6.4M8.8 14.5h6.4M8.8 18h4"/></svg></span>
       <b>Menu / price QR</b>
       <span class="fc-desc">Full menu by scan, tap to order.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card" href="/tools.html#bio">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8v.01"/></svg></span>
+    <a class="flash-card tool-ig" href="/tools.html#bio" aria-label="Open Instagram bio link tool">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="ic-s" x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle class="ic-s" cx="12" cy="12" r="4"/><circle class="ic-f" cx="17.3" cy="6.7" r="1.3"/></svg></span>
       <b>Instagram bio link</b>
       <span class="fc-desc">WhatsApp, menu, reviews, offers — one page.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card" href="/tools.html#offer">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20.6 13.4L11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><path d="M7.5 7.5v.01"/></svg></span>
+    <a class="flash-card tool-offer" href="/tools.html#offer" aria-label="Open offer booking page tool">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="7.8" cy="7.8" r="1.7" fill="#ea580c"/></svg></span>
       <b>Offer booking page</b>
       <span class="fc-desc">Slots for weekend &amp; festival offers.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card" href="/tools.html#builder">
-      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 13h5l1.5 2h3L15 13h5"/></svg></span>
+    <a class="flash-card tool-enquiry" href="/tools.html#builder" aria-label="Open enquiry page and inbox preview">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="ic-f" x="3" y="5" width="18" height="14" rx="2"/><path class="ic-mail" d="M4 7.2 12 13l8-5.8"/></svg></span>
       <b>Enquiry page + inbox</b>
       <span class="fc-desc">Menu, offer &amp; form. Every lead in one list.</span>
       <span class="open">Open preview <i aria-hidden="true">&rarr;</i></span>

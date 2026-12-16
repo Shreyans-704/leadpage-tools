@@ -1143,6 +1143,68 @@
     html.mobile-tools #pageTools section[id],
     html.mobile-tools #leadInbox{scroll-margin-top:186px}
   }
+
+  /* brand logo tiles on the tool cards + lean mobile home:
+     each tool gets a big recognisable logo tile in its own
+     colours (inline SVG, no external images). On phones the
+     hero subline shortens and cards show tile + name + Open
+     only, so all six fit on one screen. Desktop keeps the
+     descriptions. */
+  .hero-lead .lead-short{display:none}
+  .flash-card{min-height:190px}
+  .flash-card .t-icon{width:56px;height:56px;border-radius:16px;border:0;
+    margin-bottom:auto;box-shadow:0 10px 22px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.28)}
+  .flash-card .t-icon svg{width:30px;height:30px;stroke:none;fill:none}
+  .flash-card .t-icon .ic-s{stroke:#fff;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .flash-card .t-icon .ic-f{fill:#fff;stroke:none}
+  .flash-card .t-icon .ic-star{fill:#f9ab00;stroke:#e37400;stroke-width:.7;
+    stroke-linejoin:round}
+  .flash-card .t-icon .ic-menu{stroke:#b45309;fill:none;stroke-width:1.8;
+    stroke-linecap:round}
+  .flash-card .t-icon .ic-fold{fill:#fde68a;stroke:none}
+  .flash-card .t-icon .ic-mail{stroke:#1d4ed8;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .flash-card.tool-wa .t-icon{background:linear-gradient(145deg,#25d366,#128c4a)}
+  .flash-card.tool-review .t-icon{background:linear-gradient(145deg,#ffffff,#f1ead9)}
+  .flash-card.tool-menu .t-icon{background:linear-gradient(145deg,#f59e0b,#b45309)}
+  .flash-card.tool-ig .t-icon{background:linear-gradient(45deg,#feda75 0%,
+    #fa7e1e 28%,#d62976 55%,#962fbf 78%,#4f5bd5 100%)}
+  .flash-card.tool-offer .t-icon{background:linear-gradient(145deg,#fb923c,#ea580c)}
+  .flash-card.tool-enquiry .t-icon{background:linear-gradient(145deg,#3b8bff,#1d4ed8)}
+  /* the auto spotlight keeps the brand tile instead of turning blue */
+  .flash-card.spot .t-icon{border-color:transparent}
+  .flash-card.spot .t-icon svg{stroke:none}
+  @media(max-width:700px){
+    .hero{padding-top:16px}
+    .hero-proof{margin-bottom:10px}
+    .hero-proof .proof-long,.hero-proof .sep{display:none}
+    .hero h1{font-size:2rem;margin-bottom:8px}
+    .hero-lead{font-size:.98rem;line-height:1.45}
+    .hero-lead .lead-long{display:none}
+    .hero-lead .lead-short{display:inline}
+    .flashcards{padding-top:20px}
+    .flash-head{margin-bottom:10px}
+    .flash-head h2{font-size:1.45rem}
+    .flash-head p{display:none}
+    .flash-grid{gap:9px}
+    .flash-card{padding:12px;min-height:88px;border-radius:16px;display:grid;
+      grid-template-columns:52px 1fr;grid-template-rows:1fr auto;
+      column-gap:11px;align-items:center}
+    .flash-card .t-icon{width:52px;height:52px;border-radius:15px;margin:0;
+      grid-row:1/3}
+    .flash-card .t-icon svg{width:28px;height:28px}
+    .flash-card b{font-size:.94rem;margin:0;line-height:1.22;align-self:end}
+    .flash-card .fc-desc{display:none}
+    .flash-card .open{margin-top:3px;font-size:.8rem;grid-column:2;
+      align-self:start;white-space:nowrap}
+  }
+  @media(max-width:380px){
+    .flash-card{grid-template-columns:48px 1fr;min-height:82px}
+    .flash-card .t-icon{width:48px;height:48px}
+    .flash-card b{font-size:.9rem}
+  }
 </style>
 </head>
 <body>

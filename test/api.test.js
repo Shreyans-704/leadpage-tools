@@ -282,7 +282,7 @@ test('SEO tool pages served with meta', async () => {
   assert.ok(cardsAt < home.indexOf('id="howMotion"'), 'cards before motion');
   assert.ok(home.indexOf('id="convergeMotion"') < home.indexOf('id="pricing"'), 'motion before pricing');
   assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
-  assert.equal((home.match(/class="flash-card"/g) || []).length, 6);
+  assert.equal((home.match(/class="flash-card tool-/g) || []).length, 6);
   for (const s of ['Everything your customers need.', 'One scan away.',
     'QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
     'Choose a tool to get started.', 'Scan opens chat, message ready.',
@@ -682,4 +682,41 @@ test('laptop view: menu copy link, cookie persistence, anchor offset, favicon.ic
   const bytes = Buffer.from(await ico.arrayBuffer());
   assert.deepEqual([...bytes.subarray(0, 4)], [0, 0, 1, 0], 'ICO magic');
   assert.ok(bytes.readUInt16LE(4) >= 4, 'multi-size ICO');
+});
+
+test('mobile logo tool cards, less text synced from Space', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  // brand logo tiles: one class per tool, own colours, inline SVG
+  for (const cls of ['tool-wa','tool-review','tool-menu','tool-ig','tool-offer','tool-enquiry']) {
+    assert.match(home, new RegExp(`class="flash-card ${cls}" href="/tools\\.html#`));
+    assert.ok(home.includes(`.flash-card.${cls} .t-icon{background:`), cls + ' tile colour');
+  }
+  for (const s of ['linear-gradient(145deg,#25d366,#128c4a)', // WhatsApp green
+      'linear-gradient(145deg,#ffffff,#f1ead9)', // Google review white
+      'linear-gradient(145deg,#f59e0b,#b45309)', // menu amber
+      '#d62976', // Instagram gradient pink
+      'linear-gradient(145deg,#fb923c,#ea580c)', // offer orange
+      'linear-gradient(145deg,#3b8bff,#1d4ed8)', // enquiry blue
+      'class="ic-star"', '>G</text>']) // Google star + G
+    assert.ok(home.includes(s), s);
+  // trimmed mobile text: short subline + proof line, descriptions hidden on phones only
+  assert.ok(home.includes('class="lead-short">WhatsApp, menus, reviews, offers &amp; enquiries — one scan.'));
+  assert.ok(home.includes('class="proof-long">Business tools for local businesses'));
+  assert.ok(home.includes('<span>No sign-up to start</span>'));
+  assert.match(home, /\.hero-lead \.lead-short\{display:none\}/); // desktop long subline
+  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.hero-lead \.lead-long\{display:none\}[\s\S]*?\.hero-lead \.lead-short\{display:inline\}/);
+  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-card \.fc-desc\{display:none\}/);
+  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-head p\{display:none\}/);
+  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.hero-proof \.proof-long,\.hero-proof \.sep\{display:none\}/);
+  // six compact cards fit one phone screen; desktop keeps descriptions + big tiles
+  assert.match(home, /\.flash-card\{min-height:190px\}/);
+  assert.match(home, /\.flash-card \.t-icon\{width:56px;height:56px/);
+  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-card\{padding:12px;min-height:88px/);
+  assert.ok(home.includes('Scan opens chat, message ready.'), 'desktop description kept');
+  // style block byte-identical on both pages, zero free wording
+  const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.equal(style(home), style(tools), 'style identical home/tools');
+  for (const html of [home, tools])
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
 });
