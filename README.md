@@ -174,7 +174,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 36 tests, no dependencies
+├── test/api.test.js       node:test suite — 43 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -201,7 +201,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 36 tests, node:test, no dependencies
+npm test                 # 43 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -257,7 +257,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-36 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+43 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,
@@ -277,7 +277,16 @@ Built in:
 - Owner tokens: 192-bit random, shown once, SHA-256 hash stored,
   timing-safe comparison.
 - Razorpay webhook: HMAC-SHA256 over the raw body, timing-safe compare,
-  payment-id idempotency, returns `503` when no secret is configured.
+  server-side amount (paise allowlist) + currency + status verification,
+  payment/link/subscription id idempotency, returns `503` when no secret
+  is configured. Client-supplied plan/role fields are ignored; plan changes
+  only via verified webhook or the disabled-by-default manual gate.
+- API authorization: owner-token required for leads/analytics/status/upgrade;
+  another owner's token gets `401` (IDOR-tested). JSON content-type enforced
+  on API writes (`415` otherwise); static path traversal blocked.
+- No admin dashboard, OTP, AI feature, coupons, orders, or file uploads exist,
+  so those checklist areas are not applicable yet; negative/huge prices and
+  negative/fractional quantities are rejected server-side.
 - Rate limits on enquiries (per IP+page), page creation, events, reserve,
   and magic-link requests; honeypots; duplicate window.
 - XSS: user text stored as data and served as JSON; frontend rendering

@@ -106,6 +106,9 @@ export class RateLimiter {
     this.windowMs = windowMs; this.max = max; this.hits = new Map();
   }
   allow(key, now = Date.now()) {
+    if (this.hits.size > 10000) { // bound memory under key-spraying
+      for (const [k, v] of this.hits) if (now - v.start >= this.windowMs) this.hits.delete(k);
+    }
     const rec = this.hits.get(key);
     if (!rec || now - rec.start >= this.windowMs) {
       this.hits.set(key, { start: now, count: 1 });

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { MemoryStore, RateLimiter, newId, newOwnerToken, hashToken, tokenMatches } from './store.js';
 import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from './validate.js';
@@ -29,7 +29,17 @@ export function createApp(config = {}) {
   // (slug squatting, reserve/event spam, magic-link flooding, memory growth).
   const publicWriteLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 60 });
   const magicLinkLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 10 });
-  const clientIp = req => req.socket.remoteAddress || 'unknown';
+  // Behind Vercel's proxy the socket address is the proxy, which would put
+  // every visitor in one rate-limit bucket. Trust x-forwarded-for only on
+  // Vercel (or explicit config), never from arbitrary direct clients.
+  const trustProxy = config.trustProxy ?? Boolean(process.env.VERCEL);
+  const clientIp = req => {
+    if (trustProxy) {
+      const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      if (/^[0-9a-fA-F:.]{3,45}$/.test(fwd)) return fwd;
+    }
+    return req.socket.remoteAddress || 'unknown';
+  };
   const allowManualUpgrade = config.allowManualUpgrade ?? (process.env.ALLOW_MANUAL_UPGRADE === 'true');
   const razorpayWebhookSecret = config.razorpayWebhookSecret ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
 
@@ -47,17 +57,25 @@ export function createApp(config = {}) {
 
   function readBody(req) {
     return new Promise((resolve, reject) => {
-      const chunks = []; let size = 0;
+      const chunks = []; let size = 0; let tooLarge = false;
       req.on('data', c => {
         size += c.length;
-        if (size > MAX_BODY_BYTES) { reject(Object.assign(new Error('body_too_large'), { status: 413 })); req.destroy(); }
+        // Stop buffering past the cap but keep draining so the client gets
+        // a clean 413 instead of a destroyed socket.
+        if (size > MAX_BODY_BYTES) tooLarge = true;
         else chunks.push(c);
       });
-      req.on('end', () => resolve(Buffer.concat(chunks)));
+      req.on('end', () => tooLarge
+        ? reject(Object.assign(new Error('body_too_large'), { status: 413 }))
+        : resolve(Buffer.concat(chunks)));
       req.on('error', reject);
     });
   }
   async function readJson(req) {
+    const ct = String(req.headers['content-type'] || '').toLowerCase();
+    if (!ct.startsWith('application/json')) {
+      throw Object.assign(new Error('content_type_must_be_json'), { status: 415 });
+    }
     const raw = await readBody(req);
     if (!raw.length) return {};
     try { return JSON.parse(raw.toString('utf8')); }
@@ -270,7 +288,7 @@ export function createApp(config = {}) {
           const price = s?.price;
           // Negative / minus prices are rejected outright, never stored.
           if (!name || (price !== undefined && price !== null &&
-              (typeof price !== 'number' || !Number.isFinite(price) || price < 0))) {
+              (typeof price !== 'number' || !Number.isFinite(price) || price < 0 || price > 10000000))) {
             return fail(res, 400, 'service_invalid');
           }
           const key = name.toLowerCase();
@@ -285,11 +303,18 @@ export function createApp(config = {}) {
       if (body.offer !== undefined && body.offer !== null) {
         const title = cleanText(body.offer?.title, 80);
         const discount = body.offer?.discountPercent;
+        const offerPrice = body.offer?.price;
+        const quantity = body.offer?.quantity;
         if (!title || (discount !== undefined && discount !== null &&
-            (typeof discount !== 'number' || !Number.isFinite(discount) || discount < 0 || discount > 90))) {
+            (typeof discount !== 'number' || !Number.isFinite(discount) || discount < 0 || discount > 90)) ||
+            (offerPrice !== undefined && offerPrice !== null &&
+            (typeof offerPrice !== 'number' || !Number.isFinite(offerPrice) || offerPrice < 0 || offerPrice > 10000000)) ||
+            (quantity !== undefined && quantity !== null &&
+            (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000))) {
           return fail(res, 400, 'offer_invalid');
         }
-        offer = { title, discountPercent: discount ?? null };
+        offer = { title, discountPercent: discount ?? null,
+                  price: offerPrice ?? null, quantity: quantity ?? null };
       }
       // Reuse an existing owner token to attach another page (plan page cap).
       const existing = ownerToken(req);
@@ -462,17 +487,31 @@ export function createApp(config = {}) {
       let payload;
       try { payload = JSON.parse(raw.toString('utf8')); } catch { return fail(res, 400, 'invalid_json'); }
       const payment = payload?.payload?.payment?.entity;
-      const paymentId = payment?.id;
-      if (paymentId && store.hasProcessedPayment(paymentId)) {
-        return sendJson(res, 200, { ok: true, duplicate: true });
-      }
-      if (paymentId) store.markPaymentProcessed(paymentId);
+      const link = payload?.payload?.payment_link?.entity;
+      const subscription = payload?.payload?.subscription?.entity;
       const paidEvents = new Set(['payment.captured', 'payment_link.paid', 'subscription.charged']);
       let upgraded = null;
       if (paidEvents.has(payload.event)) {
-        const slug = payment?.notes?.slug || payload?.payload?.payment_link?.entity?.notes?.slug;
+        // Server-side price verification: a signed webhook for the wrong
+        // amount/currency/status must never upgrade a plan. Amounts are
+        // paise: Pro monthly, founding setup, setup, Pro annual.
+        const expectedAmounts = new Set(config.expectedPaymentAmountsPaise ||
+          [99900, 399800, 499900, 999900]);
+        const amount = payment?.amount ?? link?.amount_paid ?? link?.amount;
+        const currency = payment?.currency ?? link?.currency ?? 'INR';
+        const status = payment?.status ?? link?.status;
+        if (!expectedAmounts.has(amount) || currency !== 'INR' ||
+            (status && !['captured', 'paid', 'active'].includes(status))) {
+          return fail(res, 400, 'payment_amount_or_status_invalid');
+        }
+        const idemKey = payment?.id || link?.id || subscription?.id;
+        if (idemKey && store.hasProcessedPayment(idemKey)) {
+          return sendJson(res, 200, { ok: true, duplicate: true });
+        }
+        const slug = payment?.notes?.slug || link?.notes?.slug || subscription?.notes?.slug;
         const page = slug ? store.getPage(slug) : null;
         if (page) { page.plan = 'pro'; upgraded = slug; store.touch?.(); }
+        if (idemKey) store.markPaymentProcessed(idemKey);
       }
       return sendJson(res, 200, { ok: true, upgraded });
     }
@@ -482,11 +521,15 @@ export function createApp(config = {}) {
 
   const MIME = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
   async function handleStatic(req, res, url) {
-    let pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try { pathname = decodeURIComponent(url.pathname); }
+    catch { res.writeHead(400, SECURITY_HEADERS); return res.end('Bad request'); }
     if (pathname === '/') pathname = '/index.html';
-    const safe = normalize(pathname).replace(/^(\.\.[/\\])+/, '');
-    const filePath = join(publicDir, safe);
-    if (!filePath.startsWith(publicDir)) { res.writeHead(403, SECURITY_HEADERS); return res.end('Forbidden'); }
+    const root = resolve(publicDir);
+    const filePath = resolve(root, '.' + pathname);
+    if (filePath !== root && !filePath.startsWith(root + sep)) {
+      res.writeHead(403, SECURITY_HEADERS); return res.end('Forbidden');
+    }
     try {
       const data = await readFile(filePath);
       const ext = extname(filePath);

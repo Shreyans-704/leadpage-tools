@@ -170,7 +170,7 @@ test('razorpay webhook: bad signature rejected, good upgrades, idempotent', asyn
   await req('POST', '/api/pages/test-cafe/upgrade', { plan: 'free' }, auth());
   const payload = JSON.stringify({
     event: 'payment.captured',
-    payload: { payment: { entity: { id: 'pay_test123', notes: { slug: 'test-cafe' } } } }
+    payload: { payment: { entity: { id: 'pay_test123', amount: 99900, currency: 'INR', status: 'captured', notes: { slug: 'test-cafe' } } } }
   });
   const bad = await fetch(base + '/api/webhooks/razorpay', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-razorpay-signature': 'deadbeef' }, body: payload
@@ -574,4 +574,77 @@ test('boxed main sections synced from Space (how/converge/versus tinted boxes)',
   assert.ok(home.indexOf('section-box converge-box') < home.indexOf('section-box versus-box'));
   const tools = await (await fetch(base + '/tools.html')).text();
   assert.equal(tools.includes('section-box versus-box'), false, 'boxes main page only');
+});
+
+// --- security checklist hardening ---
+test('security: plan/role cannot be self-assigned at page creation', async () => {
+  const r = await req('POST', '/api/pages', {
+    businessName: 'Role Cafe', slug: 'role-cafe', whatsappPhone: '9876543210',
+    plan: 'pro', role: 'admin', isAdmin: true
+  });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.page.plan, 'free');
+});
+test('security: IDOR - other owner token cannot read leads/analytics or patch lead', async () => {
+  const other = await req('POST', '/api/pages', {
+    businessName: 'Other Cafe', slug: 'other-cafe', whatsappPhone: '9876543211'
+  });
+  const otherAuth = { authorization: `Bearer ${other.json.ownerToken}` };
+  assert.equal((await req('GET', '/api/pages/test-cafe/leads', undefined, otherAuth)).status, 401);
+  assert.equal((await req('GET', '/api/pages/test-cafe/analytics', undefined, otherAuth)).status, 401);
+  assert.equal((await req('GET', '/api/pages/test-cafe/leads')).status, 401);
+});
+test('security: negative offer price/quantity and huge service price rejected', async () => {
+  for (const offer of [{ title: 'X', price: -5 }, { title: 'X', quantity: -1 },
+                       { title: 'X', quantity: 0 }, { title: 'X', quantity: 1.5 }]) {
+    const r = await req('POST', '/api/pages', {
+      businessName: 'Offer Cafe', slug: 'offer-cafe-x', whatsappPhone: '9876543210', offer
+    });
+    assert.equal(r.status, 400, JSON.stringify(offer));
+  }
+  const huge = await req('POST', '/api/pages', {
+    businessName: 'Huge Cafe', slug: 'huge-cafe', whatsappPhone: '9876543210',
+    services: [{ name: 'Coffee', price: 999999999 }]
+  });
+  assert.equal(huge.status, 400);
+});
+test('security: non-JSON content type rejected on API writes', async () => {
+  const res = await fetch(base + '/api/pages', {
+    method: 'POST', headers: { 'content-type': 'text/plain' },
+    body: JSON.stringify({ businessName: 'CT Cafe', whatsappPhone: '9876543210' })
+  });
+  assert.equal(res.status, 415);
+});
+test('security: static path traversal blocked', async () => {
+  for (const path of ['/../src/app.js', '/%2e%2e/src/app.js', '/..%2fsrc%2fapp.js', '/tools/../../src/app.js']) {
+    const res = await fetch(base + path);
+    assert.notEqual(res.status, 200, path);
+    assert.ok(!(await res.text()).includes('createApp'), path);
+  }
+});
+test('security: webhook wrong amount/currency/status never upgrades', async () => {
+  await req('POST', '/api/pages/test-cafe/upgrade', { plan: 'free' }, auth());
+  for (const entity of [
+    { id: 'pay_badamt', amount: 100, currency: 'INR', status: 'captured', notes: { slug: 'test-cafe' } },
+    { id: 'pay_badcur', amount: 99900, currency: 'USD', status: 'captured', notes: { slug: 'test-cafe' } },
+    { id: 'pay_badstatus', amount: 99900, currency: 'INR', status: 'failed', notes: { slug: 'test-cafe' } }
+  ]) {
+    const payload = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity } } });
+    const sig = createHmac('sha256', WEBHOOK_SECRET).update(payload).digest('hex');
+    const res = await fetch(base + '/api/webhooks/razorpay', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-razorpay-signature': sig }, body: payload
+    });
+    assert.equal(res.status, 400, entity.id);
+  }
+  const page = await req('GET', '/api/pages/test-cafe');
+  assert.equal(page.json.page.plan, 'free');
+});
+test('security: no upload endpoint, oversized body rejected', async () => {
+  const up = await fetch(base + '/api/upload', { method: 'POST', body: 'x' });
+  assert.equal(up.status, 404);
+  const big = await fetch(base + '/api/pages', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ businessName: 'x'.repeat(40000), whatsappPhone: '9876543210' })
+  });
+  assert.ok([400, 413].includes(big.status));
 });
