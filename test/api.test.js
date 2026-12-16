@@ -286,7 +286,7 @@ test('SEO tool pages served with meta', async () => {
   for (const s of ['Everything your customers need.', 'One scan away.',
     'QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
     'Choose a tool to get started.', 'Scan opens chat, message ready.',
-    'Poster that lands on your review page.', 'Full menu by scan, tap to order.',
+    'Poster that lands on your review page.', 'Menu by scan. Order or book a table.',
     'Slots for weekend &amp; festival offers.', 'Open preview',
     'From first scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
@@ -738,4 +738,56 @@ test('tools page trimmed text, heading-led on mobile synced from Space', async (
   }
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.equal(style(home), style(tools), 'style identical home/tools');
+});
+
+test('cafe table booking in menu tool synced from Space', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  // home: menu card + Pro copy mention table booking
+  assert.ok(home.includes('Menu by scan. Order or book a table.'), 'menu card copy');
+  assert.ok(home.includes('hosted menu with table booking'), 'Pro copy');
+  assert.ok(!home.includes('Full menu by scan, tap to order.'), 'old menu card copy gone');
+  // tools markup: toggle, booking-times field, preview + poster reserve elements
+  for (const s of ['Add table booking for cafés.',
+      'id="mnBookToggle" aria-pressed="false" aria-controls="mnBookSlotsWrap">Table booking</button>',
+      'Guests reserve on WhatsApp',
+      'id="mnBookSlotsWrap"', 'for="mnBookSlots">Booking times',
+      'id="mnBookSlots" value="" placeholder="12–3 pm · 6–10 pm" maxlength="60"',
+      'id="mnPhoneLabel">WhatsApp number for orders',
+      'id="mnPBookTimes"', 'class="wa-btn reserve" id="mnPReserve" hidden',
+      '>Reserve a table</a>', 'class="p-book" id="mnPosterBook" hidden>Reserve a table on WhatsApp</div>',
+      '.book-row{display:flex', '.wa-btn.reserve{', '.poster .p-book{'])
+    assert.ok(tools.includes(s), s);
+  // logic: WhatsApp required when booking on, QR/link/copy pause until valid
+  for (const s of ['var mnBooking = false;',
+      'var bookingBlocked = booking && !info.valid;',
+      'Table booking needs a complete WhatsApp number.',
+      'Add a WhatsApp number for table bookings — guests reserve by messaging you.',
+      '(required for table booking)',
+      '$("mnBookSlotsWrap").hidden = !booking;',
+      'mnState.text = (menu.items && !bookingBlocked) ? lines.join("\\n") : "";',
+      'qrPlaceholder("mnQr", "Add a WhatsApp number to switch on table booking.");',
+      '"Add a WhatsApp number for table booking"',
+      'toast(mnBooking && !info.valid',
+      '"Add a WhatsApp number for table booking first"'])
+    assert.ok(tools.includes(s), s);
+  // generated menu text/page: RESERVE A TABLE section, times, prefilled WhatsApp
+  for (const s of ['"RESERVE A TABLE"', '"Booking times: " + slots',
+      '"Reserve a table on WhatsApp: " + reserveLink',
+      'I would like to reserve a table.\\n',
+      '"Date: \\n"', '"Guests: \\n"', '"Name: "',
+      '(booking times: ',
+      '"Table booking · " + slots',
+      '$("mnPReserve").hidden = !reserveLink;',
+      '$("mnPosterBook").hidden = !booking;',
+      'Order or reserve a table on WhatsApp: wa.me/'])
+    assert.ok(tools.includes(s), s);
+  // toggle wiring + booking-times input listener; 7-day QR unchanged
+  assert.ok(tools.includes('["mnBiz","mnItems","mnPhone","mnBookSlots"]'));
+  assert.ok(tools.includes('$("mnBookToggle").addEventListener("click"'));
+  assert.ok(tools.includes('Starter QR valid 7 days. Pro permanent.'));
+  const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.equal(style(home), style(tools), 'style identical home/tools');
+  for (const html of [home, tools])
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
 });

@@ -1221,6 +1221,17 @@
     #pageTools .sec-head h2{margin-bottom:0}
     #pageTools .sec-head p{display:none}
   }
+
+  /* cafe table booking, inside the menu tool: a toggle that
+     reveals booking times and a Reserve a table WhatsApp action
+     in the phone preview, poster and generated menu text */
+  .book-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .wa-btn.reserve{background:transparent;border:1.5px solid rgba(95,214,143,.65);
+    color:#5fd68f}
+  .wa-btn.reserve:hover{border-color:#5fd68f}
+  .book-times{text-align:center;font-weight:600;color:var(--muted)}
+  .poster .p-book{margin-top:10px;font-size:.86rem;font-weight:700;opacity:.92}
+  @media(max-width:700px){.book-row{margin-top:14px}}
 </style>
 </head>
 <body>
@@ -1341,7 +1352,7 @@
     <div class="sec-head">
       <span class="eyebrow">Tool 03</span>
       <h2>Menu / price list QR page</h2>
-      <p>Scanning shows your menu and prices.</p>
+      <p>Scanning shows your menu and prices. Add table booking for cafés.</p>
     </div>
     <div class="builder-grid">
       <div class="card">
@@ -1357,7 +1368,15 @@ Masala Maggi | ₹99
 Grilled Sandwich | ₹129
 ## Combos
 Coffee + Sandwich | ₹249</textarea>
-        <label for="mnPhone">WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span></label>
+        <div class="book-row">
+          <button type="button" class="preset" id="mnBookToggle" aria-pressed="false" aria-controls="mnBookSlotsWrap">Table booking</button>
+          <span class="hint">Guests reserve on WhatsApp</span>
+        </div>
+        <div id="mnBookSlotsWrap" hidden>
+          <label for="mnBookSlots">Booking times <span class="hint">(optional)</span></label>
+          <input type="text" id="mnBookSlots" value="" placeholder="12–3 pm · 6–10 pm" maxlength="60" autocomplete="off">
+        </div>
+        <label for="mnPhone" id="mnPhoneLabel">WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span></label>
         <input type="tel" id="mnPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
         <p class="err" id="mnErr" role="alert"></p>
         <div class="link-out">
@@ -1376,6 +1395,8 @@ Coffee + Sandwich | ₹249</textarea>
           </div>
           <div class="phone-body">
             <div id="mnPItems" style="display:grid;gap:10px"></div>
+            <p class="phone-note book-times" id="mnPBookTimes" hidden></p>
+            <a class="wa-btn reserve" id="mnPReserve" hidden href="#" target="_blank" rel="noopener noreferrer">Reserve a table</a>
             <a class="wa-btn" id="mnPWa" hidden href="#" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
           </div>
           <div class="madewith">Made with LeadPage Tools</div>
@@ -1389,6 +1410,7 @@ Coffee + Sandwich | ₹249</textarea>
           <p class="p-sub">Full menu and prices, right on your phone.</p>
           <div class="qr-box" id="mnQr" role="img" aria-label="QR code containing the menu and prices"></div>
           <div class="p-foot" id="mnPosterFoot">Order on WhatsApp</div>
+          <div class="p-book" id="mnPosterBook" hidden>Reserve a table on WhatsApp</div>
         </div>
         <p class="validity-note" id="mnValidity"><b>Starter QR: valid 7 days.</b> Renew on LeadPage to keep this same printed poster working. Pro QR codes stay permanent.</p>
         <div class="actions" style="justify-content:center">
@@ -2457,6 +2479,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   /* ---------- Tool 3: Menu QR ---------- */
   var mnTheme = "amber";
+  var mnBooking = false;
   var mnState = { text: "", link: "", valid: false };
   function parseMenu(){
     var seen = {}, entries = [], notes = [], items = 0;
@@ -2501,8 +2524,31 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var menu = parseMenu();
     var phoneRaw = $("mnPhone").value.trim();
     var info = phoneInfo(phoneRaw);
+    var booking = mnBooking;
+    var slots = cleanText($("mnBookSlots").value, 60);
+    var bookingBlocked = booking && !info.valid;
+    var reserveLink = "";
+    if (booking && info.valid){
+      reserveLink = "https://wa.me/" + info.digits + "?text=" + safeEncode(
+        "Hi " + biz + "! I would like to reserve a table.\n" +
+        "Date: \n" +
+        "Time: " + (slots ? "(booking times: " + slots + ") " : "") + "\n" +
+        "Guests: \n" +
+        "Name: ");
+    }
     var notes = menu.notes.slice();
-    if (phoneRaw && !info.valid) notes.push(info.reason + " The order button is paused until it is fixed.");
+    if (bookingBlocked)
+      notes.push(phoneRaw
+        ? info.reason + " Table booking needs a complete WhatsApp number."
+        : "Add a WhatsApp number for table bookings — guests reserve by messaging you.");
+    else if (phoneRaw && !info.valid)
+      notes.push(info.reason + " The order button is paused until it is fixed.");
+    $("mnBookSlotsWrap").hidden = !booking;
+    $("mnPhoneLabel").innerHTML = booking
+      ? 'WhatsApp number for orders &amp; table bookings <span class="hint">(required for table booking)</span>'
+      : 'WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span>';
+    if (booking) $("mnPhone").setAttribute("aria-required", "true");
+    else $("mnPhone").removeAttribute("aria-required");
     $("mnPBiz").textContent = biz;
     $("mnPosterBiz").textContent = biz;
     $("mnPoster").setAttribute("data-theme", mnTheme);
@@ -2529,6 +2575,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("mnPWa").setAttribute("aria-disabled", "true");
       $("mnPosterFoot").textContent = "Scan to see the full menu";
     }
+    $("mnPBookTimes").hidden = !(booking && slots);
+    $("mnPBookTimes").textContent = slots ? "Table booking · " + slots : "";
+    $("mnPReserve").hidden = !reserveLink;
+    $("mnPReserve").href = reserveLink || "#";
+    $("mnPosterBook").hidden = !booking;
     var lines = [biz + " — Menu"];
     if (tag) lines.push(tag);
     menu.entries.forEach(function(e){
@@ -2537,11 +2588,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
     if (note) lines.push("", note);
     if (info.valid) lines.push("", "Order on WhatsApp: https://wa.me/" + info.digits);
-    mnState.text = menu.items ? lines.join("\n") : "";
+    if (reserveLink){
+      lines.push("", "RESERVE A TABLE");
+      if (slots) lines.push("Booking times: " + slots);
+      lines.push("Reserve a table on WhatsApp: " + reserveLink);
+    }
+    mnState.text = (menu.items && !bookingBlocked) ? lines.join("\n") : "";
     if (!menu.items){
       mnState.valid = false;
       mnState.link = "";
       qrPlaceholder("mnQr", "Your menu QR appears here once you add an item.");
+      setValidity("mnValidity", null);
+    } else if (bookingBlocked){
+      mnState.valid = false;
+      mnState.link = "";
+      qrPlaceholder("mnQr", "Add a WhatsApp number to switch on table booking.");
       setValidity("mnValidity", null);
     } else if (qrSafeText(mnState.text).length > 650){
       mnState.valid = false;
@@ -2556,26 +2617,47 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       setValidity("mnValidity", mnRec);
     }
     $("mnLinkOut").value = mnState.link;
+    $("mnLinkOut").placeholder = bookingBlocked
+      ? "Add a WhatsApp number for table booking"
+      : "Add a menu item to get your link";
     $("mnErr").textContent = notes.join(" ");
     $("mnErr").style.display = notes.length ? "block" : "none";
   }
-  ["mnBiz","mnItems","mnPhone"].forEach(function(id){
+  ["mnBiz","mnItems","mnPhone","mnBookSlots"].forEach(function(id){
     $(id).addEventListener("input", updateMenu);
+  });
+  $("mnBookToggle").addEventListener("click", function(){
+    mnBooking = !mnBooking;
+    this.setAttribute("aria-pressed", mnBooking ? "true" : "false");
+    updateMenu();
   });
   $("mnCopyLink").addEventListener("click", function(){ copyText(mnState.link, "Menu link copied"); });
   $("mnCopy").addEventListener("click", function(){ copyText(mnState.text, "Menu text copied. Paste it anywhere"); });
   $("mnDlPoster").addEventListener("click", function(){
-    if (!mnState.valid){ toast("Add a menu item first, then download the poster"); return; }
+    var info = phoneInfo($("mnPhone").value);
+    if (!mnState.valid){
+      toast(mnBooking && !info.valid
+        ? "Add a WhatsApp number for table booking first"
+        : "Add a menu item first, then download the poster");
+      return;
+    }
     registerRenewal("menu");
     var theme = THEMES[mnTheme] || THEMES.ink;
-    var info = phoneInfo($("mnPhone").value);
     downloadPoster({ qrId:"mnQr", biz:cleanText($("mnBiz").value, 40) || "Your business",
       title:"Scan for our menu", sub:"Full menu and prices, right on your phone.",
-      footer: info.valid ? "Order on WhatsApp: wa.me/" + info.digits : "Scan to see the full menu",
+      footer: info.valid
+        ? (mnBooking ? "Order or reserve a table on WhatsApp: wa.me/" + info.digits
+                     : "Order on WhatsApp: wa.me/" + info.digits)
+        : "Scan to see the full menu",
       validUntil:fmtExpiry(qrTokens.menu.expiry),
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"menu-qr-poster.png" });
   });
-  $("mnRenew").addEventListener("click", function(){ renewQR("menu", updateMenu); });
+  $("mnRenew").addEventListener("click", function(){
+    if (mnBooking && !phoneInfo($("mnPhone").value).valid){
+      toast("Add a WhatsApp number for table booking first"); return;
+    }
+    renewQR("menu", updateMenu);
+  });
 
   /* ---------- Tool 4: Instagram bio link page ---------- */
   var bioShow = { wa:false, offer:false, menu:false, review:false, ig:true };

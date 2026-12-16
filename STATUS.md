@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 46/46 + live smoke)
+## Works now (locally, tested: 47/47 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -133,3 +133,11 @@ for verification evidence, cancelled claims, and open decisions.
   tools-end one line "Starter QR valid 7 days. Pro permanent.";
   mobile eyebrows + per-tool descriptions hidden (<=700px), spacing
   tightened, heading-led. Tests 46/46.
+- Synced 17 Dec 2026 (early morning): café table booking inside the menu
+  tool — toggle reveals booking times, WhatsApp required while on (QR/link/
+  copy pause with a clear message until a valid number), preview booking
+  times + Reserve a table button, poster "Reserve a table on WhatsApp",
+  generated menu link/page + copied text carry a RESERVE A TABLE section
+  with times and a WhatsApp message prefilled for date/time/guests/name;
+  toggle off unchanged. Home menu card "Menu by scan. Order or book a
+  table.", Pro copy hosted menu with table booking. Tests 47/47.

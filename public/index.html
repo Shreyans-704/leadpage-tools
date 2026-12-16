@@ -1221,6 +1221,17 @@
     #pageTools .sec-head h2{margin-bottom:0}
     #pageTools .sec-head p{display:none}
   }
+
+  /* cafe table booking, inside the menu tool: a toggle that
+     reveals booking times and a Reserve a table WhatsApp action
+     in the phone preview, poster and generated menu text */
+  .book-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .wa-btn.reserve{background:transparent;border:1.5px solid rgba(95,214,143,.65);
+    color:#5fd68f}
+  .wa-btn.reserve:hover{border-color:#5fd68f}
+  .book-times{text-align:center;font-weight:600;color:var(--muted)}
+  .poster .p-book{margin-top:10px;font-size:.86rem;font-weight:700;opacity:.92}
+  @media(max-width:700px){.book-row{margin-top:14px}}
 </style>
 </head>
 <body>
@@ -1274,7 +1285,7 @@
     <a class="flash-card tool-menu" href="/tools.html#menu" aria-label="Open menu and price QR tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M6 3h8l4 4v14H6z"/><path class="ic-fold" d="M14 3v4h4z"/><path class="ic-menu" d="M8.8 11h6.4M8.8 14.5h6.4M8.8 18h4"/></svg></span>
       <b>Menu / price QR</b>
-      <span class="fc-desc">Full menu by scan, tap to order.</span>
+      <span class="fc-desc">Menu by scan. Order or book a table.</span>
       <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-ig" href="/tools.html#bio" aria-label="Open Instagram bio link tool">
@@ -1534,7 +1545,7 @@
           <li>Permanent QR codes — print once, never renew</li>
           <li>Follow-up queue + scans &amp; conversion analytics</li>
           <li>No branding</li>
-          <li>3 offer pages, hosted menu + bio pages</li>
+          <li>3 offer pages, hosted menu with table booking + bio pages</li>
         </ul>
         <button type="button" class="btn btn-primary" id="proCta">Get Pro</button>
       </div>

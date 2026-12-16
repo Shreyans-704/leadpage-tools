@@ -96,7 +96,7 @@ page. Each one ends at the same place: the enquiry page + lead inbox.
 | 1 | WhatsApp link + QR | Validated `wa.me` link + downloadable QR poster with a pre-filled message | `/tools.html#whatsapp` |
 | 2 | Google review QR poster | QR poster that lands customers straight on the review page (Google https links only) | `/tools.html#review` |
 | 3 | Enquiry page + lead inbox | Menu, prices, today's offer and a form; every enquiry in one list | `/tools.html#builder` |
-| 4 | Menu / price-list QR | Menu page + QR poster, tap-to-order items | `/tools.html#menu` |
+| 4 | Menu / price-list QR | Menu page + QR poster, tap-to-order items, optional café table booking on WhatsApp | `/tools.html#menu` |
 | 5 | Instagram bio link page | One bio link with WhatsApp / offer / menu / review buttons | `/tools.html#bio` |
 | 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
 
@@ -174,7 +174,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 46 tests, no dependencies
+├── test/api.test.js       node:test suite — 47 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -201,7 +201,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 46 tests, node:test, no dependencies
+npm test                 # 47 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -257,7 +257,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-46 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+47 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,
