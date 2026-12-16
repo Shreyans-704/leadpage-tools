@@ -392,8 +392,9 @@ test('poster hierarchy and per-tool colors synced from Space', async () => {
   for (const [id, theme] of [['waPoster','whatsapp'],['rvPoster','google'],
       ['mnPoster','amber'],['bioPoster','instagram'],['ofPoster','orange']])
     assert.ok(tools.includes(`id="${id}" data-theme="${theme}"`), id + ' ' + theme);
-  assert.ok(tools.includes('data-theme="google" aria-pressed="true">Google white'));
-  assert.ok(tools.includes('data-theme="amber" aria-pressed="true">Amber'));
+  // colour/preset pickers removed: each poster keeps its tool colour
+  for (const gone of ['Google white', 'id="rvThemes"', 'id="mnThemes"', 'id="waPresets"'])
+    assert.equal(tools.includes(gone), false, gone + ' removed');
   // downloaded PNG matches: gradient + accent + auto-shrink long names
   for (const s of ['createLinearGradient', 'opts.gradient', 'opts.accent',
       'var bizSize = 118', 'while (bizSize > 64', 'THEMES.whatsapp', 'THEMES.instagram',
@@ -418,6 +419,40 @@ test('versus comparison section synced from Space (main page, before pricing)', 
     for (const s of ['Business tools', 'Starter', 'first month of Pro included'])
       assert.ok(html.includes(s) || s !== 'Business tools', s);
   }
+});
+
+test('trimmed tools, scroll-driven steps, boxed inbox synced from Space', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  // Instagram: WhatsApp/review details only asked when toggled on
+  assert.ok(tools.includes('<div id="bioPhoneWrap" hidden>'));
+  assert.ok(tools.includes('<div id="bioReviewWrap" hidden>'));
+  assert.ok(tools.includes('$("bioPhoneWrap").hidden = !bioShow.wa;'));
+  assert.ok(tools.includes('$("bioReviewWrap").hidden = !bioShow.review;'));
+  // unnecessary fields/buttons/step blocks removed
+  for (const gone of ['id="waPresets"', 'id="waTest"', 'id="waDlQr"', 'id="rvHeadline"',
+      'id="rvDlQr"', 'id="mnTag"', 'id="mnNote"', 'id="bTag"', 'id="bOffer"',
+      'id="planStarter"', 'id="planPro"', 'Print the poster', 'Share the link in your'])
+    assert.equal(tools.includes(gone), false, gone + ' removed');
+  // one copy-link + Download poster per tool, enquiry included
+  for (const id of ['waCopy','rvCopy','mnCopy','bioCopy','ofCopy','bCopy',
+      'waDlPoster','rvDlPoster','mnDlPoster','bioDlPoster','ofDlPoster','bDlPoster',
+      'waQr','rvQr','mnQr','bioQr','ofQr','bQr'])
+    assert.ok(tools.includes(`id="${id}"`), id);
+  assert.equal((tools.match(/Download poster/g) || []).length, 6);
+  // scroll-driven steps: sticky panel, scroll advances, reduced-motion static
+  for (const s of ['#howMotion.scroll-driven{height:280vh',
+      '#howMotion.scroll-driven .motion-how{position:sticky;top:96px}',
+      'howSec.classList.add("scroll-driven")',
+      'window.addEventListener("scroll", onScroll, { passive: true })',
+      'showStep(i, p - i)', 'prefers-reduced-motion: reduce'])
+    assert.ok(home.includes(s), s);
+  // Every enquiry. One inbox. inside a contained tinted rounded box
+  assert.ok(home.includes('<div class="motion-split inbox-box">'));
+  assert.match(home, /\.inbox-box\{background:[\s\S]*?border-radius:22px/);
+  assert.ok(home.includes('Every enquiry.'));
+  for (const html of [home, tools])
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
 });
 
 test('magic-link stub never returns dev token by default', async () => {

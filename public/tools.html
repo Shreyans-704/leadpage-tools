@@ -677,8 +677,27 @@
   .mrow-body{display:none;color:var(--muted);line-height:1.65;padding:0 2px 24px 32px;max-width:30rem}
   .mrow.active .mrow-body{display:block;animation:uifade .45s ease}
   .mrow-bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--blue)}
-  .mrow.active .mrow-bar{animation:mrowFill 4.2s linear forwards}
-  @keyframes mrowFill{from{width:0}to{width:100%}}
+  .mrow.active .mrow-bar{width:100%}
+  /* scroll-driven: the section is taller than the screen and its
+     content sticks while scroll progress walks through the four
+     steps; the active bar fills with that same progress. Added by
+     JS only, so no-JS and reduced-motion keep the compact layout. */
+  #howMotion.scroll-driven{height:280vh;padding-top:0;margin-top:120px}
+  #howMotion.scroll-driven .motion-how{position:sticky;top:96px}
+  #howMotion.scroll-driven .mrow.active .mrow-bar{width:0}
+  @media(max-width:920px){
+    #howMotion.scroll-driven{height:250vh;margin-top:84px}
+    #howMotion.scroll-driven .motion-how{top:76px;gap:20px}
+    #howMotion.scroll-driven .motion-how h2{margin-bottom:14px}
+    #howMotion.scroll-driven .how-stage{padding:20px 16px}
+  }
+  @media(max-width:640px){
+    #howMotion.scroll-driven{height:240vh;margin-top:54px}
+    #howMotion.scroll-driven .motion-how{top:68px;gap:16px}
+    #howMotion.scroll-driven .mrow-btn{padding:11px 2px}
+    #howMotion.scroll-driven .mrow-body{padding-bottom:12px}
+    #howMotion.scroll-driven .how-stage{padding:16px 12px}
+  }
   .how-stage{min-height:540px;display:flex;align-items:center;justify-content:center;padding:40px 30px;
     background:linear-gradient(125deg,#0d3b3a 0%,#14524c 34%,#7d9b8a 55%,#d9b98c 78%,#c99e6d 100%)}
   .how-stage::after{content:"";position:absolute;inset:0;
@@ -735,8 +754,22 @@
   .scene.active .typing-wrap{animation:typingOut .4s ease 1s forwards}
   @keyframes typingOut{to{opacity:0;height:0;padding:0;margin:-6px 0;overflow:hidden}}
 
-  /* 2 — enquiries timeline */
+  /* 2 — enquiries timeline, contained in a tinted box */
   .motion-split{display:grid;grid-template-columns:.82fr 1.6fr;gap:56px;align-items:center}
+  .inbox-box{background:
+      radial-gradient(640px 340px at 82% 0%,rgba(59,139,255,.13),transparent 70%),
+      linear-gradient(150deg,#211c14 0%,#1a1712 58%,#171410 100%);
+    border:1px solid rgba(242,236,223,.16);border-radius:22px;
+    padding:48px;gap:44px}
+  .inbox-box .tl-panel{background:
+      radial-gradient(rgba(242,236,223,.08) 1px,transparent 1.4px) 0 0/22px 22px,
+      rgba(16,14,10,.55)}
+  @media(max-width:920px){
+    .inbox-box{padding:32px 26px;gap:28px}
+  }
+  @media(max-width:640px){
+    .inbox-box{padding:24px 18px;border-radius:18px;gap:20px}
+  }
   .motion-split h2{max-width:12ch}
   .tl-panel{padding:44px 40px 38px}
   .tl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
@@ -1055,7 +1088,6 @@
   }
 </style>
 </head>
-</head>
 <body>
 
 <header>
@@ -1095,38 +1127,21 @@
     <div class="sec-head">
       <span class="eyebrow">Tool 01</span>
       <h2>WhatsApp link + QR generator</h2>
-      <p>Enter your number, choose a message, and download the poster. Scanning opens WhatsApp with the message ready.</p>
+      <p>Scanning opens WhatsApp with your message ready.</p>
     </div>
     <div class="gen-grid">
       <div class="card">
         <label for="waBiz">Business name</label>
         <input type="text" id="waBiz" value="Sample Café" maxlength="40" autocomplete="organization">
-        <label for="waPhone">WhatsApp number <span class="hint">(with country code; a 10-digit number is treated as Indian +91, so outside India always add your country code)</span></label>
+        <label for="waPhone">WhatsApp number <span class="hint">(with country code)</span></label>
         <input type="tel" id="waPhone" value="+91 99999 99999" autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="waErr">
-        <p class="hint" style="margin:7px 0 0">Sample number shown. Replace it with yours before printing.</p>
-        <label>What should the customer say?</label>
-        <div class="presets" id="waPresets" role="group" aria-label="Message presets">
-          <button type="button" class="preset" data-msg="Hi {business}! I have an enquiry." aria-pressed="true">General enquiry</button>
-          <button type="button" class="preset" data-msg="Hi {business}! I want to book. Please share available slots." aria-pressed="false">Book a slot</button>
-          <button type="button" class="preset" data-msg="Hi {business}! Please share today's offer and prices." aria-pressed="false">Today's offer</button>
-          <button type="button" class="preset" data-msg="Hi {business}! Please share your price list." aria-pressed="false">Price list</button>
-        </div>
-        <label for="waMsg">Message <span class="hint">({business} is replaced automatically)</span></label>
+        <label for="waMsg">Customer message</label>
         <textarea id="waMsg" maxlength="300">Hi {business}! I have an enquiry.</textarea>
         <p class="err" id="waErr" role="alert">Use country code + number, e.g. +91 98765 43210.</p>
         <div class="link-out">
           <input type="text" id="waLink" readonly aria-label="Your WhatsApp link" placeholder="Enter a valid WhatsApp number">
           <button type="button" class="btn btn-primary" id="waCopy">Copy WhatsApp link</button>
         </div>
-        <div class="actions">
-          <a class="btn btn-ghost" id="waTest" href="#" target="_blank" rel="noopener noreferrer">Test on WhatsApp</a>
-          <button type="button" class="btn btn-ghost" id="waDlQr">Download QR only</button>
-        </div>
-        <ol class="steps">
-          <li><b>Print the poster</b> and put it where customers wait: counter, tables, door, delivery bags.</li>
-          <li><b>Share the link</b> in your Instagram bio, Google profile and WhatsApp status.</li>
-          <li><b>Every chat is a lead.</b> The enquiry page tool keeps them in one list so none get lost.</li>
-        </ol>
       </div>
       <div>
         <div class="poster" id="waPoster" data-theme="whatsapp">
@@ -1139,7 +1154,6 @@
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="waDlPoster">Download poster (PNG)</button>
         </div>
-        <p class="hint" style="text-align:center">A5 / A4 print-ready. Test-scan it with your own phone before printing in bulk.</p>
       </div>
     </div>
   </div>
@@ -1151,7 +1165,7 @@
     <div class="sec-head">
       <span class="eyebrow">Tool 02</span>
       <h2>Google review QR poster</h2>
-      <p>Paste your Google review link and print a poster for your counter.</p>
+      <p>Scanning opens your Google review page.</p>
     </div>
     <div class="gen-grid">
       <div class="card">
@@ -1159,31 +1173,12 @@
         <input type="text" id="rvBiz" value="Sample Café" maxlength="40" autocomplete="organization">
         <label for="rvLink">Your Google review link</label>
         <input type="text" id="rvLink" value="https://www.google.com/maps" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="rvErr">
-        <p class="hint" style="margin:7px 0 0">Sample link shown, paste yours. In Google Maps: open your business profile, tap &ldquo;Ask for reviews&rdquo;, copy the link.</p>
-        <label for="rvHeadline">Poster headline</label>
-        <select id="rvHeadline">
-          <option>Loved it? Review us on Google</option>
-          <option>Scan &amp; rate us ★★★★★</option>
-          <option>Your review helps us grow</option>
-          <option>Enjoyed your visit? Tell Google</option>
-        </select>
-        <label>Poster colour</label>
-        <div class="presets" id="rvThemes" role="group" aria-label="Poster colour">
-          <button type="button" class="preset" data-theme="google" aria-pressed="true">Google white</button>
-          <button type="button" class="preset" data-theme="ink" aria-pressed="false">Deep green</button>
-          <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
-          <button type="button" class="preset" data-theme="orange" aria-pressed="false">Orange</button>
-        </div>
+        <p class="hint" style="margin:7px 0 0">In Google Maps, open your business profile and tap &ldquo;Ask for reviews&rdquo; to copy it.</p>
         <p class="err" id="rvErr" role="alert">Paste your Google review link. Only Google https:// links are accepted.</p>
         <div class="link-out">
           <input type="text" id="rvLinkOut" readonly aria-label="Your review link" placeholder="Enter a valid https:// review link">
           <button type="button" class="btn btn-primary" id="rvCopy">Copy review link</button>
         </div>
-        <ol class="steps">
-          <li><b>Ask at the happy moment</b>, right after payment or when a customer compliments you.</li>
-          <li><b>Never offer discounts or gifts for reviews.</b> Google can remove them and penalise your profile.</li>
-          <li><b>Reply to every review,</b> good or bad. Future customers read your replies.</li>
-        </ol>
       </div>
       <div>
         <div class="poster" id="rvPoster" data-theme="google">
@@ -1195,7 +1190,6 @@
         </div>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="rvDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="rvDlQr">QR only</button>
         </div>
       </div>
     </div>
@@ -1208,15 +1202,12 @@
     <div class="sec-head">
       <span class="eyebrow">Tool 03</span>
       <h2>Menu / price list QR page</h2>
-      <p>Customers scan to see your menu and prices, then tap an item to order.</p>
+      <p>Scanning shows your menu and prices.</p>
     </div>
     <div class="builder-grid">
       <div class="card">
-        <h3>Build your menu</h3>
         <label for="mnBiz">Business name</label>
         <input type="text" id="mnBiz" value="Sample Café" maxlength="40" autocomplete="organization">
-        <label for="mnTag">One-line tagline</label>
-        <input type="text" id="mnTag" value="Fresh coffee · Jalandhar" maxlength="70">
         <label for="mnItems">Menu items <span class="hint">(one per line: Name | Price. Start a line with ## for a heading)</span></label>
         <textarea id="mnItems" rows="9" maxlength="1600">## Coffee
 Cappuccino | ₹149
@@ -1227,35 +1218,22 @@ Masala Maggi | ₹99
 Grilled Sandwich | ₹129
 ## Combos
 Coffee + Sandwich | ₹249</textarea>
-        <label for="mnNote">Note under the menu <span class="hint">(leave blank to hide)</span></label>
-        <input type="text" id="mnNote" value="Prices include taxes. Ask us about today's combo." maxlength="90">
-        <label for="mnPhone">WhatsApp number for orders</label>
-        <input type="tel" id="mnPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
-        <label>Poster colour</label>
-        <div class="presets" id="mnThemes" role="group" aria-label="Menu poster colour">
-          <button type="button" class="preset" data-theme="amber" aria-pressed="true">Amber</button>
-          <button type="button" class="preset" data-theme="ink" aria-pressed="false">Deep green</button>
-          <button type="button" class="preset" data-theme="lime" aria-pressed="false">Lime</button>
-          <button type="button" class="preset" data-theme="white" aria-pressed="false">White</button>
-        </div>
+        <label for="mnPhone">WhatsApp number for orders <span class="hint">(optional — only for tap-to-order)</span></label>
+        <input type="tel" id="mnPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="mnErr">
         <p class="err" id="mnErr" role="alert"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="mnCopy">Copy menu text</button>
-          <button type="button" class="btn btn-ghost" id="mnDlQr">QR only</button>
         </div>
-        <p class="hint" style="margin-top:16px;line-height:1.65">Starter QR holds the menu itself — reprint when prices change. Pro updates prices behind the same poster.</p>
       </div>
 
       <div class="phone" style="margin:0 auto">
         <div class="phone-screen">
           <div class="phone-head">
             <div class="biz" id="mnPBiz">Sample Café</div>
-            <div class="tag" id="mnPTag">Fresh coffee · Jalandhar</div>
           </div>
           <div class="phone-body">
             <div id="mnPItems" style="display:grid;gap:10px"></div>
-            <p class="phone-note" id="mnPNote"></p>
-            <a class="wa-btn" id="mnPWa" href="#" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
+            <a class="wa-btn" id="mnPWa" hidden href="#" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
           </div>
           <div class="madewith">Made with LeadPage Tools</div>
         </div>
@@ -1272,7 +1250,6 @@ Coffee + Sandwich | ₹249</textarea>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="mnDlPoster">Download poster (PNG)</button>
         </div>
-        <p class="hint" style="text-align:center">One for every table. Test-scan it before printing in bulk.</p>
       </div>
     </div>
   </div>
@@ -1284,42 +1261,41 @@ Coffee + Sandwich | ₹249</textarea>
     <div class="sec-head">
       <span class="eyebrow">Tool 04</span>
       <h2>Instagram bio link page</h2>
-      <p>One bio link for WhatsApp, menu, offers and Google reviews.</p>
+      <p>One link page for your Instagram bio. Add only the buttons you want.</p>
     </div>
     <div class="builder-grid">
       <div class="card">
-        <h3>Build your link page</h3>
         <label for="bioBiz">Business name</label>
         <input type="text" id="bioBiz" value="Sample Café" maxlength="40" autocomplete="organization">
-        <label for="bioTag">One-line tagline</label>
-        <input type="text" id="bioTag" value="Fresh coffee · Jalandhar" maxlength="70">
         <label for="bioHandle">Instagram handle <span class="hint">(without @)</span></label>
         <input type="text" id="bioHandle" value="" placeholder="yourcafe.jalandhar" maxlength="31" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
-        <label for="bioPhone">WhatsApp number</label>
-        <input type="tel" id="bioPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bioErr">
-        <label for="bioReview">Google review link <span class="hint">(optional, same link as tool 02)</span></label>
-        <input type="text" id="bioReview" value="" placeholder="https://g.page/r/…" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
-        <label>Buttons on your page <span class="hint">(tap to show or hide)</span></label>
+        <label>Buttons on your page <span class="hint">(tap to add)</span></label>
         <div class="presets" id="bioToggles" role="group" aria-label="Buttons to show">
-          <button type="button" class="preset" data-btn="wa" aria-pressed="true">WhatsApp</button>
-          <button type="button" class="preset" data-btn="offer" aria-pressed="true">Today's offer</button>
-          <button type="button" class="preset" data-btn="menu" aria-pressed="true">Menu</button>
-          <button type="button" class="preset" data-btn="review" aria-pressed="true">Google review</button>
+          <button type="button" class="preset" data-btn="wa" aria-pressed="false">WhatsApp</button>
+          <button type="button" class="preset" data-btn="offer" aria-pressed="false">Today's offer</button>
+          <button type="button" class="preset" data-btn="menu" aria-pressed="false">Menu</button>
+          <button type="button" class="preset" data-btn="review" aria-pressed="false">Google review</button>
           <button type="button" class="preset" data-btn="ig" aria-pressed="true">Instagram</button>
         </div>
-        <p class="err" id="bioErr" role="alert"></p>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="bioCopyWa">Copy WhatsApp link for bio</button>
-          <button type="button" class="btn btn-ghost" id="bioCopyText">Copy bio text</button>
+        <div id="bioPhoneWrap" hidden>
+          <label for="bioPhone">WhatsApp number</label>
+          <input type="tel" id="bioPhone" value="" placeholder="+91 98765 43210" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bioErr">
         </div>
-        <p class="hint" style="margin-top:16px;line-height:1.65">Paste the link into Instagram's website field. Pro hosts this page behind one link.</p>
+        <div id="bioReviewWrap" hidden>
+          <label for="bioReview">Google review link</label>
+          <input type="text" id="bioReview" value="" placeholder="https://g.page/r/…" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="bioErr">
+        </div>
+        <p class="err" id="bioErr" role="alert"></p>
+        <div class="link-out">
+          <input type="text" id="bioLinkOut" readonly aria-label="Your bio link" placeholder="Add your Instagram handle">
+          <button type="button" class="btn btn-primary" id="bioCopy">Copy bio link</button>
+        </div>
       </div>
 
       <div class="phone" style="margin:0 auto">
         <div class="phone-screen">
           <div class="phone-head">
             <div class="biz" id="bioPBiz">Sample Café</div>
-            <div class="tag" id="bioPTag">Fresh coffee · Jalandhar</div>
             <div class="tag" id="bioPHandle" style="display:none"></div>
           </div>
           <div class="phone-body">
@@ -1333,15 +1309,13 @@ Coffee + Sandwich | ₹249</textarea>
         <div class="poster" id="bioPoster" data-theme="instagram">
           <div class="p-biz" id="bioPosterBiz">Sample Café</div>
           <h3>Scan for all our links</h3>
-          <p class="p-sub">WhatsApp, menu, offers and reviews in one place.</p>
+          <p class="p-sub">All our links in one place.</p>
           <div class="qr-box" id="bioQr" role="img" aria-label="QR code containing the business links"></div>
-          <div class="p-foot" id="bioPosterFoot">Chat · Menu · Offers · Reviews</div>
+          <div class="p-foot" id="bioPosterFoot">Scan to open</div>
         </div>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="bioDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="bioDlQr">QR only</button>
         </div>
-        <p class="hint" style="text-align:center">For the door, packaging and delivery bags.</p>
       </div>
     </div>
   </div>
@@ -1353,69 +1327,48 @@ Coffee + Sandwich | ₹249</textarea>
     <div class="sec-head">
       <span class="eyebrow">Tool 05</span>
       <h2>Offer booking page</h2>
-      <p>Customers pick a slot and book. Every booking lands in your lead inbox.</p>
+      <p>Customers pick a slot and book on WhatsApp.</p>
     </div>
     <div class="builder-grid">
       <div class="card">
-        <h3>Build your offer</h3>
         <label for="ofBiz">Business name</label>
         <input type="text" id="ofBiz" value="Sample Café" maxlength="40" autocomplete="organization">
         <label for="ofTitle">Offer headline</label>
         <input type="text" id="ofTitle" value="Buy 1, Get 1 on Cappuccino" maxlength="48">
-        <label for="ofDetail">Offer details</label>
-        <textarea id="ofDetail" rows="3" maxlength="160">Show this page at the counter. A second cappuccino on the house with every cappuccino you buy, dine-in only.</textarea>
-        <div class="price-row">
-          <div>
-            <label for="ofMrp">Regular price ₹ <span class="hint">(optional)</span></label>
-            <input type="text" id="ofMrp" value="298" inputmode="numeric" maxlength="9" autocomplete="off">
-          </div>
-          <div>
-            <label for="ofPrice">Offer price ₹ <span class="hint">(optional)</span></label>
-            <input type="text" id="ofPrice" value="149" inputmode="numeric" maxlength="9" autocomplete="off">
-          </div>
-        </div>
-        <label for="ofValid">Validity</label>
-        <input type="text" id="ofValid" value="Valid till Sunday" maxlength="40">
+        <label for="ofPrice">Offer price ₹ <span class="hint">(optional)</span></label>
+        <input type="text" id="ofPrice" value="149" inputmode="numeric" maxlength="9" autocomplete="off">
         <label for="ofSlots">Booking slots <span class="hint">(one per line)</span></label>
         <textarea id="ofSlots" rows="4" maxlength="400">Today, 4-6 PM
 Today, 6-8 PM
 Tomorrow, 11 AM-1 PM
 Tomorrow, 4-6 PM</textarea>
-        <label for="ofPhone">WhatsApp number for claims</label>
+        <label for="ofPhone">WhatsApp number for bookings</label>
         <input type="tel" id="ofPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="ofErr">
         <p class="err" id="ofErr" role="alert"></p>
-        <p class="hint" style="margin-top:14px;line-height:1.65">Starter: 1 offer page. Pro: 3 offer pages at once.</p>
+        <div class="link-out">
+          <input type="text" id="ofLinkOut" readonly aria-label="Your offer booking link" placeholder="Enter a valid WhatsApp number">
+          <button type="button" class="btn btn-primary" id="ofCopy">Copy booking link</button>
+        </div>
       </div>
 
       <div class="phone" style="margin:0 auto">
         <div class="phone-screen">
           <div class="phone-head">
             <div class="biz" id="ofPBiz">Sample Café</div>
-            <div class="tag" id="ofPValid">Valid till Sunday</div>
           </div>
           <div class="phone-body">
             <div class="offer">
               <div id="ofPTitle" style="font-size:1.02rem">Buy 1, Get 1 on Cappuccino</div>
-              <div id="ofPDetail" style="font-weight:400;color:var(--muted);margin-top:5px;line-height:1.55"></div>
               <div class="offer-price" id="ofPPrice" style="margin-top:10px"></div>
             </div>
             <form class="enquiry-form" id="offerForm">
               <input type="text" id="offName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
               <input type="tel" id="offPhone" placeholder="WhatsApp number" required inputmode="tel" maxlength="20" autocomplete="tel" aria-label="Your WhatsApp number" aria-describedby="offErr">
               <select id="offSlot" aria-label="Pick a slot"></select>
-              <select id="offQty" aria-label="How many people or items?">
-                <option value="1">For 1</option>
-                <option value="2" selected>For 2</option>
-                <option value="3">For 3</option>
-                <option value="4">For 4</option>
-                <option value="5">For 5</option>
-                <option value="6+">For 6 or more</option>
-              </select>
               <p class="err" id="offErr" role="alert" style="margin:0"></p>
               <p class="consent-line">By booking, you agree this business may contact you on WhatsApp about this offer. See our <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>.</p>
               <button type="submit">Book this offer</button>
             </form>
-            <a class="wa-btn" id="ofPWa" href="#" target="_blank" rel="noopener noreferrer">Claim on WhatsApp instead</a>
           </div>
           <div class="madewith">Made with LeadPage Tools</div>
         </div>
@@ -1425,15 +1378,13 @@ Tomorrow, 4-6 PM</textarea>
         <div class="poster" id="ofPoster" data-theme="orange">
           <div class="p-biz" id="ofPosterBiz">Sample Café</div>
           <h3 id="ofPosterTitle">Buy 1, Get 1</h3>
-          <p class="p-offer" id="ofPosterDetail">Scan to claim this offer on WhatsApp.</p>
+          <p class="p-offer" id="ofPosterDetail">Scan to book this offer on WhatsApp.</p>
           <div class="qr-box" id="ofQr" role="img" aria-label="QR code to claim the offer on WhatsApp"></div>
-          <div class="p-foot" id="ofPosterFoot">Valid till Sunday</div>
+          <div class="p-foot" id="ofPosterFoot">Scan to book</div>
         </div>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="ofDlPoster">Download poster (PNG)</button>
-          <button type="button" class="btn btn-ghost" id="ofDlQr">QR only</button>
         </div>
-        <p class="hint" style="text-align:center">Window, counter and Instagram story. The QR opens WhatsApp with the claim already typed.</p>
       </div>
     </div>
   </div>
@@ -1443,28 +1394,14 @@ Tomorrow, 4-6 PM</textarea>
 <section class="block" id="builder">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow pro">The paid core · Preview</span>
+      <span class="eyebrow">Tool 06</span>
       <h2>Your enquiry page + lead inbox</h2>
-      <p>Menu, prices, today's offer and an enquiry form — with every lead in one inbox.</p>
+      <p>Your services, an enquiry form, and every lead in one inbox.</p>
     </div>
-
-    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:28px">
-      <div class="toggle" role="group" aria-label="Plan preview">
-        <button type="button" id="planStarter" aria-pressed="true">Starter plan</button>
-        <button type="button" id="planPro" aria-pressed="false">Pro plan</button>
-      </div>
-      <span class="hint" id="planNote">Starter: 1 page, first 10 leads shown, &ldquo;Made with LeadPage&rdquo; branding on your page.</span>
-    </div>
-
     <div class="builder-grid">
       <div class="card">
-        <h3>Build your page</h3>
         <label for="bBiz">Business name</label>
         <input type="text" id="bBiz" value="Sample Café" maxlength="40">
-        <label for="bTag">One-line tagline</label>
-        <input type="text" id="bTag" value="Fresh coffee · Jalandhar" maxlength="70">
-        <label for="bOffer">Today's offer <span class="hint">(leave blank to hide)</span></label>
-        <input type="text" id="bOffer" value="Cookie on the house with a cappuccino" maxlength="70">
         <label for="bServices">Services &amp; prices <span class="hint">(one per line: Name | Price)</span></label>
         <textarea id="bServices" rows="5" maxlength="1200">Cappuccino | ₹149
 Masala Maggi | ₹99
@@ -1473,29 +1410,38 @@ Table booking | Included</textarea>
         <p class="err" id="bSvcErr" role="alert"></p>
         <label for="bPhone">WhatsApp number for enquiries</label>
         <input type="tel" id="bPhone" value="+91 99999 99999" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="bPhoneErr">
-        <p class="err" id="bPhoneErr" role="alert">That WhatsApp number doesn't look complete, so the chat button is paused.</p>
-        <p class="hint" style="margin-top:14px">Pro gives this page its own link and QR for your counter and bio.</p>
+        <p class="err" id="bPhoneErr" role="alert">That WhatsApp number doesn't look complete, so the enquiry link is paused.</p>
+        <div class="link-out">
+          <input type="text" id="bLinkOut" readonly aria-label="Your WhatsApp enquiry link" placeholder="Enter a valid WhatsApp number">
+          <button type="button" class="btn btn-primary" id="bCopy">Copy enquiry link</button>
+        </div>
+        <div class="poster" id="bPoster" data-theme="ink" style="margin-top:24px">
+          <div class="p-biz" id="bPosterBiz">Sample Café</div>
+          <h3>Scan to enquire</h3>
+          <p class="p-sub">See our services and prices, then message us.</p>
+          <div class="qr-box" id="bQr" role="img" aria-label="QR code linking to WhatsApp enquiry chat"></div>
+          <div class="p-foot" id="bPosterFoot">wa.me/919999999999</div>
+        </div>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="bDlPoster">Download poster (PNG)</button>
+        </div>
       </div>
 
       <div class="phone" style="margin:0 auto">
         <div class="phone-screen">
           <div class="phone-head">
             <div class="biz" id="pBiz">Sample Café</div>
-            <div class="tag" id="pTag">Fresh coffee · Jalandhar</div>
           </div>
           <div class="phone-body">
-            <div class="offer" id="pOffer">Cookie on the house with a cappuccino</div>
             <div id="pServices" style="display:grid;gap:10px"></div>
             <form class="enquiry-form" id="leadForm">
               <input type="text" id="lfName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
               <input type="tel" id="lfPhone" placeholder="WhatsApp number" required inputmode="tel" maxlength="20" autocomplete="tel" aria-label="Your WhatsApp number" aria-describedby="lfErr">
               <select id="lfService" aria-label="What are you interested in?"></select>
-              <input type="text" id="lfMsg" placeholder="Message (optional)" maxlength="120" aria-label="Message (optional)">
               <p class="err" id="lfErr" role="alert" style="margin:0">Please add your name and a complete WhatsApp number (country code + number).</p>
               <p class="consent-line">By sending, you agree this business may contact you on WhatsApp about this enquiry. See our <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>.</p>
               <button type="submit">Send enquiry</button>
             </form>
-            <a class="wa-btn" id="pWa" href="#" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
           </div>
           <div class="madewith" id="pBranding">Made with LeadPage Tools</div>
         </div>
@@ -1522,6 +1468,7 @@ Table booking | Included</textarea>
   </div>
 </div>
 </main>
+
 
 <div id="cookieBar" role="region" aria-label="Cookie consent">
   <h3>Cookies on LeadPage Tools</h3>
@@ -1664,6 +1611,7 @@ Table booking | Included</textarea>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
 
 <script>
 /* Codebase routing equivalent of the Space hash router: home and tools
@@ -2006,9 +1954,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $("waErr").textContent = info.reason;
       $("waErr").style.display = "block";
       $("waLink").value = "";
-      $("waTest").href = "#";
-      $("waTest").classList.add("is-disabled");
-      $("waTest").setAttribute("aria-disabled", "true");
       $("waPosterFoot").textContent = "Enter a valid WhatsApp number";
       qrPlaceholder("waQr", "Your QR appears here once the number is complete.");
       return;
@@ -2016,22 +1961,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("waErr").style.display = "none";
     waState.link = "https://wa.me/" + info.digits + (msg ? "?text=" + safeEncode(msg) : "");
     $("waLink").value = waState.link;
-    $("waTest").href = waState.link;
-    $("waTest").classList.remove("is-disabled");
-    $("waTest").removeAttribute("aria-disabled");
     $("waPosterFoot").textContent = "wa.me/" + info.digits;
     waState.valid = makeQR("waQr", waState.link);
   }
   ["waBiz","waPhone","waMsg"].forEach(function(id){ $(id).addEventListener("input", updateWA); });
-  $("waPresets").addEventListener("click", function(e){
-    var btn = e.target.closest(".preset"); if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
-    btn.setAttribute("aria-pressed","true");
-    $("waMsg").value = btn.getAttribute("data-msg");
-    updateWA();
-  });
-  $("waCopy").addEventListener("click", function(){ copyText(waState.link, "WhatsApp link copied"); });
-  $("waDlQr").addEventListener("click", function(){ downloadQR("waQr", "whatsapp-qr.png"); });
+  $("waCopy").addEventListener("click", function(){ copyText(waState.link, "Link copied"); });
   $("waDlPoster").addEventListener("click", function(){
     if (!waState.valid){ toast("Enter a complete WhatsApp number first"); return; }
     downloadPoster({ qrId:"waQr", biz:cleanText($("waBiz").value, 40) || "Your business",
@@ -2042,6 +1976,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   /* ---------- Tool 2: Review ---------- */
   var rvTheme = "google";
+  var RV_HEADLINE = "Loved it? Review us on Google";
   var rvState = { link: "", valid: false };
   function reviewUrlInfo(raw){
     var v = String(raw == null ? "" : raw).trim();
@@ -2069,7 +2004,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var info = reviewUrlInfo($("rvLink").value);
     var link = info.link;
     $("rvPosterBiz").textContent = biz;
-    $("rvPosterHead").textContent = $("rvHeadline").value;
+    $("rvPosterHead").textContent = RV_HEADLINE;
     $("rvPoster").setAttribute("data-theme", rvTheme);
     if (!link){
       rvState.link = ""; rvState.valid = false;
@@ -2084,24 +2019,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("rvLinkOut").value = link;
     rvState.valid = makeQR("rvQr", link);
   }
-  ["rvBiz","rvLink","rvHeadline"].forEach(function(id){
+  ["rvBiz","rvLink"].forEach(function(id){
     $(id).addEventListener("input", updateRV);
     $(id).addEventListener("change", updateRV);
   });
-  $("rvThemes").addEventListener("click", function(e){
-    var btn = e.target.closest(".preset"); if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
-    btn.setAttribute("aria-pressed","true");
-    rvTheme = btn.getAttribute("data-theme");
-    updateRV();
-  });
-  $("rvCopy").addEventListener("click", function(){ copyText(rvState.link, "Review link copied"); });
-  $("rvDlQr").addEventListener("click", function(){ downloadQR("rvQr", "google-review-qr.png"); });
+  $("rvCopy").addEventListener("click", function(){ copyText(rvState.link, "Link copied"); });
   $("rvDlPoster").addEventListener("click", function(){
     if (!rvState.valid){ toast("Paste a valid Google review link first"); return; }
     var theme = THEMES[rvTheme] || THEMES.ink;
     downloadPoster({ qrId:"rvQr", biz:cleanText($("rvBiz").value, 40) || "Your business",
-      title:$("rvHeadline").value, sub:"Scan with your phone camera. Takes 30 seconds.",
+      title:RV_HEADLINE, sub:"Scan with your phone camera. Takes 30 seconds.",
       footer:"Thank you for supporting a local business",
       bg:theme.bg, fg:theme.fg, gradient:theme.gradient, accent:theme.accent, name:"google-review-poster.png" });
   });
@@ -2145,13 +2072,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
     });
   }
+  var bState = { link: "", valid: false };
   function updateBuilder(){
     var biz = cleanText($("bBiz").value, 40) || "Your business";
     $("pBiz").textContent = biz;
-    $("pTag").textContent = cleanText($("bTag").value, 70);
-    var offer = cleanText($("bOffer").value, 70);
-    $("pOffer").textContent = offer;
-    $("pOffer").style.display = offer ? "block" : "none";
     var services = parseServices();
     $("pServices").innerHTML = services.map(function(s){
       return '<div class="svc"><span>' + esc(s.name) + '</span><span>' + esc(s.price) + "</span></div>";
@@ -2164,23 +2088,33 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     sel.value = prevExists ? prev : (sel.options.length ? sel.options[0].value : "Something else");
     var info = phoneInfo($("bPhone").value);
     $("bPhoneErr").textContent = info.valid ? "" :
-      info.reason + " The chat button is paused until it is fixed.";
+      info.reason + " The enquiry link is paused until it is fixed.";
     $("bPhoneErr").style.display = info.valid ? "none" : "block";
+    bState.link = info.valid ? "https://wa.me/" + info.digits + "?text=" +
+        safeEncode("Hi " + biz + "! I have an enquiry.") : "";
+    $("bLinkOut").value = bState.link;
+    $("bPosterBiz").textContent = biz;
     if (info.valid){
-      $("pWa").href = "https://wa.me/" + info.digits + "?text=" +
-        safeEncode("Hi " + biz + "! I have an enquiry.");
-      $("pWa").classList.remove("is-disabled");
-      $("pWa").removeAttribute("aria-disabled");
+      $("bPosterFoot").textContent = "wa.me/" + info.digits;
+      bState.valid = makeQR("bQr", bState.link);
     } else {
-      $("pWa").href = "#";
-      $("pWa").classList.add("is-disabled");
-      $("pWa").setAttribute("aria-disabled", "true");
+      bState.valid = false;
+      $("bPosterFoot").textContent = "Enter a valid WhatsApp number";
+      qrPlaceholder("bQr", "Your QR appears here once the number is complete.");
     }
     $("pBranding").style.display = plan === "starter" ? "block" : "none";
     renderLeads();
   }
-  ["bBiz","bTag","bOffer","bServices","bPhone"].forEach(function(id){
+  ["bBiz","bServices","bPhone"].forEach(function(id){
     $(id).addEventListener("input", updateBuilder);
+  });
+  $("bCopy").addEventListener("click", function(){ copyText(bState.link, "Link copied"); });
+  $("bDlPoster").addEventListener("click", function(){
+    if (!bState.valid){ toast("Enter a complete WhatsApp number first"); return; }
+    downloadPoster({ qrId:"bQr", biz:cleanText($("bBiz").value, 40) || "Your business",
+      title:"Scan to enquire", sub:"See our services and prices, then message us.",
+      footer:"wa.me/" + phoneInfo($("bPhone").value).digits,
+      bg:THEMES.ink.bg, fg:THEMES.ink.fg, name:"enquiry-qr-poster.png" });
   });
   function renderLeads(){
     var limit = plan === "starter" ? 10 : Infinity;
@@ -2204,24 +2138,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         "</div></div>";
     }).join("") || '<p class="hint">No leads yet. Send a test enquiry from the phone preview.</p>';
     var hidden = leads.length - shown.length;
-    $("leadLimitNote").textContent = plan === "starter"
-      ? (hidden > 0
-          ? hidden + " more lead(s) hidden on the Starter plan. Pro shows every lead."
-          : "Starter plan shows your first 10 leads. Pro shows every lead, with follow-up status.")
-      : "Pro: every lead shown, no branding on your page.";
-    if (plan === "pro"){
-      var contacted = leads.filter(function(l){ return l.status === "Contacted"; }).length;
-      var fresh = leads.length - contacted;
-      $("analyticsWrap").innerHTML =
-        '<div class="analytics">' +
-        '<div class="stat"><b>' + leads.length + "</b><span>Leads</span></div>" +
-        '<div class="stat"><b>' + fresh + "</b><span>New</span></div>" +
-        '<div class="stat"><b>' + contacted + "</b><span>Contacted</span></div>" +
-        "</div>";
-    } else {
-      $("analyticsWrap").innerHTML =
-        '<div class="locked">Analytics, scans, enquiries, conversion, unlock with Pro.</div>';
-    }
+    $("leadLimitNote").textContent = hidden > 0
+      ? hidden + " more lead(s) not shown here."
+      : "";
+    $("analyticsWrap").innerHTML = "";
   }
   $("leadList").addEventListener("click", function(e){
     var btn = e.target.closest("[data-toggle]"); if (!btn) return;
@@ -2265,7 +2185,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       name: name,
       phone: info.digits,
       service: service,
-      msg: cleanText($("lfMsg").value, 120),
+      msg: "",
       biz: cleanText($("bBiz").value, 40) || "our business",
       source: "Enquiry page",
       status: "New", when: "Just now", sample: false, ts: now
@@ -2274,17 +2194,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     toast("Enquiry received. See it in the lead inbox");
     showInbox();
   });
-  function setPlan(p){
-    plan = p;
-    $("planStarter").setAttribute("aria-pressed", p === "starter" ? "true" : "false");
-    $("planPro").setAttribute("aria-pressed", p === "pro" ? "true" : "false");
-    $("planNote").textContent = p === "starter"
-      ? "Starter: 1 page, first 10 leads shown, “Made with LeadPage” branding on your page."
-      : "Pro: unlimited leads, follow-up queue, analytics, no branding, hosted menu + bio pages, 3 offer pages.";
-    updateBuilder(); renderLeads();
-  }
-  $("planStarter").addEventListener("click", function(){ setPlan("starter"); });
-  $("planPro").addEventListener("click", function(){ setPlan("pro"); });
 
   /* ---------- Tool 3: Menu QR ---------- */
   var mnTheme = "amber";
@@ -2327,15 +2236,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function updateMenu(){
     var biz = cleanText($("mnBiz").value, 40) || "Your business";
-    var tag = cleanText($("mnTag").value, 70);
-    var note = cleanText($("mnNote").value, 90);
+    var tag = "";
+    var note = "";
     var menu = parseMenu();
     var phoneRaw = $("mnPhone").value.trim();
     var info = phoneInfo(phoneRaw);
     var notes = menu.notes.slice();
     if (phoneRaw && !info.valid) notes.push(info.reason + " The order button is paused until it is fixed.");
     $("mnPBiz").textContent = biz;
-    $("mnPTag").textContent = tag;
     $("mnPosterBiz").textContent = biz;
     $("mnPoster").setAttribute("data-theme", mnTheme);
     $("mnPItems").innerHTML = menu.entries.map(function(e){
@@ -2348,8 +2256,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       }
       return '<div class="svc">' + label + "</div>";
     }).join("") || '<p class="phone-note">Add at least one menu item, like Cappuccino | ₹149.</p>';
-    $("mnPNote").textContent = note;
-    $("mnPNote").style.display = note ? "block" : "none";
+    $("mnPWa").hidden = !info.valid;
     if (info.valid){
       $("mnPWa").href = "https://wa.me/" + info.digits + "?text=" +
         safeEncode("Hi " + biz + "! I want to place an order.");
@@ -2384,18 +2291,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("mnErr").textContent = notes.join(" ");
     $("mnErr").style.display = notes.length ? "block" : "none";
   }
-  ["mnBiz","mnTag","mnItems","mnNote","mnPhone"].forEach(function(id){
+  ["mnBiz","mnItems","mnPhone"].forEach(function(id){
     $(id).addEventListener("input", updateMenu);
   });
-  $("mnThemes").addEventListener("click", function(e){
-    var btn = e.target.closest(".preset"); if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".preset"), function(b){ b.setAttribute("aria-pressed","false"); });
-    btn.setAttribute("aria-pressed","true");
-    mnTheme = btn.getAttribute("data-theme");
-    updateMenu();
-  });
   $("mnCopy").addEventListener("click", function(){ copyText(mnState.text, "Menu text copied. Paste it anywhere"); });
-  $("mnDlQr").addEventListener("click", function(){ downloadQR("mnQr", "menu-qr.png"); });
   $("mnDlPoster").addEventListener("click", function(){
     if (!mnState.valid){ toast("Add a menu item first, then download the poster"); return; }
     var theme = THEMES[mnTheme] || THEMES.ink;
@@ -2407,8 +2306,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
 
   /* ---------- Tool 4: Instagram bio link page ---------- */
-  var bioShow = { wa:true, offer:true, menu:true, review:true, ig:true };
-  var bioState = { waLink: "", text: "", valid: false };
+  var bioShow = { wa:false, offer:false, menu:false, review:false, ig:true };
+  var bioState = { waLink: "", link: "", text: "", valid: false };
   function handleInfo(raw){
     var v = String(raw == null ? "" : raw).trim().replace(/^@+/, "");
     if (!v) return { handle:"", valid:false, empty:true, reason:"" };
@@ -2419,7 +2318,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function updateBio(){
     var biz = cleanText($("bioBiz").value, 40) || "Your business";
-    var tag = cleanText($("bioTag").value, 70);
+    var tag = "";
+    /* only ask for a detail when its button is switched on */
+    $("bioPhoneWrap").hidden = !bioShow.wa;
+    $("bioReviewWrap").hidden = !bioShow.review;
     var handle = handleInfo($("bioHandle").value);
     var phoneRaw = $("bioPhone").value.trim();
     var info = phoneInfo(phoneRaw);
@@ -2427,19 +2329,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var review = reviewRaw ? reviewUrlInfo(reviewRaw) : { link:"", valid:false, reason:"" };
     var notes = [];
     if (!handle.empty && !handle.valid) notes.push(handle.reason);
-    if (phoneRaw && !info.valid) notes.push(info.reason + " The WhatsApp button is paused until it is fixed.");
-    if (reviewRaw && !review.valid) notes.push(review.reason + " The review button is hidden until it is fixed.");
-    var waLink = info.valid
+    if (bioShow.wa && !info.valid) notes.push(phoneRaw ? info.reason : "Add your WhatsApp number, or switch the WhatsApp button off.");
+    if (bioShow.review && reviewRaw && !review.valid) notes.push(review.reason + " The review button is hidden until it is fixed.");
+    if (bioShow.review && !reviewRaw) notes.push("Paste your Google review link, or switch the review button off.");
+    var waLink = (bioShow.wa && info.valid)
       ? "https://wa.me/" + info.digits + "?text=" + safeEncode("Hi " + biz + "! I found you on Instagram and have an enquiry.")
       : "";
     var igLink = handle.valid ? "https://www.instagram.com/" + handle.handle + "/" : "";
     bioState.waLink = waLink;
+    bioState.link = igLink || waLink || (bioShow.review && review.valid ? review.link : "");
+    $("bioLinkOut").value = bioState.link;
     $("bioPBiz").textContent = biz;
-    $("bioPTag").textContent = tag;
     $("bioPosterBiz").textContent = biz;
     $("bioPHandle").textContent = handle.valid ? "@" + handle.handle : "";
     $("bioPHandle").style.display = handle.valid ? "block" : "none";
-    $("bioPosterFoot").textContent = handle.valid ? "@" + handle.handle + " · Chat · Menu · Offers" : "Chat · Menu · Offers · Reviews";
+    $("bioPosterFoot").textContent = handle.valid ? "@" + handle.handle : "Scan to open";
     var buttons = [];
     if (bioShow.wa && waLink)
       buttons.push({ href:waLink, ext:true, primary:true, title:"Chat on WhatsApp", sub:"Fastest reply" });
@@ -2455,23 +2359,23 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return '<a class="link-btn' + (b.primary ? " primary" : "") + '" href="' + esc(b.href) + '"' +
         (b.ext ? ' target="_blank" rel="noopener noreferrer"' : "") +
         '><span><b>' + esc(b.title) + "</b><small>" + esc(b.sub) + '</small></span><span class="arr" aria-hidden="true">&rarr;</span></a>';
-    }).join("") || '<p class="phone-note">Turn on a button and add your WhatsApp number, handle or review link.</p>';
+    }).join("") || '<p class="phone-note">Add your Instagram handle to see your page.</p>';
     var textLines = [biz];
     if (tag) textLines.push(tag);
     if (waLink) textLines.push("WhatsApp: " + waLink);
     if (igLink) textLines.push("Instagram: " + igLink);
-    if (review.valid) textLines.push("Review us: " + review.link);
-    bioState.text = (waLink || igLink || review.valid) ? textLines.join("\n") : "";
+    if (bioShow.review && review.valid) textLines.push("Review us: " + review.link);
+    bioState.text = (waLink || igLink || (bioShow.review && review.valid)) ? textLines.join("\n") : "";
     if (bioState.text){
       bioState.valid = makeQR("bioQr", bioState.text);
     } else {
       bioState.valid = false;
-      qrPlaceholder("bioQr", "Add a WhatsApp number, Instagram handle or review link and your QR appears here.");
+      qrPlaceholder("bioQr", "Add your Instagram handle and your QR appears here.");
     }
     $("bioErr").textContent = notes.join(" ");
     $("bioErr").style.display = notes.length ? "block" : "none";
   }
-  ["bioBiz","bioTag","bioHandle","bioPhone","bioReview"].forEach(function(id){
+  ["bioBiz","bioHandle","bioPhone","bioReview"].forEach(function(id){
     $(id).addEventListener("input", updateBio);
   });
   $("bioToggles").addEventListener("click", function(e){
@@ -2481,20 +2385,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     btn.setAttribute("aria-pressed", bioShow[key] ? "true" : "false");
     updateBio();
   });
-  $("bioCopyWa").addEventListener("click", function(){ copyText(bioState.waLink, "WhatsApp link copied. Paste it in your Instagram bio"); });
-  $("bioCopyText").addEventListener("click", function(){ copyText(bioState.text, "Bio text copied"); });
-  $("bioDlQr").addEventListener("click", function(){ downloadQR("bioQr", "bio-links-qr.png"); });
+  $("bioCopy").addEventListener("click", function(){ copyText(bioState.link, "Link copied. Paste it in your Instagram bio"); });
   $("bioDlPoster").addEventListener("click", function(){
-    if (!bioState.valid){ toast("Add at least one link first, then download the poster"); return; }
+    if (!bioState.valid){ toast("Add your Instagram handle first, then download the poster"); return; }
     var handle = handleInfo($("bioHandle").value);
     downloadPoster({ qrId:"bioQr", biz:cleanText($("bioBiz").value, 40) || "Your business",
-      title:"Scan for all our links", sub:"WhatsApp, menu, offers and reviews in one place.",
-      footer: handle.valid ? "@" + handle.handle : "Chat · Menu · Offers · Reviews",
+      title:"Scan for all our links", sub:"All our links in one place.",
+      footer: handle.valid ? "@" + handle.handle : "Scan to open",
       bg:THEMES.instagram.bg, fg:THEMES.instagram.fg, gradient:THEMES.instagram.gradient, name:"bio-links-poster.png" });
   });
 
   /* ---------- Tool 5: Offer booking page ---------- */
-  var ofState = { valid: false, title: "" };
+  var ofState = { valid: false, title: "", link: "" };
   function priceInfo(raw){
     var v = String(raw == null ? "" : raw).trim()
       .replace(/^(?:\u20B9|Rs\.?|INR)\s*/i, "").replace(/,/g, "").trim();
@@ -2523,38 +2425,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function updateOffer(){
     var biz = cleanText($("ofBiz").value, 40) || "Your business";
     var title = cleanText($("ofTitle").value, 48) || "Special offer";
-    var detail = cleanText($("ofDetail").value, 160);
-    var validity = cleanText($("ofValid").value, 40);
-    var mrp = priceInfo($("ofMrp").value);
+    var detail = "";
+    var validity = "";
     var price = priceInfo($("ofPrice").value);
     var phoneRaw = $("ofPhone").value.trim();
     var info = phoneInfo(phoneRaw);
     var notes = [];
-    if (!mrp.valid) notes.push("Regular price: " + mrp.reason);
     if (!price.valid) notes.push("Offer price: " + price.reason);
-    if (mrp.valid && price.valid && mrp.value !== null && price.value !== null && price.value > mrp.value)
-      notes.push("The offer price is higher than the regular price, so prices are hidden until you fix them.");
-    if (!info.valid) notes.push(info.reason + " The claim button and poster QR are paused until it is fixed.");
-    var showPrices = mrp.valid && price.valid &&
-      !(mrp.value !== null && price.value !== null && price.value > mrp.value) &&
-      (mrp.value !== null || price.value !== null);
+    if (!info.valid) notes.push(info.reason + " The booking button and poster QR are paused until it is fixed.");
+    var showPrices = price.valid && price.value !== null;
     ofState.title = title;
     $("ofPBiz").textContent = biz;
-    $("ofPValid").textContent = validity;
     $("ofPTitle").textContent = title;
-    $("ofPDetail").textContent = detail;
-    $("ofPDetail").style.display = detail ? "block" : "none";
-    var priceHtml = "";
-    if (showPrices){
-      if (mrp.value !== null && price.value !== null && mrp.value > price.value){
-        var pct = Math.round((1 - price.value / mrp.value) * 100);
-        priceHtml = '<span class="strike">' + esc(fmtPrice(mrp.value)) + "</span>" +
-          esc(fmtPrice(price.value)) +
-          (pct > 0 ? '<span class="save">Save ' + pct + "%</span>" : "");
-      } else {
-        priceHtml = esc(fmtPrice(price.value !== null ? price.value : mrp.value));
-      }
-    }
+    var priceHtml = showPrices ? esc(fmtPrice(price.value)) : "";
     $("ofPPrice").innerHTML = priceHtml;
     $("ofPPrice").style.display = priceHtml ? "block" : "none";
     var slots = parseSlots();
@@ -2566,36 +2449,33 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     sel.value = prevExists ? prev : sel.options[0].value;
     $("ofPosterBiz").textContent = biz;
     $("ofPosterTitle").textContent = title;
-    $("ofPosterDetail").textContent = detail || "Scan to claim this offer on WhatsApp.";
-    $("ofPosterFoot").textContent = validity || "Scan to claim on WhatsApp";
+    $("ofPosterDetail").textContent = "Scan to book this offer on WhatsApp.";
+    $("ofPosterFoot").textContent = showPrices ? fmtPrice(price.value) : "Scan to book";
     if (info.valid){
       var claim = "https://wa.me/" + info.digits + "?text=" + safeEncode(
-        "Hi " + biz + "! I want to claim this offer: " + title +
-        (validity ? " (" + validity + ")" : "") + ". Please confirm availability.");
-      $("ofPWa").href = claim;
-      $("ofPWa").classList.remove("is-disabled");
-      $("ofPWa").removeAttribute("aria-disabled");
+        "Hi " + biz + "! I want to book this offer: " + title + ". Please confirm availability.");
+      ofState.link = claim;
+      $("ofLinkOut").value = claim;
       ofState.valid = makeQR("ofQr", claim);
     } else {
-      $("ofPWa").href = "#";
-      $("ofPWa").classList.add("is-disabled");
-      $("ofPWa").setAttribute("aria-disabled", "true");
+      ofState.link = "";
+      $("ofLinkOut").value = "";
       ofState.valid = false;
-      qrPlaceholder("ofQr", "Your claim QR appears here once the WhatsApp number is complete.");
+      qrPlaceholder("ofQr", "Your booking QR appears here once the WhatsApp number is complete.");
     }
     $("ofErr").textContent = notes.join(" ");
     $("ofErr").style.display = notes.length ? "block" : "none";
   }
-  ["ofBiz","ofTitle","ofDetail","ofMrp","ofPrice","ofValid","ofSlots","ofPhone"].forEach(function(id){
+  ["ofBiz","ofTitle","ofPrice","ofSlots","ofPhone"].forEach(function(id){
     $(id).addEventListener("input", updateOffer);
   });
-  $("ofDlQr").addEventListener("click", function(){ downloadQR("ofQr", "offer-claim-qr.png"); });
+  $("ofCopy").addEventListener("click", function(){ copyText(ofState.link, "Link copied"); });
   $("ofDlPoster").addEventListener("click", function(){
     if (!ofState.valid){ toast("Enter a complete WhatsApp number first"); return; }
     downloadPoster({ qrId:"ofQr", biz:cleanText($("ofBiz").value, 40) || "Your business",
       title:ofState.title,
-      sub:cleanText($("ofDetail").value, 160) || "Scan to claim this offer on WhatsApp.",
-      footer:cleanText($("ofValid").value, 40) || "Scan to claim on WhatsApp",
+      sub:"Scan to book this offer on WhatsApp.",
+      footer:$("ofPosterFoot").textContent,
       bg:THEMES.orange.bg, fg:THEMES.orange.fg, name:"offer-poster.png" });
   });
   ["offName","offPhone"].forEach(function(id){
@@ -2617,7 +2497,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (leads.length >= 500){ toast("Inbox preview is full. Refresh to reset the sample"); return; }
     var slots = parseSlots();
     var slot = slots.indexOf($("offSlot").value) !== -1 ? $("offSlot").value : slots[0];
-    var qty = ["1","2","3","4","5","6+"].indexOf($("offQty").value) !== -1 ? $("offQty").value : "2";
     var biz = cleanText($("ofBiz").value, 40) || "our business";
     var service = "Offer: " + ofState.title;
     var now = Date.now();
@@ -2637,8 +2516,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       name: name,
       phone: info.digits,
       service: service,
-      msg: "Slot: " + slot + " · For " + qty +
-        (cleanText($("ofValid").value, 40) ? " · " + cleanText($("ofValid").value, 40) : ""),
+      msg: "Slot: " + slot,
       biz: biz,
       source: "Offer booking",
       status: "New", when: "Just now", sample: false, ts: now

@@ -677,8 +677,27 @@
   .mrow-body{display:none;color:var(--muted);line-height:1.65;padding:0 2px 24px 32px;max-width:30rem}
   .mrow.active .mrow-body{display:block;animation:uifade .45s ease}
   .mrow-bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--blue)}
-  .mrow.active .mrow-bar{animation:mrowFill 4.2s linear forwards}
-  @keyframes mrowFill{from{width:0}to{width:100%}}
+  .mrow.active .mrow-bar{width:100%}
+  /* scroll-driven: the section is taller than the screen and its
+     content sticks while scroll progress walks through the four
+     steps; the active bar fills with that same progress. Added by
+     JS only, so no-JS and reduced-motion keep the compact layout. */
+  #howMotion.scroll-driven{height:280vh;padding-top:0;margin-top:120px}
+  #howMotion.scroll-driven .motion-how{position:sticky;top:96px}
+  #howMotion.scroll-driven .mrow.active .mrow-bar{width:0}
+  @media(max-width:920px){
+    #howMotion.scroll-driven{height:250vh;margin-top:84px}
+    #howMotion.scroll-driven .motion-how{top:76px;gap:20px}
+    #howMotion.scroll-driven .motion-how h2{margin-bottom:14px}
+    #howMotion.scroll-driven .how-stage{padding:20px 16px}
+  }
+  @media(max-width:640px){
+    #howMotion.scroll-driven{height:240vh;margin-top:54px}
+    #howMotion.scroll-driven .motion-how{top:68px;gap:16px}
+    #howMotion.scroll-driven .mrow-btn{padding:11px 2px}
+    #howMotion.scroll-driven .mrow-body{padding-bottom:12px}
+    #howMotion.scroll-driven .how-stage{padding:16px 12px}
+  }
   .how-stage{min-height:540px;display:flex;align-items:center;justify-content:center;padding:40px 30px;
     background:linear-gradient(125deg,#0d3b3a 0%,#14524c 34%,#7d9b8a 55%,#d9b98c 78%,#c99e6d 100%)}
   .how-stage::after{content:"";position:absolute;inset:0;
@@ -735,8 +754,22 @@
   .scene.active .typing-wrap{animation:typingOut .4s ease 1s forwards}
   @keyframes typingOut{to{opacity:0;height:0;padding:0;margin:-6px 0;overflow:hidden}}
 
-  /* 2 — enquiries timeline */
+  /* 2 — enquiries timeline, contained in a tinted box */
   .motion-split{display:grid;grid-template-columns:.82fr 1.6fr;gap:56px;align-items:center}
+  .inbox-box{background:
+      radial-gradient(640px 340px at 82% 0%,rgba(59,139,255,.13),transparent 70%),
+      linear-gradient(150deg,#211c14 0%,#1a1712 58%,#171410 100%);
+    border:1px solid rgba(242,236,223,.16);border-radius:22px;
+    padding:48px;gap:44px}
+  .inbox-box .tl-panel{background:
+      radial-gradient(rgba(242,236,223,.08) 1px,transparent 1.4px) 0 0/22px 22px,
+      rgba(16,14,10,.55)}
+  @media(max-width:920px){
+    .inbox-box{padding:32px 26px;gap:28px}
+  }
+  @media(max-width:640px){
+    .inbox-box{padding:24px 18px;border-radius:18px;gap:20px}
+  }
   .motion-split h2{max-width:12ch}
   .tl-panel{padding:44px 40px 38px}
   .tl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
@@ -1055,7 +1088,6 @@
   }
 </style>
 </head>
-</head>
 <body>
 
 <header>
@@ -1229,7 +1261,7 @@
 
 <!-- motion 2: enquiries timeline -->
 <section class="wrap motion-sec" id="timelineMotion" aria-label="Enquiries in one list">
-  <div class="motion-split">
+  <div class="motion-split inbox-box">
     <div>
       <h2>Every enquiry. One inbox.</h2>
       <p class="m-lead">Menu scans, offer bookings and bio-link taps, in date order — so you can reply in time.</p>
@@ -1404,7 +1436,6 @@
 </main>
 
 
-
 <div id="cookieBar" role="region" aria-label="Cookie consent">
   <h3>Cookies on LeadPage Tools</h3>
   <p>We set <b style="color:var(--ink)">no advertising or analytics cookies</b>. Non-essential cookies stay off unless you accept. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
@@ -1546,6 +1577,7 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
 
 <script>
 (function(){
@@ -1777,8 +1809,7 @@
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) return;
-  document.documentElement.classList.add("js-motion");
+  if (!reduced) document.documentElement.classList.add("js-motion");
   var grid = document.querySelector(".flash-grid");
   var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll(".flash-card")) : [];
 
@@ -1795,7 +1826,7 @@
     void card.offsetWidth;
     card.classList.add("spot");
   }
-  if (cards.length) {
+  if (!reduced && cards.length) {
     setTimeout(advance, 900);
     setInterval(advance, 2400);
     grid.addEventListener("pointerenter", function(){ paused = true; });
@@ -1810,7 +1841,7 @@
   }
 
   /* gentle tilt following the pointer, fine pointers only */
-  if (window.matchMedia("(pointer: fine)").matches) {
+  if (!reduced && window.matchMedia("(pointer: fine)").matches) {
     cards.forEach(function(card){
       card.addEventListener("pointermove", function(e){
         var r = card.getBoundingClientRect();
@@ -1838,45 +1869,83 @@
     Array.prototype.forEach.call(motionSecs, function(el){ el.classList.add("in"); });
   }
 
+  /* "From first scan to follow-up" is scroll-driven: the section
+     sticks while scroll progress advances the active step and its
+     panel scene together, and the step bar fills with that
+     progress. No scroll hijacking — the page scrolls normally,
+     steps stay clickable (a click scrolls to that step), and
+     reduced-motion keeps the compact static layout. */
   var howSec = document.getElementById("howMotion");
   if (howSec) {
     var rows = Array.prototype.slice.call(howSec.querySelectorAll(".mrow"));
     var scenes = Array.prototype.slice.call(howSec.querySelectorAll(".scene"));
-    var cur = 0, howPaused = false, howTimer = null;
-    function showStep(i){
-      cur = i;
-      rows.forEach(function(row, j){
-        row.classList.toggle("active", j === i);
-        var btn = row.querySelector(".mrow-btn");
-        if (btn) btn.setAttribute("aria-expanded", j === i ? "true" : "false");
-        if (j === i) { /* restart the progress bar */
-          var bar = row.querySelector(".mrow-bar");
-          if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
-        }
-      });
-      scenes.forEach(function(scene, j){
-        scene.classList.toggle("active", j === i);
-      });
+    var stickyEl = howSec.querySelector(".motion-how");
+    var cur = -1;
+    function showStep(i, fill){
+      if (i !== cur){
+        cur = i;
+        rows.forEach(function(row, j){
+          row.classList.toggle("active", j === i);
+          var btn = row.querySelector(".mrow-btn");
+          if (btn) btn.setAttribute("aria-expanded", j === i ? "true" : "false");
+        });
+        scenes.forEach(function(scene, j){
+          scene.classList.toggle("active", j === i);
+        });
+      }
+      var bar = rows[i] && rows[i].querySelector(".mrow-bar");
+      if (bar && typeof fill === "number")
+        bar.style.width = Math.max(0, Math.min(100, fill * 100)) + "%";
     }
-    function tickStep(){
-      if (howPaused || document.hidden) return;
-      var home = document.getElementById("pageHome");
-      if (home && home.hidden) return;
-      if (!howSec.classList.contains("in")) return;
-      showStep((cur + 1) % rows.length);
+    function stickyTop(){
+      return window.innerWidth <= 640 ? 68 : (window.innerWidth <= 920 ? 76 : 96);
+    }
+    function progress(){
+      var rect = howSec.getBoundingClientRect();
+      var travel = howSec.offsetHeight - stickyEl.offsetHeight;
+      if (travel <= 0) return 0;
+      var p = (stickyTop() - rect.top) / travel;
+      return Math.max(0, Math.min(1, p));
+    }
+    var ticking = false;
+    function onScroll(){
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function(){
+        ticking = false;
+        var home = document.getElementById("pageHome");
+        if (home && home.hidden) return;
+        var p = progress() * rows.length;
+        var i = Math.min(rows.length - 1, Math.floor(p));
+        showStep(i, p - i);
+      });
     }
     rows.forEach(function(row, i){
       var btn = row.querySelector(".mrow-btn");
-      if (btn) btn.addEventListener("click", function(){
-        showStep(i);
-        if (howTimer) { clearInterval(howTimer); howTimer = setInterval(tickStep, 4200); }
+      if (!btn) return;
+      btn.addEventListener("click", function(){
+        if (reduced || !howSec.classList.contains("scroll-driven")){
+          showStep(i, 1);
+          return;
+        }
+        /* scroll to this step's slice of the section; the scroll
+           handler then activates it and fills its bar */
+        var travel = howSec.offsetHeight - stickyEl.offsetHeight;
+        var docTop = howSec.getBoundingClientRect().top + window.pageYOffset;
+        var target = docTop - stickyTop() + ((i + 0.04) / rows.length) * travel;
+        showStep(i, 0.04);
+        try { window.scrollTo({ top: target, behavior: "smooth" }); }
+        catch(e){ window.scrollTo(0, target); }
       });
     });
-    howSec.addEventListener("pointerenter", function(){ howPaused = true; });
-    howSec.addEventListener("pointerleave", function(){ howPaused = false; });
-    howSec.addEventListener("focusin", function(){ howPaused = true; });
-    howSec.addEventListener("focusout", function(){ howPaused = false; });
-    howTimer = setInterval(tickStep, 4200);
+    if (!reduced){
+      howSec.classList.add("scroll-driven");
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      onScroll();
+    } else {
+      showStep(0, 1);
+    }
   }
 
   /* comparison, pricing + questions ease in as they are scrolled to */

@@ -24,11 +24,17 @@ for verification evidence, cancelled claims, and open decisions.
   green, Instagram purple-pink-orange gradient, Google white with blue top
   bar, menu amber, offer orange); downloaded PNG matches including
   gradient, long names auto-shrink.
+- 16 Dec 2026 (later): tools trimmed to necessary fields only
+  (Instagram WhatsApp/review fields appear only when toggled on; step
+  blocks, presets, colour/headline/tagline/note fields and duplicate
+  buttons removed; one copy-link + Download poster per tool including
+  enquiry); "From first scan to follow-up" is scroll-driven with a
+  sticky panel; "Every enquiry. One inbox." sits in a tinted rounded box.
 - Screenshots recaptured from the synced codebase and visually verified
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 28/28 + live smoke)
+## Works now (locally, tested: 30/30 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -90,7 +96,7 @@ for verification evidence, cancelled claims, and open decisions.
   section on main page before Pricing, and visible "free" wording removed
   everywhere (Business tools / Starter plan / Included to start / first
   month of Pro included). Backend API plan enum remains `free`/`pro` for
-  compatibility; only visible copy changed. Tests 29/29.
+  compatibility; only visible copy changed. Tests 30/30.
 
 ## Hold
 - **Live on Vercel** (approved and deployed 16 Dec 2026):
