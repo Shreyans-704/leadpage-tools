@@ -148,12 +148,13 @@ for verification evidence, cancelled claims, and open decisions.
   instagram.com/<handle> via /q; copy buttons read "Copy link to share";
   every Renew QR button and the backend expired-QR page go to /#pricing
   instead of instant renew. Tests 48/48.
-- Synced 17 Dec 2026 (local, pending push after text-trim build): bottom
+- Synced 17 Dec 2026: bottom
   cookie bar with Accept all / Reject / Only essential, Terms/Refunds naming
   Shreyans Jaiswal as builder/operator with balanced wording, tool divider
   lines with number markers, guest autosave + My QRs (restore/copy/renew/
   delete), honest Clerk-pending Google sign-in modal, About section with
-  founder/problems and no location mention. Security: saved local-storage
+  problems solved and no location mention; founder section removed, name
+  appears only in legal pages and footer. Security: saved local-storage
   records validated (LeadPage /q link + destination allowlist, expiry and
   size caps) before render/copy/restore; tampered-record negative tests
   added. Tests 50/50.

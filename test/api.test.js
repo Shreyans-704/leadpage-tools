@@ -872,9 +872,11 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
     assert.equal(/jalandhar/i.test(html), false, 'no Jalandhar');
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
   }
-  // About on home only, founder + problems, no invented metrics
+  // About on home only, problems, no founder section or invented metrics
   for (const s of ['id="about"', 'About LeadPage', 'Shreyans Jaiswal'])
     assert.ok(home.includes(s), s);
+  assert.equal(/founder/i.test(home), false, 'no founder section');
+  assert.equal(/founder/i.test(tools), false, 'no founder section');
   assert.equal(tools.includes('id="about"'), false, 'About home only');
   // tool dividers with number markers on tools page
   assert.match(tools, /#pageTools section\.block\[data-tool\]::before/);
