@@ -1244,9 +1244,265 @@
     text-decoration:underline;text-underline-offset:3px}
   .renew-note:hover{color:var(--ink)}
   @media(max-width:700px){.book-row{margin-top:14px}}
+
+  /* ===== cookie banner: fixed at the very top on first open =====
+     Sits below the browser chrome and above the header. While it
+     is showing, JS sets --cookie-offset to its height so the page
+     and sticky header/tool switcher move down instead of being
+     covered; choosing an option removes the offset again. */
+  #cookieBar{position:fixed;top:0;left:0;right:0;bottom:auto;
+    height:auto;max-height:none;z-index:90;
+    width:auto;margin:0;transform:none;border-radius:0;
+    border:0;border-bottom:1px solid rgba(242,236,223,.25);
+    background:rgba(38,33,26,.98);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:calc(12px + env(safe-area-inset-top,0px)) 24px 12px;
+    box-shadow:0 14px 34px rgba(0,0,0,.38)}
+  #cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;align-content:center;
+    column-gap:28px;align-items:center;animation:cookieDown .3s ease}
+  @keyframes cookieDown{from{opacity:0;transform:translateY(-10px)}
+    to{opacity:1;transform:none}}
+  #cookieBar h3{grid-column:1;margin:0 0 2px;font-size:1rem}
+  #cookieBar p{grid-column:1;margin:0;font-size:.9rem;line-height:1.5}
+  #cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;
+    display:grid;grid-template-columns:repeat(3,minmax(118px,1fr));
+    gap:8px;flex-wrap:nowrap}
+  #cookieBar .btn{flex:none;padding:10px 14px;min-height:44px;
+    white-space:nowrap;border:1px solid rgba(242,236,223,.35);
+    background:transparent;color:var(--ink);font-weight:600}
+  #cookieBar .btn:hover{border-color:rgba(242,236,223,.65);
+    background:rgba(242,236,223,.07)}
+  body:has(#cookieBar.show){
+    padding-top:var(--cookie-offset,84px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  body:has(#cookieBar.show) header{
+    top:calc(14px + var(--cookie-offset,84px))}
+  body:has(#cookieBar.show) section[id],
+  body:has(#cookieBar.show) .flashcards,
+  body:has(#cookieBar.show) #leadInbox,
+  body:has(#cookieBar.show) #top{
+    scroll-margin-top:calc(112px + var(--cookie-offset,84px))}
+  @media(max-width:760px){
+    #cookieBar{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+    #cookieBar.show{grid-template-columns:minmax(0,1fr)}
+    #cookieBar h3{display:none}
+    #cookieBar p{font-size:.84rem;line-height:1.42}
+    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:9px;
+      grid-template-columns:repeat(3,minmax(0,1fr))}
+    #cookieBar .btn{padding:8px 6px;min-height:42px;font-size:.88rem;
+      white-space:normal;line-height:1.2}
+    body:has(#cookieBar.show) header{
+      top:calc(8px + var(--cookie-offset,118px))}
+    body:has(#cookieBar.show) section[id],
+    body:has(#cookieBar.show) .flashcards,
+    body:has(#cookieBar.show) #leadInbox,
+    body:has(#cookieBar.show) #top{
+      scroll-margin-top:calc(84px + var(--cookie-offset,118px))}
+    body:has(#cookieBar.show) .tool-nav{
+      top:calc(64px + var(--cookie-offset,118px))}
+  }
+
+  /* ===== tools page: clear separation between tool sections =====
+     Desktop: a divider line with a small tool-number marker sits
+     in the gap before tools 02-06. Mobile shows one tool at a
+     time, so the marker is hidden and only a line under the
+     heading remains. */
+  #pageTools section.block{position:relative}
+  #pageTools section.block[data-tool]::before{
+    content:attr(data-tool);position:absolute;top:54px;left:50%;
+    transform:translate(-50%,-50%);z-index:2;
+    background:var(--bg);color:var(--faint);padding:4px 14px;
+    font-size:.78rem;font-weight:700;letter-spacing:.14em}
+  #pageTools section.block[data-tool]::after{
+    content:"";position:absolute;top:54px;left:50%;
+    transform:translateX(-50%);
+    width:min(1112px,calc(100% - 48px));height:1px;z-index:0;
+    background:linear-gradient(90deg,transparent,
+      rgba(242,236,223,.28) 12%,rgba(242,236,223,.28) 88%,transparent)}
+  @media(max-width:700px){
+    #pageTools section.block[data-tool]::before,
+    #pageTools section.block[data-tool]::after{display:none}
+    #pageTools .sec-head{padding-bottom:16px;
+      border-bottom:1px solid var(--line)}
+  }
+
+  /* ===== cookie banner: compact fixed bar at the BOTTOM =====
+     Safe-area aware; three equal options; while it shows, extra
+     bottom padding keeps the footer and toast clear of it. The
+     header and page top are never shifted. */
+  #cookieBar{position:fixed;top:auto;left:50%;right:auto;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);width:min(880px,calc(100% - 24px));
+    margin:0;border-radius:16px;z-index:90;
+    border:1px solid rgba(242,236,223,.25);
+    background:rgba(38,33,26,.97);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:14px 18px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  #cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;align-content:center;
+    column-gap:24px;align-items:center;animation:cookieRise .3s ease}
+  @keyframes cookieRise{from{opacity:0;transform:translate(-50%,14px)}
+    to{opacity:1;transform:translate(-50%,0)}}
+  #cookieBar h3{grid-column:1;margin:0 0 2px;font-size:1rem;display:block}
+  #cookieBar p{grid-column:1;margin:0;font-size:.9rem;line-height:1.5}
+  #cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;
+    display:grid;grid-template-columns:repeat(3,minmax(112px,1fr));gap:8px}
+  #cookieBar .btn{flex:none;width:100%;padding:10px 12px;min-height:44px;
+    white-space:nowrap;border:1px solid rgba(242,236,223,.35);
+    background:transparent;color:var(--ink);font-weight:600}
+  body:has(#cookieBar.show){padding-top:0;
+    padding-bottom:calc(var(--cookie-offset,104px) + 28px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body:has(#cookieBar.show) header{top:14px}
+  body:has(#cookieBar.show) section[id],
+  body:has(#cookieBar.show) .flashcards,
+  body:has(#cookieBar.show) #leadInbox,
+  body:has(#cookieBar.show) #top{scroll-margin-top:0}
+  body:has(#cookieBar.show) #toast{
+    bottom:calc(var(--cookie-offset,104px) + 28px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(max-width:760px){
+    #cookieBar{width:calc(100% - 20px);padding:12px 14px;
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #cookieBar.show{grid-template-columns:minmax(0,1fr)}
+    #cookieBar h3{display:none}
+    #cookieBar p{font-size:.85rem;line-height:1.45}
+    #cookieBar .actions{grid-column:1;grid-row:auto;margin-top:10px;
+      grid-template-columns:repeat(3,minmax(0,1fr))}
+    #cookieBar .btn{padding:8px 6px;min-height:44px;font-size:.88rem;
+      white-space:normal;line-height:1.2}
+    body:has(#cookieBar.show) header{top:8px}
+    body:has(#cookieBar.show) .tool-nav{top:64px}
+  }
+
+  /* ===== header: My QRs + Sign in ===== */
+  .nav button{background:none;border:0;text-decoration:none;font-size:.93rem;
+    font-weight:500;color:var(--muted);padding:9px 13px;border-radius:10px;
+    min-height:40px;display:inline-flex;align-items:center;gap:7px;
+    white-space:nowrap;cursor:pointer}
+  .nav button:hover{color:var(--ink)}
+  .nav .signin{border:1px solid rgba(242,236,223,.3);border-radius:999px;
+    color:var(--ink);font-weight:600;padding:8px 16px}
+  .nav .signin:hover{border-color:rgba(242,236,223,.6)}
+  .qrs-count{background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;
+    min-width:20px;height:20px;border-radius:999px;display:inline-grid;
+    place-items:center;padding:0 6px}
+  .qrs-count[hidden]{display:none}
+  @media(max-width:700px){
+    .nav .cta{display:none}
+    .nav{gap:2px}
+    .nav button{padding:8px 9px;font-size:.9rem}
+    .nav .signin{padding:7px 13px}
+  }
+
+  /* ===== My QRs (guest autosave on this device) ===== */
+  .myqrs{padding-top:56px}
+  .myqrs-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;
+    margin-bottom:20px}
+  .myqrs-head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0}
+  .myqrs-head p{color:var(--muted);margin:8px 0 0;max-width:36rem;line-height:1.6}
+  .myqrs-head .btn{margin-left:auto}
+  .saved-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .saved-card{background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px;display:flex;flex-direction:column}
+  .saved-card .s-tool{font-size:.76rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:#8fbcff}
+  .saved-card h3{font-size:1.2rem;margin:8px 0 4px;overflow-wrap:break-word}
+  .saved-card .s-meta{color:var(--muted);font-size:.9rem;line-height:1.55;margin:0}
+  .saved-card .s-valid{margin:12px 0 0;font-size:.88rem;font-weight:600;color:#5fd68f}
+  .saved-card .s-valid.expired{color:#ffb877}
+  .saved-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:18px}
+  .saved-actions .mini-btn{min-height:42px}
+  .saved-actions .danger{color:#ff9d8a}
+  .saved-empty{border:1px dashed rgba(242,236,223,.28);border-radius:16px;
+    padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .saved-empty p{color:var(--muted);margin:0;max-width:34rem;line-height:1.6}
+  .saved-empty .actions{margin-top:0;margin-left:auto}
+  @media(max-width:920px){.saved-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){
+    .myqrs{padding-top:40px}
+    .saved-grid{grid-template-columns:1fr}
+    .myqrs-head .btn{margin-left:0}
+    .saved-empty .actions{margin-left:0}
+  }
+
+  /* ===== sign-in modal ===== */
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:12px;
+    width:100%;background:#fff;color:#1f1f1f;border:0;border-radius:999px;
+    padding:13px 24px;font-weight:600;min-height:52px;font-size:1rem}
+  .google-btn:hover{background:#f1f1f1}
+  .google-btn svg{width:20px;height:20px;flex:none}
+  .signin-note{border:1px solid var(--line);background:var(--bg2);
+    border-radius:14px;padding:14px 16px;font-size:.92rem}
+  .modal .guest-line{text-align:center;margin:16px 0 0}
+
+  /* ===== About ===== */
+  .about-box{border:1px solid rgba(242,236,223,.18);border-radius:22px;
+    background:linear-gradient(150deg,#211c14 0%,#1a1712 60%,#171410 100%);
+    padding:48px;display:grid;grid-template-columns:1.05fr .95fr;gap:52px}
+  .about-box h2{font-size:clamp(2rem,4vw,2.9rem);margin:0 0 16px}
+  .about-box .about-lead{color:var(--muted);font-size:1.05rem;line-height:1.7;margin:0}
+  .about-box h3{font-size:1.05rem;margin:30px 0 6px}
+  .about-problems{list-style:none;margin:0;padding:0}
+  .about-problems li{padding:13px 0;border-top:1px solid var(--line);
+    color:var(--muted);line-height:1.55}
+  .about-problems b{color:var(--ink);font-weight:600}
+  .about-steps{list-style:none;counter-reset:astep;margin:0;padding:0}
+  .about-steps li{counter-increment:astep;position:relative;
+    padding:14px 0 14px 46px;border-top:1px solid var(--line);
+    color:var(--muted);line-height:1.6}
+  .about-steps li::before{content:counter(astep);position:absolute;left:0;top:12px;
+    width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:.88rem}
+  .about-steps b{color:var(--ink);font-weight:600}
+  .founder{margin-top:30px;background:var(--card2);
+    border:1px solid var(--line);border-radius:16px;padding:22px}
+  .founder-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .founder .avatar{background:var(--blue);color:#fff;width:48px;height:48px;font-size:1rem}
+  .founder-head b{display:block;font-size:1.08rem}
+  .founder-head span{color:var(--faint);font-size:.9rem}
+  .founder p{color:var(--muted);line-height:1.65;margin:0}
+  @media(max-width:920px){.about-box{grid-template-columns:1fr;gap:8px;padding:34px 26px}}
+  @media(max-width:640px){
+    .about-box{padding:26px 20px;border-radius:18px}
+    .about-box .about-long{display:none}
+    .about-problems li{padding:11px 0}
+    .about-steps li{padding-top:12px;padding-bottom:12px}
+  }
+
+  /* text trim: secondary lines hidden on phones, roomier desktop */
+  @media(max-width:700px){
+    .versus .v-row span,.m-lead,.cv-caption,.flash-head p{display:none}
+    .versus .v-row{padding:13px 0}
+    .versus .v-row b{margin-bottom:0}
+    .motion-sec h2{margin-bottom:6px}
+    .myqrs-head p{margin-top:4px}
+    .about-box .about-lead{font-size:1rem}
+    .price-card li{line-height:1.45}
+    #cookieBar p{white-space:normal}
+    .founder p{display:none}
+  }
+  @media(min-width:701px){
+    .sec-head{margin-bottom:36px}
+    .versus .v-row{padding:16px 0}
+    .about-problems li{padding:11px 0}
+  }
 </style>
 </head>
 <body>
+
+
+<div id="cookieBar" role="region" aria-label="Cookie consent">
+  <h3>Cookies</h3>
+  <p>No ads or analytics before you choose. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
+  <div class="actions">
+    <button type="button" class="btn" id="cookieAccept">Accept all</button>
+    <button type="button" class="btn" id="cookieReject">Reject</button>
+    <button type="button" class="btn" id="cookieEssential">Only essential</button>
+  </div>
+</div>
+
 
 <header>
   <div class="nav">
@@ -1260,6 +1516,9 @@
     </a>
     <a href="/tools.html#builder">Enquiry page</a>
     <a href="/#faq">Questions</a>
+    <a href="/#about">About</a>
+    <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
+    <button type="button" class="signin" id="signInBtn">Sign in</button>
     <a class="cta" href="/tools.html">Start now &rarr;</a>
   </div>
 </header>
@@ -1268,71 +1527,88 @@
 <div class="wrap hero" id="top">
   <div class="hero-proof">
     <span class="dot" aria-hidden="true"></span>
-    <span class="proof-long">Business tools for local businesses</span>
-    <span class="sep" aria-hidden="true"></span>
-    <span>No sign-up to start</span>
+<span>No sign-up to start</span>
   </div>
   <h1>Everything your customers need. <span class="accent">One scan away.</span></h1>
-  <p class="hero-lead"><span class="lead-long">QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries — all in one place.</span><span class="lead-short">WhatsApp, menus, reviews, offers &amp; enquiries — one scan.</span></p>
+  <p class="hero-lead"><span class="lead-long">WhatsApp, menu, reviews, offers &amp; enquiries — one QR.</span><span class="lead-short">WhatsApp, menu, reviews &amp; offers — one scan.</span></p>
 </div>
 
 <section class="wrap flashcards" id="flashcards" aria-label="Business tools">
   <div class="flash-head">
     <h2>Business tools</h2>
-    <p>Choose a tool to get started.</p>
+    <p>Pick one.</p>
   </div>
   <div class="flash-grid">
     <a class="flash-card tool-wa" href="/tools.html#whatsapp" aria-label="Open WhatsApp link and QR tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-s" d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path class="ic-f" d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z"/></svg></span>
       <b>WhatsApp link + QR</b>
-      <span class="fc-desc">Scan opens chat, message ready.</span>
-      <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Chat, message ready.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-review" href="/tools.html#review" aria-label="Open Google review QR tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="4.2" cy="4.2" r="1.6" fill="#ea4335"/><circle cx="19.8" cy="4.2" r="1.6" fill="#34a853"/><path class="ic-star" d="M11 3.4l2.3 4.7 5.2.7-3.8 3.6.9 5.1L11 15l-4.6 2.5.9-5.1L3.5 8.8l5.2-.7z"/><circle cx="18.2" cy="17.9" r="4.3" fill="#4285f4"/><text x="18.2" y="20.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial,sans-serif">G</text></svg></span>
       <b>Google review QR</b>
-      <span class="fc-desc">Poster that lands on your review page.</span>
-      <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Straight to your review page.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-menu" href="/tools.html#menu" aria-label="Open menu and price QR tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M6 3h8l4 4v14H6z"/><path class="ic-fold" d="M14 3v4h4z"/><path class="ic-menu" d="M8.8 11h6.4M8.8 14.5h6.4M8.8 18h4"/></svg></span>
       <b>Menu / price QR</b>
-      <span class="fc-desc">Menu by scan. Order or book a table.</span>
-      <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Menu, order, table booking.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-ig" href="/tools.html#bio" aria-label="Open Instagram bio link tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="ic-s" x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle class="ic-s" cx="12" cy="12" r="4"/><circle class="ic-f" cx="17.3" cy="6.7" r="1.3"/></svg></span>
       <b>Instagram bio link</b>
-      <span class="fc-desc">Scan goes straight to your profile.</span>
-      <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Straight to your profile.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-offer" href="/tools.html#offer" aria-label="Open offer booking page tool">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="7.8" cy="7.8" r="1.7" fill="#ea580c"/></svg></span>
       <b>Offer booking page</b>
-      <span class="fc-desc">Slots for weekend &amp; festival offers.</span>
-      <span class="open">Open tool <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Bookable offer slots.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-enquiry" href="/tools.html#builder" aria-label="Open enquiry page and inbox preview">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="ic-f" x="3" y="5" width="18" height="14" rx="2"/><path class="ic-mail" d="M4 7.2 12 13l8-5.8"/></svg></span>
       <b>Enquiry page + inbox</b>
-      <span class="fc-desc">Menu, offer &amp; form. Every lead in one list.</span>
-      <span class="open">Open preview <i aria-hidden="true">&rarr;</i></span>
+      <span class="fc-desc">Every lead in one list.</span>
+      <span class="open">Open <i aria-hidden="true">&rarr;</i></span>
     </a>
   </div>
 </section>
 
 <!-- motion 1: steps accordion + live panel -->
+
+<section class="wrap myqrs" id="myqrs" aria-labelledby="myQrsTitle">
+  <div class="myqrs-head">
+    <div>
+      <h2 id="myQrsTitle">My QRs</h2>
+      <p>Saved on this device. Restore, share or renew.</p>
+    </div>
+    <button type="button" class="btn btn-ghost js-signin">Sign in with Google</button>
+  </div>
+  <div class="saved-grid" id="savedGrid"></div>
+  <div class="saved-empty" id="savedEmpty">
+    <p><b style="color:var(--ink)">No saved QRs yet.</b> Create one — it saves here.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/tools.html">Create a QR</a>
+      <button type="button" class="btn btn-ghost js-signin">Sign in</button>
+    </div>
+  </div>
+</section>
+
 <section class="wrap motion-sec" id="howMotion" aria-label="How LeadPage works">
   <div class="motion-how section-box how-box">
     <div>
-      <h2>From first scan to follow-up.</h2>
+      <h2>Scan to follow-up.</h2>
       <div class="mrows">
         <div class="mrow active">
           <button type="button" class="mrow-btn" aria-expanded="true">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
             Knows your business
           </button>
-          <div class="mrow-body">Add your menu, prices and offers once. Every poster and page uses the same details.</div>
+          <div class="mrow-body">Menu, prices, offers — added once.</div>
           <span class="mrow-bar" aria-hidden="true"></span>
         </div>
         <div class="mrow">
@@ -1340,7 +1616,7 @@
             <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/></svg>
             Share it everywhere
           </button>
-          <div class="mrow-body">Print it for your counter or tables, or share the link on Instagram and WhatsApp. No app needed.</div>
+          <div class="mrow-body">Print it, or share the link. No app.</div>
           <span class="mrow-bar" aria-hidden="true"></span>
         </div>
         <div class="mrow">
@@ -1348,7 +1624,7 @@
             <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-4.4-7.6L21 3l-1.2 4.2c.8 1.4 1.2 3 1.2 4.8z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 3 1.5c-.5 1.5-1.5 2-3 1.8-4.5-.5-8.3-4.3-8.8-8.8C5.8 6.5 6.5 5.5 8 5l1.5 3z"/></svg>
             Customers reach you
           </button>
-          <div class="mrow-body">Chat, booking or enquiry opens ready to send — customers just press send.</div>
+          <div class="mrow-body">Chat or booking opens ready to send.</div>
           <span class="mrow-bar" aria-hidden="true"></span>
         </div>
         <div class="mrow">
@@ -1356,7 +1632,7 @@
             <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 13h5l1.5 2h3L15 13h5"/></svg>
             Every lead in one list
           </button>
-          <div class="mrow-body">Every enquiry and booking lands in one inbox with name, number and request.</div>
+          <div class="mrow-body">Name, number, request — one inbox.</div>
           <span class="mrow-bar" aria-hidden="true"></span>
         </div>
       </div>
@@ -1422,8 +1698,8 @@
   <div class="motion-split inbox-box">
     <div>
       <h2>Every enquiry. One inbox.</h2>
-      <p class="m-lead">Menu scans, offer bookings and bio-link taps, in date order — so you can reply in time.</p>
-      <a class="m-link" href="/tools.html#builder">See the enquiry inbox <i aria-hidden="true">&rarr;</i></a>
+      <p class="m-lead">Scans, bookings, taps — in date order.</p>
+      <a class="m-link" href="/tools.html#builder">See inbox <i aria-hidden="true">&rarr;</i></a>
     </div>
     <div class="m-panel dots tl-panel" aria-hidden="true">
       <div class="tl-cards">
@@ -1469,9 +1745,9 @@
 <section class="wrap motion-sec" id="convergeMotion" aria-label="Where LeadPage lives">
   <div class="motion-split section-box converge-box">
     <div>
-      <h2>Where your customers already are.</h2>
-      <p class="m-lead">WhatsApp, Instagram, Google, your menu and your offers — connected to one page and one inbox.</p>
-      <a class="m-link" href="/tools.html">See all six business tools <i aria-hidden="true">&rarr;</i></a>
+      <h2>Where customers are.</h2>
+      <p class="m-lead">All connected to one page, one inbox.</p>
+      <a class="m-link" href="/tools.html">See all six tools <i aria-hidden="true">&rarr;</i></a>
     </div>
     <div class="m-panel dots cv-panel" aria-hidden="true">
       <div class="cv-icons">
@@ -1505,19 +1781,19 @@
   <div class="versus-grid">
     <div class="versus-col">
       <h3 class="v-head"><span class="v-dot" aria-hidden="true"></span>Your current workflow</h3>
-      <div class="v-row"><b>Links scattered everywhere</b><span>Menu on WhatsApp, reviews on Google, offers somewhere else.</span></div>
-      <div class="v-row"><b>Prices asked on every call</b><span>Customers call or message just to ask what is available.</span></div>
-      <div class="v-row"><b>Reviews get forgotten</b><span>Happy customers leave without a prompt at the counter.</span></div>
-      <div class="v-row"><b>Offers disappear in a day</b><span>An Instagram story is gone before most people see it.</span></div>
-      <div class="v-row"><b>Enquiries lost in chats</b><span>Names and numbers buried under everyday messages.</span></div>
+      <div class="v-row"><b>Links scattered everywhere</b><span>A different link for everything.</span></div>
+      <div class="v-row"><b>Prices asked on every call</b><span>Calls just to ask prices.</span></div>
+      <div class="v-row"><b>Reviews get forgotten</b><span>No prompt at the counter.</span></div>
+      <div class="v-row"><b>Offers disappear in a day</b><span>Stories vanish in a day.</span></div>
+      <div class="v-row"><b>Enquiries lost in chats</b><span>Buried in everyday chats.</span></div>
     </div>
     <div class="versus-card">
       <h3 class="v-head"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg></span>LeadPage</h3>
-      <div class="v-row"><b>One QR for everything</b><span>Chat, menu, reviews, offers and bookings in one place.</span></div>
-      <div class="v-row"><b>Menu &amp; prices, always current</b><span>Change them once and your page shows the latest.</span></div>
-      <div class="v-row"><b>Review QR at the counter</b><span>Ask at the right moment, land straight on Google.</span></div>
-      <div class="v-row"><b>Offer &amp; booking page</b><span>Slots customers can book any time, not just today.</span></div>
-      <div class="v-row"><b>Every enquiry in one list</b><span>Name, number and request together, ready to reply.</span></div>
+      <div class="v-row"><b>One QR for everything</b><span>Chat, menu, reviews, bookings.</span></div>
+      <div class="v-row"><b>Menu &amp; prices, always current</b><span>Update once, always latest.</span></div>
+      <div class="v-row"><b>Review QR at the counter</b><span>Straight to Google.</span></div>
+      <div class="v-row"><b>Offer &amp; booking page</b><span>Bookable any time.</span></div>
+      <div class="v-row"><b>Every enquiry in one list</b><span>Ready to reply.</span></div>
     </div>
   </div>
   </div>
@@ -1526,8 +1802,7 @@
 <section class="block" id="pricing">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Pricing</span>
-      <h2>Included to start. Pro when you want it permanent.</h2>
+<h2>Start included. Pro is permanent.</h2>
     </div>
     <div style="margin-bottom:26px">
       <div class="toggle" role="group" aria-label="Currency">
@@ -1541,10 +1816,9 @@
         <div class="amount" data-inr="₹0" data-usd="$0">₹0</div>
         <div class="hint">QR codes valid 7 days</div>
         <ul>
-          <li>All six tools above</li>
-          <li>QR codes and copied links valid for 7 days</li>
-          <li>Valid 7 days — renew or go permanent from pricing, same printed poster, no reprint</li>
-          <li>1 enquiry page + 1 offer booking page</li>
+          <li>All six tools</li>
+<li>QR + links valid 7 days — renew, same poster</li>
+          <li>1 enquiry + 1 offer page</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
         </ul>
         <a class="btn btn-ghost" href="/tools.html#whatsapp">Get started</a>
@@ -1554,10 +1828,10 @@
         <div class="amount"><span data-inr="₹999" data-usd="$19">₹999</span><small>/month</small></div>
         <div class="hint">cancel anytime</div>
         <ul>
-          <li>Permanent QR codes — print once, never renew</li>
-          <li>Follow-up queue + scans &amp; conversion analytics</li>
+          <li>Permanent QR — never renew</li>
+          <li>Follow-up queue + analytics</li>
           <li>No branding</li>
-          <li>3 offer pages, hosted menu with table booking + bio pages</li>
+          <li>3 offer pages + hosted menu &amp; bio</li>
         </ul>
         <button type="button" class="btn btn-primary" id="proCta">Get Pro</button>
       </div>
@@ -1566,15 +1840,15 @@
         <div class="amount"><span data-inr="₹4,999" data-usd="$149">₹4,999</span><small> one-time</small></div>
         <div class="hint" data-inr="Founding 5 businesses: ₹2,999 + first month of Pro included" data-usd="Founding 5 businesses: $99 + first month of Pro included">Founding 5 businesses: ₹2,999 + first month of Pro included</div>
         <ul>
-          <li>Page, menu, offers &amp; posters built for you</li>
-          <li>Google profile + review link set up</li>
-          <li>Instagram bio + WhatsApp status kit</li>
+          <li>Page, menu, offers, posters</li>
+          <li>Google review link</li>
+          <li>Bio + WhatsApp status kit</li>
           <li>30-minute training</li>
         </ul>
         <button type="button" class="btn btn-ghost" id="setupCta">Book setup</button>
       </div>
     </div>
-    <p class="hint" style="margin:18px 0 0">Prices exclude taxes where applicable. See <button type="button" class="linklike" data-legal="terms">Terms</button> and <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds</button>. No payment is taken on this page today.</p>
+    <p class="hint" style="margin:18px 0 0">Taxes extra where applicable. <button type="button" class="linklike" data-legal="terms">Terms</button> and <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds</button>. No payment today.</p>
   </div>
 </section>
 
@@ -1585,28 +1859,58 @@
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
     <details><summary>What is included to start?</summary>
-      <p>All six tools, plus one enquiry page and one offer booking page. Starter QR codes and copied links stay valid for 7 days at a time.</p></details>
+      <p>All six tools, 1 enquiry + 1 offer page. QR valid 7 days.</p></details>
     <details><summary>How long does a Starter QR code work?</summary>
-      <p>7 days from the day you create it. The expiry date is shown above the Download button on every tool, so you know exactly when to come back.</p></details>
+      <p>7 days. Expiry shows above Download.</p></details>
     <details><summary>What happens after 7 days? Do I reprint the poster?</summary>
-      <p>No reprint needed. Tap &ldquo;Renew QR&rdquo; and pick a plan on the pricing page — your already-printed poster keeps working. Until you renew, scans land on a LeadPage page that takes you to pricing. Pro QR codes stay permanent, so there is nothing to renew.</p></details>
+      <p>No reprint. Renew and the same poster works. Pro is permanent.</p></details>
     <details><summary>Can I change prices after printing the QR?</summary>
-      <p>Yes on your enquiry page and Pro hosted pages. The Starter menu QR holds the menu itself, so create and reprint that poster when prices change. Renewing from pricing keeps the printed poster working.</p></details>
+      <p>Yes on enquiry/Pro pages. Starter menu QR: reprint after price changes.</p></details>
     <details><summary>Do offer bookings go to the same inbox?</summary>
-      <p>Yes — tagged with the offer and slot, in the same lead inbox as your enquiries.</p></details>
+      <p>Yes — with offer + slot.</p></details>
+    </div>
+  </div>
+</section>
+
+
+<section class="block" id="about" aria-labelledby="aboutTitle">
+  <div class="wrap">
+    <div class="about-box">
+      <div>
+<h2 id="aboutTitle">About LeadPage</h2>
+        <p class="about-lead">One scan to chat, see the menu, book, review or enquire. No heavy software.</p>
+        <h3>Problems it solves</h3>
+        <ul class="about-problems">
+          <li><b>Missed WhatsApp enquiries</b></li>
+          <li><b>Bookings scattered everywhere</b></li>
+          <li><b>Stale menus &amp; QRs</b> — renew, same poster.</li>
+          <li><b>Reviews forgotten</b></li>
+          <li><b>Bio with no next step</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">How it works</h3>
+        <ol class="about-steps">
+          <li><b>Pick a tool, add details.</b></li>
+          <li><b>Print or share.</b></li>
+          <li><b>Scan → enquiry in your inbox.</b></li>
+        </ol>
+        <div class="founder">
+          <div class="founder-head">
+            <span class="avatar" aria-hidden="true">SJ</span>
+            <div>
+              <b>Shreyans Jaiswal</b>
+              <span>Freelancer · Digital marketing &amp; AI automation, IBM GROUP</span>
+            </div>
+          </div>
+          <p>Built after seeing customers ready to message or book — with no simple way to do it.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 </main>
-<div id="cookieBar" role="region" aria-label="Cookie consent">
-  <h3>Cookies on LeadPage Tools</h3>
-  <p>We set <b style="color:var(--ink)">no advertising or analytics cookies</b>. Non-essential cookies stay off unless you accept. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
-  <div class="actions">
-    <button type="button" class="btn btn-primary" id="cookieAccept">Accept</button>
-    <button type="button" class="btn btn-ghost" id="cookieReject">Reject non-essential</button>
-  </div>
-</div>
 
 <footer>
   <div class="wrap">
@@ -1617,17 +1921,12 @@
         </span>
         LeadPage Tools
       </div>
-      <div class="f-tag">Menu, reviews, offers, bookings and enquiries — in one place.</div>
+      <div class="f-tag">Built by Shreyans Jaiswal</div>
     </div>
     <nav aria-label="Footer">
-      <a href="/tools.html">All business tools</a>
-      <a href="/tools.html#whatsapp">WhatsApp QR</a>
-      <a href="/tools.html#review">Review QR</a>
-      <a href="/tools.html#menu">Menu QR</a>
-      <a href="/tools.html#bio">Bio link page</a>
-      <a href="/tools.html#offer">Offer booking</a>
-      <a href="/tools.html#builder">Enquiry page</a>
+      <a href="/tools.html">Tools</a>
       <a href="/#pricing">Pricing</a>
+      <a href="/#about">About</a>
       <button type="button" data-legal="terms">Terms</button>
       <button type="button" data-legal="privacy">Privacy</button>
       <button type="button" data-legal="refunds">Refunds</button>
@@ -1654,10 +1953,21 @@
 </div>
 
 
+
+<div class="modal-back" id="signInBack" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+  <div class="modal">
+    <h3 id="signInTitle">Sign in</h3>
+    <p>Sync your QRs across devices.</p>
+    <button type="button" class="google-btn" id="googleSignIn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.8-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+    <p class="signin-note" id="signInNote">Opening soon. Guest QRs save on this device.</p>
+    <p class="guest-line"><button type="button" class="linklike" id="signInClose">Continue as guest</button></p>
+  </div>
+</div>
+
 <div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal legal-modal">
     <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
-    <p class="legal-updated">Last updated: 15 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
+    <p class="legal-updated">Last updated: 17 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
     <div class="legal-nav">
       <button type="button" data-legal-jump="legal-terms">Terms</button>
       <button type="button" data-legal-jump="legal-privacy">Privacy</button>
@@ -1668,23 +1978,23 @@
     <div class="legal-body">
       <h4 id="legal-terms">Terms of Service</h4>
       <h5>1. Who we are and what this is</h5>
-      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>. We provide WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is built and operated by <b>Shreyans Jaiswal</b> (&ldquo;the operator&rdquo;), <span class="fill">[ADDRESS — fill before launch]</span>. References to &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo; mean Shreyans Jaiswal as operator of LeadPage Tools. We provide WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
       <h5>2. Accepting these terms</h5>
       <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
       <h5>3. Your content and your responsibility to check it</h5>
       <ul>
         <li>You are responsible for the accuracy of every phone number, review link, price, offer and message you enter. <b>Test-scan every QR with your own phone before printing or sharing it.</b> We are not liable for printing costs or lost enquiries caused by a wrong number or link you supplied.</li>
-        <li>You keep ownership of your business content. You give us a limited licence to host, display and process it only to provide the service.</li>
+        <li>You keep ownership of your business content and your business and customer data. You give us a limited, non-exclusive licence to host, display and process it only as needed to provide, secure and support the service. We claim no ownership over it, and we do not sell it.</li>
         <li>Do not upload content you do not have rights to, or that is unlawful, misleading or infringes anyone's rights.</li>
         <li>Honour the prices and offers you publish, and state their validity and conditions clearly. If an offer changes or ends, update or remove its page and poster promptly.</li>
       </ul>
       <h5>4. Acceptable use</h5>
-      <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section, without refund where the breach is serious.</p>
+      <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section. Where practical we will tell you why and give you a reasonable chance to fix the problem or explain; we may act immediately, without a refund for the affected period, where the breach is serious, unlawful, fraudulent or puts other people or the service at risk.</p>
       <h5>5. No affiliation, no guaranteed results</h5>
       <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
-        <li>Starter QR codes and copied links stay valid for 7 days from creation. After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes do not expire. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal.</li>
+        <li><b>Starter QR codes and copied links stay valid for 7 days from creation, and this expiry is shown on the tool before you download or print a poster.</b> After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes are permanent while your Pro plan is active. Please check the expiry before printing. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal, but renewing restores the same poster without reprinting.</li>
         <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
         <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
         <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
@@ -1692,18 +2002,18 @@
       <h5>7. Availability and changes</h5>
       <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
       <h5>8. Liability</h5>
-      <p>To the extent permitted by law, the Starter tools are provided &ldquo;as is&rdquo;, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <p>To the extent permitted by law, the service is provided &ldquo;as is&rdquo; with reasonable efforts to keep it working, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
       <h5>9. Indemnity</h5>
       <p>You agree to indemnify us against claims and reasonable costs arising from your content, your misuse of the service, or your breach of these Terms or of WhatsApp/Google policies.</p>
       <h5>10. Ending the service</h5>
-      <p>You may stop using LeadPage and cancel a paid plan at any time under the Refunds policy. We may suspend or terminate access for breach, non-payment, fraud risk or legal reasons, with notice where practical. Sections that by nature should survive (content licence for material already shared, liability, indemnity, governing law) survive termination.</p>
+      <p>You may stop using LeadPage and cancel a paid plan at any time under the Refunds policy. We may suspend or terminate access for breach, non-payment, fraud risk or legal reasons, with notice and a reasonable chance to respond where practical, except where immediate action is needed for safety, fraud or legal reasons. Sections that by nature should survive (content licence for material already shared, liability, indemnity, governing law) survive termination.</p>
       <h5>11. Changes, law and disputes</h5>
-      <p>We may update these Terms; the version on this site with its date applies, and material changes to paid plans will be notified reasonably in advance. These Terms are governed by the laws of India. Please contact us first so we can try to resolve any dispute in good faith; unresolved disputes are subject to the courts at <span class="fill">[JALANDHAR, PUNJAB — confirm before launch]</span>, without affecting any consumer forum rights you have by law. If any clause is unenforceable, the rest still applies.</p>
+      <p>We may update these Terms; the version on this site with its date applies, and material changes to paid plans will be notified reasonably in advance. These Terms are governed by the laws of India. Please contact us first so we can try to resolve any dispute in good faith; unresolved disputes are subject to the courts of India, without affecting any consumer forum or other rights you have by law where you live. If any clause is unenforceable, the rest still applies.</p>
 
       <h4 id="legal-privacy">Privacy Notice</h4>
-      <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <span class="fill">[LEGAL NAME — fill before launch]</span>. Privacy/grievance contact: <span class="fill">[GRIEVANCE OFFICER NAME AND EMAIL — fill before launch]</span>.</p>
+      <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <b>Shreyans Jaiswal</b>, builder and operator of LeadPage Tools. Grievance officer: <b>Shreyans Jaiswal</b>, <span class="fill">[GRIEVANCE EMAIL — fill before launch]</span>. We collect only the personal data needed to run the tools, your pages and your plan (data minimisation), and we do not sell personal data.</p>
       <h5>What happens on this website today</h5>
-      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -1714,25 +2024,26 @@
       <h5>Why we use it and who sees it</h5>
       <p>We use personal data to provide and secure the service, activate plans, support you, prevent abuse, meet legal and tax duties, and, only with your consent, send product updates. We share data only with processors we need (hosting, payment, messaging/email providers) under contract, with WhatsApp/Google when you or your customer use their links, and where law requires. We do not sell personal data.</p>
       <h5>Retention, security and your rights</h5>
-      <p>We keep account and lead data while your account is active and for a reasonable period after for legal, tax and dispute purposes, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is perfectly secure; tell us immediately if you suspect unauthorised access. You may request access, correction, updating or erasure of your personal data, withdraw consent, and complain to us and to the Data Protection Board of India. Contact <span class="fill">[SUPPORT EMAIL — fill before launch]</span>; we will respond within the timelines required by law. Our service is for businesses and adults; do not submit children's data.</p>
+      <p>We keep account and lead data while your account is active and for a reasonable period after for legal, tax and dispute purposes, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is perfectly secure; tell us immediately if you suspect unauthorised access. You may request access to, correction, updating or deletion (erasure) of your personal data, withdraw consent where processing is based on consent, and complain first to our grievance officer, Shreyans Jaiswal, and to the Data Protection Board of India. Contact <span class="fill">[SUPPORT EMAIL — fill before launch]</span>; we will respond within the timelines required by law. Our service is for businesses and adults; do not submit children's data.</p>
 
       <h4 id="legal-refunds">Cancellation &amp; Refunds</h4>
+      <p>This policy is operated by <b>Shreyans Jaiswal</b>. It is written to be fair both ways: you get your money back where work has not started or we have not delivered, and completed work and time already used are paid for.</p>
       <ul>
         <li><b>Founding deposit (₹500):</b> adjusted against your setup fee. Fully refundable any time before setup work starts.</li>
         <li><b>Done-for-you setup (₹2,999 founding / ₹4,999 standard):</b> full refund if you cancel before we start. Once your page and posters are delivered, the setup fee is non-refundable because the work is complete. If we fail to deliver within 7 days of payment for reasons on our side, you may choose a full refund of the setup fee.</li>
-        <li><b>Pro (₹999/month or $19/month):</b> cancel anytime by emailing <span class="fill">[SUPPORT EMAIL]</span> or messaging <span class="fill">[SUPPORT PHONE]</span>. Cancellation stops the next renewal; access continues to the end of the paid month. Fees for a partial month are non-refundable except where we failed to provide the service.</li>
-        <li><b>Duplicate or wrong payments:</b> contact us within 7 days and a duplicate charge will be refunded in full. Please contact us before raising a chargeback so we can fix it faster.</li>
-        <li><b>How refunds are paid:</b> to the original payment method through our payment provider. After we process an approved refund, banks typically take 5–7 business days to reflect it. To request one, email <span class="fill">[SUPPORT EMAIL]</span> with your business name and payment ID.</li>
+        <li><b>Pro (₹999/month or $19/month):</b> cancel anytime by emailing <span class="fill">[SUPPORT EMAIL]</span> or messaging <span class="fill">[SUPPORT PHONE]</span>. Cancellation stops the next renewal and access continues to the end of the paid period. Fees for a partial period are non-refundable, except for a duplicate or erroneous charge or where we failed to provide the service for that period, in which case we will refund the affected amount.</li>
+        <li><b>Duplicate or erroneous payments:</b> contact us within 7 days and a duplicate or erroneous charge will be refunded in full. Please contact us before raising a chargeback so we can fix it faster; raising a chargeback for a valid charge, or chargeback abuse, may lead us to suspend the service until the matter is resolved.</li>
+        <li><b>How refunds are paid:</b> to the original payment method through our payment provider, within 7–10 business days after we approve the refund; your bank may take a little longer to show it. To request one, email <span class="fill">[SUPPORT EMAIL]</span> with your business name and payment ID. If we decline a refund, we will explain why.</li>
         <li><b>Shipping:</b> LeadPage is a digital service. Posters are downloadable files you print yourself; nothing is physically shipped, so there are no shipping charges.</li>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-            <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. Your Accept / Reject choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. You can change it any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage also keeps your guest QRs and tool inputs on this device so My QRs works (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
 
       <h4 id="legal-contact">Contact</h4>
-      <p>LeadPage Tools, operated by <span class="fill">[LEGAL NAME — fill before launch]</span>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
+      <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
       Support: <span class="fill">[SUPPORT EMAIL — fill before launch]</span> · <span class="fill">[SUPPORT PHONE / WHATSAPP — fill before launch]</span><br>
-      Grievance officer: <span class="fill">[NAME AND EMAIL — fill before launch]</span>. We aim to acknowledge support and grievance messages within 2 business days.</p>
+      Grievance officer: <b>Shreyans Jaiswal</b>, <span class="fill">[GRIEVANCE EMAIL — fill before launch]</span>. We aim to acknowledge support and grievance messages within 2 business days.</p>
     </div>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="legalClose">Close</button>
@@ -1955,6 +2266,95 @@
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 
+  /* ---------- 7-day Starter QR validity ----------
+     Every Starter QR (and every copied link) points at a LeadPage
+     redirect URL instead of the destination directly:
+
+       https://leadpage-tools.vercel.app/q?t=<token>
+       token = base64url(JSON { v:1, k, tool, d, i, e })
+
+       k    stable key: deterministic hash of tool + destination.
+            Recreating/renewing with the same details produces the
+            same k, so the backend can extend validity for k and the
+            already-printed poster keeps working with no reprint.
+       tool whatsapp | review | menu | bio | offer | enquiry
+       d    destination: an https URL for whatsapp/review/bio/
+            offer/enquiry (bio is the Instagram profile URL, so a
+            scan redirects straight there); plain text for menu,
+            which the backend renders as a page.
+       i,e  issued / expiry, epoch seconds. e is always i + 7 days;
+            the backend rejects starter tokens with a longer window.
+
+     Backend contract for the codebase sync (/q endpoint):
+       decode t; validate d (https wa.me / Google / Instagram URL,
+       or text for menu); if now <= e OR a renewal registered
+       for k covers now, redirect to d (or render the menu
+       page); otherwise show an expired page whose renew call to
+       action links to /#pricing (pick a plan; no instant renew).
+       POST/GET /q/renew?t=<token> registers k -> e.
+     This static page mints tokens and fires the renew beacon on
+     Download; where /q does not exist yet it fails silently. */
+  var QR_BASE = "https://leadpage-tools.vercel.app/q";
+  var QR_VALID_DAYS = 7;
+  var qrTokens = {};
+  function stableKey(tool, dest){
+    var str = tool + "|" + dest, h1 = 0x811c9dc5, h2 = 5381, i, c;
+    for (i = 0; i < str.length; i++){
+      c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2, 33) ^ c;
+    }
+    return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
+  function b64urlUtf8(str){
+    var bin;
+    try { bin = unescape(encodeURIComponent(str)); }
+    catch(e){ bin = String(str).replace(/[^\x00-\xFF]/g, ""); }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function fmtExpiry(epochSec){
+    try {
+      return new Date(epochSec * 1000).toLocaleDateString("en-IN",
+        { day:"numeric", month:"short", year:"numeric" });
+    } catch(e){ return new Date(epochSec * 1000).toDateString(); }
+  }
+  function qrLink(tool, dest, forceRenew){
+    var cached = qrTokens[tool];
+    if (!forceRenew && cached && cached.dest === dest) return cached;
+    var now = Math.floor(Date.now() / 1000);
+    var exp = now + QR_VALID_DAYS * 86400;
+    var payload = { v:1, k:stableKey(tool, dest), tool:tool, d:dest, i:now, e:exp };
+    var rec = { dest:dest, expiry:exp, key:payload.k,
+                url: QR_BASE + "?t=" + b64urlUtf8(JSON.stringify(payload)) };
+    qrTokens[tool] = rec;
+    return rec;
+  }
+  function setValidity(id, rec){
+    var el = $(id); if (!el) return;
+    el.innerHTML = rec
+      ? "<b>Valid 7 days — until " + fmtExpiry(rec.expiry) + ".</b> " +
+        "After that, renew or go permanent from pricing; " +
+        "your printed poster keeps working, no reprint needed. " +
+        "The copied link carries the same validity."
+      : "<b>Valid 7 days.</b> Renew or go permanent from pricing to keep this " +
+        "same printed poster working.";
+  }
+  function registerRenewal(tool){
+    var rec = qrTokens[tool]; if (!rec) return;
+    /* only the live site has the /q backend; previews skip silently */
+    if (window.location.hostname !== "leadpage-tools.vercel.app") return;
+    try {
+      var u = QR_BASE + "/renew?t=" + encodeURIComponent(rec.url.split("?t=")[1] || "");
+      if (navigator.sendBeacon) navigator.sendBeacon(u);
+      else { var img = new Image(); img.src = u; }
+    } catch(e){}
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
+    });
+  }
   /* ---------- Pricing / modal ---------- */
   var currency = "inr";
   function setCurrency(c){
@@ -2010,13 +2410,13 @@
   $("proCta").addEventListener("click", function(){
     var price = currency === "inr" ? "₹999/month" : "$19/month";
     openModal("Get LeadPage Pro",
-      "Payments switch on after the founding batch. Reserve your slot with this message. No payment taken today.",
+      "Reserve your slot. No payment today.",
       "Hi! I want LeadPage Pro (" + price + ") for my business. Please reserve my founding slot and share the next steps.");
   });
   $("setupCta").addEventListener("click", function(){
     var price = currency === "inr" ? "₹2,999 founding setup (first month of Pro included)" : "$99 founding setup (first month of Pro included)";
     openModal("Book done-for-you setup",
-      "Founding batch: 5 businesses. We build your page, posters and review setup, then train you in 30 minutes.",
+      "5 founding slots. Built for you + 30-min training.",
       "Hi! I want the LeadPage done-for-you setup, " + price + ". My business is [name, area]. When can we start?");
   });
 
@@ -2071,15 +2471,26 @@
      unavailable the bar simply shows again next visit. */
   var COOKIE_KEY = "leadpage_cookie_choice";
   var cookieChoice = "";
+  var COOKIE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
+  function validChoice(v){
+    return v === "accepted" || v === "rejected" || v === "essential";
+  }
   function readCookieChoice(){
     try {
       var m = document.cookie.match(
-        new RegExp("(?:^|; )" + COOKIE_KEY + "=(accepted|rejected)"));
+        new RegExp("(?:^|; )" + COOKIE_KEY + "=(accepted|rejected|essential)"));
       if (m) return m[1];
     } catch(e){}
     try {
-      var v = window.localStorage.getItem(COOKIE_KEY);
-      if (v === "accepted" || v === "rejected") return v;
+      var v = window.localStorage.getItem(COOKIE_KEY) || "";
+      var parts = v.split("|");
+      if (validChoice(parts[0])){
+        /* mirrored copy also expires after 180 days; older
+           values without a timestamp are still honoured once */
+        if (!parts[1] || (Date.now() - (+parts[1])) < COOKIE_MAX_AGE_MS)
+          return parts[0];
+        window.localStorage.removeItem(COOKIE_KEY);
+      }
     } catch(e){}
     return "";
   }
@@ -2089,27 +2500,44 @@
         "; Max-Age=" + (180 * 24 * 60 * 60) + "; Path=/; SameSite=Lax" +
         (window.location.protocol === "https:" ? "; Secure" : "");
     } catch(e){}
-    try { window.localStorage.setItem(COOKIE_KEY, choice); } catch(e){}
+    try { window.localStorage.setItem(COOKIE_KEY, choice + "|" + Date.now()); } catch(e){}
+  }
+  function syncCookieOffset(){
+    var bar = $("cookieBar");
+    if (bar.classList.contains("show")){
+      document.documentElement.style.setProperty(
+        "--cookie-offset", bar.offsetHeight + "px");
+    } else {
+      document.documentElement.style.removeProperty("--cookie-offset");
+    }
   }
   function syncCookieBar(){
     cookieChoice = readCookieChoice();
     $("cookieBar").classList.toggle("show", !cookieChoice);
+    syncCookieOffset();
   }
   function setCookieChoice(choice){
     cookieChoice = choice;
     storeCookieChoice(choice);
     $("cookieBar").classList.remove("show");
+    syncCookieOffset();
     toast(choice === "accepted"
-      ? "Thanks. No tracking cookies are set on this site"
-      : "Understood. Non-essential cookies stay off");
+      ? "Thanks. Cookie choice saved for 180 days"
+      : choice === "essential"
+        ? "Understood. Only essential cookies will be used"
+        : "Understood. Non-essential cookies stay off");
   }
   $("cookieAccept").addEventListener("click", function(){ setCookieChoice("accepted"); });
   $("cookieReject").addEventListener("click", function(){ setCookieChoice("rejected"); });
+  $("cookieEssential").addEventListener("click", function(){ setCookieChoice("essential"); });
   $("cookieChoices").addEventListener("click", function(){
+    /* the bar is fixed at the bottom, so it is visible from the
+       footer without scrolling the page */
     $("cookieBar").classList.add("show");
-    $("cookieBar").scrollIntoView({ block: "center" });
+    syncCookieOffset();
     $("cookieAccept").focus({ preventScroll: true });
   });
+  window.addEventListener("resize", syncCookieOffset);
   /* back/forward restores and other tabs pick up the stored choice */
   window.addEventListener("pageshow", syncCookieBar);
   window.addEventListener("storage", function(e){
@@ -2118,9 +2546,278 @@
   syncCookieBar();
 
 
-  /* init */
-  updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
-  updateBuilder(); renderLeads();
+
+  /* ---------- Guest autosave + My QRs + sign-in ----------
+     Two ways in, both kept:
+     1) Guest instant create, no sign-up. Each tool's inputs and
+        its created QR/link autosave to localStorage on this
+        device; returning restores the inputs and the exact same
+        link (same expiry, so a printed poster is unchanged).
+     2) Sign in with Google (Clerk) to save on every device.
+        Clerk keys are not configured yet, so the modal says so
+        plainly and never fakes a login. To switch it on: set
+        CLERK_PUBLISHABLE_KEY, load Clerk's JS from its CDN
+        (allow that host in the CSP script-src/connect-src), and
+        call Clerk.openSignIn({}) from the Continue button; on
+        sign-in, sync the records below to the account. */
+  var CLERK_PUBLISHABLE_KEY = "";
+  var SAVE_KEY = "leadpage_saved_qrs_v1";
+  var SAVE_TOOLS = [
+    { id:"whatsapp", token:"whatsapp", label:"WhatsApp QR", biz:"waBiz",
+      fields:["waBiz","waPhone","waMsg"],
+      state:function(){ return {}; }, update:function(){},
+      act:["waCopy","waDlPoster"] },
+    { id:"review", token:"review", label:"Google review QR", biz:"rvBiz",
+      fields:["rvBiz","rvLink"],
+      state:function(){ return {}; }, update:function(){},
+      act:["rvCopy","rvDlPoster"] },
+    { id:"menu", token:"menu", label:"Menu / price QR", biz:"mnBiz",
+      fields:["mnBiz","mnItems","mnPhone",
+        "mnBookFrom1","mnBookFrom1Custom","mnBookTill1","mnBookTill1Custom",
+        "mnBookFrom2","mnBookFrom2Custom","mnBookTill2","mnBookTill2Custom"],
+      state:function(){ return {}; }, update:function(){},
+      act:["mnCopyLink","mnDlPoster"] },
+    { id:"bio", token:"bio", label:"Instagram bio link", biz:"bioBiz",
+      fields:["bioBiz","bioHandle"],
+      state:function(){ return {}; }, update:function(){},
+      act:["bioCopy","bioDlPoster"] },
+    { id:"offer", token:"offer", label:"Offer booking", biz:"ofBiz",
+      fields:["ofBiz","ofTitle","ofPrice","ofPhone",
+        "ofSlotFrom1","ofSlotFrom1Custom","ofSlotTill1","ofSlotTill1Custom",
+        "ofSlotFrom2","ofSlotFrom2Custom","ofSlotTill2","ofSlotTill2Custom",
+        "ofSlotFrom3","ofSlotFrom3Custom","ofSlotTill3","ofSlotTill3Custom"],
+      state:function(){ return {}; }, update:function(){},
+      act:["ofCopy","ofDlPoster"] },
+    { id:"builder", token:"enquiry", label:"Enquiry page QR", biz:"bBiz",
+      fields:["bBiz","bServices","bPhone"],
+      state:function(){ return {}; }, update:function(){},
+      act:["bCopy","bDlPoster"] }
+  ];
+
+  /* Security: saved records come from localStorage, which any script
+     on this origin (or a tampered profile) can write. Never trust a
+     stored record: only render/copy/restore records whose link is a
+     LeadPage /q link, whose destination is on the same allowlist the
+     /q backend enforces, and whose fields are plain strings. Anything
+     else (javascript: URLs, lookalike hosts, oversized payloads) is
+     dropped, so a tampered record cannot become an open redirect, a
+     copied malicious link, or stored XSS via My QRs. */
+  var SAVED_LINK_RE = /^https:\/\/leadpage-tools\.vercel\.app\/q\?t=[A-Za-z0-9_-]+$/;
+  var SAVED_DEST_RES = [
+    /^https:\/\/wa\.me\/[0-9]{7,15}(\?text=[^\s]*)?$/,
+    /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]{1,30}\/?$/,
+    /^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.[a-z.]+\/maps|search\.google\.com\/local|www\.google\.com\/search)[^\s]*$/
+  ];
+  function validSavedDest(dest){
+    if (typeof dest !== "string" || !dest || dest.length > 4000) return false;
+    if (/[<>"'\\\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(dest)) return false;
+    for (var i = 0; i < SAVED_DEST_RES.length; i++)
+      if (SAVED_DEST_RES[i].test(dest)) return true;
+    /* menu/offer destinations are plain text pages, never URLs */
+    return !/^[a-z][a-z0-9+.-]*:/i.test(dest);
+  }
+  function validSavedRecord(t, rec){
+    if (!t || !rec || typeof rec !== "object") return false;
+    if (rec.id !== t.id) return false;
+    if (typeof rec.link !== "string" || !SAVED_LINK_RE.test(rec.link)) return false;
+    if (!validSavedDest(rec.dest)) return false;
+    if (typeof rec.expiry !== "number" || !isFinite(rec.expiry) ||
+        rec.expiry < 0 || rec.expiry > 4102444800) return false;
+    if (rec.fields && typeof rec.fields !== "object") return false;
+    return true;
+  }
+  function saveToolById(id){
+    for (var i = 0; i < SAVE_TOOLS.length; i++)
+      if (SAVE_TOOLS[i].id === id) return SAVE_TOOLS[i];
+    return null;
+  }
+  function loadSaved(){
+    try {
+      var raw = window.localStorage.getItem(SAVE_KEY);
+      if (raw && raw.length > 262144) return {};
+      var data = raw ? JSON.parse(raw) : {};
+      return (data && typeof data === "object") ? data : {};
+    } catch(e){ return {}; }
+  }
+  var savedQrs = loadSaved();
+  function persistSaved(){
+    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(savedQrs)); }
+    catch(e){}
+  }
+  function collectFields(t){
+    var out = {};
+    t.fields.forEach(function(id){
+      var el = $(id);
+      if (el) out[id] = el.value;
+    });
+    return out;
+  }
+  function applyRecord(t, rec){
+    if (!rec) return;
+    var fields = rec.fields || {};
+    t.fields.forEach(function(id){
+      var el = $(id);
+      if (!el || typeof fields[id] !== "string") return;
+      if (el.tagName === "SELECT" && fields[id] !== "" &&
+          !Array.prototype.some.call(el.options, function(o){
+            return o.value === fields[id]; })) return;
+      el.value = fields[id];
+    });
+    if (t.id === "menu"){
+      mnBooking = !!rec.booking;
+      var _mbt=$("mnBookToggle"); if (_mbt) _mbt.setAttribute("aria-pressed",
+        mnBooking ? "true" : "false");
+    }
+    /* seed the token so the tool regenerates the exact saved
+       link with its original expiry, not a fresh 7 days */
+    if (validSavedRecord(t, rec)){
+      qrTokens[t.token] = { dest:rec.dest, expiry:rec.expiry || 0,
+        key:stableKey(t.token, rec.dest), url:rec.link };
+    }
+  }
+  var saveTimers = {}, saveDirty = {};
+  function saveTool(t){
+    delete saveDirty[t.id];
+    var st = t.state(), tok = qrTokens[t.token], rec = savedQrs[t.id];
+    var biz = cleanText($(t.biz).value, 40) || "Your business";
+    if (!st.link || !tok){
+      /* inputs still autosave; the last valid QR stays listed */
+      if (rec){
+        rec.fields = collectFields(t); rec.biz = biz;
+        if (t.id === "menu") rec.booking = mnBooking;
+        rec.updatedAt = Date.now();
+        persistSaved(); renderSaved();
+      }
+      return;
+    }
+    var now = Date.now();
+    savedQrs[t.id] = {
+      id:t.id, label:t.label, biz:biz, fields:collectFields(t),
+      booking:(t.id === "menu") ? mnBooking : undefined,
+      link:st.link, dest:tok.dest, expiry:tok.expiry,
+      createdAt:(rec && rec.dest === tok.dest && rec.createdAt)
+        ? rec.createdAt : now,
+      updatedAt:now
+    };
+    persistSaved(); renderSaved();
+  }
+  function scheduleSave(t){
+    saveDirty[t.id] = true;
+    clearTimeout(saveTimers[t.id]);
+    saveTimers[t.id] = setTimeout(function(){ saveTool(t); }, 900);
+  }
+  window.addEventListener("storage", function(e){
+    if (!e || e.key === SAVE_KEY || e.key === null){
+      savedQrs = loadSaved(); renderSaved();
+    }
+  });
+
+  function fmtDay(ms){
+    try {
+      return new Date(ms).toLocaleDateString("en-IN",
+        { day:"numeric", month:"short", year:"numeric" });
+    } catch(e){ return new Date(ms).toDateString(); }
+  }
+  function goHash(id){
+    var a = document.createElement("a");
+    a.href = "#" + id; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function renderSaved(){
+    var grid = $("savedGrid"), empty = $("savedEmpty");
+    if (!grid || !empty) return;
+    var recs = SAVE_TOOLS.map(function(t){ return savedQrs[t.id]; })
+      .filter(function(r){ return validSavedRecord(saveToolById(r && r.id), r); })
+      .sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    var count = $("myQrsCount");
+    if (count){
+      count.textContent = recs.length;
+      count.hidden = !recs.length;
+    }
+    empty.style.display = recs.length ? "none" : "";
+    var now = Date.now();
+    grid.innerHTML = recs.map(function(r){
+      var expMs = (r.expiry || 0) * 1000;
+      var days = Math.ceil((expMs - now) / 86400000);
+      var valid = expMs > now
+        ? '<p class="s-valid">Valid until ' + fmtDay(expMs) +
+          (days > 0 ? " · " + days + (days === 1 ? " day" : " days") + " left" : "") + "</p>"
+        : '<p class="s-valid expired">Expired ' + fmtDay(expMs) +
+          " — renew to reactivate the same poster</p>";
+      return '<article class="saved-card">' +
+        '<span class="s-tool">' + esc(r.label || r.id) + "</span>" +
+        "<h3>" + esc(r.biz || "Your business") + "</h3>" +
+        '<p class="s-meta">Created ' + fmtDay(r.createdAt || r.updatedAt || now) +
+        "<br>Saved on this device</p>" + valid +
+        '<div class="saved-actions">' +
+        '<button type="button" class="mini-btn" data-saved="restore" data-tool="' + esc(r.id) + '">Restore</button>' +
+        '<button type="button" class="mini-btn" data-saved="copy" data-tool="' + esc(r.id) + '">Copy</button>' +
+        '<button type="button" class="mini-btn" data-saved="renew" data-tool="' + esc(r.id) + '">Renew</button>' +
+        '<button type="button" class="mini-btn danger" data-saved="delete" data-tool="' + esc(r.id) + '">Delete</button>' +
+        "</div></article>";
+    }).join("");
+  }
+  $("savedGrid").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-saved]");
+    if (!btn) return;
+    var t = saveToolById(btn.getAttribute("data-tool"));
+    var rec = t && savedQrs[t.id];
+    if (!t || !rec) return;
+    var action = btn.getAttribute("data-saved");
+    if (action !== "delete" && !validSavedRecord(t, rec)){
+      delete savedQrs[t.id]; persistSaved(); renderSaved();
+      toast("That saved QR was not valid and has been removed"); return;
+    }
+    if (action === "restore"){
+      window.location.href = "/tools.html#" + t.id;
+    } else if (action === "copy"){
+      copyText(rec.link, "Link copied. Share it anywhere");
+    } else if (action === "renew"){
+      goHash("pricing");
+    } else if (action === "delete"){
+      clearTimeout(saveTimers[t.id]); delete saveDirty[t.id];
+      delete savedQrs[t.id];
+      persistSaved(); renderSaved();
+      toast("Deleted from My QRs on this device");
+    }
+  });
+  $("myQrsBtn").addEventListener("click", function(){ goHash("myqrs"); });
+
+  /* sign-in modal: honest until Clerk keys are configured */
+  var signInReturnFocus = null;
+  function openSignIn(){
+    signInReturnFocus = document.activeElement;
+    $("signInBack").classList.add("open");
+    $("googleSignIn").focus();
+  }
+  function closeSignIn(){
+    $("signInBack").classList.remove("open");
+    if (signInReturnFocus && signInReturnFocus.focus)
+      signInReturnFocus.focus({ preventScroll:true });
+  }
+  $("signInBtn").addEventListener("click", openSignIn);
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".js-signin"), function(el){
+      el.addEventListener("click", openSignIn);
+    });
+  $("signInClose").addEventListener("click", closeSignIn);
+  $("signInBack").addEventListener("click", function(e){
+    if (e.target === this) closeSignIn();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && $("signInBack").classList.contains("open"))
+      closeSignIn();
+  });
+  $("googleSignIn").addEventListener("click", function(){
+    if (!CLERK_PUBLISHABLE_KEY){
+      toast("Google sign-in opening soon");
+      $("signInNote").scrollIntoView({ block:"nearest" });
+      return;
+    }
+    /* Clerk is configured: open its Google sign-in here. */
+  });
+
+  renderSaved();
 })();
 </script>
 <script>

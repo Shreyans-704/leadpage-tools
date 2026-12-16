@@ -150,8 +150,16 @@ restart yet. Token expiry itself is stateless and always enforced.
 - **Spam controls** — honeypot fields, per-IP rate limits on public write
   endpoints, 10-minute duplicate-enquiry window, consent required.
 - **Legal + cookie layer** — Terms, Privacy (DPDP), Cancellation & Refunds,
-  Cookie Notice, and Contact in a legal modal; cookie consent bar fixed at
-  the bottom. Legal identity fields are still placeholders (see below).
+  Cookie Notice, and Contact in a legal modal naming Shreyans Jaiswal as
+  builder/operator; cookie consent bar fixed at the bottom with Accept all /
+  Reject / Only essential. Contact address/email/phone are still placeholders.
+- **Guest autosave + My QRs** — tool inputs and created QRs autosave to
+  browser local storage on the device (no sign-up, nothing sent to the
+  server); My QRs lists them with restore/copy/renew/delete. Saved records
+  are validated against a link/destination allowlist before render, copy or
+  restore, so a tampered local-storage record cannot become a malicious
+  copied link or open redirect. Sign-in (Google via Clerk) is an honest
+  pending modal until Clerk keys are configured — no fake session.
 
 ## Architecture
 
@@ -174,7 +182,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 48 tests, no dependencies
+├── test/api.test.js       node:test suite — 50 tests, no dependencies
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -201,7 +209,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 48 tests, node:test, no dependencies
+npm test                 # 50 tests, node:test, no dependencies
 npm start                # http://localhost:3000
 ```
 
@@ -257,7 +265,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-48 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+50 tests (`node:test`, no dependencies) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,

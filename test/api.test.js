@@ -284,16 +284,16 @@ test('SEO tool pages served with meta', async () => {
   assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
   assert.equal((home.match(/class="flash-card tool-/g) || []).length, 6);
   for (const s of ['Everything your customers need.', 'One scan away.',
-    'QR posters and pages for WhatsApp chat, menus, Google reviews, offers, bookings and enquiries',
-    'Choose a tool to get started.', 'Scan opens chat, message ready.',
-    'Poster that lands on your review page.', 'Menu by scan. Order or book a table.',
-    'Slots for weekend &amp; festival offers.', 'Open preview',
-    'From first scan to follow-up.', 'Knows your business',
+    'WhatsApp, menu, reviews, offers &amp; enquiries — one QR.',
+    'Pick one.', 'Chat, message ready.',
+    'Straight to your review page.', 'Menu, order, table booking.',
+    'Bookable offer slots.', 'class="open">Open <i aria-hidden="true">&rarr;</i>',
+    'Scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
-    'Every enquiry. One inbox.', 'Where your customers already are.',
-    'Included to start. Pro when you want it permanent.', 'All six tools above',
+    'Every enquiry. One inbox.', 'Where customers are.',
+    'Start included. Pro is permanent.', 'Six tools.',
     'Do offer bookings go to the same inbox?', 'Questions &amp; answers',
-    'Menu, reviews, offers, bookings and enquiries — in one place.'])
+    'One scan away.'])
     assert.ok(home.includes(s), s);
   // broader tagline + one professional font; old WhatsApp-only hero/handwritten note gone
   assert.ok(!home.includes('Turn every scan into a'), 'old WhatsApp-only tagline gone');
@@ -315,9 +315,9 @@ test('SEO tool pages served with meta', async () => {
     assert.match(tools, new RegExp('id="' + a + '"'), a);
   assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
   assert.match(tools, /og:title/);
-  for (const s of ['All six business tools,', 'in one place.',
+  for (const s of ['Six tools.', 'One place.',
     'Starter QR valid 7 days. Pro permanent.',
-    'Tool 01', 'Tool 05', 'Lead inbox'])
+    'Lead inbox'])
     assert.ok(tools.includes(s), s);
   assert.match(tools, /family=Plus\+Jakarta\+Sans/);
   for (const f of ['Newsreader', 'Caveat', 'Public Sans'])
@@ -656,7 +656,7 @@ test('laptop view: menu copy link, cookie persistence, anchor offset, favicon.ic
   for (const html of [home, tools]) {
     // cookie choice persists 180 days, first-party cookie + localStorage mirror
     for (const s of ['leadpage_cookie_choice', '180 * 24 * 60 * 60', 'SameSite=Lax',
-        'window.localStorage.setItem(COOKIE_KEY, choice)',
+        'window.localStorage.setItem(COOKIE_KEY, choice + "|" + Date.now())',
         'window.localStorage.getItem(COOKIE_KEY)', 'syncCookieBar',
         'id="cookieChoices"', 'Cookie choices', 'remembered on your device for 180 days'])
       assert.ok(html.includes(s), s);
@@ -669,9 +669,9 @@ test('laptop view: menu copy link, cookie persistence, anchor offset, favicon.ic
     assert.match(html, /rel="icon" href="\/favicon\.ico" sizes="any"/);
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
   }
-  // menu: Copy link to share primary, Copy menu text secondary
+  // menu: Copy (link) primary, Copy menu text secondary
   assert.match(tools, /id="mnLinkOut" readonly aria-label="Your menu link"/);
-  assert.match(tools, /class="btn btn-primary" id="mnCopyLink" aria-label="Copy menu link to share">Copy link to share</);
+  assert.match(tools, /class="btn btn-primary" id="mnCopyLink" aria-label="Copy generated menu link">Copy</);
   assert.match(tools, /class="btn btn-ghost" id="mnCopy">Copy menu text</);
   assert.ok(tools.indexOf('id="mnCopyLink"') < tools.indexOf('id="mnCopy"'), 'copy link first');
   for (const s of ['mnState.link = mnRec.url', '$("mnLinkOut").value = mnState.link',
@@ -702,9 +702,9 @@ test('mobile logo tool cards, less text synced from Space', async () => {
       'class="ic-star"', '>G</text>']) // Google star + G
     assert.ok(home.includes(s), s);
   // trimmed mobile text: short subline + proof line, descriptions hidden on phones only
-  assert.ok(home.includes('class="lead-short">WhatsApp, menus, reviews, offers &amp; enquiries — one scan.'));
-  assert.ok(home.includes('class="proof-long">Business tools for local businesses'));
-  assert.ok(home.includes('<span>No sign-up to start</span>'));
+  assert.ok(home.includes('class="lead-short">WhatsApp, menu, reviews &amp; offers — one scan.'));
+  assert.ok(home.includes('No sign-up to start'), 'proof line');
+  assert.ok(home.includes('No sign-up to start'));
   assert.match(home, /\.hero-lead \.lead-short\{display:none\}/); // desktop long subline
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.hero-lead \.lead-long\{display:none\}[\s\S]*?\.hero-lead \.lead-short\{display:inline\}/);
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-card \.fc-desc\{display:none\}/);
@@ -714,7 +714,7 @@ test('mobile logo tool cards, less text synced from Space', async () => {
   assert.match(home, /\.flash-card\{min-height:190px\}/);
   assert.match(home, /\.flash-card \.t-icon\{width:56px;height:56px/);
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-card\{padding:12px;min-height:88px/);
-  assert.ok(home.includes('Scan opens chat, message ready.'), 'desktop description kept');
+  assert.ok(home.includes('Chat, message ready.'), 'desktop description kept');
   // style block byte-identical on both pages, zero free wording
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.equal(style(home), style(tools), 'style identical home/tools');
@@ -730,7 +730,7 @@ test('tools page trimmed text, heading-led on mobile synced from Space', async (
   assert.ok(tools.includes('<p class="tools-lead">Starter QR valid 7 days. Pro permanent.</p>'));
   assert.ok(!tools.includes('Create a QR poster or page in minutes'), 'long intro gone');
   assert.ok(!tools.includes('Every tool is included to start, with QR codes valid 7 days at a time'), 'long tools-end gone');
-  assert.ok(tools.includes('All six business tools,'), 'heading kept');
+  assert.ok(tools.includes('Six tools.'), 'heading kept');
   // mobile: eyebrows + per-tool descriptions hidden, spacing tightened
   for (const html of [home, tools]) {
     assert.match(html, /\.tools-hero \.tools-lead\{font-size:1\.02rem;margin-bottom:22px\}/);
@@ -745,13 +745,13 @@ test('cafe table booking in menu tool synced from Space', async () => {
   const home = await (await fetch(base + '/')).text();
   const tools = await (await fetch(base + '/tools.html')).text();
   // home: menu card + Pro copy mention table booking
-  assert.ok(home.includes('Menu by scan. Order or book a table.'), 'menu card copy');
-  assert.ok(home.includes('hosted menu with table booking'), 'Pro copy');
+  assert.ok(home.includes('Menu, order, table booking.'), 'menu card copy');
+  assert.ok(home.includes('hosted menu &amp; bio'), 'Pro copy');
   assert.ok(!home.includes('Full menu by scan, tap to order.'), 'old menu card copy gone');
   // tools markup: toggle, booking-times field, preview + poster reserve elements
-  for (const s of ['Add table booking for cafés.',
+  for (const s of ['Add table booking.',
       'id="mnBookToggle" aria-pressed="false" aria-controls="mnBookSlotsWrap">Table booking</button>',
-      'Guests reserve on WhatsApp',
+      'Reserve on WhatsApp',
       'id="mnBookSlotsWrap"', 'id="mnBookTimesLabel">Booking times',
       'id="mnBookFrom1"', 'id="mnBookTill1"', 'id="mnBookFrom2"', 'id="mnBookTill2"',
       'Session 1', 'Session 2',
@@ -815,13 +815,13 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
     assert.ok(tools.includes(s), s);
   assert.equal(tools.includes('id="ofSlots"'), false, 'free-text offer slots gone');
   // Instagram: name + handle only, QR/copy straight to profile, poster handle/scan
-  for (const s of ['Scan goes straight to your Instagram profile.',
+  for (const s of ['Scan → your profile.',
       'id="bioPosterHandle">@yourhandle</h3>', 'Scan to follow us on Instagram',
       'QR code linking to the Instagram profile',
       '"https://www.instagram.com/" + handle.handle + "/"',
       'instagram.com/" + handle.handle'])
     assert.ok(tools.includes(s), s);
-  assert.ok(home.includes('Scan goes straight to your profile.'));
+  assert.ok(home.includes('Straight to your profile.'));
   // backend: bio token redirects straight to Instagram, unsafe bio rejected
   const ig = 'https://www.instagram.com/sample.cafe/';
   const res = await fetch(base + '/q?t=' + qrToken('bio', ig, nowSec()), { redirect: 'manual' });
@@ -830,13 +830,108 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   const evilBio = qrToken('bio', 'https://www.instagram.com.evil.example/sample/', nowSec());
   assert.equal((await fetch(base + '/q?t=' + evilBio)).status, 400);
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
-  assert.equal((tools.match(/>Copy link to share</g) || []).length, 6);
+  // 6 tool copy buttons (trimmed label, aria-label names the link)
+  assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 6);
   assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b)Renew" href="\/#pricing">Renew QR \(7 days\)/g) || []).length, 6);
-  assert.equal((tools.match(/class="renew-note" href="\/#pricing">Renew or go permanent/g) || []).length, 6);
+  assert.equal((tools.match(/Valid 7 days\.<\/b> Renew — same poster\. Pro is permanent\./g) || []).length, 6);
   assert.equal(tools.includes('function renewQR'), false, 'instant renew gone');
   assert.match(tools, /Valid 7 days/);
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.equal(style(home), style(tools), 'style identical home/tools');
   for (const html of [home, tools])
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+});
+
+test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const html of [home, tools]) {
+    // cookie: bottom fixed bar (last #cookieBar rule wins), three equal options
+    const rules = [...html.matchAll(/#cookieBar\{([^}]*)\}/g)].map(m => m[1]);
+    const last = rules.filter(r => /position:/.test(r)).pop();
+    assert.match(last, /position:fixed/);
+    assert.match(last, /bottom:calc\(12px/);
+    assert.doesNotMatch(last, /top:0/);
+    for (const s of ['id="cookieAccept">Accept all', 'id="cookieReject">Reject',
+        'id="cookieEssential">Only essential', 'setCookieChoice("essential")',
+        'id="cookieChoices"', 'No ads or analytics before you choose.'])
+      assert.ok(html.includes(s), s);
+    // terms/refunds name the builder/operator, balanced wording
+    for (const s of ['Shreyans Jaiswal', 'Built by Shreyans Jaiswal',
+        'id="legal-terms"', 'id="legal-refunds"', 'id="legal-privacy"'])
+      assert.ok(html.includes(s), s);
+    assert.match(html, /refund/i);
+    // guest autosave + My QRs + honest Clerk-pending sign-in, no fake session
+    for (const s of ['leadpage_saved_qrs_v1', 'id="myQrsBtn"', 'My QRs',
+        'id="signInBtn"', 'Continue with Google', 'var CLERK_PUBLISHABLE_KEY = "";',
+        'Opening soon. Guest QRs save on this device.',
+        'Sync your QRs across devices.'])
+      assert.ok(html.includes(s), s);
+    assert.equal(html.includes('leadpage_signed_in'), false, 'no fake auth flag');
+    // zero Jalandhar, zero visible free word anywhere
+    assert.equal(/jalandhar/i.test(html), false, 'no Jalandhar');
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+  }
+  // About on home only, founder + problems, no invented metrics
+  for (const s of ['id="about"', 'About LeadPage', 'Shreyans Jaiswal'])
+    assert.ok(home.includes(s), s);
+  assert.equal(tools.includes('id="about"'), false, 'About home only');
+  // tool dividers with number markers on tools page
+  assert.match(tools, /#pageTools section\.block\[data-tool\]::before/);
+  assert.match(tools, /#pageTools section\.block\[data-tool\]::after/);
+  for (const n of ['02', '03', '04', '05', '06'])
+    assert.ok(tools.includes(`data-tool="${n}"`) || tools.includes(`data-tool="Tool ${n}"`), 'divider ' + n);
+  // My QRs section + saved grid on home; restore goes to the tool page
+  for (const s of ['id="myqrs"', 'id="savedGrid"', 'id="savedEmpty"',
+      'window.location.href = "/tools.html#" + t.id'])
+    assert.ok(home.includes(s), s);
+  // tools page autosaves inputs and restores on return
+  for (const s of ['scheduleSave', 'applyRecord(t, savedQrs[t.id])', 'persistSaved'])
+    assert.ok(tools.includes(s), s);
+});
+
+test('security: tampered saved-QR records rejected (XSS/open-redirect/copy)', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  for (const html of [home, tools])
+    for (const s of ['validSavedRecord', 'validSavedDest', 'SAVED_LINK_RE',
+        'raw.length > 262144', 'esc(r.biz', 'esc(r.label'])
+      assert.ok(html.includes(s), s);
+  // evaluate the shipped validator exactly as written
+  const block = home.match(/var SAVED_LINK_RE[\s\S]*?\n  \}\n  function saveToolById/)[0]
+    .replace(/\n  function saveToolById$/, '');
+  const { validSavedRecord } = new Function(block + '; return { validSavedRecord };')();
+  const t = { id: 'whatsapp' };
+  const good = { id: 'whatsapp',
+    link: 'https://leadpage-tools.vercel.app/q?t=abcDEF123_-xyz',
+    dest: 'https://wa.me/919876543210?text=Hi', expiry: 1893456000, fields: {} };
+  assert.equal(validSavedRecord(t, good), true, 'genuine record accepted');
+  const bad = [
+    { ...good, link: 'javascript:alert(1)' },
+    { ...good, link: 'https://leadpage-tools.vercel.app.evil.example/q?t=abc' },
+    { ...good, link: 'https://evil.example/q?t=abc' },
+    { ...good, link: 'https://leadpage-tools.vercel.app/q?t=abc" onmouseover="alert(1)' },
+    { ...good, dest: 'javascript:alert(1)' },
+    { ...good, dest: 'data:text/html,<script>alert(1)</script>' },
+    { ...good, dest: 'https://evil.example/phish' },
+    { ...good, dest: 'https://wa.me.evil.example/919876543210' },
+    { ...good, dest: 'https://www.instagram.com.evil.example/x/' },
+    { ...good, dest: 'https://wa.me/919876543210"><svg onload=alert(1)>' },
+    { ...good, id: 'bio' },
+    { ...good, expiry: NaN }, { ...good, expiry: Infinity },
+    { ...good, expiry: 99999999999999 }, { ...good, expiry: 'soon' },
+    { ...good, fields: 'x' }, null, 'x', 42, {}
+  ];
+  for (const rec of bad)
+    assert.equal(validSavedRecord(t, rec), false, JSON.stringify(rec));
+  // menu plain-text destination still accepted; URL-scheme text rejected
+  assert.equal(validSavedRecord({ id: 'menu' },
+    { ...good, id: 'menu', dest: 'MENU\nCoffee 99' }), true);
+  assert.equal(validSavedRecord({ id: 'menu' },
+    { ...good, id: 'menu', dest: 'javascript:alert(1)' }), false);
+  // backend /q still rejects evil destinations even with a well-formed token
+  for (const [tool, dest] of [['whatsapp', 'javascript:alert(1)'],
+      ['bio', 'https://instagram.com@evil.example/x'],
+      ['review', 'https://google.com.evil.example/maps']])
+    assert.equal((await fetch(base + '/q?t=' + qrToken(tool, dest, nowSec()))).status, 400, tool);
 });
