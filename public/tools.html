@@ -1205,6 +1205,22 @@
     .flash-card .t-icon{width:48px;height:48px}
     .flash-card b{font-size:.9rem}
   }
+
+  /* tools page, heading-led: one short line under the heading,
+     no description paragraph under each tool heading on phones.
+     Headings, switcher chips, field labels, the validity note
+     and buttons all stay. */
+  .tools-hero .tools-lead{font-size:1.02rem;margin-bottom:22px}
+  @media(max-width:700px){
+    .tools-hero{padding-top:18px}
+    .tools-hero .eyebrow{display:none}
+    .tools-hero h1{margin-bottom:8px}
+    .tools-hero .tools-lead{font-size:.95rem;line-height:1.45;margin-bottom:14px}
+    #pageTools .sec-head{margin-bottom:14px}
+    #pageTools .sec-head .eyebrow{display:none}
+    #pageTools .sec-head h2{margin-bottom:0}
+    #pageTools .sec-head p{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1229,7 +1245,7 @@
 <div class="wrap tools-hero">
   <span class="eyebrow">Business tools</span>
   <h1 id="toolsTitle" tabindex="-1">All six business tools, <span class="accent">in one place.</span></h1>
-  <p class="tools-lead">Create a QR poster or page in minutes. No sign-up to start. Starter QR codes and copied links stay valid for 7 days — renew on LeadPage and the same printed poster keeps working. Pro QR codes stay permanent.</p>
+  <p class="tools-lead">Starter QR valid 7 days. Pro permanent.</p>
 </div>
   <nav class="tool-nav" aria-label="Choose a tool">
     <a href="#whatsapp"><b>01</b> <span class="tn-long">WhatsApp QR</span><span class="tn-short">WhatsApp</span></a>
@@ -1595,7 +1611,7 @@ Table booking | Included</textarea>
 <div class="wrap">
   <div class="tools-end">
     <h2>Ready when you are.</h2>
-    <p>Every tool is included to start, with QR codes valid 7 days at a time. Pro makes your QR codes permanent and adds follow-ups and no branding.</p>
+    <p>Starter QR valid 7 days. Pro permanent.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="/#pricing">See pricing</a>
       <a class="btn btn-ghost" href="#top">&larr; Back to the home page</a>

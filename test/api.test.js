@@ -316,7 +316,7 @@ test('SEO tool pages served with meta', async () => {
   assert.match(tools, /canonical" href="https:\/\/leadpage\.example\/tools\.html"/);
   assert.match(tools, /og:title/);
   for (const s of ['All six business tools,', 'in one place.',
-    'Create a QR poster or page in minutes. No sign-up to start.',
+    'Starter QR valid 7 days. Pro permanent.',
     'Tool 01', 'Tool 05', 'Lead inbox'])
     assert.ok(tools.includes(s), s);
   assert.match(tools, /family=Plus\+Jakarta\+Sans/);
@@ -719,4 +719,23 @@ test('mobile logo tool cards, less text synced from Space', async () => {
   assert.equal(style(home), style(tools), 'style identical home/tools');
   for (const html of [home, tools])
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+});
+
+test('tools page trimmed text, heading-led on mobile synced from Space', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const tools = await (await fetch(base + '/tools.html')).text();
+  // intro + tools-end: one short line only, long paragraphs gone
+  assert.equal((tools.match(/Starter QR valid 7 days\. Pro permanent\./g) || []).length, 2);
+  assert.ok(tools.includes('<p class="tools-lead">Starter QR valid 7 days. Pro permanent.</p>'));
+  assert.ok(!tools.includes('Create a QR poster or page in minutes'), 'long intro gone');
+  assert.ok(!tools.includes('Every tool is included to start, with QR codes valid 7 days at a time'), 'long tools-end gone');
+  assert.ok(tools.includes('All six business tools,'), 'heading kept');
+  // mobile: eyebrows + per-tool descriptions hidden, spacing tightened
+  for (const html of [home, tools]) {
+    assert.match(html, /\.tools-hero \.tools-lead\{font-size:1\.02rem;margin-bottom:22px\}/);
+    assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.tools-hero\{padding-top:18px\}[\s\S]*?\.tools-hero \.eyebrow\{display:none\}[\s\S]*?#pageTools \.sec-head \.eyebrow\{display:none\}[\s\S]*?#pageTools \.sec-head p\{display:none\}/);
+    assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
+  }
+  const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.equal(style(home), style(tools), 'style identical home/tools');
 });

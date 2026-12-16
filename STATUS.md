@@ -34,7 +34,7 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 45/45 + live smoke)
+## Works now (locally, tested: 46/46 + live smoke)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),
@@ -129,3 +129,7 @@ for verification evidence, cancelled claims, and open decisions.
   brand logo tiles for all six tools (WhatsApp green, Google star/G,
   menu amber, Instagram gradient, offer orange, enquiry blue), desktop
   descriptions kept. Tests 45/45.
+- Synced 16 Dec 2026 (late night): tools page text trimmed — intro and
+  tools-end one line "Starter QR valid 7 days. Pro permanent.";
+  mobile eyebrows + per-tool descriptions hidden (<=700px), spacing
+  tightened, heading-led. Tests 46/46.
