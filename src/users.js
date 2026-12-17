@@ -9,6 +9,17 @@ export const ROLES = ['super_admin', 'admin', 'pro', 'free'];
 export const FEATURES = ['pro', 'permanent_qr', 'inbox', 'analytics', 'no_branding',
   'tool_whatsapp', 'tool_review', 'tool_menu', 'tool_bio', 'tool_offer', 'tool_enquiry'];
 const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry', 'builder']);
+// Same stable-key hash the /q redirect uses (tool|destination).
+export function qrStableKey(tool, dest) {
+  const str = tool + '|' + dest;
+  let h1 = 0x811c9dc5, h2 = 5381;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2, 33) ^ c;
+  }
+  return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+}
 const DURATIONS = { '30d': 30, '3m': 90, '6m': 180, '1y': 365, lifetime: null };
 
 export function createUserService({ store, auth, config = {}, fail, sendJson, readJson, clientIp, limiter }) {
@@ -128,8 +139,12 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     if (link && !/^https:\/\/leadpage-tools\.vercel\.app\/q\?t=[A-Za-z0-9_-]+$/.test(link) &&
         !/^\/q\?t=[A-Za-z0-9_-]+$/.test(link)) return null;
     const dest = typeof body.dest === 'string' ? body.dest.slice(0, 4000) : '';
-    if (/[<>"'\\]/.test(dest) || /^[a-z][a-z0-9+.-]*:/i.test(dest) &&
-        !/^https:\/\/(wa\.me|www\.instagram\.com|instagram\.com|g\.page|maps\.app\.goo\.gl)\//.test(dest)) return null;
+    if (/[<>"'\\]/.test(dest)) return null;
+    // URL destinations must be on the same allowlist /q enforces
+    // (incl. Google review hosts); menu destinations are plain
+    // text that may contain an allowlisted order link inside.
+    if (tool !== 'menu' && /^[a-z][a-z0-9+.-]*:/i.test(dest) &&
+        !/^https:\/\/(wa\.me|www\.instagram\.com|instagram\.com|g\.page|goo\.gl|maps\.app\.goo\.gl|([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx))\//.test(dest)) return null;
     const fields = {};
     if (body.fields && typeof body.fields === 'object') {
       for (const [k, v] of Object.entries(body.fields).slice(0, 30)) {
@@ -174,17 +189,23 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       const body = await readJson(req);
       const items = path.endsWith('/claim') ? (Array.isArray(body.qrs) ? body.qrs.slice(0, 50) : null) : [body];
       if (!items) { fail(res, 400, 'qrs_required'); return true; }
-      const saved = [];
+      const saved = [], skipped = [];
       for (const item of items) {
         const v = validateSavedQr(item);
-        if (!v) { fail(res, 400, 'qr_invalid'); return true; }
+        // One bad record must not block the rest of the claim
+        // (QA: a rejected review QR stopped menu/offer/enquiry
+        // from ever reaching the dashboard).
+        if (!v) {
+          if (!path.endsWith('/claim')) { fail(res, 400, 'qr_invalid'); return true; }
+          skipped.push(item?.tool || item?.id || 'unknown'); continue;
+        }
         const id = user.clerkUserId + ':' + v.tool; // one cloud record per tool, claim is idempotent
         const existing = await store.getSavedQr(id);
         saved.push(await store.putSavedQr({ id, userId: user.clerkUserId, ...v,
           createdAt: existing?.createdAt || nowIso(), updatedAt: nowIso() }));
       }
       if (path.endsWith('/claim')) await audit(user, 'guest_qrs.claimed', user.clerkUserId, { count: saved.length });
-      return sendJson(res, 200, { ok: true, qrs: saved }), true;
+      return sendJson(res, 200, { ok: true, qrs: saved, skipped }), true;
     }
     const qrMatch = path.match(/^\/api\/me\/qrs\/(.+)$/);
     if (qrMatch && method === 'DELETE') {
@@ -201,13 +222,35 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       return u.protocol==='https:' && !u.username && !u.password ? u.href : undefined; } catch { return undefined; } };
     if (path === '/api/me/dashboard' && method === 'GET') {
       const user = await requireUser(req, res); if (!user) return true;
-      const [businesses, enquiries, offers, bookings, subscriptions, scans] = await Promise.all([
+      const [businesses, enquiries, offers, bookings, subscriptions, savedQrs, menus] = await Promise.all([
         store.businessesForUser(user.clerkUserId), store.enquiriesForUser(user.clerkUserId),
         store.offersForUser(user.clerkUserId), store.bookingsForUser(user.clerkUserId),
-        store.subscriptionsForUser(user.clerkUserId), store.qrScansForUser(user.clerkUserId)]);
+        store.subscriptionsForUser(user.clerkUserId), store.savedQrsForUser(user.clerkUserId),
+        store.restaurantMenusForUser ? store.restaurantMenusForUser(user.clerkUserId) : []]);
+      // Scans are recorded by stable QR key (tool|destination),
+      // so count scans for this user's saved QR keys.
+      const keys = savedQrs.filter(q => q.dest).map(q => qrStableKey(q.tool === 'builder' ? 'enquiry' : q.tool, q.dest));
+      const scans = store.qrScansForKeys ? await store.qrScansForKeys(keys)
+        : await store.qrScansForUser(user.clerkUserId);
+      // Real counts from what the owner actually created: QR
+      // generators and restaurant menus count as businesses /
+      // offers even before normalized rows exist for them.
+      const bizNames = new Set([
+        ...businesses.map(b => (b.businessName || '').toLowerCase()),
+        ...savedQrs.map(q => (q.biz || '').toLowerCase()),
+        ...menus.map(m => (m.restaurantName || '').toLowerCase()),
+        ...(user.business?.name ? [user.business.name.toLowerCase()] : [])
+      ].filter(Boolean));
+      const offerCount = offers.length + (savedQrs.some(q => q.tool === 'offer') ? 1 : 0);
+      let orderCount = 0;
+      if (store.restaurantOrdersForMenu) {
+        for (const m of menus) orderCount += (await store.restaurantOrdersForMenu(m.id))
+          .filter(o => o.status !== 'cancelled').length;
+      }
       return sendJson(res, 200, { ok: true, user: await publicUser(user),
-        counts: { businesses: businesses.length, enquiries: enquiries.length, offers: offers.length,
-          bookings: bookings.length, qrScans: scans.length },
+        counts: { businesses: bizNames.size, enquiries: enquiries.length, offers: offerCount,
+          bookings: bookings.length, qrScans: scans.length,
+          qrs: savedQrs.length, orders: orderCount },
         businesses, enquiries: enquiries.slice(0,50), offers, bookings: bookings.slice(0,50),
         subscriptions }), true;
     }

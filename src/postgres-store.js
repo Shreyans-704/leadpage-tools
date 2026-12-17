@@ -616,6 +616,10 @@ export class PostgresStore {
   async qrScansForUser(userId){ const {rows}=await this.q(
     'SELECT s.* FROM qr_scans s JOIN qr_codes q ON q.id=s.qr_id WHERE q.user_id=$1 ORDER BY s.scanned_at DESC LIMIT 500',[userId]);
     return rows.map(r=>({id:r.id,qrId:r.qr_id,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
+  async qrScansForKeys(keys){ if(!keys?.length) return [];
+    const {rows}=await this.q(
+    'SELECT * FROM qr_scans WHERE qr_key = ANY($1) ORDER BY scanned_at DESC LIMIT 500',[keys]);
+    return rows.map(r=>({id:r.id,qrId:r.qr_id,qrKey:r.qr_key,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
   async hasWebhookEvent(id){ const {rows}=await this.q('SELECT 1 FROM webhook_events WHERE id=$1',[id]); return rows.length>0; }
   async markWebhookEvent(id,provider='clerk',type='unknown'){ await this.q(
     'INSERT INTO webhook_events (id,provider,event_type) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[id,provider,type]); }

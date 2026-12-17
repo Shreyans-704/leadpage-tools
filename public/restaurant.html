@@ -227,6 +227,20 @@ async function loadOrders(menuId,el,name,manual){
       }
     }
     knownOrderIds=ids;
+    if(DATA&&DATA.menu&&DATA.menu.id===menuId){
+      const live=ORDERS.filter(o=>o.status!=="cancelled");
+      const today=new Date().toDateString();
+      DATA.analytics={...DATA.analytics,
+        todayOrders:live.filter(o=>new Date(o.createdAt).toDateString()===today).length,
+        pendingOrders:live.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length,
+        totalOrders:live.length,
+        totalOrderValue:Math.round(live.reduce((s,o)=>s+o.totalAmount,0)*100)/100,
+        completedOrders:live.filter(o=>o.status==="completed").length};
+      document.querySelectorAll(".stats .stat b").forEach((el,i)=>{
+        const vals=[DATA.analytics.todayOrders,DATA.analytics.pendingOrders,DATA.analytics.totalOrders,
+          money(DATA.analytics.totalOrderValue),DATA.analytics.completedOrders];
+        if(vals[i]!==undefined)el.textContent=vals[i];});
+    }
     const next={new:"accepted",accepted:"preparing",preparing:"ready",ready:"served",served:"completed"};
     el.innerHTML=ORDERS.length?`<div class="list">${ORDERS.map(o=>`
       <div class="entry ${o.status==="new"?"new-order":""}" style="align-items:flex-start">

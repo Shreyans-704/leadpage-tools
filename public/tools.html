@@ -2231,7 +2231,7 @@ document.documentElement.style.visibility="hidden";</script>
   .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:22px;
     list-style:none;margin:0;padding:0}
   .demo-qr-card{position:relative;overflow:hidden;isolation:isolate;
-    display:flex;flex-direction:column;scroll-margin-top:0;
+    display:flex;flex-direction:column;scroll-margin-top:112px;
     border-radius:24px;color:#fff;
     padding:clamp(16px,2.6svh,26px) clamp(20px,3vw,36px);
     border:1px solid rgba(255,255,255,.16);
@@ -2439,6 +2439,31 @@ document.documentElement.style.visibility="hidden";</script>
     .demo-menu-actions a{flex:1 1 150px;text-align:center}
   }
 
+
+  /* Real generator posters sit on the same graphical stage as
+     the demo: category gradient, dotted texture, floating orbs
+     + big line motif, tilted floating poster card. The wrapper
+     is injected by injectGenStages() around each real poster. */
+  .gen-stage{position:relative;overflow:hidden;isolation:isolate;
+    width:min(440px,100%);margin-inline:auto;border-radius:24px;color:#fff;
+    padding:26px;border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  .gen-stage::before{content:"";position:absolute;inset:0;z-index:-2;
+    background:var(--demo-bg)}
+  .gen-stage::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.7px) 0 0/26px 26px;
+    -webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 100%);
+    mask-image:linear-gradient(115deg,transparent 42%,#000 100%);opacity:.55}
+  #pageTools .gen-stage .poster{width:100%;border-radius:22px;
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:0 34px 70px rgba(0,0,0,.42);
+    transform:rotate(-1deg);animation:demoFloat 7s ease-in-out infinite}
+  #pageTools .gen-stage-alt .poster{transform:rotate(1deg)}
+  @media(max-width:700px){.demo-qr-card{scroll-margin-top:84px}
+    .gen-stage{padding:16px 14px;border-radius:20px}}
+  @media(prefers-reduced-motion:reduce){
+    #pageTools .gen-stage .poster{animation:none}}
+
   /* ===== One poster size for every real QR generator =====
      All six real posters (WhatsApp, review, menu, bio, offer,
      enquiry) render at the same 440x540 size with the same QR
@@ -2629,7 +2654,7 @@ document.documentElement.style.visibility="hidden";</script>
         <label for="rvBiz">Business name</label>
         <input type="text" id="rvBiz" value="Sample Café" maxlength="40" autocomplete="organization">
         <label for="rvLink">Your Google review link</label>
-        <input type="text" id="rvLink" value="https://www.google.com/maps" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="rvErr">
+        <input type="text" id="rvLink" value="" placeholder="Paste your Google review link" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="rvErr">
         <p class="hint" style="margin:7px 0 0">Google Maps → your profile → &ldquo;Ask for reviews&rdquo;.</p>
         <p class="err" id="rvErr" role="alert">Paste your Google review link. Only Google https:// links are accepted.</p>
         <div class="link-out">
@@ -3861,6 +3886,35 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
   }
   injectPosterFloatBgs();
+
+  /* Wrap each real generator poster in the demo's graphical
+     stage (same category gradients, orbs and line motifs as
+     the six demo cards) so the generated poster looks exactly
+     like the demo. Download draws the same stage in canvas. */
+  var GEN_STAGE = {
+    whatsapp:{ cat:"demo-cat-cafe", svg:'<path d="M4 10h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a3 3 0 0 1 0 6H17"/><path d="M7 3.5c0 1.4-1.2 1.8-1.2 3.2M11.5 3.5c0 1.4-1.2 1.8-1.2 3.2"/>' },
+    star:{ cat:"demo-cat-salon", svg:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/>' },
+    cloche:{ cat:"demo-cat-kitchen", svg:'<path d="M4 17a8 8 0 0 1 16 0z"/><path d="M2.5 20h19"/><circle cx="12" cy="6.5" r="1.4"/><path d="M12 8v1"/>' },
+    camera:{ cat:"demo-cat-boutique", svg:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/>' },
+    tag:{ cat:"demo-cat-gym", svg:'<path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/>' },
+    enquiry:{ cat:"demo-cat-clinic", svg:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' }
+  };
+  function injectGenStages(){
+    document.querySelectorAll("#pageTools .poster[data-motif]").forEach(function(poster, idx){
+      var st = GEN_STAGE[poster.getAttribute("data-motif")];
+      if (!st || poster.parentNode.classList.contains("gen-stage")) return;
+      var stage = document.createElement("div");
+      stage.className = "gen-stage " + st.cat + (idx % 2 ? " gen-stage-alt" : "");
+      stage.innerHTML = '<span class="demo-orb o1" aria-hidden="true"></span>' +
+        '<span class="demo-orb o2" aria-hidden="true"></span>' +
+        '<span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ' +
+        'stroke="currentColor" stroke-width="1.1" stroke-linecap="round" ' +
+        'stroke-linejoin="round">' + st.svg + "</svg></span>";
+      poster.parentNode.insertBefore(stage, poster);
+      stage.appendChild(poster);
+    });
+  }
+  injectGenStages();
   function hexAlpha(hex, a){
     var n = parseInt(String(hex).replace("#", ""), 16);
     if (isNaN(n)) return "rgba(255,255,255," + a + ")";
@@ -3894,17 +3948,75 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!c){ toast("Fix the highlighted field first, then download"); return; }
     /* Same poster size and same QR size/position for every QR
        type, matching the on-screen posters. */
-    var W = 1080, H = 1350, qy = 630, qrSize = 500;
+    /* Downloaded PNG = the demo stage exactly: category
+       gradient stage with glows, dotted texture, floating orbs
+       and big line motif, tilted poster card on top. */
+    var W = 1080, H = 1350, qy = 660, qrSize = 470;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
+    var STAGES = {
+      whatsapp:{ base:["#06392e","#075e54","#0a4a3a"], glow:["#2fbf71","#0e7a5f"] },
+      star:{ base:["#2a1245","#6d2160","#3d1650"], glow:["#e879c6","#5b2a86"] },
+      cloche:{ base:["#3a1c05","#7c3a08","#4a2406"], glow:["#ffb03a","#c2410c"] },
+      camera:{ base:["#31135e","#a4136b","#5e1a52"], glow:["#f77737","#833ab4"] },
+      tag:{ base:["#1c1210","#5c2410","#2a140c"], glow:["#ff6b35","#b91c1c"] },
+      enquiry:{ base:["#062a3a","#0b4a5e","#083344"], glow:["#38bdf8","#0e7490"] }
+    };
+    var stage = STAGES[opts.motif] || STAGES.whatsapp;
+    var sgrad = ctx.createLinearGradient(0, 0, W, H);
+    sgrad.addColorStop(0, stage.base[0]); sgrad.addColorStop(.58, stage.base[1]);
+    sgrad.addColorStop(1, stage.base[2]);
+    ctx.fillStyle = sgrad; ctx.fillRect(0, 0, W, H);
+    [[W*.88,-H*.1,720,stage.glow[0]],[-W*.1,H*1.1,560,stage.glow[1]]].forEach(function(g){
+      var rg = ctx.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]);
+      rg.addColorStop(0, hexAlpha(g[3], .85)); rg.addColorStop(1, hexAlpha(g[3], 0));
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    });
+    ctx.fillStyle = "rgba(255,255,255,.14)";
+    for (var dx = 13; dx < W; dx += 52) for (var dy = 13; dy < H; dy += 52){
+      if (dx / W + dy / H < .9) continue;
+      ctx.beginPath(); ctx.arc(dx, dy, 2.4, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3;
+    [[W-40,-160,260],[W*.38,H+40,120]].forEach(function(o){
+      ctx.beginPath(); ctx.arc(o[0], o[1], o[2], 0, 7); ctx.stroke();
+    });
+    var stageMotif = { whatsapp:"whatsapp", star:"star", cloche:"cloche",
+      camera:"camera", tag:"tag", enquiry:"enquiry" }[opts.motif];
+    if (stageMotif && typeof Path2D !== "undefined"){
+      var bigPaths = { whatsapp:["M4 10h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z","M17 11h1.5a3 3 0 0 1 0 6H17"],
+        star:["M8.5 8 20 19","M8.5 16 20 5"], cloche:["M4 17a8 8 0 0 1 16 0z","M2.5 20h19"],
+        camera:["M4 4h7l9 9-7 7-9-9z"], tag:["M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"],
+        enquiry:["M12 8v8M8 12h8"] }[stageMotif] || [];
+      ctx.save(); ctx.translate(W*.78, H*.9); ctx.rotate(-8*Math.PI/180);
+      ctx.scale(20, 20); ctx.translate(-12, -12);
+      ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1.1;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      bigPaths.forEach(function(d){ ctx.stroke(new Path2D(d)); });
+      ctx.restore();
+    }
+    /* tilted poster card, same -1deg as the demo */
+    ctx.save();
+    ctx.translate(W/2, H/2); ctx.rotate(-1*Math.PI/180); ctx.translate(-W/2, -H/2);
+    ctx.shadowColor = "rgba(0,0,0,.42)"; ctx.shadowBlur = 90; ctx.shadowOffsetY = 44;
     if (opts.gradient && opts.gradient.length){
-      var grad = ctx.createLinearGradient(0, 0, W * .75, H);
+      var grad = ctx.createLinearGradient(70, 60, W*.75, H-60);
       opts.gradient.forEach(function(stop){ grad.addColorStop(stop[0], stop[1]); });
       ctx.fillStyle = grad;
     } else ctx.fillStyle = opts.bg;
-    ctx.fillRect(0, 0, W, H);
-    if (opts.accent){ ctx.fillStyle = opts.accent; ctx.fillRect(0, 0, W, 18); }
-    if (opts.motif) drawPosterFloatBg(ctx, W, opts.motif, opts.fg);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(70, 60, W-140, H-120, 54);
+    else ctx.rect(70, 60, W-140, H-120);
+    ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(70, 60, W-140, H-120, 54);
+    else ctx.rect(70, 60, W-140, H-120);
+    ctx.clip();
+    if (opts.accent){ ctx.fillStyle = opts.accent; ctx.fillRect(70, 60, W-140, 18); }
+    if (opts.motif){ ctx.translate(70, 60); drawPosterFloatBg(ctx, W-140, opts.motif, opts.fg); ctx.translate(-70, -60); }
     ctx.fillStyle = opts.fg; ctx.textAlign = "center";
     /* business name is the biggest thing on the poster; shrink
        the text block only as far as it needs to fit above the
@@ -3913,16 +4025,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var bizSize = 118, titleSize = 58, subSize = 40;
     function textEndY(){
       ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
-      var y = 138 + bizSize * .55 +
-        wrapLines(ctx, biz, W - 150).length * bizSize * 1.08;
+      var y = 168 + bizSize * .55 +
+        wrapLines(ctx, biz, W - 290).length * bizSize * 1.08;
       ctx.font = "700 " + titleSize + "px 'Plus Jakarta Sans', sans-serif";
-      y += 58 + wrapLines(ctx, opts.title, W - 170).length * titleSize * 1.2;
+      y += 58 + wrapLines(ctx, opts.title, W - 310).length * titleSize * 1.2;
       ctx.font = "400 " + subSize + "px 'Plus Jakarta Sans', sans-serif";
-      y += 24 + wrapLines(ctx, opts.sub, W - 200).length * subSize * 1.3;
+      y += 24 + wrapLines(ctx, opts.sub, W - 340).length * subSize * 1.3;
       return y;
     }
     ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
-    while (bizSize > 64 && ctx.measureText(biz).width > (W - 150) * 1.9){
+    while (bizSize > 64 && ctx.measureText(biz).width > (W - 290) * 1.9){
       bizSize -= 8;
       ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
     }
@@ -3931,12 +4043,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       titleSize -= 4; subSize = Math.max(28, subSize - 3);
     }
     ctx.font = "800 " + bizSize + "px 'Plus Jakarta Sans', sans-serif";
-    var bizY = wrapText(ctx, biz, W/2, 138 + bizSize * .55, W - 150, bizSize * 1.08);
+    var bizY = wrapText(ctx, biz, W/2, 168 + bizSize * .55, W - 290, bizSize * 1.08);
     ctx.font = "700 " + titleSize + "px 'Plus Jakarta Sans', sans-serif";
-    var y = wrapText(ctx, opts.title, W/2, bizY + 58, W - 170, titleSize * 1.2);
+    var y = wrapText(ctx, opts.title, W/2, bizY + 58, W - 310, titleSize * 1.2);
     ctx.font = "400 " + subSize + "px 'Plus Jakarta Sans', sans-serif";
     ctx.globalAlpha = .9;
-    wrapText(ctx, opts.sub, W/2, y + 24, W - 200, subSize * 1.3);
+    wrapText(ctx, opts.sub, W/2, y + 24, W - 340, subSize * 1.3);
     ctx.globalAlpha = 1;
     var qx = (W - qrSize) / 2;
     ctx.fillStyle = "#ffffff";
@@ -3949,12 +4061,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     ctx.fillStyle = opts.fg;
     var footSize = 36;
     ctx.font = "600 " + footSize + "px 'Plus Jakarta Sans', sans-serif";
-    while (footSize > 26 && ctx.measureText(opts.footer).width > (W - 160) * 1.9){
+    while (footSize > 26 && ctx.measureText(opts.footer).width > (W - 260) * 1.9){
       footSize -= 2;
       ctx.font = "600 " + footSize + "px 'Plus Jakarta Sans', sans-serif";
     }
     ctx.globalAlpha = .9;
-    wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 160, 50);
+    wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 260, 50);
+    ctx.restore(); ctx.restore();
     try { downloadURI(cv.toDataURL("image/png"), opts.name);
       toast(opts.validUntil
         ? "Poster downloaded. Valid until " + opts.validUntil + " — renew on LeadPage to keep it working"
@@ -4127,6 +4240,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       /^([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx)$/.test(h);
     if (!googleHost)
       return bad("That is not a Google link. For safety, only Google review links (google.com, g.page, maps.app.goo.gl) can become a review QR.");
+    /* A generic Google/Maps search lands on an overview, not
+       the review page — block it so the QR does what the
+       poster promises. Accept Ask-for-reviews short links,
+       place links and write-review links. */
+    var reviewish = h === "g.page" || h === "maps.app.goo.gl" ||
+      /writereview|\/review\b/.test(u.pathname) ||
+      /^\/maps\/place\//.test(u.pathname) ||
+      (u.pathname === "/maps" && (u.searchParams.has("cid") || u.searchParams.has("q"))) ||
+      (h === "search.google.com" && /^\/local\//.test(u.pathname)) ||
+      /#lrd=/.test(u.hash);
+    if (!reviewish)
+      return bad("That Google link does not open your review page. In Google Maps, open your business profile, tap \u201CAsk for reviews\u201D and paste that link instead.");
     return { link:u.href, valid:true, reason:"" };
   }
   function updateRV(){
@@ -4136,6 +4261,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("rvPosterBiz").textContent = biz;
     $("rvPosterHead").textContent = RV_HEADLINE;
     $("rvPoster").setAttribute("data-theme", rvTheme);
+    $("rvCopy").disabled = !link;
+    $("rvDlPoster").disabled = !link;
+    $("rvLink").setAttribute("aria-invalid", link ? "false" : "true");
     if (!link){
       rvState.link = ""; rvState.valid = false;
       $("rvErr").textContent = info.reason;
@@ -4156,7 +4284,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $(id).addEventListener("input", updateRV);
     $(id).addEventListener("change", updateRV);
   });
-  $("rvCopy").addEventListener("click", function(){ copyText(rvState.link, "Link copied"); });
+  $("rvCopy").addEventListener("click", function(){ if (!rvState.valid){ toast("Paste a valid Google review link first"); return; } copyText(rvState.link, "Link copied"); });
   $("rvDlPoster").addEventListener("click", function(){
     if (!rvState.valid){ toast("Paste a valid Google review link first"); return; }
     registerRenewal("review");
@@ -4733,7 +4861,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("ofPosterFoot").textContent = showPrices ? fmtPrice(price.value) : "Scan to book";
     if (info.valid && !slotInfo.error){
       var claim = "https://wa.me/" + info.digits + "?text=" + safeEncode(
-        "Hi " + biz + "! I want to book this offer: " + title + ".\n" +
+        "Hi " + biz + "! I want to book this offer: " + title +
+        (showPrices ? " (" + fmtPrice(price.value) + ")" : "") + ".\n" +
         "Slots: " + slotInfo.label + "\n" +
         "Please confirm availability.");
       var ofRec = qrLink("offer", claim);
@@ -5163,6 +5292,28 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       updatedAt:now
     };
     persistSaved(); renderSaved();
+    syncSavedQrToAccount(savedQrs[t.id]);
+  }
+  /* Signed-in saves go straight to the account (Supabase), so
+     the dashboard lists every generated QR — not only whatever
+     a later dashboard claim happens to pick up. Best-effort:
+     the device copy above is already saved either way. */
+  var cloudSyncTimers = {};
+  function syncSavedQrToAccount(rec){
+    if (!rec || !rec.link || !currentUser) return;
+    if (rec.owner && rec.owner !== currentUser.id) return;
+    clearTimeout(cloudSyncTimers[rec.id]);
+    cloudSyncTimers[rec.id] = setTimeout(function(){
+      var sess = window.Clerk && window.Clerk.session;
+      if (!sess || !sess.getToken) return;
+      sess.getToken().then(function(token){
+        if (!token) return;
+        return fetch("/api/me/qrs", { method:"POST",
+          headers:{ "content-type":"application/json",
+            authorization:"Bearer " + token },
+          body:JSON.stringify(rec) });
+      }).catch(function(){});
+    }, 600);
   }
   function scheduleSave(t){
     /* the visitor is editing this tool themselves now, so a
@@ -5293,6 +5444,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (r && !r.owner){ r.owner = currentUser.id; changed = true; }
     });
     if (changed) persistSaved();
+    Object.keys(savedQrs).forEach(function(id){
+      syncSavedQrToAccount(savedQrs[id]);
+    });
   }
   /* Clerk has confirmed who this is: now the owner's held-back
      records may prefill their tools. Another account's records
@@ -5746,7 +5900,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var menuDest = "https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo";
     var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
       "Hi Gold's Gym! I want to book this offer: " +
-      "7-Day Trial + Personal Training Session.\n" +
+      "7-Day Trial + Personal Training Session (\u20B9499).\n" +
       "Slots: 6:00 am - 10:00 am\nPlease confirm availability.");
     var enquiryDest = "https://wa.me/919999999999?text=" + safeEncode(
       "Hi Medanta – The Medicity Gurgaon! I have an enquiry. " +

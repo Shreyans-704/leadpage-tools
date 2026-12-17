@@ -364,3 +364,53 @@ test('Admin overview: only 4 stat cards, activity, quick actions, real health', 
   assert.match(admin, /\.stats\{display:grid;grid-template-columns:repeat\(4,1fr\)/);
   assert.match(admin, /@media\(max-width:1100px\)\{\.stats\{grid-template-columns:repeat\(2,1fr\)\}\}/);
 });
+
+test('QA regression: claim saves all six QRs, bad item skipped, stats real', async () => {
+  const { server, store, call } = await start();
+  try {
+    await call('/api/me', 'tok-user');
+    const link = t => 'https://leadpage-tools.vercel.app/q?t=' + t;
+    const qrs = [
+      { id:'whatsapp', biz:'QA Test Café', link:link('a1'), dest:'https://wa.me/919999999999?text=hi', expiry:1999999999 },
+      { id:'review', biz:'QA Test Café', link:link('a2'), dest:'https://www.google.com/maps/place/QA+Test+Cafe', expiry:1999999999 },
+      { id:'menu', biz:'QA Test Café', link:link('a3'), dest:'QA Test Café — Menu\nQA Cappuccino — ₹149\nOrder: https://wa.me/919999999999', expiry:1999999999 },
+      { id:'bio', biz:'QA Test Café', link:link('a4'), dest:'https://www.instagram.com/instagram/', expiry:1999999999 },
+      { id:'offer', biz:'QA Test Café', link:link('a5'), dest:'https://wa.me/919999999999?text=offer', expiry:1999999999 },
+      { id:'builder', biz:'QA Test Café', link:link('a6'), dest:'https://wa.me/919999999999?text=enquiry', expiry:1999999999 },
+      { id:'whatsapp', biz:'Evil', link:link('a7'), dest:'https://evil.example/phish', expiry:1999999999 }
+    ];
+    let r = await call('/api/me/qrs/claim', 'tok-user', { method:'POST', body:JSON.stringify({ qrs }) });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.qrs.length, 6);
+    assert.equal(r.body.skipped.length, 1);
+    r = await call('/api/me/qrs', 'tok-user');
+    assert.equal(r.body.qrs.length, 6);
+    // scan recorded by stable key counts toward owner stats
+    const { qrStableKey } = await import('../src/users.js');
+    store.addQrScan({ id:'scan1', qrId:null, qrKey:qrStableKey('whatsapp','https://wa.me/919999999999?text=hi'),
+      tool:'whatsapp', scannedAt:new Date().toISOString() });
+    r = await call('/api/me/dashboard', 'tok-user');
+    assert.equal(r.body.counts.qrs, 6);
+    assert.equal(r.body.counts.businesses, 1);
+    assert.equal(r.body.counts.offers, 1);
+    assert.equal(r.body.counts.qrScans, 1);
+  } finally { server.close(); }
+});
+
+test('QA regression: stage poster, anchor offset, review block, offer price', () => {
+  const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
+  const menu = readFileSync(new URL('../public/menu.html', import.meta.url), 'utf8');
+  for (const page of [home, tools]) {
+    assert.ok(page.includes('gen-stage'), 'generator stage present');
+    assert.ok(page.includes('injectGenStages'), 'stage injection present');
+    assert.ok(page.includes('scroll-margin-top:112px'), 'demo anchor offset');
+    assert.ok(page.includes('7-Day Trial + Personal Training Session (\\u20B9499)'), 'demo offer price in WhatsApp text');
+  }
+  assert.ok(tools.includes('does not open your review page'), 'generic Google link blocked');
+  assert.ok(tools.includes('$("rvDlPoster").disabled = !link'), 'download disabled when review link invalid');
+  assert.ok(tools.includes('syncSavedQrToAccount'), 'signed-in QR cloud sync');
+  assert.ok(tools.includes('fmtPrice(price.value)'), 'offer price in WhatsApp text');
+  assert.ok(menu.includes('o.customerName') && menu.includes('o.specialInstructions'),
+    'demo dashboard shows name and instructions');
+});

@@ -351,9 +351,51 @@ function renderQrs(){
   const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;background:#fff;padding:24px";
   document.body.appendChild(holder);
   try{new QRCode(holder,{text,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
-   const canvas=holder.querySelector("canvas"),img=holder.querySelector("img");
-   const url=canvas?canvas.toDataURL("image/png"):img?.src;
-   if(!url)throw new Error("no image");
+   const qrCanvas=holder.querySelector("canvas");
+   if(!qrCanvas)throw new Error("no image");
+   // Same graphical stage poster as the demo/generators:
+   // category gradient stage, tilted poster card, QR inside.
+   const STAGES={whatsapp:[["#06392e","#075e54","#0a4a3a"],"#075e54","#fff"],
+    review:[["#2a1245","#6d2160","#3d1650"],"#ffffff","#171410"],
+    menu:[["#3a1c05","#7c3a08","#4a2406"],"#f6b73c","#33200a"],
+    bio:[["#31135e","#a4136b","#5e1a52"],"#c13584","#fff"],
+    offer:[["#1c1210","#5c2410","#2a140c"],"#ff6b35","#fff"],
+    builder:[["#062a3a","#0b4a5e","#083344"],"#0b3d2e","#fff"],
+    enquiry:[["#062a3a","#0b4a5e","#083344"],"#0b3d2e","#fff"]};
+   const st=STAGES[q.tool]||STAGES.whatsapp,W=1080,H=1350;
+   const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+   const ctx=cv.getContext("2d");
+   const g=ctx.createLinearGradient(0,0,W,H);
+   g.addColorStop(0,st[0][0]);g.addColorStop(.58,st[0][1]);g.addColorStop(1,st[0][2]);
+   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   ctx.fillStyle="rgba(255,255,255,.14)";
+   for(let dx=13;dx<W;dx+=52)for(let dy=13;dy<H;dy+=52){
+     if(dx/W+dy/H<.9)continue;ctx.beginPath();ctx.arc(dx,dy,2.4,0,7);ctx.fill()}
+   ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=3;
+   [[W-40,-160,260],[W*.38,H+40,120]].forEach(o=>{
+     ctx.beginPath();ctx.arc(o[0],o[1],o[2],0,7);ctx.stroke()});
+   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/180);ctx.translate(-W/2,-H/2);
+   ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=90;ctx.shadowOffsetY=44;
+   ctx.fillStyle=st[1];ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(70,60,W-140,H-120,54);else ctx.rect(70,60,W-140,H-120);
+   ctx.fill();ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+   ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle=st[2];ctx.textAlign="center";
+   ctx.font="800 96px 'Plus Jakarta Sans',sans-serif";
+   ctx.fillText(q.biz||"Your business",W/2,240,W-290);
+   ctx.font="700 54px 'Plus Jakarta Sans',sans-serif";
+   ctx.fillText(toolName(q.tool),W/2,340,W-310);
+   ctx.font="400 40px 'Plus Jakarta Sans',sans-serif";ctx.globalAlpha=.9;
+   ctx.fillText("Scan with your phone camera",W/2,410,W-340);ctx.globalAlpha=1;
+   const qrSize=470,qx=(W-qrSize)/2,qy=660,pad=36;
+   ctx.fillStyle="#fff";ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(qx-pad,qy-pad,qrSize+pad*2,qrSize+pad*2,36);
+   else ctx.rect(qx-pad,qy-pad,qrSize+pad*2,qrSize+pad*2);
+   ctx.fill();ctx.drawImage(qrCanvas,qx,qy,qrSize,qrSize);
+   ctx.fillStyle=st[2];ctx.font="600 36px 'Plus Jakarta Sans',sans-serif";
+   ctx.globalAlpha=.9;ctx.fillText("Scan or tap the QR",W/2,qy+qrSize+pad+74,W-260);
+   ctx.restore();
+   const url=cv.toDataURL("image/png");
    const a=document.createElement("a");a.href=url;
    a.download=(q.biz||"leadpage").replace(/[^\w-]+/g,"-").toLowerCase()+"-qr.png";a.click();
    toast("QR downloaded as PNG.")}
@@ -418,7 +460,7 @@ async function load(){
   const q=await api("/api/me/qrs");allQrs=q.qrs||[];renderQrs();
   try{const dash=await api("/api/me/dashboard");const c=dash.counts||{};
    const el=document.createElement("p");el.className="hint";el.id="dashCounts";
-   el.textContent=`Businesses ${c.businesses||0} · Enquiries ${c.enquiries||0} · Offers ${c.offers||0} · Bookings ${c.bookings||0} · QR scans ${c.qrScans||0}`;
+   el.textContent=`Businesses ${c.businesses||0} · QR codes ${c.qrs||0} · Enquiries ${c.enquiries||0} · Offers ${c.offers||0} · Bookings ${c.bookings||0} · Orders ${c.orders||0} · QR scans ${c.qrScans||0}`;
    document.getElementById("dashCounts")?.remove();
    $("qrArea").before(el);}catch(e){}
  }catch(e){

@@ -293,8 +293,9 @@ async function renderDemoDash(){
       ${r.orders.length?r.orders.map(o=>`<div class="card" style="margin:10px 0">
         <div class="order-head"><b>DEMO Order #${o.orderNumber}</b>
         <span class="status">${esc(o.status==="new"?"Received":o.status)}</span></div>
-        <p style="color:var(--muted);margin:6px 0">${o.tableNumber?"Table "+esc(o.tableNumber)+" · ":""}${esc(o.orderType)} · ${new Date(o.createdAt).toLocaleTimeString()}</p>
-        ${o.items.map(i=>`<div class="line"><span>${esc(i.itemName)} × ${i.quantity}</span><b>${money(i.totalPrice)}</b></div>`).join("")}
+        <p style="color:var(--muted);margin:6px 0">${o.tableNumber?"Table "+esc(o.tableNumber)+" · ":""}${esc(o.orderType)} · ${new Date(o.createdAt).toLocaleTimeString()}${o.customerName?" · "+esc(o.customerName):""}</p>
+        ${o.items.map(i=>`<div class="line"><span>${esc(i.itemName)} × ${i.quantity}${i.specialInstructions?" ("+esc(i.specialInstructions)+")":""}</span><b>${money(i.totalPrice)}</b></div>`).join("")}
+        ${o.specialInstructions?`<p style="color:var(--muted);margin:6px 0">Note: ${esc(o.specialInstructions)}</p>`:""}
         <div class="line total"><span>Total</span><span>${money(o.totalAmount)}</span></div>
         ${next[o.status]?`<p><button class="btn small" data-demo-next="${o.id}" data-status="${next[o.status]}" type="button">Mark ${next[o.status]}</button>
         <button class="btn ghost small" data-demo-next="${o.id}" data-status="cancelled" type="button">Cancel</button></p>`:""}

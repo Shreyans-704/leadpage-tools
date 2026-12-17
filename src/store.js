@@ -142,6 +142,8 @@ export class MemoryStore {
   addQrScan(s){ this.qrScans.push(s); return s; }
   qrScansForUser(userId){ const ids=new Set(this.qrCodes.filter(q=>q.userId===userId).map(q=>q.id));
     return this.qrScans.filter(s=>ids.has(s.qrId)); }
+  qrScansForKeys(keys){ const set=new Set(keys||[]);
+    return this.qrScans.filter(s=>set.has(s.qrKey)); }
   hasWebhookEvent(id){ return this.webhookEvents.has(id); }
   markWebhookEvent(id){ this.webhookEvents.add(id); }
 
