@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f4f7fb" />
+<script>
+/* Theme before first paint: saved choice wins, otherwise the
+   system preference. The toggle in the header updates this. */
+(function(){
+  var t = null;
+  try { t = window.localStorage.getItem("leadpage-theme"); } catch(e){}
+  if (t !== "light" && t !== "dark")
+    t = (window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#14110d" : "#f4f7fb");
+})();
+</script>
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -106,6 +121,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* Theme before first paint: saved choice wins, otherwise the
+   system preference. The toggle in the header updates this. */
+(function(){
+  var t = null;
+  try { t = window.localStorage.getItem("leadpage-theme"); } catch(e){}
+  if (t !== "light" && t !== "dark")
+    t = (window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#14110d" : "#f4f7fb");
+})();
+</script>
 <style>
   :root{
     --bg:#14110d; --bg2:#1a1712; --card:#1d1913; --card2:#26211a; --ink:#f2ecdf;
@@ -1579,8 +1609,11 @@
      One consistent system: white surfaces on a soft slate page,
      dark navy text, blue primary actions, visible borders and
      focus rings, 44px+ tap targets. Brand poster colours and
-     tool icon tiles keep their own colours. */
-  :root{
+     tool icon tiles keep their own colours. Scoped to light
+     mode (the no-JS default); dark mode keeps the original
+     warm dark theme defined above, polished at the end. */
+  html[data-theme="light"],html:not([data-theme]){
+  &{
     --bg:#f4f7fb; --bg2:#edf2f8; --card:#ffffff; --card2:#f1f5fa;
     --ink:#12233d; --muted:#465b76; --faint:#5b6d84;
     --line:#d9e2ee; --blue:#1f6feb; --banner:#1f6feb;
@@ -1588,7 +1621,7 @@
     --shadow:0 18px 44px rgba(18,35,61,.14);
     --shadow-sm:0 1px 3px rgba(18,35,61,.08),0 8px 24px rgba(18,35,61,.06);
   }
-  html,body{overflow-x:clip}
+  &,body{overflow-x:clip}
   body{background:var(--bg);color:var(--ink)}
   ::selection{background:#bfd7fb;color:#12233d}
   a:focus-visible,button:focus-visible,input:focus-visible,
@@ -1732,7 +1765,7 @@
   .cv-caption b{color:var(--ink)}
   #howMotion.scroll-driven{height:230vh;margin-top:72px}
   #howMotion.scroll-driven .motion-how{top:84px}
-  html.js-motion #pageHome .reveal{opacity:1;transform:none}
+  &.js-motion #pageHome .reveal{opacity:1;transform:none}
 
   /* comparison */
   #pageHome .versus{padding-top:72px}
@@ -1973,12 +2006,127 @@
     body:has(#cookieBar.show) section[id],
     body:has(#cookieBar.show) .flashcards,
     body:has(#cookieBar.show) #top{scroll-margin-top:76px}
-    html.mobile-tools #pageTools section[id],
-    html.mobile-tools #leadInbox,
-    body:has(#cookieBar.show) html.mobile-tools #pageTools section[id]{
-      scroll-margin-top:182px}
+    &.mobile-tools #pageTools section[id],
+    &.mobile-tools #leadInbox{
+      scroll-margin-top:190px}
     body:has(#cookieBar.show) .tool-nav{top:61px}
     body:has(#cookieBar.show) header{top:0}
+  }
+  } /* end light theme scope */
+
+  /* ===== floating pill header + theme toggle (both modes) =====
+     The original floating bar: Business tools, Pricing, LeadPage
+     in the middle, Questions, About, My QRs, Sign in, theme
+     toggle, Start now. Same pill in light and dark; only the
+     surface colours change with the theme. */
+  html[data-theme],html:not([data-theme]){
+    header{top:14px;padding:0 16px;background:transparent;border:0;
+      backdrop-filter:none;-webkit-backdrop-filter:none}
+    body:has(#cookieBar.show) header{top:14px}
+    .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
+      border-radius:18px;padding:8px 10px}
+    .nav .brand,.nav #navTools,.nav a[href="#pricing"],
+    .nav a[href="#faq"],.nav a[href="#about"],.nav #myQrsBtn,
+    .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
+    .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
+      padding:7px 12px}
+    .nav .signin{margin-left:2px}
+    .nav .cta{margin-left:2px}
+    .theme-toggle{width:44px;height:44px;min-height:44px;padding:0;
+      flex:none;display:inline-grid;place-items:center;border-radius:999px;
+      border:1px solid var(--line);background:transparent;color:var(--muted)}
+    .theme-toggle:hover{color:var(--ink);border-color:var(--blue);
+      background:transparent}
+    .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;
+      stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .theme-toggle .icon-sun{display:none}
+    section[id],.flashcards,#leadInbox,#top{scroll-margin-top:92px}
+    body:has(#cookieBar.show) section[id],
+    body:has(#cookieBar.show) .flashcards,
+    body:has(#cookieBar.show) #leadInbox,
+    body:has(#cookieBar.show) #top{scroll-margin-top:92px}
+    @media(max-width:980px){
+      .nav{width:100%;max-width:100%;justify-content:space-between}
+      .nav a:not(.brand):not(.cta){display:none}
+    }
+    @media(max-width:700px){
+      header{top:8px;padding:0 10px}
+      body:has(#cookieBar.show) header{top:8px}
+      .nav{padding:6px 8px;gap:2px;border-radius:16px}
+      .nav .brand{font-size:1.08rem;padding:6px 4px;gap:7px;min-height:44px}
+      .brand-mark{width:26px;height:26px;border-radius:8px}
+      .nav #myQrsBtn{padding:8px 6px;font-size:.88rem;min-height:44px}
+      .qrs-count{display:none}
+      .nav .signin{padding:8px 11px;margin-left:0;font-size:.9rem;min-height:44px}
+      .nav .cta{display:none}
+      .theme-toggle{width:42px;height:42px;min-height:42px}
+      .tool-nav{top:72px}
+      body:has(#cookieBar.show) .tool-nav{top:72px}
+      section[id],.flashcards,#leadInbox,#top{scroll-margin-top:80px}
+      body:has(#cookieBar.show) section[id],
+      body:has(#cookieBar.show) .flashcards,
+      body:has(#cookieBar.show) #top{scroll-margin-top:80px}
+      &.mobile-tools #pageTools section[id],
+      &.mobile-tools #leadInbox{scroll-margin-top:190px}
+    }
+    @media(max-width:380px){
+      header{padding:0 8px}
+      .nav{padding:6px;gap:1px}
+      .nav .brand{font-size:.98rem;padding:6px 2px;gap:6px}
+      .brand-mark{width:24px;height:24px}
+      .nav #myQrsBtn{padding:8px 3px;font-size:.82rem}
+      .nav .signin{padding:8px 9px;font-size:.86rem}
+      .theme-toggle{width:40px;height:40px;min-height:40px}
+    }
+  }
+  html[data-theme="light"] .nav,html:not([data-theme]) .nav{
+    background:rgba(255,255,255,.92);border:1px solid var(--line);
+    box-shadow:0 14px 36px rgba(18,35,61,.14);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html[data-theme="dark"] .nav{
+    background:rgba(28,24,18,.88);border:1px solid rgba(242,236,223,.18);
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+  html[data-theme="light"]{color-scheme:light}
+
+  /* ===== dark theme contrast polish =====
+     Original warm dark look, with brighter secondary text,
+     stronger borders and focus rings so cards, tools, pricing,
+     modals and the cookie bar stay readable. */
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --muted:#c4baa8; --faint:#aa9f8c; --line:rgba(242,236,223,.19);
+    a:focus-visible,button:focus-visible,input:focus-visible,
+    select:focus-visible,textarea:focus-visible,summary:focus-visible{
+      outline:3px solid rgba(143,188,255,.65);outline-offset:2px}
+    .nav .signin{border-color:rgba(242,236,223,.4);color:var(--ink)}
+    .nav .signin:hover{border-color:rgba(242,236,223,.7)}
+    .nav .cta{background:var(--cream);color:#171410}
+    .nav .cta:hover{background:#fff;color:#171410}
+    .btn-ghost{border-color:rgba(242,236,223,.42)}
+    .btn-ghost:hover{border-color:rgba(242,236,223,.7)}
+    .flash-card:hover{border-color:rgba(242,236,223,.45)}
+    .flash-card .open i{color:#8fbcff}
+    .m-link,.linklike,.renew-note{color:#9cc8ff}
+    .m-link:hover,.linklike:hover,.renew-note:hover{color:#c4deff}
+    .saved-card .s-tool{color:#9cc8ff}
+    .saved-card .s-valid{color:#6fe3a0}
+    .price-card.featured{background:var(--card2);
+      border-color:rgba(242,236,223,.45)}
+    input[type=text],input[type=tel],select,textarea,.book-custom{
+      border-color:rgba(242,236,223,.3)}
+    input::placeholder,textarea::placeholder{color:var(--faint)}
+    .preset,.mini-btn,.legal-nav button{border-color:rgba(242,236,223,.32)}
+    .err{color:#ffab99}
+    .validity-note{color:#f5e3c8}
+    .modal{border-color:rgba(242,236,223,.3)}
+    .google-btn{border:1px solid #c3d0e0}
+    #cookieBar{border-color:rgba(242,236,223,.32)}
+    #cookieBar #cookieAccept{background:var(--cream);
+      border-color:var(--cream);color:#171410}
+    #cookieBar #cookieAccept:hover{background:#fff;color:#171410}
   }
 
 </style>
@@ -2012,6 +2160,11 @@
     <a href="/#about">About</a>
     <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
     <button type="button" class="signin" id="signInBtn">Sign in</button>
+    <button type="button" class="theme-toggle" id="themeToggle"
+      aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>
+    </button>
     <a class="cta" href="/tools.html">Start now &rarr;</a>
   </div>
 </header>
@@ -2582,7 +2735,7 @@ Table booking | Included</textarea>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works and remembers your light or dark mode choice, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
@@ -4308,68 +4461,83 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     if (!currentUser) authToastShownFor = null;
   }
-  /* Clerk appearance: light professional card matching the site —
-     white surface, dark text, blue primary, and a white Google
-     button with a visible border (never dark-on-dark). */
-  var clerkAppearance = {
-    variables: {
-      colorPrimary: "#1f6feb",
-      colorBackground: "#ffffff",
-      colorText: "#12233d",
-      colorTextSecondary: "#465b76",
-      colorInputBackground: "#ffffff",
-      colorInputText: "#12233d",
-      colorNeutral: "#12233d",
-      colorDanger: "#b42318",
-      colorSuccess: "#067647",
-      fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
-      fontSize: "1rem",
-      borderRadius: "0.75rem",
-      spacingUnit: "1rem"
-    },
-    elements: {
-      card: {
-        backgroundColor: "#ffffff",
-        border: "1px solid #d9e2ee",
-        borderRadius: "20px",
-        boxShadow: "0 28px 70px rgba(18,35,61,.28)"
+  /* Clerk appearance follows the site theme. In both modes the
+     Google button is white with a visible border and dark text,
+     so it never renders dark-on-dark. */
+  function clerkAppearance(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var c = dark ? {
+      bg:"#26211a", text:"#f2ecdf", sub:"#c4baa8", input:"#171410",
+      border:"rgba(242,236,223,.3)", cardBorder:"rgba(242,236,223,.24)",
+      divider:"rgba(242,236,223,.18)", link:"#9cc8ff",
+      danger:"#ffab99", success:"#6fe3a0",
+      shadow:"0 28px 70px rgba(0,0,0,.55)"
+    } : {
+      bg:"#ffffff", text:"#12233d", sub:"#465b76", input:"#ffffff",
+      border:"#c3d0e0", cardBorder:"#d9e2ee", divider:"#e2e8f0",
+      link:"#1f6feb", danger:"#b42318", success:"#067647",
+      shadow:"0 28px 70px rgba(18,35,61,.28)"
+    };
+    return {
+      variables: {
+        colorPrimary: "#1f6feb",
+        colorBackground: c.bg,
+        colorText: c.text,
+        colorTextSecondary: c.sub,
+        colorInputBackground: c.input,
+        colorInputText: c.text,
+        colorNeutral: c.text,
+        colorDanger: c.danger,
+        colorSuccess: c.success,
+        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+        fontSize: "1rem",
+        borderRadius: "0.75rem",
+        spacingUnit: "1rem"
       },
-      headerTitle: { color: "#12233d", fontWeight: "800", fontSize: "1.5rem" },
-      headerSubtitle: { color: "#465b76" },
-      socialButtonsBlockButton: {
-        backgroundColor: "#ffffff",
-        border: "1px solid #c3d0e0",
-        borderRadius: "12px",
-        color: "#12233d",
-        minHeight: "50px",
-        boxShadow: "0 1px 3px rgba(18,35,61,.08)"
-      },
-      socialButtonsBlockButtonText: { color: "#12233d", fontWeight: "600" },
-      dividerLine: { backgroundColor: "#e2e8f0" },
-      dividerText: { color: "#5b6d84" },
-      formFieldLabel: { color: "#12233d", fontWeight: "600" },
-      formFieldInput: {
-        backgroundColor: "#ffffff",
-        border: "1px solid #c3d0e0",
-        borderRadius: "12px",
-        color: "#12233d",
-        minHeight: "50px"
-      },
-      formButtonPrimary: {
-        backgroundColor: "#1f6feb",
-        borderRadius: "12px",
-        color: "#ffffff",
-        fontWeight: "700",
-        minHeight: "50px",
-        textTransform: "none"
-      },
-      footerActionText: { color: "#465b76" },
-      footerActionLink: { color: "#1f6feb", fontWeight: "700" },
-      formResendCodeLink: { color: "#1f6feb", fontWeight: "600" },
-      identityPreviewText: { color: "#12233d" },
-      modalCloseButton: { color: "#465b76" }
-    }
-  };
+      elements: {
+        card: {
+          backgroundColor: c.bg,
+          border: "1px solid " + c.cardBorder,
+          borderRadius: "20px",
+          boxShadow: c.shadow
+        },
+        headerTitle: { color: c.text, fontWeight: "800", fontSize: "1.5rem" },
+        headerSubtitle: { color: c.sub },
+        socialButtonsBlockButton: {
+          backgroundColor: "#ffffff",
+          border: "1px solid #c3d0e0",
+          borderRadius: "12px",
+          color: "#12233d",
+          minHeight: "50px",
+          boxShadow: "0 1px 3px rgba(18,35,61,.12)"
+        },
+        socialButtonsBlockButtonText: { color: "#12233d", fontWeight: "600" },
+        dividerLine: { backgroundColor: c.divider },
+        dividerText: { color: c.sub },
+        formFieldLabel: { color: c.text, fontWeight: "600" },
+        formFieldInput: {
+          backgroundColor: c.input,
+          border: "1px solid " + c.border,
+          borderRadius: "12px",
+          color: c.text,
+          minHeight: "50px"
+        },
+        formButtonPrimary: {
+          backgroundColor: "#1f6feb",
+          borderRadius: "12px",
+          color: "#ffffff",
+          fontWeight: "700",
+          minHeight: "50px",
+          textTransform: "none"
+        },
+        footerActionText: { color: c.sub },
+        footerActionLink: { color: c.link, fontWeight: "700" },
+        formResendCodeLink: { color: c.link, fontWeight: "600" },
+        identityPreviewText: { color: c.text },
+        modalCloseButton: { color: c.sub }
+      }
+    };
+  }
   function ensureClerk(){
     if (clerkLoadPromise) return clerkLoadPromise;
     clerkLoadPromise = new Promise(function(resolve, reject){
@@ -4389,7 +4557,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       (function wait(){
         if (settled) return;
         if (window.Clerk && typeof window.Clerk.load === "function"){
-          window.Clerk.load({ appearance: clerkAppearance })
+          window.Clerk.load({ appearance: clerkAppearance() })
           .then(function(){
             if (!clerkListenerBound && window.Clerk.addListener){
               clerkListenerBound = true;
@@ -4445,7 +4613,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       note.hidden = true;
       if (clerk.user){ setCurrentUser(clerk.user, false); return; }
       closeSignIn();
-      clerk.openSignIn({ appearance: clerkAppearance });
+      clerk.openSignIn({ appearance: clerkAppearance() });
     }).catch(function(){
       btn.disabled = false;
       note.hidden = false;
@@ -4490,6 +4658,48 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   /* init */
   updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
   updateBuilder(); renderLeads();
+})();
+</script>
+<script>
+/* Theme toggle: flips light/dark, remembers the choice on this
+   device, and follows the system until a choice is saved. The
+   initial theme is set in the head, before first paint. */
+(function(){
+  "use strict";
+  var btn = document.getElementById("themeToggle");
+  if (!btn) return;
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function current(){
+    return document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark" : "light";
+  }
+  function sync(){
+    var dark = current() === "dark";
+    var label = dark ? "Switch to light mode" : "Switch to dark mode";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.title = label;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", dark ? "#14110d" : "#f4f7fb");
+  }
+  btn.addEventListener("click", function(){
+    var next = current() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { window.localStorage.setItem("leadpage-theme", next); } catch(e){}
+    sync();
+  });
+  function onSystem(e){
+    var stored = null;
+    try { stored = window.localStorage.getItem("leadpage-theme"); } catch(err){}
+    if (stored !== "light" && stored !== "dark"){
+      document.documentElement.setAttribute(
+        "data-theme", e.matches ? "dark" : "light");
+      sync();
+    }
+  }
+  if (mq.addEventListener) mq.addEventListener("change", onSystem);
+  else if (mq.addListener) mq.addListener(onSystem);
+  sync();
 })();
 </script>
 </body>
