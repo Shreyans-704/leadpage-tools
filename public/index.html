@@ -2052,8 +2052,13 @@
     .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
       border-radius:18px;padding:8px 10px}
     .nav .brand,.nav #navTools,.nav #navDemo,.nav a[href="#pricing"],
-    .nav a[href="#faq"],.nav a[href="#about"],.nav #myQrsBtn,
-    .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
+    .nav a[href="#faq"],.nav a[href="#about"],.nav #navViewDemo,
+    .nav #myQrsBtn,.nav .signin,.nav .theme-toggle,.nav .cta{order:0}
+    /* signed-in View demo joins the pill only where it fits;
+       narrower widths use the footer View demo link instead */
+    @media(min-width:981px) and (max-width:1140px){
+      .nav #navViewDemo{display:none}
+    }
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
       padding:7px 12px}
     .nav .signin{margin-left:2px}
@@ -2278,6 +2283,16 @@
   .demo-cta h3{font-size:clamp(1.8rem,3.6vw,2.5rem);margin:0 0 12px}
   .demo-cta p{color:var(--muted);margin:0 auto 26px;max-width:32rem;line-height:1.65}
   .demo-cta .hero-ctas{justify-content:center}
+  /* signed-in demo preview: still signed in, with the way back
+     to the real tools / dashboard at the top of the demo */
+  .demo-back{display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;
+    background:var(--card);padding:16px 20px;margin:0 0 36px}
+  html[data-theme="light"] .demo-back{background:#fff;box-shadow:var(--shadow-sm)}
+  .demo-back p{margin:0;color:var(--muted);line-height:1.55}
+  .demo-back p b{color:var(--ink)}
+  .demo-back-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .demo-back-actions .btn{padding:11px 20px;min-height:48px}
   @media(max-width:640px){
     .demo-page{padding-top:40px}
     .demo-play-pill{min-height:58px;padding:10px 24px 10px 12px;font-size:1.02rem}
@@ -2287,6 +2302,9 @@
     .demo-poster{width:100%;max-width:300px;margin:0 auto}
     .demo-link-row .btn{flex:1}
     .demo-cta{margin-top:44px;padding:36px 22px}
+    .demo-back{padding:16px;margin-bottom:28px}
+    .demo-back-actions{width:100%}
+    .demo-back-actions .btn{flex:1}
   }
 
 </style>
@@ -2320,6 +2338,9 @@
     </a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
+    <!-- signed-in only: preview the signed-out demo without
+         signing out; the logo/home stays the signed-in home -->
+    <a href="/#demo" id="navViewDemo" hidden>View demo</a>
     <button type="button" id="myQrsBtn" hidden>My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
     <button type="button" class="signin" id="signInBtn">Sign in</button>
     <button type="button" class="theme-toggle" id="themeToggle"
@@ -2708,8 +2729,16 @@
 
 <main id="pageDemo" hidden>
 <div class="wrap demo-page" id="demo">
+  <!-- signed-in preview only; signed-out visitors never see this -->
+  <div class="demo-back" id="demoBackBar" hidden>
+    <p><b>You're viewing the demo.</b> You're still signed in — your tools and QRs are unchanged.</p>
+    <div class="demo-back-actions">
+      <a class="btn btn-primary" href="/tools.html">&larr; Back to tools</a>
+      <button type="button" class="btn btn-ghost js-signin">Dashboard</button>
+    </div>
+  </div>
   <h2 id="demoTitle" tabindex="-1">Business tools <span class="accent">demo</span></h2>
-  <p class="demo-lead">Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.</p>
+  <p class="demo-lead" id="demoLead">Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.</p>
 
   <div class="demo-video" id="demoVideoWrap">
     <!-- No autoplay and no controls until Play is clicked:
@@ -2740,7 +2769,7 @@
 
   <section class="demo-tools" aria-labelledby="demoToolsTitle">
     <h3 id="demoToolsTitle">Try the demo QRs</h3>
-    <p class="demo-tools-sub">Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.</p>
+    <p class="demo-tools-sub" id="demoToolsSub">Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.</p>
     <ul class="demo-qr-grid">
 
       <li class="demo-qr-card" id="demo-whatsapp" tabindex="-1">
@@ -2925,10 +2954,11 @@ Braces consultation | Included</textarea>
   </section>
 
   <div class="demo-cta">
-    <h3>Ready to make yours?</h3>
-    <p>Sign in to edit these details for your business and create your own QRs.</p>
+    <h3 id="demoCtaTitle">Ready to make yours?</h3>
+    <p id="demoCtaText">Sign in to edit these details for your business and create your own QRs.</p>
     <div class="hero-ctas">
       <button type="button" class="btn btn-primary js-signin">Sign in</button>
+      <a class="btn btn-ghost" href="/tools.html" id="demoCtaTools" hidden>&larr; Back to tools</a>
       <a class="btn btn-ghost" href="#top">&larr; Home</a>
     </div>
   </div>
@@ -2955,6 +2985,9 @@ Braces consultation | Included</textarea>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
       <a href="/#pricing">Pricing</a>
       <a href="/#about">About</a>
+      <!-- signed-in only, and the way into the demo on phones
+           where the floating bar has no room for it -->
+      <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
       <button type="button" data-legal="refunds">Refunds</button>
@@ -3263,6 +3296,11 @@ Braces consultation | Included</textarea>
     if (navDemo){
       if (page === "demo") navDemo.setAttribute("aria-current", "page");
       else navDemo.removeAttribute("aria-current");
+    }
+    var navViewDemo = $("navViewDemo");
+    if (navViewDemo){
+      if (page === "demo") navViewDemo.setAttribute("aria-current", "page");
+      else navViewDemo.removeAttribute("aria-current");
     }
     syncSeoMeta(page, id);
     syncMobileTools(id);
@@ -4218,6 +4256,34 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (navTools) navTools.hidden = !currentUser;
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
+    /* Signed-in home stays signed-in (logo, cards, My QRs);
+       View demo is the separate, explicit way to preview the
+       signed-out demo without signing out. The demo then shows
+       the way back to the real tools / dashboard, and its
+       sign-in copy swaps so it never reads as logged out. */
+    var navViewDemo = $("navViewDemo");
+    if (navViewDemo) navViewDemo.hidden = !currentUser;
+    var footerViewDemo = $("footerViewDemo");
+    if (footerViewDemo) footerViewDemo.hidden = !currentUser;
+    var demoBackBar = $("demoBackBar");
+    if (demoBackBar) demoBackBar.hidden = !currentUser;
+    var demoCtaTools = $("demoCtaTools");
+    if (demoCtaTools) demoCtaTools.hidden = !currentUser;
+    var demoLead = $("demoLead");
+    if (demoLead) demoLead.textContent = currentUser
+      ? "Watch how it works, then try the ready-made demo QRs below. Your own tools are unchanged."
+      : "Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.";
+    var demoToolsSub = $("demoToolsSub");
+    if (demoToolsSub) demoToolsSub.textContent = currentUser
+      ? "Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — your own QRs in Business tools stay editable."
+      : "Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.";
+    var demoCtaTitle = $("demoCtaTitle");
+    if (demoCtaTitle) demoCtaTitle.textContent = currentUser
+      ? "Your tools are ready" : "Ready to make yours?";
+    var demoCtaText = $("demoCtaText");
+    if (demoCtaText) demoCtaText.textContent = currentUser
+      ? "These examples stay locked. Make and edit your own QRs in Business tools."
+      : "Sign in to edit these details for your business and create your own QRs.";
     syncToolLinks();
     /* My QRs is signed-in only: no floating-bar button and no
        home section for signed-out / new visitors. */
