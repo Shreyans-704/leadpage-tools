@@ -318,9 +318,10 @@ test('SEO tool pages served with meta', async () => {
   assert.match(home, /og:image" content="https:\/\/leadpage-tools\.vercel\.app\/og-image\.png"/);
   assert.match(tools, /og:image" content="https:\/\/leadpage-tools\.vercel\.app\/og-image\.png"/);
   assert.equal((await fetch(base + '/og-image.png')).status, 200);
-  // SEO: keyword titles, meta description, JSON-LD graph on both pages
-  assert.match(home, /<title>WhatsApp QR Code Generator, Menu QR &amp; Google Review QR \| LeadPage Tools<\/title>/);
-  assert.match(tools, /<title>WhatsApp, Menu, Review &amp; Instagram QR Code Generators \| LeadPage Tools<\/title>/);
+  // SEO: LeadPage-first tab titles, keyword descriptions, meta description, JSON-LD graph on both pages
+  assert.match(home, /<title>LeadPage Tools \| WhatsApp QR, Menu QR &amp; Google Review QR<\/title>/);
+  assert.match(tools, /<title>LeadPage Tools \| Business QR Tools<\/title>/);
+  assert.match(tools, /whatsapp: "LeadPage Tools \| WhatsApp QR Code Generator/);
   for (const html of [home, tools]) {
     assert.match(html, /name="description" content="[^"]*QR/);
     assert.match(html, /name="robots" content="index, follow/);
