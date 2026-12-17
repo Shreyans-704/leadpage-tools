@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* Tools auth guard (17 Dec): hide before first paint; revealed
+   only after Clerk confirms a signed-in session (see
+   toolsAuthGuard in the main script). Signed-out, tampered-URL
+   and Clerk-failure cases all fail closed to the demo page. */
+document.documentElement.style.visibility="hidden";</script>
+<noscript><meta http-equiv="refresh" content="0;url=/#demo" /></noscript>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -4924,6 +4930,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       applyPendingRestore();
     }
     syncAuthUI();
+    /* Signed out while on the tools page: leave immediately. */
+    if (!currentUser && window.__toolsAuthVerified){
+      window.location.replace("/#demo");
+      return;
+    }
     /* Just signed in from this page: straight to the dashboard.
        Session restore on load never marked a fresh sign-in, so
        it cannot trigger this, and the mark is cleared before
@@ -5187,10 +5198,25 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } catch(e){}
     return false;
   }
-  if (hasClerkHint()){
-    syncToolLinks(true);
-    ensureClerk().catch(function(){});
+  /* Tools page is signed-in only (17 Dec): direct /tools.html
+     with any hash/query must never show the six tools to a
+     signed-out visitor. The head guard hid the page before
+     first paint; reveal only when Clerk confirms a real
+     session, otherwise fail closed to the demo. Returning
+     signed-in visitors pass straight through. */
+  function toolsAuthGuard(){
+    ensureClerk().then(function(clerk){
+      if (clerk.user && clerk.session){
+        window.__toolsAuthVerified = true;
+        document.documentElement.style.visibility = "";
+      } else {
+        window.location.replace("/#demo");
+      }
+    }).catch(function(){
+      window.location.replace("/#demo");
+    });
   }
+  toolsAuthGuard();
 
   /* Signed-out demo QRs: a different ready-made business
      example per tool (café, salon, kitchen, boutique, gym,

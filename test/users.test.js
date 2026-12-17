@@ -309,3 +309,24 @@ test('Admin nav is hidden except for the verified super-admin email', () => {
   assert.ok(!home.includes('/admin.html'));
   assert.ok(!tools.includes('/admin.html'));
 });
+
+test('Tools page is signed-in only: guard hides pre-paint, fails closed to demo', () => {
+  const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
+  const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  // Hidden before first paint (head, before <body>), noscript redirect.
+  assert.ok(tools.indexOf('document.documentElement.style.visibility="hidden"') > -1);
+  assert.ok(tools.indexOf('visibility="hidden"') < tools.indexOf('<body>'), 'guard in head');
+  assert.ok(tools.includes('<noscript><meta http-equiv="refresh" content="0;url=/#demo" />'));
+  // Reveal only on Clerk-confirmed session; signed-out/failure -> demo.
+  for (const s of ['function toolsAuthGuard()', 'toolsAuthGuard();',
+      'clerk.user && clerk.session', '__toolsAuthVerified',
+      'document.documentElement.style.visibility = ""',
+      'window.location.replace("/#demo")'])
+    assert.ok(tools.includes(s), s);
+  // Sign-out while on tools page leaves immediately.
+  assert.ok(tools.includes('if (!currentUser && window.__toolsAuthVerified)'));
+  // No hint-only bypass left: Clerk is always checked on tools page.
+  assert.ok(!tools.includes('if (hasClerkHint()){\n    syncToolLinks(true);'));
+  // Home stays public.
+  assert.ok(!home.includes('toolsAuthGuard'));
+});
