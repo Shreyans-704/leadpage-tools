@@ -10,34 +10,90 @@ can follow up, instead of getting lost in chat scroll.
 ## 🚀 Live demo
 
 **👉 [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app)** — live
-on Vercel since 16 Dec 2026. Business tools: [leadpage-tools.vercel.app/tools.html](https://leadpage-tools.vercel.app/tools.html)
+on Vercel since 16 Dec 2026, with Clerk sign-in and Supabase Postgres
+connected in production (`/api/health` → `PostgresStore`, `db:"ok"`,
+verified 17 Dec 2026).
 
-![LeadPage Tools home page — hero and business-tool flashcards](docs/screenshots/home.png)
+![LeadPage Tools — one platform, six powerful tools](docs/screenshots/demo-video-70.jpg)
 
-> **Status: live demo, pre-revenue.** Deployed to Vercel on 16 Dec 2026 at
-> [leadpage-tools.vercel.app](https://leadpage-tools.vercel.app) for
-> validation. There are no paying customers and no revenue yet. Backend
-> storage on Vercel is **in-memory** (no production database wired), so API
-> data does not persist across serverless instances/restarts — do not store
-> real customer leads yet. Payments, email, custom domain, and legal details
-> are not connected. See [Honest status](#honest-status--limitations)
-> and [`STATUS.md`](STATUS.md) before quoting anything from this README.
+> **Status: live, pre-revenue.** There are no paying customers and no
+> revenue yet; the product is in validation. Sign-in (Clerk), the user
+> dashboard, the admin dashboard, and Supabase Postgres persistence are
+> live. Payments and a custom domain are not connected yet. See
+> [Honest status](#honest-status--limitations) and
+> [`STATUS.md`](STATUS.md) before quoting anything from this README.
+
+## ✨ Highlights (17 Dec 2026)
+
+- **Signed-out demo, signed-in tools — kept separate.** A first-time or
+  signed-out visitor who clicks **Business tools**, any of the six tool
+  flashcards, "See the enquiry inbox", "See all six QR tools" or Start now
+  lands on the **demo page**, not the real generators. After Clerk
+  sign-in the user goes straight to their **dashboard**, and the six real
+  tools open at [`/tools.html`](https://leadpage-tools.vercel.app/tools.html).
+  Signed-in users keep a separate **View demo** link that opens the demo
+  without signing out; clicking the LeadPage logo keeps the signed-in home.
+- **75-second demo video with autoplay + sound.** Clicking Business tools
+  (or View demo / a flashcard) opens the demo and starts the video playing
+  with sound inside that same click — the user gesture browsers require.
+  If a browser blocks sound it falls back to muted playback with a
+  "Tap for sound" pill; arriving by a bare `/#demo` link shows the poster
+  and Play button instead.
+- **Redesigned demo QR stages.** Six ready-made, read-only examples — café,
+  salon, kitchen, boutique, gym, clinic — each a big colourful stage in its
+  own category gradient with floating orbs, a drifting category motif
+  (coffee cup, scissors, cloche, tag, dumbbell, clinic cross), dotted
+  texture, and a large gently floating tilted QR poster. No long-link rows;
+  locked details sit in a small glass panel, and tapping/scanning the QR
+  opens the demo destination. On mobile the big poster comes first.
+- **Clerk authentication.** Google + email magic link (no passwords stored
+  here), avatar in the floating bar opens the dashboard directly, fresh
+  sign-in redirects to `/dashboard.html`, and user records sync to the
+  database on sign-in plus via an idempotent, signature-verified Clerk
+  webhook (`user.created/updated/deleted`).
+- **Supabase Postgres connected.** Normalized schema (users, businesses,
+  qr_codes, enquiries, offers, bookings, subscriptions, user_permissions,
+  activity_logs, qr_scans, webhook_events) auto-applies on first request,
+  RLS enabled on every table with no public policies — all access goes
+  through the server API authorized from the verified Clerk session.
+  See [`docs/DATABASE.md`](docs/DATABASE.md).
+- **Clean admin overview.** Only four cards — Total Users, Active Users,
+  Pro Users, Total QR Codes — plus Recent Activity (latest real audit
+  records), Quick Actions, and a Platform Status check from real health
+  endpoints. Secondary stats live in their own admin sections; nothing was
+  deleted. The Admin button is visible only to the Super Admin account.
+- **Security guards.** Signed-out direct visits to `/tools.html` (any hash
+  or query) fail closed to the demo with no flash of the tools; changing the
+  URL to `/admin.html` or admin APIs exposes no data without the Super
+  Admin session (401/403, IDOR-tested); identity always comes from the
+  verified Clerk JWT, never from URL/body user ids.
 
 ---
 
 ## Screenshots
 
-In product-flow order: main page first, then the full main page, then the
-business tools page the flashcards open, then the mobile views.
+In product-flow order: demo video first, then the main page, the full main
+page, the signed-in tools page, then the mobile views. Page screenshots
+below predate the 17 Dec demo/auth redesign and are being recaptured; the
+video frames are from the current 75-second demo.
 
-### 1. Main page — hero and business-tool flashcards
+### 1. Demo video — six tools, one platform
 
-The clean main website. Six flashcards sit right under the headline; tapping
-any card opens that exact tool on the tools page.
+Frames from the autoplay demo video on the signed-out demo page.
+
+![Demo video frame — six tool cards](docs/screenshots/demo-video-12.jpg)
+
+![Demo video frame — LeadPage Tools brand reveal](docs/screenshots/demo-video-70.jpg)
+
+### 2. Main page — hero and business-tool flashcards
+
+The clean main website. Six flashcards sit right under the headline.
+Signed-out, tapping a card opens that tool's demo stage; signed-in, it
+opens the real tool.
 
 ![LeadPage Tools main page — hero and six business-tool flashcards](docs/screenshots/home.png)
 
-### 2. Full main page — motion and comparison sections
+### 3. Full main page — motion and comparison sections
 
 The complete main page: flashcards, then the animated product story
 (steps accordion with live visual panel, three-enquiries timeline, channels
@@ -45,21 +101,21 @@ flowing into LeadPage), pricing, and Questions & answers.
 
 ![LeadPage Tools full main page — flashcards, motion and comparison sections, pricing and questions](docs/screenshots/home-full.png)
 
-### 3. Business tools page — all six generators
+### 4. Business tools page — all six generators (signed-in)
 
-Where every flashcard lands: WhatsApp QR, Google review QR, menu/price QR,
+Where signed-in users land: WhatsApp QR, Google review QR, menu/price QR,
 Instagram bio link, offer booking, and the enquiry page + lead inbox.
 
 ![LeadPage Tools business tools page — all six generators](docs/screenshots/tools.png)
 
-### 4. Mobile main page — compact tool cards
+### 5. Mobile main page — compact tool cards
 
 On phones the hero and all six compact tool cards fit about one screen;
-tapping a card opens that exact tool.
+tapping a card opens that tool's demo (signed-out) or the real tool (signed-in).
 
 ![LeadPage Tools mobile main page — hero and six compact tool cards](docs/screenshots/home-mobile.png)
 
-### 5. Mobile tools page — sticky switcher, one tool at a time
+### 6. Mobile tools page — sticky switcher, one tool at a time
 
 On phones the tool nav becomes a sticky switcher pinned under the header
 (WhatsApp / Reviews / Menu / Bio link / Offer / Inbox); only the selected
@@ -101,7 +157,7 @@ page. Each one ends at the same place: the enquiry page + lead inbox.
 | 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
 
 Standalone SEO pages also exist for menu QR, bio link, and offer booking
-under `/tools/*.html`. See screenshot 3 above for the tools page.
+under `/tools/*.html`. See screenshot 4 above for the tools page.
 
 ## Pricing and paywall
 
@@ -118,9 +174,9 @@ tool+destination). The backend validates the exact 7-day window, recomputes
 the stable key, allowlists the destination per tool, redirects while valid,
 shows an expired page after day 7, and `POST /q/renew?t=<token>` extends the
 same stable key another 7 days so the already-printed poster works again.
-Honest caveat: renewal records live in the store — in production that is
-in-memory until Postgres is wired, so a renewal may not survive a serverless
-restart yet. Token expiry itself is stateless and always enforced.
+Renewal records persist in Supabase Postgres in production, so renewing
+keeps the same printed poster working across restarts. Token expiry itself
+is stateless and always enforced server-side.
 
 > Payments are **not connected yet**. Planned route: Razorpay Payment Link
 > for the ₹3,998 founding offer first, then Razorpay Subscriptions (UPI
@@ -130,14 +186,21 @@ restart yet. Token expiry itself is stateless and always enforced.
 
 ## Features
 
-- **Clean marketing home page** — serif/italic editorial hero, six tool
-  flashcards on the first screen deep-linking to each tool, video-like
-  motion and comparison sections (auto-advancing steps accordion synced to a visual panel,
-  enquiry timeline, channel tiles converging into the LeadPage mark),
-  pricing, and Questions & answers. CSS/JS/SVG only, no video files,
-  `prefers-reduced-motion` safe.
-- **Separate tools page** — all six generators with jump-to-tool chips,
-  same header/footer and design language as the home page.
+- **Clean marketing home page** — LeadPage logo first in the floating bar,
+  six tool flashcards on the first screen, scroll-driven motion and
+  comparison sections, pricing, Questions & answers, About, dark/light
+  theme toggle, `prefers-reduced-motion` safe.
+- **Signed-out demo page** — autoplay-with-sound 75-second video plus six
+  big redesigned read-only QR stages (category gradients, floating motifs,
+  large tilted posters); every signed-out tool entry point routes here.
+- **Separate signed-in tools page** — all six generators with jump-to-tool
+  chips, same header/footer and design language; auth-guarded so signed-out
+  direct URL visits fail closed to the demo with no tools flash.
+- **User dashboard** — saved QRs with previews/status, business profile,
+  plan/entitlements, tool shortcuts, real counts from the database.
+- **Admin dashboard** — clean 4-card overview, recent activity, quick
+  actions, platform status, user/role/permission/subscription management
+  with audit logs; visible only to the Super Admin account.
 - **Strict input validation** — minus-sign phone numbers rejected, missing
   country code handled (10-digit Indian mobile → `+91`, non-Indian without
   code rejected with guidance), Devanagari/full-width digits normalised,
@@ -152,39 +215,46 @@ restart yet. Token expiry itself is stateless and always enforced.
 - **Legal + cookie layer** — Terms, Privacy (DPDP), Cancellation & Refunds,
   Cookie Notice, and Contact in a legal modal naming Shreyans Jaiswal as
   builder/operator; cookie consent bar fixed at the bottom with Accept all /
-  Reject / Only essential. Contact address/email/phone are still placeholders.
-- **Guest autosave + My QRs** — tool inputs and created QRs autosave to
-  browser local storage on the device (no sign-up, nothing sent to the
-  server); My QRs lists them with restore/copy/renew/delete. Saved records
-  are validated against a link/destination allowlist before render, copy or
-  restore, so a tampered local-storage record cannot become a malicious
-  copied link or open redirect. Sign-in is real Clerk (Google + email link) with a pk_test
-  development publishable key; production instance/domain still to set up.
-  Guest QRs stay on-device and show under the account on that device;
-  cross-device sync needs the backend database.
+  Reject / Only essential. Support/grievance contact is email-only (see Security).
+- **Clerk sign-in + saved QRs** — Google + email magic link; fresh sign-in
+  lands on the dashboard; avatar opens the dashboard directly. Tool inputs
+  autosave on-device and saved QRs sync to Supabase under the account for
+  cross-device access. Saved records are validated against a
+  link/destination allowlist before render, copy or restore, so a tampered
+  record cannot become a malicious copied link or open redirect. Clerk is
+  still on a development (pk_test) instance; production instance + custom
+  domain are pending before real customers.
 
 ## Architecture
 
-Dependency-light Node.js (≥20). No framework, no build step, **zero npm
-install** — `node server.js` runs the whole thing.
+Dependency-light Node.js (≥20). No framework, no build step, one runtime
+dependency (`pg`) — `node server.js` runs the whole thing.
 
 ```
 leadpage-tools/
-├── server.js              entry point (PORT, optional DATA_FILE)
+├── server.js              entry point (PORT, DATABASE_URL / DATA_FILE selection)
 ├── src/
 │   ├── app.js             HTTP server: static pages + REST API + security headers
+│   ├── auth.js            Clerk JWT verification (JWKS) + profile sync
+│   ├── users.js           users, RBAC, entitlements, audit, cloud QR sync
 │   ├── validate.js        phone / slug / text / email validation (strict, reject-first)
+│   ├── postgres-store.js  Supabase Postgres adapter (parameterized queries)
 │   └── store.js           storage interface: MemoryStore + optional FileStore,
 │                          owner-token auth, rate limiter
 ├── public/
-│   ├── index.html         home page: hero, flashcards, motion and comparison sections, pricing, FAQ
-│   ├── tools.html         all six business tools, anchor-linked
+│   ├── index.html         home + signed-out demo page (video, QR stages)
+│   ├── tools.html         all six business tools (signed-in, auth-guarded)
+│   ├── dashboard.html     user dashboard
+│   ├── admin.html         admin dashboard (Super Admin only)
+│   ├── privacy.html / terms.html   standalone legal pages
+│   ├── leadpage-demo.mp4  75-second demo video (+ poster)
 │   ├── tools/             standalone SEO pages (menu-qr, bio-link, offer-booking)
 │   ├── robots.txt
-│   └── sitemap.xml        (placeholder domain — replace before launch)
-├── db/schema.sql          Postgres schema for production persistence
-├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/                  node:test suites (api, users, postgres)
+│   └── sitemap.xml
+├── db/schema.sql          Postgres schema (auto-applies; RLS, no public policies)
+├── docs/DATABASE.md       tables, relationships, RLS, webhooks, backups
+├── docs/screenshots/      UI screenshots + demo video frames
+├── test/                  node:test suites (api, users, postgres, supabase-arch)
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -196,7 +266,7 @@ leadpage-tools/
 |---|---|---|---|
 | `MemoryStore` (default) | In-process maps/arrays | **No — data resets** | Dev, tests, demos |
 | `FileStore` (opt-in) | Set `DATA_FILE=./data/leadpage.json` | Yes, on one long-lived process with a real disk | Local persistence only |
-| Postgres / Supabase | Set `DATABASE_URL` (adapter: `src/postgres-store.js`, schema auto-applies) | Yes | **Required for production** |
+| Postgres / Supabase | Set `DATABASE_URL` (adapter: `src/postgres-store.js`, schema auto-applies) | Yes | **Production — connected 17 Dec 2026** |
 
 `FileStore` writes atomically (temp file + rename, `0600` permissions) and
 fails closed on a corrupt file instead of wiping it. It is **not**
@@ -215,8 +285,9 @@ instances don't share state.
 4. Redeploy. The app creates all tables itself on first request
    (`db/schema.sql`, RLS enabled with no public policies — server-only),
    and `/api/health` then reports `"storage":"PostgresStore","db":"ok"`.
-5. Until `DATABASE_URL` is set, production stays on `MemoryStore` and data
-   resets on restart — no real customer data until step 4 is verified.
+5. Done for production on 17 Dec 2026: `/api/health` reports
+   `PostgresStore` / `db:"ok"`. If `DATABASE_URL` is ever unset, the app
+   falls back to `MemoryStore` and data resets on restart.
 
 ## Quick start
 
@@ -242,7 +313,10 @@ See [`.env.example`](.env.example). Summary:
 |---|---|---|
 | `PORT` | HTTP port (default 3000) | Always (optional) |
 | `DATA_FILE` | Local JSON persistence path | Local only, optional |
-| `DATABASE_URL` | Supabase Postgres pooler connection string | Production persistence |
+| `DATABASE_URL` | Supabase Postgres pooler connection string | Production persistence (set) |
+| `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_CLERK_USER_ID` | Super Admin designation | Admin access |
+| `CLERK_SECRET_KEY` | Clerk backend ops (email change, session revoke, deletion) | Admin user ops |
+| `CLERK_WEBHOOK_SECRET` | Clerk webhook signature verification | User sync webhook |
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
 | `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹3,998 founding Payment Link | Validation deposits |
@@ -273,6 +347,11 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu renders as page, bio redirects to Instagram), expired → renew page linking to /#pricing, invalid → 400 |
 | GET/POST | `/q/renew?t=<token>` | – | Extend same stable QR key +7 days, rate limited |
 | POST | `/api/webhooks/razorpay` | HMAC signature | Payment captured → page upgraded to Pro, idempotent by payment id |
+| GET | `/api/me` + `/api/me/dashboard` | Clerk JWT | Own profile, plan, counts, businesses/enquiries/offers/bookings |
+| GET/POST | `/api/me/qrs` | Clerk JWT | Cloud saved-QR sync (owner-isolated) |
+| POST | `/api/bookings` | – | Public booking (consent, honeypot, rate limit, slot uniqueness) |
+| GET/POST/PATCH | `/api/admin/*` | Super Admin / admin JWT | Overview, users, roles, grants, subscriptions, audit (401 anon / 403 non-admin) |
+| POST | `/api/webhooks/clerk` | Svix signature | user.created/updated/deleted sync, idempotent |
 
 ## Testing
 
@@ -307,9 +386,14 @@ Built in:
 - API authorization: owner-token required for leads/analytics/status/upgrade;
   another owner's token gets `401` (IDOR-tested). JSON content-type enforced
   on API writes (`415` otherwise); static path traversal blocked.
-- No admin dashboard, OTP, AI feature, coupons, orders, or file uploads exist,
-  so those checklist areas are not applicable yet; negative/huge prices and
-  negative/fractional quantities are rejected server-side.
+- Admin dashboard is backend-RBAC gated: identity only from the verified
+  Clerk JWT subject, URL/body user ids never trusted, admin APIs return
+  401 signed-out / 403 non-admin with no data or existence leak, stored
+  Super Admin role revalidated against the env designation on sign-in, and
+  the Admin button renders only for the Super Admin account. The tools page
+  fails closed to the demo for signed-out direct URL visits. No OTP, AI
+  feature, coupons, orders, or file uploads exist yet; negative/huge prices
+  and negative/fractional quantities are rejected server-side.
 - Rate limits on enquiries (per IP+page), page creation, events, reserve,
   and magic-link requests; honeypots; duplicate window.
 - XSS: user text stored as data and served as JSON; frontend rendering
@@ -324,8 +408,12 @@ Known residual risks (honest list):
 
 - CSP still allows `'unsafe-inline'` scripts/styles because the pages use
   inline JS/CSS. Moving to external files + nonces/hashes is future work.
-- Rate limiting is in-process and per-instance; production needs a shared
-  limiter (or platform/WAF rules) once Postgres lands.
+- Rate limiting is in-process and per-instance; a shared limiter (or
+  platform/WAF rules) is still future work.
+- The tools-page guard is client-side on a static page: the HTML is
+  delivered but never rendered visible/usable without a Clerk session, and
+  all data APIs are backend-gated. True server-side page protection would
+  need authenticated routing/middleware.
 - No captcha yet; honeypot + rate limit + duplicate checks are the current
   spam layer for live leads.
 - Legal pages name Shreyans Jaiswal as builder/operator and grievance
@@ -337,22 +425,24 @@ Known residual risks (honest list):
 
 ## Honest status / limitations
 
-**Works now (locally, tested):** home + tools pages, six generators,
-flashcard routing, motion and comparison sections, REST API, validation, cap enforcement,
-webhook verification, optional local file persistence.
+**Works now (live, tested):** home + signed-out demo (autoplay video,
+redesigned QR stages), signed-in tools page with auth guard, six
+generators, Clerk sign-in → dashboard, admin dashboard with clean overview,
+Supabase Postgres persistence, REST API, validation, webhook verification.
 
 **Stubbed / not real yet:**
 
-- Production persistence — Postgres schema ready, adapter not wired.
-  Default storage resets on restart.
-- Payments — no Razorpay account/KYC/keys/Payment Link configured; reserve
-  endpoint records intent only. No money has been taken.
-- Email — magic-link login generates hashed tokens but sends nothing;
-  owner-token auth is the working path.
-- Generators run client-side and are not yet wired to save pages/leads
-  through the API; hosted public enquiry pages are not live.
-- No custom domain yet (live on leadpage-tools.vercel.app), no analytics/Search Console, no backups
-  or error monitoring.
+- Payments — Dodo Payments is the chosen global route (Razorpay only for
+  rupee buyers); account/KYC/checkout not configured yet. No money taken.
+- Clerk still runs on a development instance; production instance, custom
+  domain, `CLERK_SECRET_KEY` in Vercel, and the Clerk webhook secret are
+  pending setup.
+- Storage buckets (logos/menu/offer images) not provisioned — no upload
+  feature yet; image fields are URLs.
+- Page leads are not yet linked to a Clerk owner, so dashboard enquiries
+  populate fully only once generators/pages are wired to accounts.
+- No custom domain yet (live on leadpage-tools.vercel.app), Search Console
+  verification pending, no error monitoring.
 
 **Validation gate before building further:** 20 qualified offers → 8+
 replies, 5+ sample acceptances, 3+ deposits. Below 3 deposits after 20
@@ -361,13 +451,13 @@ offers + 5 demos, kill/pivot instead of adding features.
 ## Roadmap
 
 1. ~~Push to GitHub~~ — done 16 Dec 2026: https://github.com/Shreyans-704/leadpage-tools (public, MIT).
-   ~~Deploy to Vercel~~ — done 16 Dec 2026: https://leadpage-tools.vercel.app (in-memory storage caveat above).
-2. Validation sprint with local businesses; collect founding deposits via
-   Razorpay Payment Link.
-3. Postgres adapter + production persistence, email provider, real domain.
-4. Wire generators to the API (saved pages, hosted enquiry pages, lead
-   alerts).
-5. Razorpay Subscriptions for Pro; analytics + Search Console.
+   ~~Deploy to Vercel~~ — done 16 Dec 2026: https://leadpage-tools.vercel.app (Supabase Postgres connected 17 Dec 2026).
+2. Validation sprint with local businesses; collect founding deposits.
+3. ~~Supabase Postgres + Clerk + dashboards~~ — done 17 Dec 2026.
+   Next: Clerk production instance, custom domain, webhook/secret env.
+4. Wire generators/pages to Clerk-owned accounts (dashboard enquiries,
+   hosted enquiry pages, lead alerts).
+5. Dodo Payments checkout for Pro; analytics + Search Console.
 6. Custom domains, multi-location, team roles — only after paying users ask.
 
 ## License
@@ -380,18 +470,9 @@ Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
 
 ---
 
-*Screenshots recaptured 16 December 2026 from the codebase after syncing it
-to the current Space (same markup/CSS/copy split across `/` and
-`/tools.html`: broader tagline, concise copy, one professional font —
-Plus Jakarta Sans — across the whole site including posters; poster
-business name biggest with per-tool background colours; "LeadPage versus
-your current workflow" comparison section before Pricing; no removed-word
-wording anywhere visible — Business tools / Starter plan / Included to
-start / first month of Pro included; tools trimmed to necessary fields
-with one copy-link + Download poster each, scroll-driven "From first
-scan to follow-up" steps, and the "Every enquiry. One inbox." section
-inside a tinted rounded box), and
-visually verified against the Space. Captured in a network-isolated
-sandbox, so Google Fonts fell back in the captures; the live site loads
-the real font. Full-page capture:
+*Demo video frames extracted 17 December 2026 from
+`public/leadpage-demo.mp4`. Page screenshots captured 16 December 2026
+(network-isolated sandbox, so Google Fonts fell back in the captures; the
+live site loads Plus Jakarta Sans) and predate the 17 Dec demo/auth
+redesign — recapture pending. Full-page capture:
 [`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*
