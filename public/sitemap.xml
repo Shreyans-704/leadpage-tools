@@ -5,4 +5,6 @@
   <url><loc>https://leadpage-tools.vercel.app/tools/menu-qr.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leadpage-tools.vercel.app/tools/bio-link.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leadpage-tools.vercel.app/tools/offer-booking.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://leadpage-tools.vercel.app/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://leadpage-tools.vercel.app/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
