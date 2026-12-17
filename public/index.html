@@ -2181,9 +2181,11 @@
     background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
 
   /* Business tools demo: its own page/view for signed-out
-     visitors, reached from the floating bar. The video waits
-     behind a poster and a big Play button; one click plays it
-     with sound and shows the native controls. Then six
+     visitors, reached from the floating bar. Clicking into
+     the demo (floating bar, View demo, a flashcard) starts
+     the video with sound in that same click; the poster and
+     big Play button cover it only until then, or if playback
+     is blocked outright. Then six
      ready-made demo QRs
      below, a different
      business example per tool, one full-width row each:
@@ -2201,11 +2203,11 @@
   .demo-video video{position:absolute;inset:0;width:100%;height:100%;
     display:block;object-fit:cover;background:#14110d}
   /* Poster image + one big Play button over the player.
-     Nothing autoplays: the poster and button stay until the
-     visitor clicks Play, then both hide for good and the
-     native controls take over. (The old autoplay/retry loop
-     kept resetting the load, so the poster never cleared and
-     only the starting frame was ever visible.) */
+     They stay until the visitor clicks into the demo (or
+     clicks Play), then both hide and the native controls
+     take over. No load-time autoplay and no retry loop:
+     playback only ever starts from a click, so the load is
+     never reset out from under the playing video. */
   .demo-poster-img{position:absolute;inset:0;width:100%;height:100%;
     display:block;object-fit:cover;pointer-events:none}
   .demo-play{position:absolute;inset:0;z-index:2;width:100%;height:100%;
@@ -2228,6 +2230,20 @@
   /* once started, poster and Play button are gone entirely */
   .demo-video.is-started .demo-poster-img,
   .demo-video.is-started .demo-play{display:none}
+  /* small pill over the player, clear of the native controls:
+     "Tap for sound" when the browser only allowed muted
+     playback, "Play video" when the visitor paused it */
+  .demo-sound{position:absolute;right:16px;bottom:60px;z-index:3;
+    min-height:44px;padding:10px 20px;border-radius:999px;cursor:pointer;
+    background:rgba(16,14,10,.88);color:#fff;
+    border:1px solid rgba(255,255,255,.45);
+    font-size:.95rem;font-weight:700;letter-spacing:.01em;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .demo-sound:hover{background:rgba(16,14,10,.97)}
+  .demo-sound:active{transform:scale(.98)}
+  .demo-sound:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  @media(max-width:640px){.demo-sound{right:12px;bottom:54px}}
   .demo-tools{margin-top:56px}
   .demo-tools h3{font-size:clamp(1.7rem,3.2vw,2.3rem);margin:0 0 10px}
   .demo-tools .demo-tools-sub{color:var(--muted);margin:0 0 28px;
@@ -2741,11 +2757,12 @@
   <p class="demo-lead" id="demoLead">Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.</p>
 
   <div class="demo-video" id="demoVideoWrap">
-    <!-- No autoplay and no controls until Play is clicked:
-         the poster image and big Play button cover the player,
-         one click hides both, shows the controls and plays
-         with sound. preload=metadata only, so the home page
-         does not pull the whole file. -->
+    <!-- Clicking into the demo (Business tools on the floating
+         bar, View demo, a flashcard) starts this video with
+         sound in that same click and hides the poster + Play
+         button; arriving by a bare link leaves the poster and
+         Play button up. preload=metadata only, so the home
+         page does not pull the whole file. -->
     <video id="demoVideo" loop playsinline
       preload="metadata" disablepictureinpicture
       src="/leadpage-demo.mp4"
@@ -2765,6 +2782,7 @@
         Play video
       </span>
     </button>
+    <button type="button" class="demo-sound" id="demoSoundBtn" hidden>Tap for sound</button>
   </div>
 
   <section class="demo-tools" aria-labelledby="demoToolsTitle">
@@ -3223,54 +3241,130 @@ Braces consultation | Included</textarea>
     window.scrollTo(0, y);
     root.style.scrollBehavior = prev;
   }
-  /* Demo video: no autoplay. The poster and big Play button
-     cover the player until clicked; that click is the user
-     gesture browsers require, so playback starts with sound,
-     the poster/button hide, and the native controls show.
-     Nothing retries or reloads on its own, so the load is
-     never reset out from under the playing video. Leaving
-     the demo page just pauses it. */
+  /* Demo video: clicking into the demo starts it with sound.
+     The router click handler below calls startDemoVideo()
+     synchronously inside that click (Business tools on the
+     floating bar, View demo, a flashcard, Start now), which
+     is the user gesture browsers require for unmuted
+     playback, so the poster/button hide and the native
+     controls show as it plays. If a browser still blocks
+     sound, it falls back to muted playback with a
+     "Tap for sound" pill; if even that fails, the big Play
+     button comes back. Arriving by a bare link (no click)
+     never autoplays: the poster and Play button wait.
+     Leaving the demo page just pauses it. */
   var demoVideo = $("demoVideo"), demoPlay = $("demoPlay");
   var demoWrap = $("demoVideoWrap");
+  var demoSoundBtn = $("demoSoundBtn");
+  function markDemoStarted(){
+    if (demoWrap) demoWrap.classList.add("is-started");
+    if (demoVideo) demoVideo.controls = true;
+  }
+  function showDemoPill(label){
+    if (!demoSoundBtn) return;
+    demoSoundBtn.textContent = label;
+    demoSoundBtn.hidden = false;
+  }
+  function hideDemoPill(){
+    if (demoSoundBtn) demoSoundBtn.hidden = true;
+  }
   function showDemoPlay(){
     if (demoWrap) demoWrap.classList.remove("is-started");
     if (demoVideo) demoVideo.controls = false;
+    hideDemoPill();
+  }
+  function playDemoMuted(){
+    /* sound was blocked: muted playback is allowed, and the
+       pill turns the sound on with the visitor's next tap */
+    demoVideo.muted = true;
+    markDemoStarted();
+    showDemoPill("Tap for sound");
+    var p = null;
+    try { p = demoVideo.play(); } catch(e){}
+    if (p && p.catch) p.catch(showDemoPlay);
+  }
+  function startDemoVideo(){
+    if (!demoVideo) return;
+    if (!demoVideo.paused){
+      /* already playing: this click just turns sound on */
+      markDemoStarted();
+      if (demoVideo.muted){
+        demoVideo.muted = false;
+        demoVideo.defaultMuted = false;
+        demoVideo.volume = 1;
+      }
+      hideDemoPill();
+      return;
+    }
+    /* hide poster + button and show controls immediately,
+       so the playing video is what is on screen */
+    markDemoStarted();
+    hideDemoPill();
+    demoVideo.muted = false;
+    demoVideo.defaultMuted = false;
+    demoVideo.volume = 1;
+    /* only a dead load needs load(); calling it on a healthy
+       element aborts the pending play() and stalls playback */
+    if (demoVideo.error || demoVideo.networkState === 3){
+      try { demoVideo.load(); } catch(e){}
+    }
+    var p = null;
+    try { p = demoVideo.play(); } catch(e){}
+    if (p && p.catch) p.catch(function(err){
+      if (err && err.name === "NotAllowedError"){
+        playDemoMuted();
+        return;
+      }
+      /* interrupted while buffering: play once data is ready;
+         that retry is outside the click, so sound may be
+         blocked there and fall back to muted + pill */
+      var retry = function(){
+        demoVideo.removeEventListener("canplay", retry);
+        if (!demoVideo.paused) return;
+        var q = null;
+        try { q = demoVideo.play(); } catch(e){}
+        if (q && q.catch) q.catch(function(err2){
+          if (err2 && err2.name === "NotAllowedError") playDemoMuted();
+          else showDemoPlay();
+        });
+      };
+      demoVideo.addEventListener("canplay", retry);
+    });
   }
   if (demoVideo && demoPlay){
-    demoPlay.addEventListener("click", function(){
-      /* hide poster + button and show controls immediately,
-         so the playing video is what is on screen */
-      if (demoWrap) demoWrap.classList.add("is-started");
-      demoVideo.controls = true;
-      demoVideo.muted = false;
-      demoVideo.defaultMuted = false;
-      demoVideo.volume = 1;
-      /* only a dead load needs load(); calling it on a healthy
-         element aborts the pending play() and stalls playback */
-      if (demoVideo.error || demoVideo.networkState === 3){
-        try { demoVideo.load(); } catch(e){}
+    demoPlay.addEventListener("click", startDemoVideo);
+    if (demoSoundBtn) demoSoundBtn.addEventListener("click", function(){
+      if (!demoVideo.paused && demoVideo.muted){
+        demoVideo.muted = false;
+        demoVideo.defaultMuted = false;
+        demoVideo.volume = 1;
+        hideDemoPill();
+      } else {
+        startDemoVideo();
       }
-      var p = null;
-      try { p = demoVideo.play(); } catch(e){}
-      if (p && p.catch) p.catch(function(err){
-        if (err && err.name === "NotAllowedError"){
-          showDemoPlay();
-          return;
-        }
-        /* interrupted while buffering: play once data is ready */
-        var retry = function(){
-          demoVideo.removeEventListener("canplay", retry);
-          var q = null;
-          try { q = demoVideo.play(); } catch(e){}
-          if (q && q.catch) q.catch(showDemoPlay);
-        };
-        demoVideo.addEventListener("canplay", retry);
-      });
     });
-    /* belt and braces: any real playback keeps the poster hidden */
+    /* belt and braces: any real playback keeps the poster
+       hidden, and the pill matches the sound state */
     demoVideo.addEventListener("playing", function(){
-      if (demoWrap) demoWrap.classList.add("is-started");
-      demoVideo.controls = true;
+      markDemoStarted();
+      if (demoVideo.muted) showDemoPill("Tap for sound");
+      else hideDemoPill();
+    });
+    demoVideo.addEventListener("volumechange", function(){
+      if (demoVideo.paused) return;
+      if (demoVideo.muted) showDemoPill("Tap for sound");
+      else hideDemoPill();
+    });
+    /* paused by hand on the demo page: keep a manual Play
+       pill up (the native controls stay usable under it).
+       Leaving the page pauses too, but pageDemo is already
+       hidden by then, so no pill is left behind. */
+    demoVideo.addEventListener("pause", function(){
+      var demoPage = $("pageDemo");
+      if (demoWrap && demoWrap.classList.contains("is-started") &&
+          demoPage && !demoPage.hidden){
+        showDemoPill("Play video");
+      }
     });
     /* a failed load brings the Play button back for another tap */
     demoVideo.addEventListener("error", showDemoPlay, true);
@@ -3370,6 +3464,12 @@ Braces consultation | Included</textarea>
       try { location.hash = id; } catch(err2){}
     }
     route({ id: id, smooth: true });
+    /* Entering the demo by click (Business tools on the
+       floating bar, View demo, a flashcard, Start now)
+       starts the video with sound, synchronously inside
+       this click so the browser allows unmuted playback.
+       route() above has already unhidden the demo page. */
+    if (DEMO_IDS[id]) startDemoVideo();
   });
   window.addEventListener("resize", function(){
     var mobile = isMobile();
