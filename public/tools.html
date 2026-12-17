@@ -2322,6 +2322,16 @@ document.documentElement.style.visibility="hidden";</script>
   .demo-poster .qr-box img,.demo-poster .qr-box canvas{
     width:100%!important;height:auto!important;aspect-ratio:1}
   .demo-poster .p-foot{margin-top:14px;font-size:.88rem;font-weight:700}
+  .demo-poster .p-rating{display:inline-flex;align-items:center;gap:7px;
+    margin-top:12px;padding:6px 13px;border-radius:999px;
+    background:#fff7e0;border:1px solid #f0d48a;color:#5c4300;
+    font-size:.9rem;font-weight:700;line-height:1.3}
+  .demo-poster .p-rating .star{color:#f5a623;font-size:1rem}
+  .demo-real-review{margin:14px 0 0;padding:12px 13px;border-radius:12px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+    color:rgba(255,255,255,.92);font-size:.9rem;line-height:1.55}
+  .demo-real-review b{display:block;margin-top:7px;font-size:.8rem;
+    color:rgba(255,255,255,.72);font-weight:700}
   a.demo-qr-link{display:inline-grid;border-radius:20px;text-decoration:none;
     transition:transform .18s}
   a.demo-qr-link:hover{transform:scale(1.02)}
@@ -5483,7 +5493,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   /* Signed-out demo QRs: a different ready-made business
      example per tool (café, salon, kitchen, boutique, gym,
-     clinic).
+     hospital).
      The fields in the markup are prefilled and disabled; here
      each big QR and its tap target are wired to the same demo
      destination. No link is shown in the preview. Nothing here reads or
@@ -5497,19 +5507,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       "BREADS\nGarlic Naan — ₹69\n\n" +
       "COMBOS\nFamily Combo for 4 — ₹999";
     var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
-      "Hi FitZone Gym! I want to book this offer: " +
+      "Hi Gold's Gym! I want to book this offer: " +
       "7-Day Trial + Personal Training Session.\n" +
       "Slots: 6:00 am - 10:00 am\nPlease confirm availability.");
     var enquiryDest = "https://wa.me/919999999999?text=" + safeEncode(
-      "Hi Sharma Dental Clinic! I have an enquiry about teeth cleaning.");
+      "Hi Medanta – The Medicity Gurgaon! I have an enquiry. " +
+      "Please share the details.");
     var demos = [
       { tool:"whatsapp", dest:waDest, qr:"demoWaQr",
         open:["demoWaOpen"] },
-      { tool:"review", dest:"https://www.google.com/maps",
+      { tool:"review",
+        dest:"https://www.google.com/maps/search/?api=1&query=Looks+Unisex+Salon+Ayyappa+Society+Main+Rd+Madhapur+Hyderabad",
         qr:"demoRvQr",
         open:["demoRvOpen"] },
       { tool:"menu", dest:menuText, qr:"demoMnQr", open:["demoMnOpen"] },
-      { tool:"bio", dest:"https://www.instagram.com/urbanthreads.demo/",
+      { tool:"bio", dest:"https://www.instagram.com/instagram/",
         qr:"demoBioQr",
         open:["demoBioOpen"] },
       { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
@@ -5523,7 +5535,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         if (a) a.href = rec.url;
       });
     });
-    /* locked fields get spoken labels: "Business name: FitZone Gym" */
+    /* locked fields get spoken labels: "Business name: Gold's Gym" */
     Array.prototype.forEach.call(
       document.querySelectorAll(".demo-fields label"), function(label){
         var field = label.nextElementSibling;

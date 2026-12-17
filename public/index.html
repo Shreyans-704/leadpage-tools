@@ -2357,6 +2357,16 @@
   .demo-poster .qr-box img,.demo-poster .qr-box canvas{
     width:100%!important;height:auto!important;aspect-ratio:1}
   .demo-poster .p-foot{margin-top:14px;font-size:.88rem;font-weight:700}
+  .demo-poster .p-rating{display:inline-flex;align-items:center;gap:7px;
+    margin-top:12px;padding:6px 13px;border-radius:999px;
+    background:#fff7e0;border:1px solid #f0d48a;color:#5c4300;
+    font-size:.9rem;font-weight:700;line-height:1.3}
+  .demo-poster .p-rating .star{color:#f5a623;font-size:1rem}
+  .demo-real-review{margin:14px 0 0;padding:12px 13px;border-radius:12px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+    color:rgba(255,255,255,.92);font-size:.9rem;line-height:1.55}
+  .demo-real-review b{display:block;margin-top:7px;font-size:.8rem;
+    color:rgba(255,255,255,.72);font-weight:700}
   a.demo-qr-link{display:inline-grid;border-radius:20px;text-decoration:none;
     transition:transform .18s}
   a.demo-qr-link:hover{transform:scale(1.02)}
@@ -2936,21 +2946,28 @@
         <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
         <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">02</span>
-          <div><b>Google review QR</b><span>Glow Studio Salon — straight to the review page.</span></div>
+          <div><b>Google review QR</b><span>Looks Unisex Salon — 3.9★ (163 reviews), Madhapur.</span></div>
           <span class="demo-badge">Demo</span></div>
         <div class="demo-qr-body">
           <fieldset class="demo-fields" disabled aria-label="Google review demo details, read only">
             <label>Business name</label>
-            <input type="text" value="Glow Studio Salon" tabindex="-1">
-            <label>Google review link</label>
-            <input type="text" value="Google review page" tabindex="-1">
+            <input type="text" value="Looks Unisex Salon" tabindex="-1">
+            <label>Google rating</label>
+            <input type="text" value="3.9 ★ · 163 reviews" tabindex="-1">
+            <label>Category &amp; area</label>
+            <input type="text" value="Beauty Parlour · Madhapur, Hyderabad" tabindex="-1">
+            <label>Hours</label>
+            <input type="text" value="7 AM – 11 PM" tabindex="-1">
+            <p class="demo-real-review">“An excellent service done by the staff and the owner himself. Have been with them since last 9 yrs and the work has always been exceptional”
+              <b>Nilofar Shaikh · Google review, Nov 2026</b></p>
           </fieldset>
           <div class="poster demo-poster" data-theme="google">
-            <div class="p-biz">Glow Studio Salon</div>
+            <div class="p-biz">Looks Unisex Salon</div>
+            <div class="p-rating"><span class="star" aria-hidden="true">★</span> 3.9 (163) · Beauty Parlour</div>
             <h4>Loved your haircut? Review us on Google</h4>
-            <p class="p-sub">Takes 30 seconds.</p>
-            <a class="demo-qr-link" id="demoRvOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Google review link">
-              <span class="qr-box" id="demoRvQr" role="img" aria-label="Demo QR code linking to Google review page"></span></a>
+            <p class="p-sub">Madhapur, Hyderabad · Takes 30 seconds.</p>
+            <a class="demo-qr-link" id="demoRvOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open Looks Unisex Salon on Google Maps">
+              <span class="qr-box" id="demoRvQr" role="img" aria-label="Demo QR code linking to Looks Unisex Salon on Google Maps"></span></a>
             <div class="p-foot">Scan or tap the QR · Thank you!</div>
           </div>
         </div>
@@ -2989,21 +3006,21 @@ Family Combo for 4 | ₹999</textarea>
         <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
         <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">04</span>
-          <div><b>Instagram bio link</b><span>Urban Threads Boutique — straight to the profile.</span></div>
+          <div><b>Instagram bio link</b><span>Instagram — straight to the @instagram profile.</span></div>
           <span class="demo-badge">Demo</span></div>
         <div class="demo-qr-body">
           <fieldset class="demo-fields" disabled aria-label="Instagram demo details, read only">
             <label>Business name</label>
-            <input type="text" value="Urban Threads Boutique" tabindex="-1">
+            <input type="text" value="Instagram" tabindex="-1">
             <label>Instagram handle</label>
-            <input type="text" value="@urbanthreads.demo" tabindex="-1">
+            <input type="text" value="@instagram" tabindex="-1">
           </fieldset>
           <div class="poster demo-poster" data-theme="instagram">
-            <div class="p-biz">Urban Threads Boutique</div>
-            <h4>@urbanthreads.demo</h4>
-            <p class="p-sub">New drops every Friday</p>
-            <a class="demo-qr-link" id="demoBioOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Instagram link">
-              <span class="qr-box" id="demoBioQr" role="img" aria-label="Demo QR code linking to the Instagram profile"></span></a>
+            <div class="p-biz">Instagram</div>
+            <h4>@instagram</h4>
+            <p class="p-sub">Straight to the profile.</p>
+            <a class="demo-qr-link" id="demoBioOpen" href="https://www.instagram.com/instagram/" target="_blank" rel="noopener noreferrer" aria-label="Open the Instagram profile">
+              <span class="qr-box" id="demoBioQr" role="img" aria-label="Demo QR code linking to instagram.com/instagram"></span></a>
             <div class="p-foot">Scan or tap the QR</div>
           </div>
         </div>
@@ -3013,12 +3030,14 @@ Family Combo for 4 | ₹999</textarea>
         <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
         <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">05</span>
-          <div><b>Offer booking page</b><span>FitZone Gym — bookable offer slots.</span></div>
+          <div><b>Offer booking page</b><span>Gold's Gym — 4.6★ (469 reviews) · Gym.</span></div>
           <span class="demo-badge">Demo</span></div>
         <div class="demo-qr-body">
           <fieldset class="demo-fields" disabled aria-label="Offer demo details, read only">
             <label>Business name</label>
-            <input type="text" value="FitZone Gym" tabindex="-1">
+            <input type="text" value="Gold's Gym" tabindex="-1">
+            <label>Google rating</label>
+            <input type="text" value="4.6 ★ · 469 reviews · Gym" tabindex="-1">
             <label>Offer headline</label>
             <input type="text" value="7-Day Trial + Personal Training Session" tabindex="-1">
             <label>Offer price</label>
@@ -3027,11 +3046,12 @@ Family Combo for 4 | ₹999</textarea>
             <input type="text" value="6:00 am - 10:00 am" tabindex="-1">
           </fieldset>
           <div class="poster demo-poster" data-theme="orange">
-            <div class="p-biz">FitZone Gym</div>
+            <div class="p-biz">Gold's Gym</div>
+            <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.6 (469) · Gym</div>
             <h4>7-Day Trial + Personal Training Session</h4>
             <p class="p-sub">Scan to book · 6:00 am - 10:00 am</p>
-            <a class="demo-qr-link" id="demoOfOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo offer booking link">
-              <span class="qr-box" id="demoOfQr" role="img" aria-label="Demo QR code to claim the offer on WhatsApp"></span></a>
+            <a class="demo-qr-link" id="demoOfOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the Gold's Gym demo offer booking link">
+              <span class="qr-box" id="demoOfQr" role="img" aria-label="Demo QR code to claim the Gold's Gym offer on WhatsApp"></span></a>
             <div class="p-foot">₹499 · Scan or tap the QR</div>
           </div>
         </div>
@@ -3041,26 +3061,26 @@ Family Combo for 4 | ₹999</textarea>
         <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
         <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">06</span>
-          <div><b>Enquiry page + inbox</b><span>Sharma Dental Clinic — every lead in one list.</span></div>
+          <div><b>Enquiry page + inbox</b><span>Medanta – The Medicity Gurgaon — 4.3★ (12K reviews) · Hospital.</span></div>
           <span class="demo-badge">Demo</span></div>
         <div class="demo-qr-body">
           <fieldset class="demo-fields" disabled aria-label="Enquiry demo details, read only">
             <label>Business name</label>
-            <input type="text" value="Sharma Dental Clinic" tabindex="-1">
-            <label>Services &amp; prices</label>
-            <textarea rows="4" tabindex="-1">Dental check-up | ₹300
-Teeth cleaning | ₹799
-Root canal | ₹4,999
-Braces consultation | Included</textarea>
-            <label>WhatsApp number</label>
-            <input type="tel" value="+91 99999 99999" tabindex="-1">
+            <input type="text" value="Medanta - The Medicity Gurgaon" tabindex="-1">
+            <label>Google rating</label>
+            <input type="text" value="4.3 ★ · 12K reviews · Hospital" tabindex="-1">
+            <label>Category &amp; area</label>
+            <input type="text" value="Superspeciality Hospital · Gurugram" tabindex="-1">
+            <label>Enquiry message</label>
+            <textarea rows="2" tabindex="-1">Hi Medanta – The Medicity Gurgaon! I have an enquiry. Please share the details.</textarea>
           </fieldset>
           <div class="poster demo-poster" data-theme="ink">
-            <div class="p-biz">Sharma Dental Clinic</div>
+            <div class="p-biz">Medanta – The Medicity Gurgaon</div>
+            <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.3 (12K) · Hospital</div>
             <h4>Scan to enquire</h4>
-            <p class="p-sub">Services, prices, message us.</p>
-            <a class="demo-qr-link" id="demoBOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo enquiry link">
-              <span class="qr-box" id="demoBQr" role="img" aria-label="Demo QR code linking to WhatsApp enquiry chat"></span></a>
+            <p class="p-sub">Superspeciality Hospital in Gurugram.</p>
+            <a class="demo-qr-link" id="demoBOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the Medanta demo enquiry link">
+              <span class="qr-box" id="demoBQr" role="img" aria-label="Demo QR code linking to a WhatsApp enquiry for Medanta – The Medicity Gurgaon"></span></a>
             <div class="p-foot">Scan or tap the QR</div>
           </div>
         </div>
@@ -4936,7 +4956,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   /* Signed-out demo QRs: a different ready-made business
      example per tool (café, salon, kitchen, boutique, gym,
-     clinic).
+     hospital).
      The fields in the markup are prefilled and disabled; here
      each big QR and its tap target are wired to the same demo
      destination. No link is shown in the preview. Nothing here reads or
@@ -4950,19 +4970,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       "BREADS\nGarlic Naan — ₹69\n\n" +
       "COMBOS\nFamily Combo for 4 — ₹999";
     var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
-      "Hi FitZone Gym! I want to book this offer: " +
+      "Hi Gold's Gym! I want to book this offer: " +
       "7-Day Trial + Personal Training Session.\n" +
       "Slots: 6:00 am - 10:00 am\nPlease confirm availability.");
     var enquiryDest = "https://wa.me/919999999999?text=" + safeEncode(
-      "Hi Sharma Dental Clinic! I have an enquiry about teeth cleaning.");
+      "Hi Medanta – The Medicity Gurgaon! I have an enquiry. " +
+      "Please share the details.");
     var demos = [
       { tool:"whatsapp", dest:waDest, qr:"demoWaQr",
         open:["demoWaOpen"] },
-      { tool:"review", dest:"https://www.google.com/maps",
+      { tool:"review",
+        dest:"https://www.google.com/maps/search/?api=1&query=Looks+Unisex+Salon+Ayyappa+Society+Main+Rd+Madhapur+Hyderabad",
         qr:"demoRvQr",
         open:["demoRvOpen"] },
       { tool:"menu", dest:menuText, qr:"demoMnQr", open:["demoMnOpen"] },
-      { tool:"bio", dest:"https://www.instagram.com/urbanthreads.demo/",
+      { tool:"bio", dest:"https://www.instagram.com/instagram/",
         qr:"demoBioQr",
         open:["demoBioOpen"] },
       { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
@@ -4976,7 +4998,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         if (a) a.href = rec.url;
       });
     });
-    /* locked fields get spoken labels: "Business name: FitZone Gym" */
+    /* locked fields get spoken labels: "Business name: Gold's Gym" */
     Array.prototype.forEach.call(
       document.querySelectorAll(".demo-fields label"), function(label){
         var field = label.nextElementSibling;
