@@ -60,9 +60,8 @@ border:1px solid var(--line);background:var(--card2);font-size:.82rem;font-weigh
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
 .card .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
 .span4{grid-column:span 4}.span8{grid-column:span 8}.span12{grid-column:span 12}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.94rem}
-.kv:last-child{border-bottom:0}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
-.who{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:16px;min-width:0}
+.who>span{min-width:0}
 .who .avatar,.who .avatar-fallback{width:54px;height:54px;font-size:1.25rem}
 .who b{font-size:1.08rem;display:block}.who span{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
 .feat{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:7px;font-size:.94rem}
@@ -152,8 +151,8 @@ footer a{color:var(--muted)}
 
 <div class="grid">
 <section class="card span4" aria-labelledby="accountH">
-<h2 id="accountH">Account</h2><p class="hint">Your sign-in and account status.</p>
-<div id="account"><div class="skel" style="height:54px"></div><div class="skel" style="margin-top:14px"></div><div class="skel" style="margin-top:10px;width:70%"></div></div>
+<h2 id="accountH">Account</h2><p class="hint">Manage your profile.</p>
+<div id="account"><div class="skel" style="height:54px"></div><div class="skel" style="margin-top:16px;height:40px;width:70%"></div></div>
 </section>
 
 <section class="card span4" aria-labelledby="planH">
@@ -271,10 +270,6 @@ function renderAccount(user){
  const cu=window.Clerk?.user;
  const name=user.name||cu?.fullName||cu?.firstName||"";
  const email=user.email||cu?.primaryEmailAddress?.emailAddress||"";
- const verified=user.emailVerified||cu?.primaryEmailAddress?.verification?.status==="verified";
- const methods=(user.authMethods&&user.authMethods.length?user.authMethods:
-   (cu?.externalAccounts?.length?cu.externalAccounts.map(a=>a.provider):["email"]))
-   .map(m=>m==="oauth_google"||m==="google"?"Google":m==="email"?"Email":m).join(", ");
  $("greeting").innerHTML="Welcome"+(name?", "+esc(name.split(" ")[0]):"")+
   ` <span class="badge ${user.isPro?"pro":""}">${user.isPro?"Pro":"Starter"}</span>`;
  $("heroSub").textContent=user.isPro
@@ -282,14 +277,7 @@ function renderAccount(user){
   :"You are on Starter. QRs stay valid 7 days and renew on the same poster.";
  $("account").innerHTML=`<div class="who">${avatarHtml({...user,name})}
   <span><b>${esc(name||"LeadPage user")}</b><span>${esc(email)}</span></span></div>
-  <dl>
-  <div class="kv"><dt>Email</dt><dd>${verified?'<span class="badge ok">✓ Verified</span>':'<span class="badge warn">Not verified</span>'}</dd></div>
-  <div class="kv"><dt>Sign-in method</dt><dd>${esc(methods)}</dd></div>
-  <div class="kv"><dt>Account status</dt><dd>${esc(user.status||"active")}</dd></div>
-  <div class="kv"><dt>Role</dt><dd>${esc(String(user.role||"free").replace("_"," "))}</dd></div>
-  <div class="kv"><dt>Member since</dt><dd>${fmtDate(user.clerkCreatedAt||user.createdAt)}</dd></div>
-  </dl>
-  <div class="row" style="margin-top:14px">
+  <div class="row">
   <button class="btn ghost small" id="acctSettings">Account settings</button>
   <button class="btn ghost small" id="signOut2">Sign out</button></div>`;
  $("acctSettings").onclick=()=>window.Clerk?.openUserProfile?.();

@@ -310,6 +310,15 @@ test('Admin nav is hidden except for the verified super-admin email', () => {
   assert.ok(!tools.includes('/admin.html'));
 });
 
+test('Dashboard account card omits account detail rows', () => {
+  const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
+  for (const s of ['<dt>Email</dt>', 'Sign-in method', 'Account status',
+      '<dt>Role</dt>', 'Member since', '✓ Verified'])
+    assert.ok(!dash.includes(s), s);
+  assert.ok(dash.includes('id="acctSettings">Account settings</button>'));
+  assert.ok(dash.includes('id="signOut2">Sign out</button>'));
+});
+
 test('Tools page is signed-in only: guard hides pre-paint, fails closed to demo', () => {
   const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
   const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
