@@ -315,9 +315,10 @@ Known residual risks (honest list):
   limiter (or platform/WAF rules) once Postgres lands.
 - No captcha yet; honeypot + rate limit + duplicate checks are the current
   spam layer for live leads.
-- Legal pages contain `[fill before launch]` placeholders (legal name,
-  address, support email/phone, grievance officer) and need lawyer review
-  before charging.
+- Legal pages name Shreyans Jaiswal as builder/operator and grievance
+  officer, with support/grievance contact by email only
+  (shreyansjaiswalgskills704@gmail.com); no phone number or postal address is published. Lawyer
+  review still needed before charging.
 - Canonical/OG/sitemap/robots use https://leadpage-tools.vercel.app;
   OG image at /og-image.png (1200x630). Update if a custom domain lands.
 

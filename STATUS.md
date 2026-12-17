@@ -106,7 +106,8 @@ for verification evidence, cancelled claims, and open decisions.
   configured; reserve endpoint records intent only. No money taken.
 - Generators run client-side; not yet wired to save pages/leads via API.
   Hosted public enquiry pages are not live.
-- Legal contact fields are `[fill before launch]` placeholders; canonical/
+- Legal contact is email only (shreyansjaiswalgskills704@gmail.com, support + grievance officer
+  Shreyans Jaiswal); no phone/address published. Canonical/
   OG/sitemap/robots use https://leadpage-tools.vercel.app, OG image
   /og-image.png exists.
 - CSP allows `unsafe-inline` (inline JS/CSS); rate limiting is
