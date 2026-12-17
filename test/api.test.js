@@ -934,10 +934,17 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
   assert.match(tools, /#pageTools section\.block\[data-tool\]::after/);
   for (const n of ['02', '03', '04', '05', '06'])
     assert.ok(tools.includes(`data-tool="${n}"`) || tools.includes(`data-tool="Tool ${n}"`), 'divider ' + n);
-  // My QRs section + saved grid on home; restore goes to the tool page
-  for (const s of ['id="myqrs"', 'id="savedGrid"', 'id="savedEmpty"',
-      'window.location.href = "/tools.html#" + t.id'])
-    assert.ok(home.includes(s), s);
+  // My QRs section removed from home entirely (18 Dec): dashboard only.
+  // Autosave/claim code stays so device QRs still reach the dashboard,
+  // and the savedGrid listener must be guarded (no grid on home/tools).
+  for (const s of ['id="myqrs"', 'id="savedGrid"', 'id="savedEmpty"', 'myQrsSub'])
+    assert.equal(home.includes(s), false, 'home has no ' + s);
+  for (const html of [home, tools])
+    assert.ok(html.includes('var _sg=$("savedGrid"); if (_sg) _sg.addEventListener'),
+      'savedGrid listener guarded');
+  const dash = await (await fetch(base + '/dashboard.html')).text();
+  assert.ok(dash.includes('id="my-qrs"') && dash.includes('My QRs'),
+    'dashboard My QRs kept');
   // tools page autosaves inputs and restores on return
   for (const s of ['scheduleSave', 'else applyRecord(t, rec)', 'pendingRestore[t.id] = true', 'persistSaved', 'forceRedirectUrl: "/dashboard.html"'])
     assert.ok(tools.includes(s), s);

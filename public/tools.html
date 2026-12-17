@@ -3613,8 +3613,8 @@ Table booking | Included</textarea>
         row.classList.toggle("demo-target", row.id === id);
       });
     /* #demo is a whole page like #tools, not a section to scroll to.
-       #myqrs is signed-in only: signed-out it is hidden, so a
-       direct link just lands at the top of home. */
+       #myqrs no longer exists on home (My QRs is dashboard-only),
+       so a direct link just lands at the top of home. */
     var target = (id && id !== "tools" && id !== "top" && id !== "demo")
       ? $(id) : null;
     if (target && target.hidden) target = null;
@@ -5619,7 +5619,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
        tools link — View demo below is the demo entry. */
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
-    /* Signed-in home stays signed-in (logo, cards, My QRs);
+    /* Signed-in home stays signed-in (logo, cards);
        View demo is the separate, explicit way to preview the
        signed-out demo without signing out. The demo then shows
        the way back to the real tools / dashboard, and its
@@ -5644,10 +5644,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       ? "These examples stay locked. Make and edit your own QRs in Business tools."
       : "Sign in to edit these details for your business and create your own QRs.";
     syncToolLinks();
-    /* My QRs is signed-in only: no floating-bar button and no
-       home section for signed-out / new visitors. */
-    var myQrsSec = $("myqrs");
-    if (myQrsSec) myQrsSec.hidden = !currentUser;
+    /* My QRs lives in the dashboard only: no floating-bar
+       button and no home section (removed 18 Dec). */
     if (currentUser){
       /* Photo avatar only in the floating bar, never the name.
          Clicking it opens the dashboard directly (openSignIn). */
@@ -5684,12 +5682,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           ? "Open dashboard"
           : el.dataset.label;
       });
-    var sub = $("myQrsSub");
-    if (sub) sub.textContent = currentUser
-      ? "Saved on this device under " +
-        (clerkEmail(currentUser) || clerkName(currentUser)) +
-        ". Restore, share or renew."
-      : "Saved on this device. Restore, share or renew.";
     renderSaved();
   }
   function setCurrentUser(user, announce){

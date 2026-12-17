@@ -2745,23 +2745,6 @@
 
 <!-- motion 1: steps accordion + live panel -->
 
-<section class="wrap myqrs" id="myqrs" aria-labelledby="myQrsTitle" hidden>
-  <div class="myqrs-head">
-    <div>
-      <h2 id="myQrsTitle">My QRs</h2>
-      <p id="myQrsSub">Saved on this device. Restore, share or renew.</p>
-    </div>
-    <button type="button" class="btn btn-ghost js-signin">Sign in with Google</button>
-  </div>
-  <div class="saved-grid" id="savedGrid"></div>
-  <div class="saved-empty" id="savedEmpty">
-    <p><b style="color:var(--ink)">No saved QRs yet.</b> Create one — it saves here.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/tools.html">Create a QR</a>
-      <button type="button" class="btn btn-ghost js-signin">Sign in</button>
-    </div>
-  </div>
-</section>
 
 <section class="wrap motion-sec" id="howMotion" aria-label="How LeadPage works">
   <div class="motion-how section-box how-box">
@@ -3839,8 +3822,8 @@ Custard Apple Cream</textarea>
         row.classList.toggle("demo-target", row.id === id);
       });
     /* #demo is a whole page like #tools, not a section to scroll to.
-       #myqrs is signed-in only: signed-out it is hidden, so a
-       direct link just lands at the top of home. */
+       #myqrs no longer exists on home (My QRs is dashboard-only),
+       so a direct link just lands at the top of home. */
     var target = (id && id !== "tools" && id !== "top" && id !== "demo")
       ? $(id) : null;
     if (target && target.hidden) target = null;
@@ -4978,7 +4961,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         "</div></article>";
     }).join("");
   }
-  $("savedGrid").addEventListener("click", function(e){
+  var _sg=$("savedGrid"); if (_sg) _sg.addEventListener("click", function(e){
     var btn = e.target.closest("[data-saved]");
     if (!btn) return;
     var t = saveToolById(btn.getAttribute("data-tool"));
@@ -5084,7 +5067,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
        tools link — View demo below is the demo entry. */
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
-    /* Signed-in home stays signed-in (logo, cards, My QRs);
+    /* Signed-in home stays signed-in (logo, cards);
        View demo is the separate, explicit way to preview the
        signed-out demo without signing out. The demo then shows
        the way back to the real tools / dashboard, and its
@@ -5109,10 +5092,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       ? "These examples stay locked. Make and edit your own QRs in Business tools."
       : "Sign in to edit these details for your business and create your own QRs.";
     syncToolLinks();
-    /* My QRs is signed-in only: no floating-bar button and no
-       home section for signed-out / new visitors. */
-    var myQrsSec = $("myqrs");
-    if (myQrsSec) myQrsSec.hidden = !currentUser;
+    /* My QRs lives in the dashboard only: no floating-bar
+       button and no home section (removed 18 Dec). */
     if (currentUser){
       /* Photo avatar only in the floating bar, never the name.
          Clicking it opens the dashboard directly (openSignIn). */
@@ -5149,12 +5130,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           ? "Open dashboard"
           : el.dataset.label;
       });
-    var sub = $("myQrsSub");
-    if (sub) sub.textContent = currentUser
-      ? "Saved on this device under " +
-        (clerkEmail(currentUser) || clerkName(currentUser)) +
-        ". Restore, share or renew."
-      : "Saved on this device. Restore, share or renew.";
     renderSaved();
   }
   function setCurrentUser(user, announce){
