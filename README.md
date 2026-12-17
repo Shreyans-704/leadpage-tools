@@ -158,8 +158,10 @@ restart yet. Token expiry itself is stateless and always enforced.
   server); My QRs lists them with restore/copy/renew/delete. Saved records
   are validated against a link/destination allowlist before render, copy or
   restore, so a tampered local-storage record cannot become a malicious
-  copied link or open redirect. Sign-in (Google via Clerk) is an honest
-  pending modal until Clerk keys are configured — no fake session.
+  copied link or open redirect. Sign-in is real Clerk (Google + email link) with a pk_test
+  development publishable key; production instance/domain still to set up.
+  Guest QRs stay on-device and show under the account on that device;
+  cross-device sync needs the backend database.
 
 ## Architecture
 

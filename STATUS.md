@@ -153,7 +153,7 @@ for verification evidence, cancelled claims, and open decisions.
   cookie bar with Accept all / Reject / Only essential, Terms/Refunds naming
   Shreyans Jaiswal as builder/operator with balanced wording, tool divider
   lines with number markers, guest autosave + My QRs (restore/copy/renew/
-  delete), honest Clerk-pending Google sign-in modal, About section with
+  delete), real Clerk Google/email-link sign-in (pk_test dev mode), About section with
   problems solved and no location mention; founder section removed, name
   appears only in legal pages and footer. Security: saved local-storage
   records validated (LeadPage /q link + destination allowlist, expiry and

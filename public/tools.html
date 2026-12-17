@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#14110d" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -1519,6 +1519,11 @@
   .signin-note{border:1px solid var(--line);background:var(--bg2);
     border-radius:14px;padding:14px 16px;font-size:.92rem}
   .modal .guest-line{text-align:center;margin:16px 0 0}
+  .google-btn:disabled{opacity:.65;cursor:wait}
+  .nav .signin{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .account-name{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0}
+  .account-email{margin:2px 0 18px;overflow-wrap:anywhere}
+  .signout-btn{width:100%}
 
   /* ===== About ===== */
   .about-box{border:1px solid rgba(242,236,223,.18);border-radius:22px;
@@ -1570,6 +1575,7 @@
     .about-problems li{padding:11px 0}
   }
 </style>
+<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
 </head>
 <body>
 
@@ -2080,10 +2086,18 @@ Table booking | Included</textarea>
 <div class="modal-back" id="signInBack" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
   <div class="modal">
     <h3 id="signInTitle">Sign in</h3>
-    <p>Sync your QRs across devices.</p>
+    <div id="signInGuestView">
+    <p>Google or email link. QRs on this device stay saved.</p>
     <button type="button" class="google-btn" id="googleSignIn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.8-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
-    <p class="signin-note" id="signInNote">Opening soon. Guest QRs save on this device.</p>
+    <p class="signin-note" id="signInNote" role="alert" hidden></p>
     <p class="guest-line"><button type="button" class="linklike" id="signInClose">Continue as guest</button></p>
+    </div>
+    <div id="signInUserView" hidden>
+      <p class="account-name" id="accountName"></p>
+      <p class="account-email" id="accountEmail"></p>
+      <button type="button" class="btn btn-ghost signout-btn" id="signOutBtn">Sign out</button>
+      <p class="guest-line"><button type="button" class="linklike" id="accountClose">Done</button></p>
+    </div>
   </div>
 </div>
 
@@ -2136,7 +2150,7 @@ Table booking | Included</textarea>
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <b>Shreyans Jaiswal</b>, builder and operator of LeadPage Tools. Grievance officer: <b>Shreyans Jaiswal</b>, <span class="fill">[GRIEVANCE EMAIL — fill before launch]</span>. We collect only the personal data needed to run the tools, your pages and your plan (data minimisation), and we do not sell personal data.</p>
       <h5>What happens on this website today</h5>
-      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. If you sign in, Clerk, our sign-in provider, processes your name and email and sets essential cookies to keep you signed in; QRs saved on this device are then shown under your account on this device and are not yet synced to other devices. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -2161,7 +2175,7 @@ Table booking | Included</textarea>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage also keeps your guest QRs and tool inputs on this device so My QRs works (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
+      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>, <span class="fill">[ADDRESS — fill before launch]</span>.<br>
@@ -3553,20 +3567,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
 
 
-  /* ---------- Guest autosave + My QRs + sign-in ----------
-     Two ways in, both kept:
-     1) Guest instant create, no sign-up. Each tool's inputs and
-        its created QR/link autosave to localStorage on this
-        device; returning restores the inputs and the exact same
-        link (same expiry, so a printed poster is unchanged).
-     2) Sign in with Google (Clerk) to save on every device.
-        Clerk keys are not configured yet, so the modal says so
-        plainly and never fakes a login. To switch it on: set
-        CLERK_PUBLISHABLE_KEY, load Clerk's JS from its CDN
-        (allow that host in the CSP script-src/connect-src), and
-        call Clerk.openSignIn({}) from the Continue button; on
-        sign-in, sync the records below to the account. */
-  var CLERK_PUBLISHABLE_KEY = "";
+  /* ---------- Guest autosave + My QRs + Clerk sign-in ----------
+     Guest first: each tool autosaves to localStorage on this
+     device. Signing in (Clerk: Google + email link) claims
+     those QRs under the account on this device; cross-device
+     sync needs a backend and is not claimed yet. Clerk loads
+     lazily on the first sign-in tap (or straight away when a
+     previous session is hinted) so guests are never bounced
+     through Clerk's dev-browser handshake. */
+  var CLERK_PUBLISHABLE_KEY = "pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ";
+  var currentUser = null;
+  var clerkLoadPromise = null;
+  var clerkListenerBound = false;
+  var authToastShownFor = null;
   var SAVE_KEY = "leadpage_saved_qrs_v1";
   var SAVE_TOOLS = [
     { id:"whatsapp", token:"whatsapp", label:"WhatsApp QR", biz:"waBiz",
@@ -3690,6 +3703,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       /* inputs still autosave; the last valid QR stays listed */
       if (rec){
         rec.fields = collectFields(t); rec.biz = biz;
+        if (currentUser && !rec.owner) rec.owner = currentUser.id;
         if (t.id === "menu") rec.booking = mnBooking;
         rec.updatedAt = Date.now();
         persistSaved(); renderSaved();
@@ -3701,6 +3715,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       id:t.id, label:t.label, biz:biz, fields:collectFields(t),
       booking:(t.id === "menu") ? mnBooking : undefined,
       link:st.link, dest:tok.dest, expiry:tok.expiry,
+      owner:(rec && rec.owner) || (currentUser && currentUser.id) || undefined,
       createdAt:(rec && rec.dest === tok.dest && rec.createdAt)
         ? rec.createdAt : now,
       updatedAt:now
@@ -3755,7 +3770,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var grid = $("savedGrid"), empty = $("savedEmpty");
     if (!grid || !empty) return;
     var recs = SAVE_TOOLS.map(function(t){ return savedQrs[t.id]; })
-      .filter(function(r){ return validSavedRecord(saveToolById(r && r.id), r); })
+      .filter(function(r){ return r && r.link &&
+        (!currentUser || !r.owner || r.owner === currentUser.id); })
       .sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
     var count = $("myQrsCount");
     if (count){
@@ -3776,7 +3792,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         '<span class="s-tool">' + esc(r.label || r.id) + "</span>" +
         "<h3>" + esc(r.biz || "Your business") + "</h3>" +
         '<p class="s-meta">Created ' + fmtDay(r.createdAt || r.updatedAt || now) +
-        "<br>Saved on this device</p>" + valid +
+        "<br>" + (currentUser && r.owner === currentUser.id
+          ? "In your account · this device" : "Saved on this device") +
+        "</p>" + valid +
         '<div class="saved-actions">' +
         '<button type="button" class="mini-btn" data-saved="restore" data-tool="' + esc(r.id) + '">Restore</button>' +
         '<button type="button" class="mini-btn" data-saved="copy" data-tool="' + esc(r.id) + '">Copy</button>' +
@@ -3813,12 +3831,124 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
   $("myQrsBtn").addEventListener("click", function(){ window.location.href = "/#myqrs"; });
 
-  /* sign-in modal: honest until Clerk keys are configured */
+  /* Clerk sign-in: real Google / email-link via Clerk's modal */
+  function clerkEmail(u){
+    if (!u) return "";
+    if (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress)
+      return u.primaryEmailAddress.emailAddress;
+    if (u.emailAddresses && u.emailAddresses[0])
+      return u.emailAddresses[0].emailAddress || "";
+    return "";
+  }
+  function clerkName(u){
+    return (u && (u.fullName || u.firstName)) || clerkEmail(u) || "Account";
+  }
+  function clerkShortName(u){
+    return (u && u.firstName) || clerkName(u).split("@")[0];
+  }
+  function claimGuestQrs(){
+    if (!currentUser) return;
+    var changed = false;
+    Object.keys(savedQrs).forEach(function(id){
+      var r = savedQrs[id];
+      if (r && !r.owner){ r.owner = currentUser.id; changed = true; }
+    });
+    if (changed) persistSaved();
+  }
+  function syncAuthUI(){
+    var btn = $("signInBtn");
+    if (currentUser){
+      btn.textContent = clerkShortName(currentUser);
+      btn.title = clerkEmail(currentUser);
+      btn.setAttribute("aria-label", "Account: " + clerkName(currentUser));
+    } else {
+      btn.textContent = "Sign in";
+      btn.removeAttribute("title");
+      btn.removeAttribute("aria-label");
+    }
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".js-signin"), function(el){
+        if (!el.dataset.label) el.dataset.label = el.textContent;
+        el.textContent = currentUser
+          ? "Signed in as " + clerkShortName(currentUser)
+          : el.dataset.label;
+      });
+    var sub = $("myQrsSub");
+    if (sub) sub.textContent = currentUser
+      ? "Saved on this device under " +
+        (clerkEmail(currentUser) || clerkName(currentUser)) +
+        ". Restore, share or renew."
+      : "Saved on this device. Restore, share or renew.";
+    $("signInTitle").textContent = currentUser ? "Account" : "Sign in";
+    $("signInGuestView").hidden = !!currentUser;
+    $("signInUserView").hidden = !currentUser;
+    if (currentUser){
+      $("accountName").textContent = clerkName(currentUser);
+      $("accountEmail").textContent = clerkEmail(currentUser);
+    }
+    renderSaved();
+  }
+  function setCurrentUser(user, announce){
+    var prevId = currentUser && currentUser.id;
+    currentUser = user || null;
+    if (currentUser) claimGuestQrs();
+    syncAuthUI();
+    if (currentUser && announce && prevId !== currentUser.id &&
+        authToastShownFor !== currentUser.id){
+      authToastShownFor = currentUser.id;
+      toast("Signed in as " + clerkName(currentUser));
+      closeSignIn();
+    }
+    if (!currentUser) authToastShownFor = null;
+  }
+  function ensureClerk(){
+    if (clerkLoadPromise) return clerkLoadPromise;
+    clerkLoadPromise = new Promise(function(resolve, reject){
+      var settled = false;
+      var deadline = setTimeout(function(){
+        if (settled) return;
+        settled = true;
+        clerkLoadPromise = null;
+        reject(new Error("Clerk sign-in timed out"));
+      }, 15000);
+      function done(fn, arg){
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        fn(arg);
+      }
+      (function wait(){
+        if (settled) return;
+        if (window.Clerk && typeof window.Clerk.load === "function"){
+          window.Clerk.load({ appearance:{ variables:{
+            colorPrimary:"#3b8bff", colorBackground:"#26211a",
+            colorText:"#f2ecdf", colorInputBackground:"#171410",
+            colorInputText:"#f2ecdf", borderRadius:"14px" } } })
+          .then(function(){
+            if (!clerkListenerBound && window.Clerk.addListener){
+              clerkListenerBound = true;
+              window.Clerk.addListener(function(emission){
+                setCurrentUser(emission && emission.user, true);
+              });
+            }
+            setCurrentUser(window.Clerk.user || null, true);
+            done(resolve, window.Clerk);
+          })
+          .catch(function(err){
+            clerkLoadPromise = null;
+            done(reject, err);
+          });
+        } else setTimeout(wait, 150);
+      })();
+    });
+    return clerkLoadPromise;
+  }
   var signInReturnFocus = null;
   function openSignIn(){
     signInReturnFocus = document.activeElement;
+    if (!currentUser) $("signInNote").hidden = true;
     $("signInBack").classList.add("open");
-    $("googleSignIn").focus();
+    (currentUser ? $("accountClose") : $("googleSignIn")).focus();
   }
   function closeSignIn(){
     $("signInBack").classList.remove("open");
@@ -3831,6 +3961,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       el.addEventListener("click", openSignIn);
     });
   $("signInClose").addEventListener("click", closeSignIn);
+  $("accountClose").addEventListener("click", closeSignIn);
   $("signInBack").addEventListener("click", function(e){
     if (e.target === this) closeSignIn();
   });
@@ -3839,13 +3970,52 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       closeSignIn();
   });
   $("googleSignIn").addEventListener("click", function(){
-    if (!CLERK_PUBLISHABLE_KEY){
-      toast("Google sign-in opening soon");
-      $("signInNote").scrollIntoView({ block:"nearest" });
-      return;
-    }
-    /* Clerk is configured: open its Google sign-in here. */
+    var btn = this, note = $("signInNote");
+    btn.disabled = true;
+    note.hidden = false;
+    note.textContent = "Opening sign-in…";
+    ensureClerk().then(function(clerk){
+      btn.disabled = false;
+      note.hidden = true;
+      if (clerk.user){ setCurrentUser(clerk.user, false); return; }
+      closeSignIn();
+      clerk.openSignIn({});
+    }).catch(function(){
+      btn.disabled = false;
+      note.hidden = false;
+      note.textContent = "Sign-in couldn't load. Check your connection " +
+        "and try again, or continue as guest — your QRs stay saved " +
+        "on this device.";
+    });
   });
+  $("signOutBtn").addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true;
+    ensureClerk().then(function(clerk){ return clerk.signOut(); })
+    .then(function(){
+      btn.disabled = false;
+      setCurrentUser(null, false);
+      closeSignIn();
+      toast("Signed out. Your QRs stay on this device.");
+    }).catch(function(){
+      btn.disabled = false;
+      toast("Sign-out didn't go through. Try again.");
+    });
+  });
+  /* Returning signed-in visitor: load Clerk straight away so the
+     header shows the account. Guests skip it until they tap. */
+  function hasClerkHint(){
+    try {
+      if (/[?&]__clerk/.test(window.location.search)) return true;
+      if (/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie)) return true;
+      for (var i = 0; i < window.localStorage.length; i++){
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf("clerk") !== -1) return true;
+      }
+    } catch(e){}
+    return false;
+  }
+  if (hasClerkHint()) ensureClerk().catch(function(){});
 
   /* returning guest: restore every saved tool before first render */
   SAVE_TOOLS.forEach(function(t){ applyRecord(t, savedQrs[t.id]); });

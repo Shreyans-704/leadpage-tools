@@ -865,8 +865,16 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
 });
 
 test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () => {
-  const home = await (await fetch(base + '/')).text();
+  const homeRes = await fetch(base + '/');
+  const home = await homeRes.text();
   const tools = await (await fetch(base + '/tools.html')).text();
+  // server CSP must allow Clerk jsdelivr/FAPI/captcha/avatar hosts
+  const csp = homeRes.headers.get('content-security-policy') || '';
+  for (const s of ['https://cdn.jsdelivr.net',
+      'https://finer-lemming-6773.clerk.accounts.dev',
+      'https://challenges.cloudflare.com', 'https://img.clerk.com',
+      'https://clerk-telemetry.com', "frame-ancestors 'none'"])
+    assert.ok(csp.includes(s), 'CSP ' + s);
   for (const html of [home, tools]) {
     // cookie: bottom fixed bar (last #cookieBar rule wins), three equal options
     const rules = [...html.matchAll(/#cookieBar\{([^}]*)\}/g)].map(m => m[1]);
@@ -883,12 +891,15 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
         'id="legal-terms"', 'id="legal-refunds"', 'id="legal-privacy"'])
       assert.ok(html.includes(s), s);
     assert.match(html, /refund/i);
-    // guest autosave + My QRs + honest Clerk-pending sign-in, no fake session
+    // guest autosave + My QRs + real Clerk sign-in (pk_test dev key), no fake session
     for (const s of ['leadpage_saved_qrs_v1', 'id="myQrsBtn"', 'My QRs',
-        'id="signInBtn"', 'Continue with Google', 'var CLERK_PUBLISHABLE_KEY = "";',
-        'Opening soon. Guest QRs save on this device.',
-        'Sync your QRs across devices.'])
+        'id="signInBtn"', 'Continue with Google',
+        'data-clerk-publishable-key="pk_test_',
+        'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js',
+        'https://finer-lemming-6773.clerk.accounts.dev',
+        'Google or email link. QRs on this device stay saved.'])
       assert.ok(html.includes(s), s);
+    assert.equal(html.includes('Opening soon'), false, 'no Opening soon note');
     assert.equal(html.includes('leadpage_signed_in'), false, 'no fake auth flag');
     // header floating bar: no Enquiry page item (tool itself stays)
     const header = html.match(/<header[\s\S]*?<\/header>/)[0];

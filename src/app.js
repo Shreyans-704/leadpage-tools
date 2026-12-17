@@ -18,7 +18,12 @@ const SECURITY_HEADERS = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
   'strict-transport-security': 'max-age=31536000; includeSubDomains'
 };
-const HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+// Clerk sign-in hosts: jsdelivr serves clerk-js, the frontend API host
+// (from the pk_test key) serves session/auth calls, Cloudflare serves
+// the captcha, img.clerk.com serves avatars. Keep in sync with the
+// CSP meta tag in public/*.html.
+const CLERK_FAPI = 'https://finer-lemming-6773.clerk.accounts.dev';
+const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net ${CLERK_FAPI} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI}`;
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 export function createApp(config = {}) {
