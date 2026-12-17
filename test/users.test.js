@@ -336,6 +336,12 @@ test('Tools page is signed-in only: guard hides pre-paint, fails closed to demo'
   assert.ok(tools.includes('if (!currentUser && window.__toolsAuthVerified)'));
   // No hint-only bypass left: Clerk is always checked on tools page.
   assert.ok(!tools.includes('if (hasClerkHint()){\n    syncToolLinks(true);'));
+  // Dashboard/admin Tools open the real tools page directly.
+  const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
+  const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
+  assert.ok(dash.includes('<a href="/tools.html">Tools</a>'));
+  assert.ok(admin.includes('<a href="/tools.html">'));
+  assert.ok(tools.includes('clerk.user || hasClerkHint()'));
   // Home stays public.
   assert.ok(!home.includes('toolsAuthGuard'));
 });

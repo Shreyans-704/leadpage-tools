@@ -5356,12 +5356,23 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      signed-in visitors pass straight through. */
   function toolsAuthGuard(){
     ensureClerk().then(function(clerk){
-      if (clerk.user && clerk.session){
-        window.__toolsAuthVerified = true;
-        document.documentElement.style.visibility = "";
-      } else {
+      var tries = 0;
+      (function check(){
+        if (clerk.user && clerk.session){
+          window.__toolsAuthVerified = true;
+          document.documentElement.style.visibility = "";
+          return;
+        }
+        /* Clerk can report the user a beat before the session
+           object lands (e.g. arriving from the dashboard).
+           Wait briefly instead of bouncing a signed-in user
+           to the demo; signed-out still fails closed. */
+        if ((clerk.user || hasClerkHint()) && tries++ < 40){
+          setTimeout(check, 150);
+          return;
+        }
         window.location.replace("/#demo");
-      }
+      })();
     }).catch(function(){
       window.location.replace("/#demo");
     });
