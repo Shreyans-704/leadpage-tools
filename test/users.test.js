@@ -345,3 +345,22 @@ test('Tools page is signed-in only: guard hides pre-paint, fails closed to demo'
   // Home stays public.
   assert.ok(!home.includes('toolsAuthGuard'));
 });
+
+test('Admin overview: only 4 stat cards, activity, quick actions, real health', () => {
+  const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
+  const start = admin.indexOf('if(tab==="overview"){');
+  const overview = admin.slice(start, admin.indexOf('else if(tab==="users")', start));
+  for (const s of ['"Total Users"', '"Active Users"', '"Pro Users"', '"Total QR Codes"',
+      'Recent Activity', 'View All', 'Quick Actions', 'Manage Users', 'Grant Pro Access',
+      'View QR Codes', 'View Activity Logs', 'Platform Status', 'fetch("/api/health")',
+      'stats.recentActivity', '.slice(0,10)'])
+    assert.ok(overview.includes(s), s);
+  for (const s of ['Starter users', 'Suspended / disabled', '"Admins"', '"Businesses"',
+      '"Enquiries"', '"Bookings"', 'class="bar"', 'Recent registrations'])
+    assert.ok(!overview.includes(s), s);
+  // Secondary data/APIs untouched: overview API fields still consumed elsewhere / tabs remain.
+  for (const s of ['["users","Users"', '["audit","Activity Logs"', '["admins","Admin Management"'])
+    assert.ok(admin.includes(s), s);
+  assert.match(admin, /\.stats\{display:grid;grid-template-columns:repeat\(4,1fr\)/);
+  assert.match(admin, /@media\(max-width:1100px\)\{\.stats\{grid-template-columns:repeat\(2,1fr\)\}\}/);
+});
