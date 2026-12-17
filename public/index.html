@@ -108,6 +108,14 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why is it called LeadPage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because one scan becomes a lead. The QR opens one page where the customer chats, books, orders or enquires — and that lead lands with you, ready to follow up. Lead + Page: every scan, one page, one lead."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Do customers need an app to scan the QR?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -2523,26 +2531,30 @@
     #pageTools .builder-grid .poster-col,#builder .inbox-col{grid-column:auto}
   }
 
-  /* Floating WhatsApp logos in the green space of the WhatsApp
-     poster (real generator + demo): translucent marks drifting
-     behind the text and QR, never over the QR itself. */
-  .poster[data-theme=whatsapp]{position:relative;overflow:hidden;isolation:isolate}
-  .poster[data-theme=whatsapp]>*{position:relative;z-index:1}
-  .poster .poster-wa-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
-  .poster .poster-wa-bg svg{position:absolute;color:#fff;opacity:.13;
-    animation:waPosterFloat 9s ease-in-out infinite alternate}
-  .poster .poster-wa-bg .wa-bg-1{width:36%;left:-11%;top:-7%;--r:-14deg}
-  .poster .poster-wa-bg .wa-bg-2{width:27%;right:-8%;top:3%;--r:16deg;
-    opacity:.1;animation-duration:11s;animation-delay:-4s}
-  .poster .poster-wa-bg .wa-bg-3{width:30%;left:-9%;bottom:-6%;--r:12deg;
-    opacity:.1;animation-duration:10s;animation-delay:-2s}
-  .poster .poster-wa-bg .wa-bg-4{width:38%;right:-12%;bottom:-9%;--r:-10deg;
+  /* Floating motif in the empty space of every QR poster
+     (real generator + demo): translucent marks for that QR type
+     drifting behind the text and QR, never over the QR itself.
+     WhatsApp bubble, review star, menu cloche, Instagram camera,
+     offer tag, enquiry chat. Injected by injectPosterFloatBgs()
+     from the same path data the downloaded PNG poster draws. */
+  .poster{position:relative;overflow:hidden;isolation:isolate}
+  .poster>*{position:relative;z-index:1}
+  .poster .poster-float-bg{position:absolute;inset:0;z-index:0;
+    pointer-events:none;color:var(--poster-fg)}
+  .poster .poster-float-bg svg{position:absolute;
+    animation:posterFloat 9s ease-in-out infinite alternate}
+  .poster .poster-float-bg .float-1{width:36%;left:-11%;top:-7%;--r:-14deg}
+  .poster .poster-float-bg .float-2{width:27%;right:-8%;top:3%;--r:16deg;
+    animation-duration:11s;animation-delay:-4s}
+  .poster .poster-float-bg .float-3{width:30%;left:-9%;bottom:-6%;--r:12deg;
+    animation-duration:10s;animation-delay:-2s}
+  .poster .poster-float-bg .float-4{width:38%;right:-12%;bottom:-9%;--r:-10deg;
     animation-duration:12s;animation-delay:-6s}
-  @keyframes waPosterFloat{
+  @keyframes posterFloat{
     from{transform:translateY(0) rotate(var(--r,0deg))}
     to{transform:translateY(-12px) rotate(calc(var(--r,0deg) + 5deg))}}
   @media(prefers-reduced-motion:reduce){
-    .poster .poster-wa-bg svg{animation:none;transform:rotate(var(--r,0deg))}
+    .poster .poster-float-bg svg{animation:none;transform:rotate(var(--r,0deg))}
   }
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
@@ -2924,6 +2936,8 @@
   <div class="wrap faq-grid">
     <div class="faq-left"><h2>QR code questions &amp; answers</h2></div>
     <div class="faq-list">
+    <details><summary>Why is it called LeadPage?</summary>
+      <p>Because one scan becomes a lead. The QR opens one page where the customer chats, books, orders or enquires — and that lead lands with you, ready to follow up. Lead + Page: every scan, one page, one lead.</p></details>
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
     <details><summary>What is included to start?</summary>
@@ -3031,8 +3045,7 @@
             <label>Customer message</label>
             <textarea rows="2" tabindex="-1">Hi Brew Corner Café! I want to book a table for two.</textarea>
           </fieldset>
-          <div class="poster demo-poster" data-theme="whatsapp">
-            <span class="poster-wa-bg" aria-hidden="true"><svg class="wa-bg-1" viewBox="0 0 24 24" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z" fill="currentColor"/></svg><svg class="wa-bg-2" viewBox="0 0 24 24" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z" fill="currentColor"/></svg><svg class="wa-bg-3" viewBox="0 0 24 24" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z" fill="currentColor"/></svg><svg class="wa-bg-4" viewBox="0 0 24 24" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z" fill="currentColor"/></svg></span>
+          <div class="poster demo-poster" data-theme="whatsapp" data-motif="whatsapp">
             <div class="p-biz">Brew Corner Café</div>
             <h4>Scan to chat on WhatsApp</h4>
             <p class="p-sub">Ask, book, order.</p>
@@ -3062,7 +3075,7 @@
             <p class="demo-real-review">“An excellent service done by the staff and the owner himself. Have been with them since last 9 yrs and the work has always been exceptional”
               <b>Nilofar Shaikh · Google review, Nov 2026</b></p>
           </fieldset>
-          <div class="poster demo-poster" data-theme="google">
+          <div class="poster demo-poster" data-theme="google" data-motif="star">
             <div class="p-biz">Looks Unisex Salon</div>
             <div class="p-rating"><span class="star" aria-hidden="true">★</span> 3.9 (163) · Beauty Parlour</div>
             <h4>Loved your haircut? Review us on Google</h4>
@@ -3114,7 +3127,7 @@ Motichoor Ladoo
 Custard Apple Cream</textarea>
           </fieldset>
           <div class="demo-menu-poster-wrap">
-          <div class="poster demo-poster" data-theme="amber">
+          <div class="poster demo-poster" data-theme="amber" data-motif="cloche">
             <div class="p-biz">Indian Accent</div>
             <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.7 (7.9K) · Fine Dining</div>
             <h4>Scan for our menu</h4>
@@ -3144,7 +3157,7 @@ Custard Apple Cream</textarea>
             <label>Instagram handle</label>
             <input type="text" value="@instagram" tabindex="-1">
           </fieldset>
-          <div class="poster demo-poster" data-theme="instagram">
+          <div class="poster demo-poster" data-theme="instagram" data-motif="camera">
             <div class="p-biz">Instagram</div>
             <h4>@instagram</h4>
             <p class="p-sub">Straight to the profile.</p>
@@ -3174,7 +3187,7 @@ Custard Apple Cream</textarea>
             <label>Booking slots</label>
             <input type="text" value="6:00 am - 10:00 am" tabindex="-1">
           </fieldset>
-          <div class="poster demo-poster" data-theme="orange">
+          <div class="poster demo-poster" data-theme="orange" data-motif="tag">
             <div class="p-biz">Gold's Gym</div>
             <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.6 (469) · Gym</div>
             <h4>7-Day Trial + Personal Training Session</h4>
@@ -3203,7 +3216,7 @@ Custard Apple Cream</textarea>
             <label>Enquiry message</label>
             <textarea rows="2" tabindex="-1">Hi Medanta – The Medicity Gurgaon! I have an enquiry. Please share the details.</textarea>
           </fieldset>
-          <div class="poster demo-poster" data-theme="ink">
+          <div class="poster demo-poster" data-theme="ink" data-motif="enquiry">
             <div class="p-biz">Medanta – The Medicity Gurgaon</div>
             <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.3 (12K) · Hospital</div>
             <h4>Scan to enquire</h4>
@@ -4014,30 +4027,95 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lineHeight); });
     return y + lines.length * lineHeight;
   }
-  /* Floating WhatsApp logos in the green space, matching the
-     on-screen WhatsApp poster. Drawn behind text and QR. */
-  function drawWaPosterBg(ctx, W, H){
-    if (typeof Path2D === "undefined") return;
-    var bubble = new Path2D("M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z");
-    var phone = new Path2D("M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z");
-    /* x, y, size as fractions of poster width, rotation, alpha —
-       same corner placement as the on-screen poster */
-    var marks = [
-      [-.11, -.07, .36, -14, .13], [.81, .03, .27, 16, .10],
-      [-.09, 1.02, .30, 12, .10], [.76, 1.03, .38, -10, .13]
-    ];
-    marks.forEach(function(m){
+  /* Floating motif in the empty space of every QR poster,
+     matching the on-screen poster: WhatsApp bubble, review star,
+     menu cloche, Instagram camera, offer tag, enquiry chat.
+     One path table drives both the injected on-screen marks and
+     the downloaded PNG, so what you see is what prints.
+     alpha scales the shared corner-mark opacity (the gold star
+     needs more on the white review poster); color overrides the
+     poster foreground. */
+  var POSTER_MOTIFS = {
+    whatsapp: { paths: [
+      { d:"M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z", stroke:true },
+      { d:"M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z", fill:true }
+    ]},
+    star: { color:"#f0a020", alpha:1.9, paths: [
+      { d:"M12 2.8l2.85 5.9 6.45.85-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.05 1.15-6.4-4.7-4.5 6.45-.85z", fill:true }
+    ]},
+    cloche: { alpha:1.05, paths: [
+      { d:"M8.5 4.8c.7-.8.7-1.6 0-2.4M15.5 4.8c.7-.8.7-1.6 0-2.4", stroke:true },
+      { d:"M10.7 6.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0", stroke:true },
+      { d:"M12 9.5V7.7", stroke:true },
+      { d:"M4 17.5a8 8 0 0 1 16 0z", stroke:true },
+      { d:"M2.6 20.3h18.8", stroke:true }
+    ]},
+    camera: { alpha:1.1, paths: [
+      { d:"M7.5 3.8h9a3.7 3.7 0 0 1 3.7 3.7v9a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7z", stroke:true },
+      { d:"M7.9 12a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0", stroke:true },
+      { d:"M15.95 6.9a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0-2.3 0", fill:true }
+    ]},
+    tag: { alpha:1.15, paths: [
+      { d:"M3.8 3.8h7.4l9 9-7.4 7.4-9-9z", stroke:true },
+      { d:"M6.3 8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0", fill:true }
+    ]},
+    enquiry: { paths: [
+      { d:"M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-5 4.5V5.5z", stroke:true },
+      { d:"M7.8 8h8.4M7.8 11.8h5.4", stroke:true }
+    ]}
+  };
+  /* x, y, size as fractions of poster width, rotation, alpha —
+     same corner placement on screen and in the PNG */
+  var POSTER_FLOAT_MARKS = [
+    [-.11, -.07, .36, -14, .13], [.81, .03, .27, 16, .10],
+    [-.09, 1.02, .30, 12, .10], [.76, 1.03, .38, -10, .13]
+  ];
+  function injectPosterFloatBgs(){
+    document.querySelectorAll(".poster[data-motif]").forEach(function(poster){
+      var motif = POSTER_MOTIFS[poster.getAttribute("data-motif")];
+      if (!motif || poster.querySelector(".poster-float-bg")) return;
+      var paths = motif.paths.map(function(p){
+        return '<path d="' + p.d + '" fill="' + (p.fill ? "currentColor" : "none") +
+          '" stroke="' + (p.stroke ? "currentColor" : "none") +
+          '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      }).join("");
+      var bg = document.createElement("span");
+      bg.className = "poster-float-bg";
+      bg.setAttribute("aria-hidden", "true");
+      if (motif.color) bg.style.color = motif.color;
+      bg.innerHTML = POSTER_FLOAT_MARKS.map(function(m, i){
+        return '<svg class="float-' + (i + 1) + '" viewBox="0 0 24 24" focusable="false" style="opacity:' +
+          (m[4] * (motif.alpha || 1)).toFixed(3) + '">' + paths + "</svg>";
+      }).join("");
+      poster.insertBefore(bg, poster.firstChild);
+    });
+  }
+  injectPosterFloatBgs();
+  function hexAlpha(hex, a){
+    var n = parseInt(String(hex).replace("#", ""), 16);
+    if (isNaN(n)) return "rgba(255,255,255," + a + ")";
+    return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function drawPosterFloatBg(ctx, W, motifName, fg){
+    var motif = POSTER_MOTIFS[motifName];
+    if (!motif || typeof Path2D === "undefined") return;
+    var paths = motif.paths.map(function(p){ return { path:new Path2D(p.d), fill:p.fill, stroke:p.stroke }; });
+    var color = motif.color || fg;
+    POSTER_FLOAT_MARKS.forEach(function(m){
       var size = m[2] * W, x = m[0] * W, y = m[1] * W;
+      var paint = hexAlpha(color, m[4] * (motif.alpha || 1));
       ctx.save();
       ctx.translate(x + size / 2, y + size / 2);
       ctx.rotate(m[3] * Math.PI / 180);
       ctx.scale(size / 24, size / 24);
       ctx.translate(-12, -12);
-      ctx.strokeStyle = "rgba(255,255,255," + m[4] + ")";
       ctx.lineWidth = 1.5;
-      ctx.stroke(bubble);
-      ctx.fillStyle = "rgba(255,255,255," + m[4] + ")";
-      ctx.fill(phone);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      paths.forEach(function(p){
+        if (p.stroke){ ctx.strokeStyle = paint; ctx.stroke(p.path); }
+        if (p.fill){ ctx.fillStyle = paint; ctx.fill(p.path); }
+      });
       ctx.restore();
     });
   }
@@ -4056,7 +4134,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } else ctx.fillStyle = opts.bg;
     ctx.fillRect(0, 0, W, H);
     if (opts.accent){ ctx.fillStyle = opts.accent; ctx.fillRect(0, 0, W, 18); }
-    if (opts.waBg) drawWaPosterBg(ctx, W, H);
+    if (opts.motif) drawPosterFloatBg(ctx, W, opts.motif, opts.fg);
     ctx.fillStyle = opts.fg; ctx.textAlign = "center";
     /* business name is the biggest thing on the poster; shrink
        the text block only as far as it needs to fit above the
