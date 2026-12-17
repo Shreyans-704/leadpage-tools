@@ -1544,10 +1544,6 @@
   .modal .guest-line{text-align:center;margin:16px 0 0}
   .google-btn:disabled{opacity:.65;cursor:wait}
   .nav .signin{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-  .account-name{font-size:1.15rem;font-weight:600;color:var(--ink);margin:0}
-  .account-email{margin:2px 0 18px;overflow-wrap:anywhere}
-  .signout-btn{width:100%}
-  .dashboard-btn{width:100%;margin-bottom:10px}
 
   /* ===== About ===== */
   .about-box{border:1px solid rgba(242,236,223,.18);border-radius:22px;
@@ -1911,8 +1907,6 @@
     border-radius:12px;box-shadow:var(--shadow-sm)}
   .google-btn:hover{background:#f8fafc;border-color:#8fa8c6}
   .signin-note{background:#f1f5fa;border-color:var(--line);color:var(--muted)}
-  .account-name{color:var(--ink)}
-  .account-email{color:var(--muted)}
   .agree-row{color:var(--muted)}
   .agree-row input{accent-color:var(--blue)}
   .legal-nav button{background:#fff;border-color:#c3d0e0;color:var(--muted);min-height:44px}
@@ -2004,9 +1998,10 @@
   } /* end light theme scope */
 
   /* ===== floating pill header + theme toggle (both modes) =====
-     The original floating bar: Business tools, Pricing, LeadPage
-     in the middle, Questions, About, My QRs, Sign in, theme
-     toggle, Start now. Same pill in light and dark; only the
+     The floating bar: Business tools (signed-in only) or Demo
+     (signed-out only) in the same slot, Pricing,
+     LeadPage in the middle, Questions, About, My QRs, Sign in,
+     theme toggle, Start now. Same pill in light and dark; only the
      surface colours change with the theme. */
   html[data-theme],html:not([data-theme]){
     header{top:14px;padding:0 16px;background:transparent;border:0;
@@ -2014,7 +2009,7 @@
     body:has(#cookieBar.show) header{top:14px}
     .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
       border-radius:18px;padding:8px 10px}
-    .nav .brand,.nav #navTools,.nav a[href="#pricing"],
+    .nav .brand,.nav #navTools,.nav #navDemo,.nav a[href="#pricing"],
     .nav a[href="#faq"],.nav a[href="#about"],.nav #myQrsBtn,
     .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
@@ -2118,6 +2113,22 @@
     #cookieBar #cookieAccept:hover{background:#fff;color:#171410}
   }
 
+  /* signed-in floating bar: photo avatar only, no name.
+     Clicking it goes straight to the dashboard. */
+  .nav button.signin.is-avatar{width:44px;height:44px;min-height:44px;
+    padding:2px;border-radius:50%;flex:none;justify-content:center;
+    overflow:hidden}
+  .nav button.signin.is-avatar img{width:100%;height:100%;
+    border-radius:50%;object-fit:cover;display:block}
+  .nav button.signin.is-avatar .avatar-initial{width:100%;height:100%;
+    border-radius:50%;display:grid;place-items:center;
+    background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
+
+  /* Demo placeholder on the home page: heading only for now,
+     content to be added. */
+  .demo-sec{padding-top:72px}
+  .demo-sec h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0}
+
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
@@ -2138,7 +2149,8 @@
 
 <header>
   <div class="nav">
-    <a href="/tools.html" id="navTools">Business tools</a>
+    <a href="/tools.html" id="navTools" hidden>Business tools</a>
+    <a href="/#demo" id="navDemo">Demo</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
@@ -2643,14 +2655,6 @@ Table booking | Included</textarea>
     <p class="signin-note" id="signInNote" role="alert" hidden></p>
     <p class="guest-line"><button type="button" class="linklike" id="signInClose">Continue as guest</button></p>
     </div>
-    <div id="signInUserView" hidden>
-      <p class="account-name" id="accountName"></p>
-      <p class="account-email" id="accountEmail"></p>
-      <a class="btn btn-primary dashboard-btn" href="https://leadpage-tools.vercel.app/dashboard.html">Open dashboard</a>
-      <a class="btn btn-primary" href="/dashboard.html" style="display:block;text-align:center;margin-bottom:10px">Open dashboard</a>
-      <button type="button" class="btn btn-ghost signout-btn" id="signOutBtn">Sign out</button>
-      <p class="guest-line"><button type="button" class="linklike" id="accountClose">Done</button></p>
-    </div>
   </div>
 </div>
 
@@ -2752,7 +2756,7 @@ Table booking | Included</textarea>
 (function(){
   "use strict";
   var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
-  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
+  var HOME_IDS = { top:1, flashcards:1, demo:1, myqrs:1, pricing:1, faq:1, about:1 };
   /* Per-view titles/descriptions for search snippets and shares.
      The canonical URL stays the site root for every view: the tools
      are hash routes on one page, and search engines index the page,
@@ -4396,9 +4400,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function clerkName(u){
     return (u && (u.fullName || u.firstName)) || clerkEmail(u) || "Account";
   }
-  function clerkShortName(u){
-    return (u && u.firstName) || clerkName(u).split("@")[0];
-  }
   function claimGuestQrs(){
     if (!currentUser) return;
     var changed = false;
@@ -4410,11 +4411,37 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function syncAuthUI(){
     var btn = $("signInBtn");
+    /* One slot in the floating bar: Business tools for signed-in
+       users, Demo in its place for signed-out visitors. */
+    var navTools = $("navTools");
+    if (navTools) navTools.hidden = !currentUser;
+    var navDemo = $("navDemo");
+    if (navDemo) navDemo.hidden = !!currentUser;
     if (currentUser){
-      btn.textContent = clerkShortName(currentUser);
-      btn.title = clerkEmail(currentUser);
-      btn.setAttribute("aria-label", "Account: " + clerkName(currentUser));
+      /* Photo avatar only in the floating bar, never the name.
+         Clicking it opens the dashboard directly (openSignIn). */
+      btn.classList.add("is-avatar");
+      btn.title = "Dashboard";
+      btn.setAttribute("aria-label",
+        "Open dashboard for " + clerkName(currentUser));
+      btn.textContent = "";
+      var photo = currentUser.imageUrl || currentUser.profileImageUrl;
+      var initial = document.createElement("span");
+      initial.className = "avatar-initial";
+      initial.setAttribute("aria-hidden", "true");
+      initial.textContent =
+        (clerkName(currentUser).trim().charAt(0) || "?").toUpperCase();
+      if (photo){
+        var img = document.createElement("img");
+        img.src = photo;
+        img.alt = "";
+        img.addEventListener("error", function(){
+          if (img.parentNode) img.parentNode.replaceChild(initial, img);
+        });
+        btn.appendChild(img);
+      } else btn.appendChild(initial);
     } else {
+      btn.classList.remove("is-avatar");
       btn.textContent = "Sign in";
       btn.removeAttribute("title");
       btn.removeAttribute("aria-label");
@@ -4423,7 +4450,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       document.querySelectorAll(".js-signin"), function(el){
         if (!el.dataset.label) el.dataset.label = el.textContent;
         el.textContent = currentUser
-          ? "Signed in as " + clerkShortName(currentUser)
+          ? "Open dashboard"
           : el.dataset.label;
       });
     var sub = $("myQrsSub");
@@ -4432,13 +4459,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         (clerkEmail(currentUser) || clerkName(currentUser)) +
         ". Restore, share or renew."
       : "Saved on this device. Restore, share or renew.";
-    $("signInTitle").textContent = currentUser ? "Account" : "Sign in";
-    $("signInGuestView").hidden = !!currentUser;
-    $("signInUserView").hidden = !currentUser;
-    if (currentUser){
-      $("accountName").textContent = clerkName(currentUser);
-      $("accountEmail").textContent = clerkEmail(currentUser);
-    }
     renderSaved();
   }
   function setCurrentUser(user, announce){
@@ -4588,15 +4608,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   var signInReturnFocus = null;
   var signInOpening = false;
-  /* Signed in: the account menu. Guest: Clerk's sign-in modal
-     directly (Google + email), no intermediate LeadPage modal.
-     That modal is only a fallback if Clerk fails to load, so
-     retry and continue-as-guest stay available; closing Clerk's
-     modal also leaves the tools working as guest. */
-  function openAccountMenu(){
+  /* Signed in: straight to the dashboard, no intermediate
+     Account modal (sign out lives in the dashboard). Guest:
+     Clerk's sign-in modal directly (Google + email). The
+     LeadPage modal below is only a fallback if Clerk fails
+     to load, so retry and continue-as-guest stay available;
+     closing Clerk's modal also leaves the tools working
+     as guest. */
+  function openDashboard(){
+    window.location.assign("/dashboard.html");
+  }
+  function openSignInFallback(){
     signInReturnFocus = document.activeElement;
     $("signInBack").classList.add("open");
-    (currentUser ? $("accountClose") : $("googleSignIn")).focus();
+    $("googleSignIn").focus();
   }
   function closeSignIn(){
     $("signInBack").classList.remove("open");
@@ -4630,9 +4655,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       note.hidden = true;
       if (clerk.user){
         setCurrentUser(clerk.user, false);
-        if ($("signInBack").classList.contains("open"))
-          $("accountClose").focus();
-        else openAccountMenu();
+        openDashboard();
         return;
       }
       closeSignIn();
@@ -4640,7 +4663,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }).catch(function(){
       restore();
       if (!$("signInBack").classList.contains("open"))
-        openAccountMenu();
+        openSignInFallback();
       note.hidden = false;
       note.textContent = "Sign-in couldn't load. Check your connection " +
         "and try again, or continue as guest — your QRs stay saved " +
@@ -4649,7 +4672,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
   }
   function openSignIn(){
-    if (currentUser) openAccountMenu();
+    if (currentUser) openDashboard();
     else openClerkSignIn(this && this.nodeType ? this : $("signInBtn"));
   }
   $("signInBtn").addEventListener("click", openSignIn);
@@ -4658,7 +4681,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       el.addEventListener("click", openSignIn);
     });
   $("signInClose").addEventListener("click", closeSignIn);
-  $("accountClose").addEventListener("click", closeSignIn);
   $("signInBack").addEventListener("click", function(e){
     if (e.target === this) closeSignIn();
   });
@@ -4668,20 +4690,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
   $("googleSignIn").addEventListener("click", function(){
     openClerkSignIn(this);
-  });
-  $("signOutBtn").addEventListener("click", function(){
-    var btn = this;
-    btn.disabled = true;
-    ensureClerk().then(function(clerk){ return clerk.signOut(); })
-    .then(function(){
-      btn.disabled = false;
-      setCurrentUser(null, false);
-      closeSignIn();
-      toast("Signed out. Your QRs stay on this device.");
-    }).catch(function(){
-      btn.disabled = false;
-      toast("Sign-out didn't go through. Try again.");
-    });
   });
   /* Returning signed-in visitor: load Clerk straight away so the
      header shows the account. Guests skip it until they tap. */
