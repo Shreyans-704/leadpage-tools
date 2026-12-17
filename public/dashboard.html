@@ -1,80 +1,442 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeadPage Tools | Dashboard</title>
 <meta name="robots" content="noindex">
-<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#14110d":"#f4f7fb"}catch(e){}</script>
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--muted:#5b6b82;--line:#dbe4f0;--blue:#2563eb}
-html[data-theme=dark]{--bg:#14110d;--card:#211c15;--ink:#f2ecdf;--muted:#b8ad99;--line:#3a332a;--blue:#5ea0ff}
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.nav{position:sticky;top:12px;margin:12px auto;max-width:1100px;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.nav a{color:var(--ink);text-decoration:none;font-weight:600}.brand{font-weight:800}
-main{max-width:1100px;margin:24px auto;padding:0 16px 48px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-button,.btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
-.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.muted{color:var(--muted)}.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:.85em}
-input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:6px 0 12px}
+:root{--bg:#f4f7fb;--bg2:#eaf0f8;--card:#fff;--card2:#f0f4fa;--ink:#14213d;--muted:#4d5f78;--faint:#7286a0;
+--line:#dbe4f0;--blue:#2563eb;--blue-ink:#fff;--green:#12805c;--amber:#9a6206;--red:#b3261e;
+--shadow:0 18px 44px rgba(20,33,61,.10);--r:18px}
+html[data-theme=dark]{--bg:#14110d;--bg2:#1a1712;--card:#1d1913;--card2:#26211a;--ink:#f2ecdf;--muted:#b3a893;
+--faint:#8d8471;--line:rgba(242,236,223,.14);--blue:#3b8bff;--green:#3ecf8e;--amber:#f6b73c;--red:#ff8a7a;
+--shadow:0 24px 60px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
+font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px;width:100%}
+header{position:sticky;top:12px;z-index:50;padding:0 14px}
+.nav{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;
+background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);
+border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:800;font-size:1.05rem;padding:4px 8px;white-space:nowrap}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav nav{display:flex;gap:2px;margin-left:8px}
+.nav nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.93rem;padding:9px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.nav nav a:hover,.nav nav a.on{color:var(--ink);background:var(--card2)}
+.spacer{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:1.05rem}
+.icon-btn:hover{background:var(--card2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;
+border-radius:999px;border:1px solid transparent;background:var(--blue);color:var(--blue-ink);
+font-weight:700;text-decoration:none;cursor:pointer;font-size:.95rem}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--card2);filter:none}
+.btn.small{min-height:40px;padding:7px 14px;font-size:.88rem}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--line)}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.avatar-fallback{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;
+display:flex;align-items:center;justify-content:center;font-weight:800}
+main{padding:34px 0 64px}
+.hero{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700;letter-spacing:-.02em;margin:0 0 6px;line-height:1.12}
+h2{font-size:1.12rem;font-weight:700;margin:0 0 4px}
+.sub{color:var(--muted);margin:0;max-width:56ch}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+border:1px solid var(--line);background:var(--card2);font-size:.82rem;font-weight:700;vertical-align:middle}
+.badge.pro{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ok{color:var(--green)}.badge.warn{color:var(--amber)}.badge.bad{color:var(--red)}
+.quick{display:flex;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.card .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.span4{grid-column:span 4}.span8{grid-column:span 8}.span12{grid-column:span 12}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.kv:last-child{border-bottom:0}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.who .avatar,.who .avatar-fallback{width:54px;height:54px;font-size:1.25rem}
+.who b{font-size:1.08rem;display:block}.who span{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.feat{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:7px;font-size:.94rem}
+.feat li{display:flex;gap:9px}.feat .yes{color:var(--green);font-weight:800}.feat .no{color:var(--faint);font-weight:800}
+.feat .off{color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tool{display:flex;gap:12px;align-items:flex-start;text-decoration:none;border:1px solid var(--line);
+border-radius:14px;padding:14px;background:var(--bg2);min-height:44px;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:var(--blue);transform:translateY(-1px)}
+.tool .ic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+font-size:1.15rem;font-weight:800;color:#fff;flex:none}
+.tool b{display:block;font-size:.97rem}.tool span{color:var(--muted);font-size:.85rem;line-height:1.4;display:block}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 12px}
+input,select{width:100%;margin-top:6px;padding:11px 13px;min-height:48px;border:1px solid var(--line);
+border-radius:11px;background:var(--bg2);color:var(--ink)}
+input[aria-invalid=true]{border-color:var(--red)}
+.err{color:var(--red);font-size:.88rem;font-weight:600;margin:-6px 0 12px}
+.msg{font-size:.92rem;font-weight:600;margin-left:10px}.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.section-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin:34px 0 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;margin:0;min-height:44px}
+.toolbar input[type=search]{min-width:min(240px,100%)}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.qr-card{display:flex;flex-direction:column;gap:10px}
+.qr-preview{background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:170px}
+.qr-preview canvas,.qr-preview img,.qr-preview svg{width:150px;height:150px}
+.qr-card h3{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.86rem;display:grid;gap:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:44px 24px;text-align:center;background:var(--card)}
+.empty .big{font-size:2.2rem}.empty p{color:var(--muted);max-width:44ch;margin:8px auto 18px}
+.skel{border-radius:12px;background:linear-gradient(100deg,var(--card2) 40%,var(--bg2) 50%,var(--card2) 60%);
+background-size:200% 100%;animation:sh 1.3s infinite;min-height:16px}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}html{scroll-behavior:auto}}
+.notice{border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--card);
+border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.notice.bad{border-left-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:90;opacity:0;pointer-events:none;
+background:var(--ink);color:var(--bg);font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:var(--shadow);
+transition:opacity .2s,transform .2s;max-width:min(92vw,520px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);
+padding:24px;max-width:min(92vw,420px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--muted)}
+@media(max-width:960px){.span4,.span8{grid-column:span 12}.tools{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ .nav nav a{padding:9px 8px;font-size:.88rem}.brand span{display:none}
+ .tools{grid-template-columns:1fr}.toolbar{width:100%}.toolbar input,.toolbar select{flex:1 1 140px}
+ .quick .btn{flex:1}.card{padding:18px}main{padding-top:24px}
+}
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head><body>
-<header class="nav"><a href="/">← LeadPage Tools</a><span class="brand">Dashboard</span>
-<span><button class="ghost" id="themeBtn" aria-label="Toggle theme">◐</button>
-<button id="authBtn">Sign in</button></span></header>
-<main>
-<h1>Your dashboard</h1><p class="muted" id="status">Loading…</p>
-<div class="grid">
-<section class="card"><h2>Account</h2><div id="account">Sign in to see your account.</div></section>
-<section class="card"><h2>Plan & access</h2><div id="plan">Starter: QR valid 7 days. Pro: permanent QR, inbox, analytics, no branding.</div>
-<p><a class="btn" href="/#pricing">See pricing</a></p></section>
-<section class="card"><h2>Tools</h2><p><a href="/tools.html#whatsapp">WhatsApp QR</a> · <a href="/tools.html#review">Google review</a> · <a href="/tools.html#menu">Menu</a> · <a href="/tools.html#bio">Instagram</a> · <a href="/tools.html#offer">Offer booking</a> · <a href="/tools.html#builder">Enquiry</a></p></section>
-<section class="card"><h2>Business</h2><label>Business name<input id="bizName"></label>
-<label>Category<input id="bizCat"></label><button id="saveBiz">Save</button> <span class="muted" id="bizMsg"></span></section>
+<header><div class="nav">
+<a class="brand" href="/"><img src="/favicon.svg" alt=""><span>LeadPage Tools</span></a>
+<nav aria-label="Dashboard">
+<a href="/dashboard.html" class="on" aria-current="page">Dashboard</a>
+<a href="/tools.html">Tools</a>
+<a href="/#pricing">Pricing</a>
+<a href="/admin.html" id="adminNav" hidden>Admin</a>
+</nav>
+<div class="spacer"></div>
+<button class="icon-btn" id="themeBtn" aria-label="Switch colour theme">◐</button>
+<span id="navUser"></span>
+<button class="btn small" id="authBtn">Sign in</button>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+<div>
+<h1 id="greeting">Your dashboard</h1>
+<p class="sub" id="heroSub">Your account, plan, tools and saved QR codes in one place.</p>
 </div>
-<h2>My QRs (cloud)</h2><div class="grid" id="qrs"><p class="muted">Sign in to sync QRs across devices.</p></div>
-<p id="adminLink" hidden><a class="btn" href="/admin.html">Open Admin Dashboard</a></p>
+<div class="quick">
+<a class="btn" href="/tools.html">+ Create QR</a>
+<a class="btn ghost" href="#my-qrs">My QRs</a>
+<a class="btn ghost" id="upgradeBtn" href="/#pricing">Upgrade to Pro</a>
+</div>
+</div>
+
+<div id="notice" hidden></div>
+
+<div class="grid">
+<section class="card span4" aria-labelledby="accountH">
+<h2 id="accountH">Account</h2><p class="hint">Your sign-in and account status.</p>
+<div id="account"><div class="skel" style="height:54px"></div><div class="skel" style="margin-top:14px"></div><div class="skel" style="margin-top:10px;width:70%"></div></div>
+</section>
+
+<section class="card span4" aria-labelledby="planH">
+<h2 id="planH">Plan &amp; access</h2><p class="hint">What your account includes right now.</p>
+<div id="plan"><div class="skel" style="height:54px"></div><div class="skel" style="margin-top:14px"></div><div class="skel" style="margin-top:10px;width:70%"></div></div>
+</section>
+
+<section class="card span4" aria-labelledby="bizH">
+<h2 id="bizH">Business</h2><p class="hint">Shown with your saved QR codes.</p>
+<form id="bizForm" novalidate>
+<label for="bizName">Business name
+<input id="bizName" name="business" autocomplete="organization" maxlength="80" placeholder="e.g. Crema Cafe"></label>
+<p class="err" id="bizNameErr" hidden>Enter your business name (up to 80 characters).</p>
+<label for="bizCat">Category
+<input id="bizCat" name="category" maxlength="40" placeholder="e.g. Cafe, salon, clinic"></label>
+<button class="btn" type="submit" id="saveBiz">Save business</button><span class="msg" id="bizMsg" role="status"></span>
+</form>
+</section>
+
+<section class="card span12" aria-labelledby="toolsH">
+<h2 id="toolsH">Business tools</h2><p class="hint">Pick a tool, fill the details, download the poster. Starter QRs stay valid 7 days; Pro QRs are permanent.</p>
+<div class="tools" id="toolGrid"></div>
+</section>
+</div>
+
+<div class="section-head" id="my-qrs">
+<div><h2 style="font-size:1.35rem">My QRs</h2>
+<p class="sub">Saved to your account, available on every device you sign in on.</p></div>
+<div class="toolbar" role="search">
+<label class="sr" for="qrSearch" hidden>Search QR codes</label>
+<input type="search" id="qrSearch" placeholder="Search name or type" aria-label="Search QR codes">
+<select id="qrFilter" aria-label="Filter by QR type"><option value="">All types</option></select>
+<select id="qrSort" aria-label="Sort QR codes">
+<option value="updated">Recently updated</option><option value="created">Newest first</option>
+<option value="name">Name A–Z</option><option value="expiry">Expiry soonest</option></select>
+</div>
+</div>
+<div id="qrArea"><div class="qr-grid">
+<div class="card"><div class="skel" style="height:170px"></div><div class="skel" style="margin-top:14px"></div></div>
+<div class="card"><div class="skel" style="height:170px"></div><div class="skel" style="margin-top:14px"></div></div>
+<div class="card"><div class="skel" style="height:170px"></div><div class="skel" style="margin-top:14px"></div></div>
+</div></div>
 </main>
+
+<footer><div class="wrap">
+<span>Built by Shreyans Jaiswal</span>
+<span><a href="/">Home</a> · <a href="/tools.html">Business tools</a> · <a href="/#pricing">Pricing</a></span>
+</div></footer>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+<h2 id="confirmTitle">Are you sure?</h2>
+<p class="sub" id="confirmText"></p>
+<div class="row" style="margin-top:18px;justify-content:flex-end">
+<button class="btn ghost" id="confirmNo">Cancel</button>
+<button class="btn danger" id="confirmYes">Delete</button>
+</div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>/* Bundled QR encoder (qrcodejs), inlined verbatim from the Space
+   export instead of a data: URI so the page CSP (script-src 'self'
+   'unsafe-inline') does not block it. */
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();</script>
 <script>
 const $=id=>document.getElementById(id);
-$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
-async function token(){return window.Clerk?.session?await window.Clerk.session.getToken():null}
-async function api(path,opts={}){const t=await token();const r=await fetch(path,{...opts,headers:{"content-type":"application/json",authorization:"Bearer "+t}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=v=>v?new Date(v).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"—";
+let toastTimer;
+function toast(text){const t=$("toast");t.textContent=text;t.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3400)}
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
+
+const TOOLS=[
+ ["whatsapp","WhatsApp QR","Chat enquiries straight to your WhatsApp number.","#075e54","✆"],
+ ["review","Google Review QR","One scan takes customers to your Google review page.","#4285f4","★"],
+ ["menu","Menu / Price QR","Menu by scan, with order and table booking.","#b97e10","▤"],
+ ["bio","Instagram QR","Scan to open your Instagram profile directly.","#c13584","◎"],
+ ["offer","Offer Booking","Offers with time slots customers can book.","#e0521f","%"],
+ ["builder","Enquiry Page","Enquiry page plus an inbox for every lead.","#2563eb","✉"]];
+$("toolGrid").innerHTML=TOOLS.map(t=>
+ `<a class="tool" href="/tools.html#${t[0]}"><span class="ic" style="background:${t[3]}" aria-hidden="true">${t[4]}</span>
+ <span><b>${t[1]}</b><span>${t[2]}</span></span></a>`).join("");
+$("qrFilter").innerHTML='<option value="">All types</option>'+
+ TOOLS.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+const toolName=id=>(TOOLS.find(t=>t[0]===id)||[])[1]||id;
+
+async function api(path,opts={}){
+ const token=window.Clerk?.session?await window.Clerk.session.getToken():null;
+ const r=await fetch(path,{...opts,headers:{"content-type":"application/json",
+  ...(token?{authorization:"Bearer "+token}:{})}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(friendly(d.error,r.status));e.code=d.error;e.status=r.status;throw e}
+ return d}
+function friendly(code,status){
+ return {unauthorized:"Please sign in again to continue.",
+  account_suspended:"Your account is suspended. Contact support to restore access.",
+  account_disabled:"Your account is disabled. Contact support to restore access.",
+  rate_limited:"Too many requests. Wait a minute and try again.",
+  qr_not_found:"That QR code is no longer in your account."}[code]
+  ||(status>=500?"Something went wrong on our side. Please try again in a moment."
+   :"That did not work. Please check and try again.")}
+function notice(html,bad){const n=$("notice");n.hidden=!html;
+ n.className="notice"+(bad?" bad":"");n.innerHTML=html||""}
+
+let me=null,allQrs=[],claimed=false;
+const initials=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+function avatarHtml(user,size){const url=user.imageUrl||window.Clerk?.user?.imageUrl;
+ return url?`<img class="avatar" src="${esc(url)}" alt="" referrerpolicy="no-referrer">`
+ :`<span class="avatar-fallback" aria-hidden="true">${esc(initials(user.name||user.email))}</span>`}
+
+function renderAccount(user){
+ const cu=window.Clerk?.user;
+ const name=user.name||cu?.fullName||cu?.firstName||"";
+ const email=user.email||cu?.primaryEmailAddress?.emailAddress||"";
+ const verified=user.emailVerified||cu?.primaryEmailAddress?.verification?.status==="verified";
+ const methods=(user.authMethods&&user.authMethods.length?user.authMethods:
+   (cu?.externalAccounts?.length?cu.externalAccounts.map(a=>a.provider):["email"]))
+   .map(m=>m==="oauth_google"||m==="google"?"Google":m==="email"?"Email":m).join(", ");
+ $("greeting").innerHTML="Welcome"+(name?", "+esc(name.split(" ")[0]):"")+
+  ` <span class="badge ${user.isPro?"pro":""}">${user.isPro?"Pro":"Starter"}</span>`;
+ $("heroSub").textContent=user.isPro
+  ?"Your Pro access is active. Permanent QRs, inbox and analytics are on."
+  :"You are on Starter. QRs stay valid 7 days and renew on the same poster.";
+ $("account").innerHTML=`<div class="who">${avatarHtml({...user,name})}
+  <span><b>${esc(name||"LeadPage user")}</b><span>${esc(email)}</span></span></div>
+  <dl>
+  <div class="kv"><dt>Email</dt><dd>${verified?'<span class="badge ok">✓ Verified</span>':'<span class="badge warn">Not verified</span>'}</dd></div>
+  <div class="kv"><dt>Sign-in method</dt><dd>${esc(methods)}</dd></div>
+  <div class="kv"><dt>Account status</dt><dd>${esc(user.status||"active")}</dd></div>
+  <div class="kv"><dt>Role</dt><dd>${esc(String(user.role||"free").replace("_"," "))}</dd></div>
+  <div class="kv"><dt>Member since</dt><dd>${fmtDate(user.clerkCreatedAt||user.createdAt)}</dd></div>
+  </dl>
+  <div class="row" style="margin-top:14px">
+  <button class="btn ghost small" id="acctSettings">Account settings</button>
+  <button class="btn ghost small" id="signOut2">Sign out</button></div>`;
+ $("acctSettings").onclick=()=>window.Clerk?.openUserProfile?.();
+ $("signOut2").onclick=signOut;
+ const expiry=user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
+ const source=user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
+   ["admin","super_admin"].includes(user.role)?"Admin access":"";
+ const feats=[["All six business tools",true],["Saved QRs across devices",true],
+  ["Permanent QR codes",user.isPro],["Enquiry inbox & follow-up",user.isPro],
+  ["Analytics",user.isPro],["No LeadPage branding",user.isPro]];
+ $("plan").innerHTML=`<div class="who"><span class="avatar-fallback" aria-hidden="true">${user.isPro?"P":"S"}</span>
+  <span><b>${user.isPro?"Pro":"Starter"}</b><span>${esc([source,expiry].filter(Boolean).join(" · ")||
+   (user.isPro?"Active":"QR valid 7 days, renew on same poster"))}</span></span></div>
+  <ul class="feat">${feats.map(f=>`<li><span class="${f[1]?"yes":"no"}" aria-hidden="true">${f[1]?"✓":"—"}</span>
+  <span class="${f[1]?"":"off"}">${f[0]}${f[1]?"":" (Pro)"}</span></li>`).join("")}</ul>
+  ${user.isPro?'<a class="btn ghost" href="/#pricing">Manage plan</a>'
+   :'<a class="btn" href="/#pricing">Upgrade to Pro</a>'}`;
+ $("upgradeBtn").textContent=user.isPro?"Manage plan":"Upgrade to Pro";
+ if(["admin","super_admin"].includes(user.role))$("adminNav").hidden=false;
+ if(user.business){$("bizName").value=user.business.name||"";$("bizCat").value=user.business.category||""}
+ $("navUser").innerHTML=avatarHtml({...user,name});
+}
+
+function qrStatus(q){
+ if(me?.isPro)return['<span class="badge ok">● Permanent</span>','Pro QR, never expires'];
+ const exp=q.expiry?Number(q.expiry)*1000:0;
+ if(!exp)return['<span class="badge">● Saved</span>',''];
+ const days=Math.ceil((exp-Date.now())/86400000);
+ if(days<=0)return['<span class="badge bad">● Expired</span>','Renew to reactivate the same poster'];
+ if(days<=2)return['<span class="badge warn">● Expires in '+days+'d</span>','Valid until '+fmtDate(exp)];
+ return['<span class="badge ok">● Active</span>','Valid until '+fmtDate(exp)]}
+
+function renderQrs(){
+ const q=$("qrSearch").value.trim().toLowerCase(),f=$("qrFilter").value,sort=$("qrSort").value;
+ let list=allQrs.filter(x=>(!f||x.tool===f||(f==="builder"&&x.tool==="enquiry"))&&
+  (!q||[x.biz,x.label,toolName(x.tool)].join(" ").toLowerCase().includes(q)));
+ list.sort((a,b)=>sort==="name"?String(a.biz).localeCompare(String(b.biz))
+  :sort==="created"?Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)
+  :sort==="expiry"?(a.expiry||Infinity)-(b.expiry||Infinity)
+  :Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
+ if(!allQrs.length){$("qrArea").innerHTML=`<div class="empty"><div class="big" aria-hidden="true">▦</div>
+  <h2>No QR codes yet</h2><p>Create your first poster in under a minute. It saves here automatically when you are signed in.</p>
+  <a class="btn" href="/tools.html">Create your first QR</a></div>`;return}
+ if(!list.length){$("qrArea").innerHTML=`<div class="empty"><h2>No matches</h2>
+  <p>No saved QR matches that search. Try a different name or type.</p>
+  <button class="btn ghost" id="clearQrSearch">Clear search</button></div>`;
+  $("clearQrSearch").onclick=()=>{$("qrSearch").value="";$("qrFilter").value="";renderQrs()};return}
+ $("qrArea").innerHTML='<div class="qr-grid">'+list.map(x=>{const[bd,note]=qrStatus(x);return `
+  <article class="card qr-card">
+   <div class="qr-preview" data-qr="${esc(x.link||x.dest||"")}" role="img" aria-label="QR code for ${esc(x.biz||toolName(x.tool))}"></div>
+   <h3>${esc(x.biz||"Your business")}</h3>
+   <div>${bd} <span class="badge">${esc(toolName(x.tool))}</span></div>
+   <div class="meta"><span>Created ${fmtDate(x.createdAt)}</span>
+   <span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
+   <div class="row">
+    <a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>
+    <button class="btn ghost small" data-dl="${esc(x.id)}">Download</button>
+    <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link?"":"disabled"}>Copy link</button>
+    <button class="btn danger small" data-del="${esc(x.id)}">Delete</button>
+   </div></article>`}).join("")+"</div>";
+ document.querySelectorAll("[data-qr]").forEach(el=>{
+  const text=el.dataset.qr;
+  if(text&&typeof QRCode!=="undefined"){try{new QRCode(el,{text,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent="QR preview unavailable"}}
+  else el.textContent="No link saved yet"});
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy);toast("Link copied. Share it anywhere.")}
+  catch(e){toast("Copy failed. Open Edit and copy from the tool.")}});
+ document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{
+  const q=allQrs.find(x=>x.id===b.dataset.dl),text=q&&(q.link||q.dest);
+  if(!text||typeof QRCode==="undefined"){toast("Nothing to download for this QR yet.");return}
+  const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;background:#fff;padding:24px";
+  document.body.appendChild(holder);
+  try{new QRCode(holder,{text,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
+   const canvas=holder.querySelector("canvas"),img=holder.querySelector("img");
+   const url=canvas?canvas.toDataURL("image/png"):img?.src;
+   if(!url)throw new Error("no image");
+   const a=document.createElement("a");a.href=url;
+   a.download=(q.biz||"leadpage").replace(/[^\w-]+/g,"-").toLowerCase()+"-qr.png";a.click();
+   toast("QR downloaded as PNG.")}
+  catch(e){toast("Download failed in this browser.")}
+  holder.remove()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+  const q=allQrs.find(x=>x.id===b.dataset.del);
+  confirmAction("Delete this QR?",`"${q?.biz||"This QR"}" will be removed from your account. Printed posters using its link will stop being managed here.`,
+   async()=>{await api("/api/me/qrs/"+encodeURIComponent(b.dataset.del),{method:"DELETE"});
+    allQrs=allQrs.filter(x=>x.id!==b.dataset.del);renderQrs();toast("QR deleted from your account.")})});
+}
+["qrSearch","qrFilter","qrSort"].forEach(id=>$(id).addEventListener("input",renderQrs));
+
+let confirmFn=null;
+function confirmAction(title,text,fn){$("confirmTitle").textContent=title;
+ $("confirmText").textContent=text;confirmFn=fn;$("confirmDlg").showModal()}
+$("confirmNo").onclick=()=>$("confirmDlg").close();
+$("confirmYes").onclick=async()=>{$("confirmDlg").close();
+ try{await confirmFn?.()}catch(e){toast(e.message)}};
+
+$("bizForm").onsubmit=async e=>{e.preventDefault();
+ const name=$("bizName").value.trim(),cat=$("bizCat").value.trim();
+ const bad=!name||name.length>80;
+ $("bizNameErr").hidden=!bad;$("bizName").setAttribute("aria-invalid",bad);
+ if(bad){$("bizName").focus();return}
+ const btn=$("saveBiz");btn.disabled=true;btn.textContent="Saving…";
+ try{const d=await api("/api/me",{method:"PATCH",body:JSON.stringify({business:{name,category:cat}})});
+  me=d.user;$("bizMsg").textContent="Saved.";$("bizMsg").className="msg ok";toast("Business details saved.")}
+ catch(err){$("bizMsg").textContent=err.message;$("bizMsg").className="msg bad"}
+ btn.disabled=false;btn.textContent="Save business"};
+
+async function signOut(){try{await window.Clerk.signOut()}catch(e){}location.href="/"}
+$("authBtn").onclick=()=>{if(window.Clerk?.user)signOut();else window.Clerk?.openSignIn()};
+
+function guestView(){
+ $("greeting").textContent="Your dashboard";
+ $("heroSub").textContent="Sign in to sync QR codes across devices and manage your plan.";
+ $("account").innerHTML=`<p class="sub">You are browsing as a guest. Tools work right away, and QRs you create on this device move to your account when you sign in.</p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="guestSignIn">Sign in</button></div>`;
+ $("guestSignIn").onclick=()=>window.Clerk?.openSignIn();
+ $("plan").innerHTML=`<p class="sub"><b>Starter</b> QRs stay valid 7 days and renew on the same poster.
+  <b>Pro</b> makes them permanent, with inbox and analytics.</p>
+  <div class="row" style="margin-top:14px"><a class="btn ghost" href="/#pricing">See pricing</a></div>`;
+ $("qrArea").innerHTML=`<div class="empty"><div class="big" aria-hidden="true">▦</div>
+  <h2>Sign in to see your QRs here</h2><p>Guest QRs stay on this device. Sign in and they are claimed into your account automatically.</p>
+  <button class="btn" id="guestSignIn2">Sign in</button></div>`;
+ $("guestSignIn2").onclick=()=>window.Clerk?.openSignIn();
+}
+
 async function load(){
- if(!window.Clerk?.user){$("status").textContent="Guest mode. Sign in to sync QRs across devices.";return}
+ if(!window.Clerk?.user){$("authBtn").textContent="Sign in";guestView();return}
  $("authBtn").textContent="Sign out";
  try{
-  // claim guest QRs from this device
-  try{const saved=JSON.parse(localStorage.getItem("leadpage_saved_qrs_v1")||"{}");
-   const qrs=Object.values(saved).filter(r=>r&&r.link);
-   if(qrs.length)await api("/api/me/qrs/claim",{method:"POST",body:JSON.stringify({qrs})});}catch(e){}
-  const {user}=await api("/api/me");
-  $("status").textContent="Signed in as "+(user.email||user.name||"");
-  $("account").innerHTML="<p><b>"+esc(user.name||"")+"</b><br>"+esc(user.email||"")+
-   (user.emailVerified?" ✓ verified":" (not verified)")+"</p><p class='muted'>Sign-in: "+
-   esc((user.authMethods||[]).join(", ")||"Clerk")+"<br>Member since "+esc((user.createdAt||"").slice(0,10))+"</p>";
-  $("plan").innerHTML="<p><span class='pill'>"+esc(user.role)+"</span> <span class='pill'>"+
-   (user.isPro?"Pro active":"Starter")+"</span></p><p class='muted'>"+
-   (user.manualPro?"Pro granted by admin. ":user.paidActive?"Paid Pro. ":"")+
-   "Features: "+esc((user.features||[]).join(", ")||"Starter tools")+"</p>";
-  if(user.business){$("bizName").value=user.business.name||"";$("bizCat").value=user.business.category||""}
-  if(["admin","super_admin"].includes(user.role))$("adminLink").hidden=false;
-  const {qrs}=await api("/api/me/qrs");
-  $("qrs").innerHTML=qrs.length?qrs.map(q=>"<article class='card'><h3>"+esc(q.biz)+"</h3><p class='muted'>"+
-   esc(q.label)+"<br>Updated "+esc((q.updatedAt||"").slice(0,10))+"</p>"+
-   (q.link?"<p><a href='"+esc(q.link)+"'>Open link</a></p>":"")+
-   "<button class='ghost' data-del='"+esc(q.id)+"'>Delete</button></article>").join("")
-   :"<p class='muted'>No cloud QRs yet. Create one in the tools.</p>";
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-   if(!confirm("Delete this QR from your account?"))return;
-   await api("/api/me/qrs/"+encodeURIComponent(b.dataset.del),{method:"DELETE"});load();});
- }catch(e){$("status").textContent="Could not load account: "+e.message}
+  if(!claimed){claimed=true;
+   try{const saved=JSON.parse(localStorage.getItem("leadpage_saved_qrs_v1")||"{}");
+    const qrs=Object.values(saved).filter(r=>r&&r.link);
+    if(qrs.length)await api("/api/me/qrs/claim",{method:"POST",body:JSON.stringify({qrs})});
+   }catch(e){/* claim is best-effort; account load continues */}}
+  const d=await api("/api/me");me=d.user;notice("");
+  renderAccount(me);
+  const q=await api("/api/me/qrs");allQrs=q.qrs||[];renderQrs();
+ }catch(e){
+  notice(`<b>Could not load your account.</b> ${esc(e.message)}
+   <div class="row" style="margin-top:12px"><button class="btn small" id="retryLoad">Try again</button></div>`,true);
+  $("retryLoad").onclick=()=>{claimed=false;load()};
+  $("qrArea").innerHTML=`<div class="empty"><h2>QRs unavailable right now</h2>
+   <p>Your saved QR codes are safe. Try again in a moment.</p></div>`;
+ }
 }
-$("saveBiz").onclick=async()=>{try{await api("/api/me",{method:"PATCH",body:JSON.stringify({business:{name:$("bizName").value,category:$("bizCat").value}})});
- $("bizMsg").textContent="Saved."}catch(e){$("bizMsg").textContent=e.message}};
-$("authBtn").onclick=async()=>{if(window.Clerk?.user){await window.Clerk.signOut();location.reload()}
- else window.Clerk?.openSignIn()};
-(function wait(n){if(window.Clerk&&window.Clerk.load){window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}).then(()=>{window.Clerk.addListener(load);load()})}
- else if(n<100)setTimeout(()=>wait(n+1),150);else $("status").textContent="Sign-in could not load."})(0);
+(function wait(n){
+ if(window.Clerk&&window.Clerk.load){
+  window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}})
+   .then(()=>{window.Clerk.addListener(load);load()})
+   .catch(()=>{notice("<b>Sign-in could not load.</b> Check your connection and refresh.",true);guestView()});
+ }else if(n<100)setTimeout(()=>wait(n+1),150);
+ else{notice("<b>Sign-in could not load.</b> Check your connection and refresh.",true);guestView()}
+})(0);
 </script></body></html>

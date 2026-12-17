@@ -1,13 +1,32 @@
 // Server-side Clerk session JWT verification (RS256 via JWKS).
 // Never trust frontend claims: signature, issuer, expiry and subject are
-// all checked here. Config: CLERK_ISSUER or CLERK_JWKS_URL, CLERK_SECRET_KEY
-// (Backend API only, never sent to browsers).
+// all checked here. The issuer/JWKS are derived from the PUBLIC publishable
+// key (same key shipped in the browser) so sign-in works with no env vars;
+// CLERK_ISSUER / CLERK_JWKS_URL / CLERK_PUBLISHABLE_KEY override it.
+// CLERK_SECRET_KEY is only for privileged Backend API operations
+// (email change, session revoke, deletion) and is never sent to browsers.
 import { createPublicKey, createVerify } from 'node:crypto';
 
 const b64urlJson = s => JSON.parse(Buffer.from(s, 'base64url').toString('utf8'));
 
+// Public key already embedded in public/*.html; safe to keep here.
+export const DEFAULT_CLERK_PUBLISHABLE_KEY =
+  'pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ';
+
+// pk_test_<base64(host + '$')> -> https://host
+export function issuerFromPublishableKey(key) {
+  try {
+    const host = Buffer.from(String(key || '').split('_').slice(2).join('_'), 'base64')
+      .toString('utf8').replace(/\$$/, '');
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host) ? 'https://' + host : '';
+  } catch { return ''; }
+}
+
 export function createClerkAuth(config = {}) {
-  const issuer = (config.issuer ?? process.env.CLERK_ISSUER ?? '').replace(/\/$/, '');
+  const publishableKey = config.publishableKey ?? process.env.CLERK_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? DEFAULT_CLERK_PUBLISHABLE_KEY;
+  const issuer = (config.issuer ?? process.env.CLERK_ISSUER ??
+    issuerFromPublishableKey(publishableKey)).replace(/\/$/, '');
   const jwksUrl = config.jwksUrl ?? process.env.CLERK_JWKS_URL ??
     (issuer ? issuer + '/.well-known/jwks.json' : '');
   const secretKey = config.secretKey ?? process.env.CLERK_SECRET_KEY ?? '';
@@ -18,7 +37,7 @@ export function createClerkAuth(config = {}) {
     if (config.jwks) return config.jwks;
     if (!jwksUrl) throw Object.assign(new Error('clerk_not_configured'), { status: 503 });
     if (jwksCache && Date.now() - jwksAt < 10 * 60 * 1000) return jwksCache;
-    const r = await fetchFn(jwksUrl);
+    const r = await fetchFn(jwksUrl, { signal: AbortSignal.timeout(5000) });
     if (!r.ok) throw Object.assign(new Error('clerk_jwks_unavailable'), { status: 503 });
     jwksCache = await r.json(); jwksAt = Date.now();
     return jwksCache;
@@ -79,5 +98,26 @@ export function createClerkAuth(config = {}) {
     };
   }
 
-  return { verifyToken, clerkApi, profileFromClerk, configured: Boolean(jwksUrl || config.verifyFn), hasSecret: Boolean(secretKey), issuer };
+  // Best-effort profile from Clerk's Frontend API using the signed-in
+  // user's own session token. Lets email/name/auth-method (and therefore
+  // SUPER_ADMIN_EMAIL matching) work before CLERK_SECRET_KEY is set.
+  // Only trusted when the returned id matches the verified JWT subject.
+  async function profileFromSession(token, subject) {
+    if (!issuer || !token) return null;
+    if (config.verifyFn && !config.fetchFn) return null; // tests: no network
+    try {
+      const r = await fetchFn(issuer + '/v1/me', {
+        headers: { authorization: 'Bearer ' + token },
+        signal: AbortSignal.timeout(3000) });
+      if (!r.ok) return null;
+      const data = await r.json().catch(() => null);
+      const u = data?.response || data;
+      if (!u || u.id !== subject) return null;
+      return profileFromClerk(u);
+    } catch { return null; }
+  }
+
+  return { verifyToken, clerkApi, profileFromClerk, profileFromSession,
+    configured: Boolean(jwksUrl || config.verifyFn),
+    hasSecret: Boolean(secretKey), issuer };
 }

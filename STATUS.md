@@ -34,20 +34,29 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## User management / Admin / RBAC (17 Dec 2026, local, NOT deployed)
+## User management / Admin / RBAC (17 Dec 2026, deployed)
 - Server-side Clerk JWT verification (RS256/JWKS, `src/auth.js`), user records
   keyed by Clerk ID, roles super_admin/admin/pro/free enforced backend
   (`src/users.js`), entitlements with expiry, manual Pro separate from paid,
   suspension blocks APIs, audit log, admin APIs + `/admin.html`, user
   `/dashboard.html` with cloud QR sync + guest claim, user isolation.
 - Super admin only via env `SUPER_ADMIN_CLERK_USER_ID`/`SUPER_ADMIN_EMAIL`.
-- Blockers before production use: `CLERK_SECRET_KEY` (email change, session
-  revoke, profile/auth-method sync return 503 without it), Postgres adapter
-  (schema in `db/schema.sql`; runtime still Memory/File store, honestly
-  labelled), super-admin identity env, Clerk production instance/domain.
-- Tests: 56/56 including RBAC/IDOR/grant expiry/suspension/audit.
+- 17 Dec 2026 (later): dashboards redesigned (SaaS layout, sidebar admin,
+  drawer user management, toasts/dialogs, responsive tables). Fixed
+  `clerk_not_configured`: issuer/JWKS now derived from the public
+  publishable key, so JWT verification needs no env vars and no secret;
+  profile/email/auth-method sync via Clerk Frontend API with the user's
+  own session token (enables SUPER_ADMIN_EMAIL matching). Secret key is
+  only for email change, session revoke and Clerk deletion (clear 503
+  without it, never fake success).
+- Blockers before production use: `CLERK_SECRET_KEY` in Vercel env for the
+  privileged ops above, Postgres adapter (schema in `db/schema.sql`;
+  runtime still Memory/File store, honestly labelled), Clerk production
+  instance/domain, Dodo payments.
+- Tests: 58/58 including RBAC/IDOR/grant expiry/suspension/audit and a
+  real RS256 JWT verified against JWKS with no secret configured.
 
-## Works now (locally, tested: 56/56; latest sync pending push)
+## Works now (locally, tested: 58/58)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),

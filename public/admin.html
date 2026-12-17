@@ -1,122 +1,605 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeadPage Tools | Admin</title><meta name="robots" content="noindex">
-<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadPage Tools | Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#14110d":"#f4f7fb"}catch(e){}</script>
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--muted:#5b6b82;--line:#dbe4f0;--blue:#2563eb;--danger:#c0392b}
-html[data-theme=dark]{--bg:#14110d;--card:#211c15;--ink:#f2ecdf;--muted:#b8ad99;--line:#3a332a;--blue:#5ea0ff}
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.nav{position:sticky;top:12px;margin:12px auto;max-width:1200px;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.nav a{color:var(--ink);text-decoration:none;font-weight:700}
-main{max-width:1200px;margin:20px auto;padding:0 16px 48px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.tabs button.on{background:var(--blue);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
-button{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer;min-height:40px}
-.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.danger{background:var(--danger)}
-input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:.93em}
-.muted{color:var(--muted)}.big{font-size:2em;font-weight:800}
-@media(max-width:700px){table{font-size:.85em}th:nth-child(4),td:nth-child(4){display:none}}
+:root{--bg:#f4f7fb;--bg2:#eaf0f8;--card:#fff;--card2:#f0f4fa;--ink:#14213d;--muted:#4d5f78;--faint:#7286a0;
+--line:#dbe4f0;--blue:#2563eb;--green:#12805c;--amber:#9a6206;--red:#b3261e;
+--shadow:0 18px 44px rgba(20,33,61,.10);--r:18px;--side:248px}
+html[data-theme=dark]{--bg:#14110d;--bg2:#1a1712;--card:#1d1913;--card2:#26211a;--ink:#f2ecdf;--muted:#b3a893;
+--faint:#8d8471;--line:rgba(242,236,223,.14);--blue:#3b8bff;--green:#3ecf8e;--amber:#f6b73c;--red:#ff8a7a;
+--shadow:0 24px 60px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
+font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.layout{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh;transition:grid-template-columns .2s}
+body.collapsed{--side:76px}
+aside{position:sticky;top:0;height:100vh;height:100dvh;padding:18px 14px;border-right:1px solid var(--line);
+background:var(--card);display:flex;flex-direction:column;gap:6px;z-index:60}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;padding:6px 8px 16px;white-space:nowrap}
+.brand img{width:32px;height:32px;border-radius:9px}
+.brand small{display:block;color:var(--muted);font-weight:600;font-size:.78rem}
+.side-nav{display:grid;gap:4px}
+.side-nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 12px;
+border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);
+font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}
+.side-nav button:hover{background:var(--card2);color:var(--ink)}
+.side-nav button.on{background:var(--blue);color:#fff}
+.side-nav .ic{width:22px;text-align:center;font-size:1.05rem;flex:none}
+body.collapsed .brand span,body.collapsed .side-nav .lbl,body.collapsed .side-foot .lbl{display:none}
+.side-foot{margin-top:auto;display:grid;gap:4px}
+.side-foot button,.side-foot a{display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 12px;
+border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);
+font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.side-foot button:hover,.side-foot a:hover{background:var(--card2);color:var(--ink)}
+.scrim{display:none}
+main{padding:26px clamp(16px,3vw,36px) 64px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.topbar h1{font-size:clamp(1.45rem,3vw,2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+.topbar .sub{color:var(--muted);margin:2px 0 0;font-size:.94rem}
+.spacer{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1.05rem;flex:none}
+.icon-btn:hover{background:var(--card2)}
+#menuBtn{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;
+border-radius:999px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:700;
+text-decoration:none;cursor:pointer;font-size:.95rem}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--card2);filter:none}
+.btn.small{min-height:40px;padding:7px 14px;font-size:.88rem}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:none}
+.avatar-fallback{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;flex:none;
+display:flex;align-items:center;justify-content:center;font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);
+background:var(--card2);font-size:.8rem;font-weight:700;white-space:nowrap}
+.badge.pro{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ok{color:var(--green)}.badge.warn{color:var(--amber)}.badge.bad{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.stat .n{font-size:2rem;font-weight:800;line-height:1.1}.stat .l{color:var(--muted);font-weight:600;font-size:.9rem}
+.stat .bar{height:6px;border-radius:99px;background:var(--bg2);margin-top:12px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:1.12rem}.card .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=search]{flex:1 1 220px}
+input,select{padding:11px 13px;min-height:48px;border:1px solid var(--line);border-radius:11px;background:var(--bg2);color:var(--ink)}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 12px}
+label input,label select{width:100%;margin-top:6px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:middle}
+th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;background:var(--bg2)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--bg2)}
+.u-cell{display:flex;gap:11px;align-items:center;min-width:0}
+.u-cell b{display:block;overflow-wrap:anywhere}.u-cell span{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.pager span{color:var(--muted);font-weight:600;font-size:.92rem}
+.timeline{display:grid;gap:0}
+.tl{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}
+.tl .dot{width:11px;height:11px;border-radius:50%;background:var(--blue);margin-top:7px;flex:none}
+.tl b{font-size:.95rem}.tl .when{color:var(--muted);font-size:.85rem}
+.tl .detail{color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:40px 24px;text-align:center;background:var(--card)}
+.empty p{color:var(--muted);max-width:46ch;margin:8px auto 18px}
+.skel{border-radius:12px;background:linear-gradient(100deg,var(--card2) 40%,var(--bg2) 50%,var(--card2) 60%);
+background-size:200% 100%;animation:sh 1.3s infinite;min-height:16px}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.notice{border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--card);
+border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.notice.bad{border-left-color:var(--red)}
+/* user detail drawer */
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(460px,100vw);z-index:80;background:var(--card);
+border-left:1px solid var(--line);box-shadow:var(--shadow);overflow-y:auto;padding:22px;
+transform:translateX(105%);transition:transform .25s}
+.drawer.open{transform:none}
+.drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-scrim.open{opacity:1;pointer-events:auto}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.who{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.who .avatar,.who .avatar-fallback{width:54px;height:54px;font-size:1.25rem}
+.who b{display:block;font-size:1.1rem}.who span{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.group{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.group h3{margin:0 0 10px;font-size:1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grant{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);
+border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.92rem}
+.grant span{color:var(--muted);font-size:.85rem;display:block}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);
+padding:24px;max-width:min(92vw,440px);width:100%;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 6px;font-size:1.2rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:120;opacity:0;pointer-events:none;
+background:var(--ink);color:var(--bg);font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:var(--shadow);
+transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+@media(max-width:820px){
+ .layout{grid-template-columns:1fr}
+ aside{position:fixed;left:0;top:0;width:min(280px,86vw);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--shadow)}
+ body.nav-open aside{transform:none}
+ body.collapsed{--side:248px}body.collapsed .brand span,body.collapsed .side-nav .lbl,body.collapsed .side-foot .lbl{display:block}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+ body.nav-open .scrim{opacity:1;pointer-events:auto}
+ #menuBtn{display:block}#collapseBtn{display:none}
+}
+@media(max-width:640px){
+ .toolbar input,.toolbar select{flex:1 1 140px}
+ table{min-width:0}thead{display:none}
+ tbody tr{display:block;border-bottom:1px solid var(--line);padding:10px 4px}
+ td{display:flex;justify-content:space-between;gap:16px;border-bottom:0;padding:6px 10px}
+ td::before{content:attr(data-l);color:var(--muted);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+ td:first-child::before{content:""}
+ .table-wrap{border:0;overflow:visible}
+ .card{padding:18px}
+}
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head><body>
-<header class="nav"><a href="/">← LeadPage Tools</a><b>Admin Dashboard</b>
-<span><button class="ghost" id="themeBtn">◐</button> <button id="authBtn">Sign in</button></span></header>
-<main><p class="muted" id="status">Loading…</p>
-<nav class="tabs" id="tabs">
-<button data-tab="overview" class="on">Overview</button><button data-tab="users">User Management</button>
-<button data-tab="access">Access & Permissions</button><button data-tab="subs">Subscriptions</button>
-<button data-tab="audit">Activity Logs</button><button data-tab="admins">Admin Management</button>
-<button data-tab="settings">Platform Settings</button></nav>
-<section id="view"></section></main>
+<div class="layout">
+<aside id="sidebar" aria-label="Admin navigation">
+<a class="brand" href="/"><img src="/favicon.svg" alt="">
+<span>LeadPage Tools<small>Admin Dashboard</small></span></a>
+<nav class="side-nav" id="sideNav"></nav>
+<div class="side-foot">
+<button id="collapseBtn" aria-label="Collapse sidebar"><span aria-hidden="true">⇤</span><span class="lbl">Collapse</span></button>
+<button id="themeBtn"><span aria-hidden="true">◐</span><span class="lbl">Theme</span></button>
+<a href="/dashboard.html"><span aria-hidden="true">▦</span><span class="lbl">My dashboard</span></a>
+<button id="authBtn"><span aria-hidden="true">⏻</span><span class="lbl" id="authLbl">Sign in</span></button>
+</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main>
+<div class="topbar">
+<button class="icon-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+<div><h1 id="pageTitle">Overview</h1><p class="sub" id="pageSub">Loading…</p></div>
+<div class="spacer"></div><span id="navUser"></span>
+</div>
+<div id="notice" hidden></div>
+<section id="view" aria-live="polite">
+<div class="stats"><div class="stat"><div class="skel" style="height:38px"></div></div>
+<div class="stat"><div class="skel" style="height:38px"></div></div>
+<div class="stat"><div class="skel" style="height:38px"></div></div></div>
+<div class="card"><div class="skel"></div><div class="skel" style="margin-top:12px;width:75%"></div></div>
+</section>
+</main>
+</div>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<section class="drawer" id="drawer" aria-label="User details" aria-hidden="true">
+<div class="row" style="justify-content:space-between">
+<h2 style="margin:0">User details</h2>
+<button class="icon-btn" id="drawerClose" aria-label="Close user details">✕</button></div>
+<div id="drawerBody"></div>
+</section>
+
+<dialog id="actionDlg" aria-labelledby="dlgTitle">
+<h2 id="dlgTitle">Confirm</h2><p class="sub" id="dlgText" style="color:var(--muted)"></p>
+<div id="dlgFields"></div>
+<div class="row" style="margin-top:18px;justify-content:flex-end">
+<button class="btn ghost" id="dlgNo">Cancel</button>
+<button class="btn" id="dlgYes">Confirm</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
-async function api(path,opts={}){const t=window.Clerk?.session?await window.Clerk.session.getToken():null;
- const r=await fetch(path,{...opts,headers:{"content-type":"application/json",authorization:"Bearer "+t}});
- const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d}
-let users=[];
-const userRow=u=>"<tr><td><b>"+esc(u.name||"—")+"</b><br><span class='muted'>"+esc(u.email||"")+
- (u.emailVerified?" ✓":"")+"</span></td><td>"+esc(u.role)+"</td><td>"+esc(u.status)+"</td><td>"+
- esc((u.authMethods||[]).join(", "))+"</td><td>"+(u.isPro?"Pro"+(u.manualPro?" (manual)":u.paidActive?" (paid)":""):"Starter")+
- "</td><td><button class='ghost' data-manage='"+esc(u.clerkUserId)+"'>Manage</button></td></tr>";
-async function loadUsers(q=""){const d=await api("/api/admin/users"+(q?"?q="+encodeURIComponent(q):""));users=d.users;return users}
-async function show(tab){
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=v=>v?new Date(v).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"—";
+const fmtWhen=v=>v?new Date(v).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
+let toastTimer;
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600)}
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
+$("collapseBtn").onclick=()=>document.body.classList.toggle("collapsed");
+$("menuBtn").onclick=()=>document.body.classList.add("nav-open");
+$("scrim").onclick=()=>document.body.classList.remove("nav-open");
+
+const TABS=[
+ ["overview","Overview","◈","Platform health at a glance."],
+ ["users","Users","☺","Every registered account. Click a user to manage them."],
+ ["access","Access & Permissions","⚿","Grant or revoke Pro and individual features."],
+ ["subs","Subscriptions","▤","Paid subscriptions vs admin-granted access."],
+ ["audit","Activity Logs","≣","Who did what, and when."],
+ ["admins","Admin Management","♛","Admins and the Super Admin."],
+ ["settings","Settings","⚙","Platform configuration and security notes."]];
+let tab="overview",me=null,users=[],auditEntries=[];
+$("sideNav").innerHTML=TABS.map(t=>
+ `<button data-tab="${t[0]}" class="${t[0]===tab?"on":""}"><span class="ic" aria-hidden="true">${t[2]}</span><span class="lbl">${t[1]}</span></button>`).join("");
+document.querySelectorAll("#sideNav button").forEach(b=>b.onclick=()=>{
+ document.body.classList.remove("nav-open");show(b.dataset.tab)});
+
+async function api(path,opts={}){
+ const token=window.Clerk?.session?await window.Clerk.session.getToken():null;
+ const r=await fetch(path,{...opts,headers:{"content-type":"application/json",
+  ...(token?{authorization:"Bearer "+token}:{})}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(friendly(d.error,r.status));e.code=d.error;e.status=r.status;throw e}
+ return d}
+function friendly(code,status){
+ return {unauthorized:"Please sign in again.",
+  admin_required:"This area needs an admin account.",
+  cannot_modify_super_admin:"Admins cannot modify the Super Admin.",
+  super_admin_required:"Only the Super Admin can do that.",
+  cannot_demote_self:"You cannot demote your own account.",
+  cannot_suspend_self:"You cannot suspend your own account.",
+  cannot_delete_self:"You cannot delete your own account.",
+  email_in_use:"Another account already uses that email.",
+  clerk_secret_not_configured:"Clerk secret key is not set on the server yet, so this action is unavailable. Add CLERK_SECRET_KEY in Vercel environment variables.",
+  confirmation_required:"Please confirm the action first.",
+  rate_limited:"Too many requests. Wait a minute and try again.",
+  user_not_found:"That user no longer exists."}[code]
+  ||(status>=500?"Something went wrong on our side. Please try again."
+   :"That did not work. Please check and try again.")}
+function notice(html,bad){const n=$("notice");n.hidden=!html;
+ n.className="notice"+(bad?" bad":"");n.innerHTML=html||""}
+const initials=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+const avatar=u=>u.imageUrl?`<img class="avatar" src="${esc(u.imageUrl)}" alt="" referrerpolicy="no-referrer">`
+ :`<span class="avatar-fallback" aria-hidden="true">${esc(initials(u.name||u.email))}</span>`;
+const roleBadge=r=>`<span class="badge ${r==="super_admin"?"pro":""}">${esc(String(r).replace("_"," "))}</span>`;
+const planBadge=u=>u.isPro?`<span class="badge pro">Pro${u.manualPro?" · granted":u.paidActive?" · paid":""}</span>`
+ :'<span class="badge">Starter</span>';
+const statusBadge=s=>s==="active"?'<span class="badge ok">● Active</span>'
+ :`<span class="badge bad">● ${esc(s)}</span>`;
+const authLabel=u=>(u.authMethods&&u.authMethods.length?u.authMethods:["email"])
+ .map(m=>m==="oauth_google"||m==="google"?"Google":m==="email"?"Email":m).join(", ");
+
+let dlgFn=null;
+function dialog({title,text,fields="",yes="Confirm",danger=false},fn){
+ $("dlgTitle").textContent=title;$("dlgText").textContent=text;
+ $("dlgFields").innerHTML=fields;
+ const y=$("dlgYes");y.textContent=yes;y.className="btn"+(danger?" danger":"");
+ dlgFn=fn;$("actionDlg").showModal();
+ const first=$("dlgFields").querySelector("input,select");if(first)first.focus()}
+$("dlgNo").onclick=()=>$("actionDlg").close();
+$("dlgYes").onclick=async()=>{const fn=dlgFn;$("actionDlg").close();
+ try{await fn?.()}catch(e){toast(e.message)}};
+
+async function loadUsers(){const d=await api("/api/admin/users");users=d.users;return users}
+
+function usersTable(list,{page,perPage,onPage}){
+ const pages=Math.max(1,Math.ceil(list.length/perPage));
+ page=Math.min(page,pages);
+ const rows=list.slice((page-1)*perPage,page*perPage);
+ if(!list.length)return `<div class="empty"><h2>No users found</h2>
+  <p>No account matches those filters yet.</p></div>`;
+ return `<div class="table-wrap"><table>
+ <thead><tr><th>User</th><th>Role</th><th>Plan</th><th>Status</th><th>Sign-in</th><th>Joined</th><th></th></tr></thead>
+ <tbody>${rows.map(u=>`<tr>
+  <td data-l="User"><div class="u-cell">${avatar(u)}<span><b>${esc(u.name||"—")}</b>
+  <span>${esc(u.email||u.clerkUserId)}${u.emailVerified?" ✓":""}</span></span></div></td>
+  <td data-l="Role">${roleBadge(u.role)}</td>
+  <td data-l="Plan">${planBadge(u)}</td>
+  <td data-l="Status">${statusBadge(u.status)}</td>
+  <td data-l="Sign-in">${esc(authLabel(u))}</td>
+  <td data-l="Joined">${fmtDate(u.clerkCreatedAt||u.createdAt)}</td>
+  <td data-l=""><button class="btn ghost small" data-manage="${esc(u.clerkUserId)}">Manage</button></td>
+ </tr>`).join("")}</tbody></table></div>
+ <div class="pager"><span>${list.length} user${list.length===1?"":"s"} · page ${page} of ${pages}</span>
+ <button class="btn ghost small" data-page="prev" ${page<=1?"disabled":""}>← Prev</button>
+ <button class="btn ghost small" data-page="next" ${page>=pages?"disabled":""}>Next →</button></div>`;
+}
+
+function bindTable(onPage){
+ document.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>openUser(b.dataset.manage));
+ document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>onPage(b.dataset.page));
+}
+
+function userListView({title,filterFn=()=>true,extra=""}){
+ let page=1;const perPage=10;
+ const state={q:"",role:"",plan:"",status:"",sort:"joined"};
+ function draw(){
+  let list=users.filter(filterFn).filter(u=>
+   (!state.q||[u.name,u.email,u.clerkUserId].join(" ").toLowerCase().includes(state.q))&&
+   (!state.role||u.role===state.role)&&
+   (!state.status||u.status===state.status)&&
+   (!state.plan||(state.plan==="pro"?u.isPro:!u.isPro)));
+  list.sort((a,b)=>state.sort==="name"?String(a.name||a.email).localeCompare(String(b.name||b.email))
+   :state.sort==="login"?Date.parse(b.lastLoginAt||0)-Date.parse(a.lastLoginAt||0)
+   :Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0));
+  $("listArea").innerHTML=usersTable(list,{page,perPage});
+  bindTable(dir=>{page+=dir==="next"?1:-1;draw()});
+ }
+ $("view").innerHTML=`<div class="card"><h2>${esc(title)}</h2>${extra}
+ <div class="toolbar">
+  <input type="search" id="fQ" placeholder="Search name, email or Clerk ID" aria-label="Search users">
+  <select id="fRole" aria-label="Filter by role"><option value="">All roles</option>
+   <option value="super_admin">Super admin</option><option value="admin">Admin</option>
+   <option value="pro">Pro</option><option value="free">Free</option></select>
+  <select id="fPlan" aria-label="Filter by plan"><option value="">All plans</option>
+   <option value="pro">Pro</option><option value="free">Starter</option></select>
+  <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option>
+   <option value="active">Active</option><option value="suspended">Suspended</option>
+   <option value="disabled">Disabled</option></select>
+  <select id="fSort" aria-label="Sort users"><option value="joined">Newest first</option>
+   <option value="login">Last login</option><option value="name">Name A–Z</option></select>
+ </div><div id="listArea"></div></div>`;
+ const bind=(id,key)=>$(id).addEventListener("input",e=>{state[key]=e.target.value.toLowerCase();page=1;draw()});
+ bind("fQ","q");bind("fRole","role");bind("fPlan","plan");bind("fStatus","status");bind("fSort","sort");
+ draw();
+}
+
+const actionLabel=a=>({"user.registered":"User registered","user.role_changed":"Role changed",
+ "user.status_changed":"Status changed","access.granted":"Access granted","access.revoked":"Access revoked",
+ "user.email_changed":"Email changed","sessions.revoked":"Sessions revoked","user.deleted":"User deleted",
+ "guest_qrs.claimed":"Guest QRs claimed"}[a]||a);
+function timeline(entries){
+ if(!entries.length)return '<p style="color:var(--muted)">No activity yet.</p>';
+ return '<div class="timeline">'+entries.map(a=>`<div class="tl"><span class="dot"></span><div>
+  <b>${esc(actionLabel(a.action))}</b> <span class="when">${fmtWhen(a.createdAt)}</span>
+  <div class="detail">${esc(a.actorEmail||a.actorId||"system")}${a.targetId?" → "+esc(a.targetId):""}
+  ${a.detail&&Object.keys(a.detail).length?" · "+esc(Object.entries(a.detail)
+    .map(([k,v])=>k+": "+(v??"—")).join(", ")):""}</div></div></div>`).join("")+"</div>"}
+
+async function show(next){
+ tab=next;
+ document.querySelectorAll("#sideNav button").forEach(b=>{
+  b.classList.toggle("on",b.dataset.tab===tab);
+  if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ const meta=TABS.find(t=>t[0]===tab);
+ $("pageTitle").textContent=meta[1];$("pageSub").textContent=meta[3];
  const v=$("view");
+ v.innerHTML='<div class="card"><div class="skel"></div><div class="skel" style="margin-top:12px;width:70%"></div><div class="skel" style="margin-top:12px;width:45%"></div></div>';
  try{
-  if(tab==="overview"){const {stats}=await api("/api/admin/overview");
-   v.innerHTML="<div class='grid'>"+[["Total users",stats.total],["Pro",stats.pro],["Starter",stats.free],
-   ["Suspended/disabled",stats.suspended],["Admins",stats.admins]].map(x=>"<div class='card'><div class='big'>"+x[1]+"</div>"+x[0]+"</div>").join("")+
-   "</div><div class='card'><h3>Recent activity</h3>"+stats.recentActivity.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b> · "+esc(a.actorEmail||a.actorId)+" → "+esc(a.targetId||"")+"</p>").join("")+"</div>";}
-  else if(tab==="users"||tab==="access"||tab==="subs"||tab==="admins"){
-   await loadUsers();
-   const list=tab==="admins"?users.filter(u=>["admin","super_admin"].includes(u.role)):users;
-   v.innerHTML="<div class='card'><input id='q' placeholder='Search name, email, Clerk ID' size='34'>"+
-   "<select id='roleF'><option value=''>All roles</option><option>super_admin</option><option>admin</option><option>pro</option><option>free</option></select>"+
-   "<table><tr><th>User</th><th>Role</th><th>Status</th><th>Auth</th><th>Plan</th><th></th></tr>"+
-   list.map(userRow).join("")+"</table></div><div id='detail'></div>";
-   $("q").oninput=async e=>{await loadUsers(e.target.value);show(tab)};
-   $("roleF").onchange=e=>{const r=e.target.value;
-     v.querySelector("table").innerHTML="<tr><th>User</th><th>Role</th><th>Status</th><th>Auth</th><th>Plan</th><th></th></tr>"+
-     users.filter(u=>!r||u.role===r).map(userRow).join("");bindManage();};
-   bindManage();}
-  else if(tab==="audit"){const {entries}=await api("/api/admin/audit");
-   v.innerHTML="<div class='card'><input id='q' placeholder='Search activity' size='34'>"+
-   entries.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b> · "+
-   esc(a.actorEmail||a.actorId)+" → "+esc(a.targetId||"")+" <span class='muted'>"+esc(JSON.stringify(a.detail))+"</span></p>").join("")+"</div>";
-   $("q").oninput=async e=>{const d=await api("/api/admin/audit?q="+encodeURIComponent(e.target.value));
-     v.querySelector(".card").innerHTML="<input id='q' value='"+esc(e.target.value)+"' size='34'>"+
-     d.entries.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b></p>").join("");};}
-  else if(tab==="settings"){const {user}=await api("/api/me");
-   v.innerHTML="<div class='card'><h3>Platform settings</h3><p>Signed in as "+esc(user.email)+" ("+esc(user.role)+").</p>"+
-   "<p class='muted'>Super Admin is set by server environment (SUPER_ADMIN_CLERK_USER_ID / SUPER_ADMIN_EMAIL). "+
-   "Clerk secret, database and payment keys live in server environment variables, never in frontend code. "+
-   "Change roles and access from User Management; every change is audit-logged.</p></div>";}
- }catch(e){v.innerHTML="<div class='card'><b>Not available:</b> "+esc(e.message)+
-  "<p class='muted'>Admin access requires an admin role granted server-side.</p></div>"}
+  if(tab==="overview"){
+   const {stats}=await api("/api/admin/overview");
+   const pct=n=>stats.total?Math.round(n/stats.total*100):0;
+   v.innerHTML=`<div class="stats">${[
+     ["Total users",stats.total,100],["Active users",stats.active??stats.total,pct(stats.active??stats.total)],
+     ["Pro users",stats.pro,pct(stats.pro)],["Starter users",stats.free,pct(stats.free)],
+     ["Suspended / disabled",stats.suspended,pct(stats.suspended)],["Admins",stats.admins,pct(stats.admins)]]
+     .map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${s[2]}%"></i></div></div>`).join("")}</div>
+   <div class="grid2">
+    <div class="card"><h2>Recent registrations</h2><p class="hint">Newest accounts first.</p>
+     ${stats.recent&&stats.recent.length?stats.recent.map(u=>`<div class="tl"><span class="dot"></span><div>
+      <b>${esc(u.name||u.email||u.clerkUserId)}</b> ${planBadge(u)}
+      <div class="detail">${esc(u.email||"")} · joined ${fmtDate(u.createdAt)}</div></div></div>`).join("")
+      :'<p style="color:var(--muted)">No registrations yet.</p>'}</div>
+    <div class="card"><h2>Recent activity</h2><p class="hint">Latest user and admin actions.</p>
+     ${timeline((stats.recentActivity||[]).slice(0,8))}</div>
+   </div>`;
+  }
+  else if(tab==="users"){await loadUsers();userListView({title:"All users"})}
+  else if(tab==="access"){await loadUsers();
+   userListView({title:"Access & permissions",
+    extra:'<p class="hint">Open a user to grant Pro or single features for 30 days, 3/6 months, 1 year or lifetime, and revoke anytime. Changes apply immediately.</p>'})}
+  else if(tab==="admins"){await loadUsers();
+   userListView({title:"Admins",filterFn:u=>["admin","super_admin"].includes(u.role),
+    extra:'<p class="hint">The Super Admin is set server-side and cannot be modified by regular admins. Promote a user from Users → Manage → Role.</p>'})}
+  else if(tab==="subs"){
+   const d=await api("/api/admin/subscriptions");users=d.users;
+   const rows=users;
+   v.innerHTML=`<div class="card"><h2>Subscriptions &amp; access</h2>
+   <p class="hint">Admin-granted Pro is always shown separately from paid Pro.</p>
+   ${rows.length?`<div class="table-wrap"><table>
+    <thead><tr><th>User</th><th>Plan</th><th>Access type</th><th>Valid until</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows.map(u=>`<tr>
+     <td data-l="User"><div class="u-cell">${avatar(u)}<span><b>${esc(u.name||"—")}</b><span>${esc(u.email||"")}</span></span></div></td>
+     <td data-l="Plan">${planBadge(u)}</td>
+     <td data-l="Access type">${u.paidActive?"Paid subscription":u.manualPro?"Admin granted":
+       ["admin","super_admin"].includes(u.role)?"Admin access":u.isPro?"Pro role":"—"}</td>
+     <td data-l="Valid until">${u.isPro?(u.proLifetime?"Lifetime":fmtDate(u.proExpiresAt)):"—"}</td>
+     <td data-l="Status">${statusBadge(u.status)}</td>
+     <td data-l=""><button class="btn ghost small" data-manage="${esc(u.clerkUserId)}">Manage</button></td>
+    </tr>`).join("")}</tbody></table></div>`
+   :'<div class="empty"><h2>No users yet</h2><p>Subscriptions appear here once users register.</p></div>'}
+   </div>`;
+   bindTable(()=>{});
+  }
+  else if(tab==="audit"){
+   const d=await api("/api/admin/audit");auditEntries=d.entries;
+   v.innerHTML=`<div class="card"><h2>Activity logs</h2>
+   <p class="hint">Every admin action is recorded with actor, target and change.</p>
+   <div class="toolbar"><input type="search" id="aQ" placeholder="Search action, email or user ID" aria-label="Search activity">
+   <select id="aType" aria-label="Filter by action"><option value="">All actions</option>
+   ${[...new Set(auditEntries.map(e=>e.action))].map(a=>`<option value="${esc(a)}">${esc(actionLabel(a))}</option>`).join("")}
+   </select></div><div id="aList"></div></div>`;
+   const draw=()=>{const q=$("aQ").value.toLowerCase(),t=$("aType").value;
+    const list=auditEntries.filter(e=>(!t||e.action===t)&&
+     (!q||JSON.stringify(e).toLowerCase().includes(q)));
+    $("aList").innerHTML=list.length?timeline(list.slice(0,100))
+     :'<div class="empty"><h2>No matching activity</h2><p>Try a different search.</p></div>'};
+   $("aQ").addEventListener("input",draw);$("aType").addEventListener("input",draw);draw();
+  }
+  else if(tab==="settings"){
+   v.innerHTML=`<div class="card"><h2>Platform settings</h2>
+   <p class="hint">Security-sensitive configuration lives in server environment variables, never in frontend code.</p>
+   <dl>
+    <div class="kv"><dt>Signed in as</dt><dd>${esc(me?.email||"")} (${esc(String(me?.role||"").replace("_"," "))})</dd></div>
+    <div class="kv"><dt>Super Admin</dt><dd>Set by SUPER_ADMIN_EMAIL / SUPER_ADMIN_CLERK_USER_ID</dd></div>
+    <div class="kv"><dt>Sign-in</dt><dd>Clerk (Google + email), JWT verified on server via JWKS</dd></div>
+    <div class="kv"><dt>Privileged Clerk actions</dt><dd>Need CLERK_SECRET_KEY in Vercel env</dd></div>
+    <div class="kv"><dt>Database</dt><dd>Postgres schema ready; adapter wiring pending</dd></div>
+    <div class="kv"><dt>Payments</dt><dd>Dodo checkout wiring pending</dd></div>
+   </dl>
+   <div class="row" style="margin-top:16px">
+    <a class="btn ghost" href="/dashboard.html">My dashboard</a>
+    <a class="btn ghost" href="/">View website</a></div></div>`;
+  }
+ }catch(e){
+  v.innerHTML=`<div class="empty"><h2>${e.status===403?"Admin access required":"Could not load this section"}</h2>
+   <p>${esc(e.message)}</p>
+   <button class="btn" id="retryBtn">Try again</button></div>`;
+  $("retryBtn").onclick=()=>show(tab);
+ }
 }
-function bindManage(){document.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>manage(b.dataset.manage))}
-async function manage(id){
- const {user,qrs}=await api("/api/admin/users/"+encodeURIComponent(id));
- const d=$("detail");
- d.innerHTML="<div class='card'><h3>"+esc(user.name||user.email||id)+"</h3>"+
- "<p class='muted'>"+esc(user.email||"")+(user.emailVerified?" ✓ verified":" not verified")+" · "+
- esc((user.authMethods||[]).join(", "))+"<br>Clerk ID "+esc(id)+"<br>Joined "+esc((user.createdAt||"").slice(0,10))+
- " · Last login "+esc((user.lastLoginAt||"").slice(0,16).replace("T"," "))+"<br>Cloud QRs: "+qrs.length+"</p>"+
- "<p>Role <select id='mRole'>"+["super_admin","admin","pro","free"].map(r=>"<option "+(r===user.role?"selected":"")+">"+r+"</option>").join("")+
- "</select><button id='mRoleBtn'>Change role</button></p>"+
- "<p>Status <select id='mStatus'>"+["active","suspended","disabled"].map(r=>"<option "+(r===user.status?"selected":"")+">"+r+"</option>").join("")+
- "</select><button id='mStatusBtn'>Update status</button></p>"+
- "<p>Grant <select id='mFeature'><option>pro</option><option>permanent_qr</option><option>inbox</option><option>analytics</option><option>no_branding</option></select>"+
- "<select id='mDur'><option value='30d'>30 days</option><option value='3m'>3 months</option><option value='6m'>6 months</option><option value='1y'>1 year</option><option value='lifetime'>Lifetime</option></select>"+
- "<button id='mGrantBtn'>Grant access</button></p>"+
- "<div>"+(user.grants||[]).map(g=>"<p>"+esc(g.feature)+" · "+esc(g.source)+" · expires "+esc(g.expiresAt?g.expiresAt.slice(0,10):"never")+
- " <button class='ghost' data-revoke='"+esc(g.id)+"'>Revoke</button></p>").join("")+"</div>"+
- "<p>New email <input id='mEmail' type='email' placeholder='new@email.com'><button id='mEmailBtn'>Change email</button></p>"+
- "<p><button class='ghost' id='mSessions'>Revoke sessions</button> "+
- "<button class='danger' id='mDelete'>Delete account</button></p><p class='muted' id='mMsg'></p></div>";
- const msg=t=>$("mMsg").textContent=t;
- const act=async(fn,ok)=>{try{await fn();msg(ok);manage(id)}catch(e){msg("Error: "+e.message)}};
- $("mRoleBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/role",{method:"POST",body:JSON.stringify({role:$("mRole").value})}),"Role updated.");
- $("mStatusBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/status",{method:"POST",body:JSON.stringify({status:$("mStatus").value})}),"Status updated.");
- $("mGrantBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/grant",{method:"POST",body:JSON.stringify({feature:$("mFeature").value,duration:$("mDur").value})}),"Access granted.");
- document.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>act(()=>api("/api/admin/users/"+id+"/grant/"+b.dataset.revoke+"/revoke",{method:"POST",body:"{}"}),"Access revoked."));
- $("mEmailBtn").onclick=()=>{if(confirm("Change this user's email in Clerk? They must verify the new address."))
-   act(()=>api("/api/admin/users/"+id+"/email",{method:"POST",body:JSON.stringify({email:$("mEmail").value,confirm:true})}),"Email change submitted.")};
- $("mSessions").onclick=()=>{if(confirm("Revoke all active sessions for this user?"))
-   act(()=>api("/api/admin/users/"+id+"/sessions/revoke",{method:"POST",body:JSON.stringify({confirm:true})}),"Sessions revoked.")};
- $("mDelete").onclick=()=>{if(confirm("Delete this account and its LeadPage data? This cannot be undone."))
-   act(async()=>{await api("/api/admin/users/"+id,{method:"DELETE",body:JSON.stringify({confirm:true})});show("users")},"Deleted.")};
- d.scrollIntoView({behavior:"smooth"});
+
+/* ---- user detail drawer ---- */
+const FEATURES=[["pro","Pro (all premium)"],["permanent_qr","Permanent QR"],["inbox","Enquiry inbox"],
+ ["analytics","Analytics"],["no_branding","No branding"],["tool_whatsapp","Tool: WhatsApp"],
+ ["tool_review","Tool: Google review"],["tool_menu","Tool: Menu"],["tool_bio","Tool: Instagram"],
+ ["tool_offer","Tool: Offer booking"],["tool_enquiry","Tool: Enquiry"]];
+const DURATIONS=[["30d","30 days"],["3m","3 months"],["6m","6 months"],["1y","1 year"],["lifetime","Lifetime"]];
+let drawerUser=null;
+function closeDrawer(){$("drawer").classList.remove("open");
+ $("drawerScrim").classList.remove("open");$("drawer").setAttribute("aria-hidden","true")}
+$("drawerClose").onclick=closeDrawer;$("drawerScrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();
+ document.body.classList.remove("nav-open")}});
+
+async function openUser(id){
+ $("drawer").classList.add("open");$("drawerScrim").classList.add("open");
+ $("drawer").setAttribute("aria-hidden","false");
+ $("drawerBody").innerHTML='<div class="skel" style="height:54px;margin-top:16px"></div><div class="skel" style="margin-top:14px"></div>';
+ try{
+  const {user,qrs}=await api("/api/admin/users/"+encodeURIComponent(id));
+  drawerUser=user;renderDrawer(user,qrs);
+ }catch(e){$("drawerBody").innerHTML=`<div class="empty" style="margin-top:16px"><h2>Could not load user</h2><p>${esc(e.message)}</p></div>`}
 }
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
-$("authBtn").onclick=async()=>{if(window.Clerk?.user){await window.Clerk.signOut();location.reload()}else window.Clerk?.openSignIn()};
-(function wait(n){if(window.Clerk&&window.Clerk.load){window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}).then(async()=>{
- if(window.Clerk.user){$("authBtn").textContent="Sign out";$("status").textContent="Admin access is verified on the server for every action.";show("overview")}
- else{$("status").textContent="Sign in with an admin account.";$("view").innerHTML="<div class='card'>Admin Dashboard is restricted.</div>"}})}
- else if(n<100)setTimeout(()=>wait(n+1),150);else $("status").textContent="Sign-in could not load."})(0);
+function renderDrawer(user,qrs){
+ const id=user.clerkUserId;
+ $("drawerBody").innerHTML=`
+ <div class="who">${avatar(user)}<span><b>${esc(user.name||"LeadPage user")}</b>
+ <span>${esc(user.email||"No email on file")}</span></span></div>
+ <div class="row">${roleBadge(user.role)} ${planBadge(user)} ${statusBadge(user.status)}
+ ${user.emailVerified?'<span class="badge ok">✓ Email verified</span>':'<span class="badge warn">Email not verified</span>'}</div>
+ <dl style="margin-top:10px">
+  <div class="kv"><dt>Sign-in method</dt><dd>${esc(authLabel(user))}</dd></div>
+  <div class="kv"><dt>Clerk ID</dt><dd>${esc(id)}</dd></div>
+  <div class="kv"><dt>Joined</dt><dd>${fmtDate(user.clerkCreatedAt||user.createdAt)}</dd></div>
+  <div class="kv"><dt>Last login</dt><dd>${fmtWhen(user.lastLoginAt)}</dd></div>
+  <div class="kv"><dt>Pro access</dt><dd>${user.isPro?(user.proLifetime?"Lifetime":"Until "+fmtDate(user.proExpiresAt)):"Starter"}</dd></div>
+  <div class="kv"><dt>Access type</dt><dd>${user.paidActive?"Paid":user.manualPro?"Admin granted":"—"}</dd></div>
+  <div class="kv"><dt>Cloud QRs</dt><dd>${qrs.length}</dd></div>
+  <div class="kv"><dt>Business</dt><dd>${esc(user.business?.name||"—")}</dd></div>
+ </dl>
+
+ <div class="group"><h3>Grant access</h3>
+  <div class="row"><button class="btn" id="dGrantPro">Grant Pro…</button>
+  <button class="btn ghost" id="dGrantFeature">Grant a feature…</button></div>
+  <div style="margin-top:14px">${(user.grants||[]).length?user.grants.map(g=>`
+   <div class="grant"><div><b>${esc((FEATURES.find(f=>f[0]===g.feature)||[g.feature,g.feature])[1])}</b>
+   <span>${esc(g.source)} · ${g.expiresAt?"expires "+fmtDate(g.expiresAt):"lifetime"}</span></div>
+   <button class="btn danger small" data-revoke="${esc(g.id)}">Revoke</button></div>`).join("")
+   :'<p style="color:var(--muted);margin:0">No admin-granted access.</p>'}</div>
+ </div>
+
+ <div class="group"><h3>Role &amp; status</h3>
+  <label for="dRole">Role<select id="dRole">
+   ${["super_admin","admin","pro","free"].map(r=>`<option value="${r}" ${r===user.role?"selected":""}>${r.replace("_"," ")}</option>`).join("")}
+  </select></label>
+  <label for="dStatus">Account status<select id="dStatus">
+   ${["active","suspended","disabled"].map(s=>`<option value="${s}" ${s===user.status?"selected":""}>${s}</option>`).join("")}
+  </select></label>
+  <div class="row"><button class="btn ghost" id="dRoleBtn">Change role</button>
+  <button class="btn ghost" id="dStatusBtn">Update status</button></div>
+ </div>
+
+ <div class="group"><h3>Account actions</h3>
+  <div class="row">
+   <button class="btn ghost" id="dEmail">Change email…</button>
+   <button class="btn ghost" id="dSessions">Revoke sessions</button>
+   <button class="btn danger" id="dDelete">Delete account…</button>
+  </div>
+  <p style="color:var(--muted);font-size:.88rem">Email change, session revoke and Clerk deletion need the Clerk secret key configured on the server.</p>
+ </div>`;
+
+ const refresh=async msg=>{toast(msg);await loadUsers().catch(()=>{});openUser(id);show(tab)};
+ const grantDialog=feature=>dialog({
+   title:feature==="pro"?"Grant Pro access":"Grant feature access",
+   text:`${user.name||user.email||id} gets this access immediately, without paying. It is recorded as admin-granted, never as paid.`,
+   fields:`${feature==="pro"?"":`<label for="gFeature">Feature<select id="gFeature">
+     ${FEATURES.filter(f=>f[0]!=="pro").map(f=>`<option value="${f[0]}">${f[1]}</option>`).join("")}</select></label>`}
+    <label for="gDur">Duration<select id="gDur">
+     ${DURATIONS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("")}</select></label>`,
+   yes:"Grant access"},
+  async()=>{const f=feature==="pro"?"pro":$("gFeature").value;
+   await api(`/api/admin/users/${encodeURIComponent(id)}/grant`,
+    {method:"POST",body:JSON.stringify({feature:f,duration:$("gDur").value})});
+   refresh("Access granted.")});
+ $("dGrantPro").onclick=()=>grantDialog("pro");
+ $("dGrantFeature").onclick=()=>grantDialog("feature");
+ document.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>dialog({
+   title:"Revoke this access?",text:"It stops working immediately on the backend.",yes:"Revoke",danger:true},
+  async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/grant/${encodeURIComponent(b.dataset.revoke)}/revoke`,
+    {method:"POST",body:"{}"});refresh("Access revoked.")}));
+ $("dRoleBtn").onclick=()=>{const role=$("dRole").value;
+  dialog({title:"Change role?",text:`Set ${user.email||id} to ${role.replace("_"," ")}.`,yes:"Change role"},
+   async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/role`,
+     {method:"POST",body:JSON.stringify({role})});refresh("Role updated.")})};
+ $("dStatusBtn").onclick=()=>{const status=$("dStatus").value;
+  dialog({title:"Update account status?",
+   text:status==="active"?"The user can sign in and use LeadPage again."
+    :"The user is blocked from protected LeadPage features immediately.",
+   yes:"Update status",danger:status!=="active"},
+   async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/status`,
+     {method:"POST",body:JSON.stringify({status})});refresh("Status updated.")})};
+ $("dEmail").onclick=()=>dialog({title:"Change registered email",
+   text:"The new address becomes primary in Clerk and the user must verify it. Their account and QRs stay intact.",
+   fields:'<label for="gEmail">New email<input id="gEmail" type="email" placeholder="new@email.com" autocomplete="off"></label>',
+   yes:"Change email"},
+  async()=>{const email=$("gEmail").value.trim();
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error("Enter a valid email address.");
+   await api(`/api/admin/users/${encodeURIComponent(id)}/email`,
+    {method:"POST",body:JSON.stringify({email,confirm:true})});
+   refresh("Email change submitted. User must verify the new address.")});
+ $("dSessions").onclick=()=>dialog({title:"Revoke all sessions?",
+   text:"The user is signed out everywhere and must sign in again.",yes:"Revoke sessions",danger:true},
+  async()=>{const d=await api(`/api/admin/users/${encodeURIComponent(id)}/sessions/revoke`,
+    {method:"POST",body:JSON.stringify({confirm:true})});
+   refresh(`Revoked ${d.revoked} session${d.revoked===1?"":"s"}.`)});
+ $("dDelete").onclick=()=>dialog({title:"Delete this account?",
+   text:"LeadPage data for this user is deleted. This cannot be undone.",
+   fields:'<label style="display:flex;gap:10px;align-items:center;font-weight:600">'+
+    '<input type="checkbox" id="gClerk" style="width:20px;height:20px;margin:0"> Also delete the Clerk account</label>',
+   yes:"Delete account",danger:true},
+  async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}`,
+    {method:"DELETE",body:JSON.stringify({confirm:true,deleteFromClerk:$("gClerk").checked})});
+   closeDrawer();toast("Account deleted.");await loadUsers().catch(()=>{});show(tab)});
+}
+
+$("authBtn").onclick=async()=>{
+ if(window.Clerk?.user){try{await window.Clerk.signOut()}catch(e){}location.href="/"}
+ else window.Clerk?.openSignIn()};
+
+async function boot(){
+ if(!window.Clerk?.user){
+  $("authLbl").textContent="Sign in";
+  $("pageSub").textContent="Admin access is verified on the server for every action.";
+  $("view").innerHTML=`<div class="empty"><h2>Sign in to continue</h2>
+   <p>The Admin Dashboard is restricted to admin accounts.</p>
+   <button class="btn" id="signInBtn">Sign in</button></div>`;
+  $("signInBtn").onclick=()=>window.Clerk?.openSignIn();return}
+ $("authLbl").textContent="Sign out";
+ try{
+  const d=await api("/api/me");me=d.user;
+  $("navUser").innerHTML=avatar(me);
+  if(!["admin","super_admin"].includes(me.role)){
+   $("pageSub").textContent="Signed in as "+(me.email||"");
+   $("view").innerHTML=`<div class="empty"><h2>Admin access required</h2>
+    <p>Your account (${esc(me.email||"")}) does not have admin access. The Super Admin can grant it from User Management.</p>
+    <a class="btn" href="/dashboard.html">Go to my dashboard</a></div>`;return}
+  notice("");show("overview");
+ }catch(e){
+  $("view").innerHTML=`<div class="empty"><h2>Could not verify admin access</h2>
+   <p>${esc(e.message)}</p><button class="btn" id="retryBoot">Try again</button></div>`;
+  $("retryBoot").onclick=boot}
+}
+(function wait(n){
+ if(window.Clerk&&window.Clerk.load){
+  window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}})
+   .then(()=>{window.Clerk.addListener(boot);boot()})
+   .catch(()=>{$("view").innerHTML='<div class="empty"><h2>Sign-in could not load</h2><p>Check your connection and refresh.</p></div>'});
+ }else if(n<100)setTimeout(()=>wait(n+1),150);
+ else $("view").innerHTML='<div class="empty"><h2>Sign-in could not load</h2><p>Check your connection and refresh.</p></div>';
+})(0);
 </script></body></html>

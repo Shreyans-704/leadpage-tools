@@ -24,11 +24,21 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     const isPro = user.role === 'super_admin' || user.role === 'admin' || user.role === 'pro' || paidActive || manualPro;
     const features = new Set(grants.map(g => g.feature));
     if (isPro) for (const f of FEATURES) features.add(f);
-    return { isPro, paidActive: Boolean(paidActive), manualPro, features: [...features], grants };
+    // Soonest Pro expiry; null expiry on an active grant = lifetime.
+    let proExpiresAt = paidActive ? user.paidProUntil : null, lifetime = false;
+    for (const g of grants) {
+      if (g.feature !== 'pro') continue;
+      if (!g.expiresAt) lifetime = true;
+      else if (!proExpiresAt || Date.parse(g.expiresAt) > Date.parse(proExpiresAt)) proExpiresAt = g.expiresAt;
+    }
+    if (lifetime || user.role === 'super_admin' || user.role === 'admin') proExpiresAt = null;
+    return { isPro, paidActive: Boolean(paidActive), manualPro, proExpiresAt,
+      proLifetime: Boolean(isPro && !proExpiresAt), features: [...features], grants };
   }
   const publicUser = user => {
     const e = effective(user);
     return { ...user, isPro: e.isPro, paidActive: e.paidActive, manualPro: e.manualPro,
+      proExpiresAt: e.proExpiresAt, proLifetime: e.proLifetime,
       features: e.features, grants: e.grants };
   };
   function audit(actor, action, targetId, detail = {}) {
@@ -40,21 +50,27 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
   async function authenticate(req) {
     const h = req.headers.authorization || '';
     if (!h.startsWith('Bearer ')) return null;
-    const payload = await auth.verifyToken(h.slice(7).trim());
+    const token = h.slice(7).trim();
+    const payload = await auth.verifyToken(token);
     if (!payload?.sub) return null;
     let user = store.getUser(payload.sub);
     const isNew = !user;
     if (!user) {
-      user = { clerkUserId: payload.sub, email: payload.email || null, emailVerified: false,
+      user = { clerkUserId: payload.sub, email: payload.email || null,
+        emailVerified: payload.email_verified === true,
         name: payload.name || null, imageUrl: null, authMethods: [], role: 'free',
         status: 'active', paidProUntil: null, business: null,
         createdAt: nowIso(), lastLoginAt: nowIso(), clerkCreatedAt: null };
     }
-    // Refresh profile from Clerk Backend API when secret configured.
-    if (auth.hasSecret) {
+    // Refresh profile: Backend API when secret configured, otherwise the
+    // Frontend API with the user's own session token (no secret needed).
+    // Skip the round-trip once we already hold a verified profile.
+    if (auth.hasSecret || !user.email || !user.emailVerified || !user.name) {
       try {
-        const profile = auth.profileFromClerk(await auth.clerkApi('/users/' + encodeURIComponent(payload.sub)));
-        Object.assign(user, profile);
+        const profile = auth.hasSecret
+          ? auth.profileFromClerk(await auth.clerkApi('/users/' + encodeURIComponent(payload.sub)))
+          : await auth.profileFromSession?.(token, payload.sub);
+        if (profile) Object.assign(user, profile);
       } catch { /* keep stored profile; auth already verified */ }
     }
     // Super admin designation: env only, verified server-side.
@@ -171,7 +187,8 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       const users = store.listUsers();
       const pub = users.map(publicUser);
       return sendJson(res, 200, { ok: true, stats: {
-        total: users.length, pro: pub.filter(u => u.isPro).length,
+        total: users.length, active: users.filter(u => u.status === 'active').length,
+        pro: pub.filter(u => u.isPro).length,
         free: pub.filter(u => !u.isPro).length,
         suspended: users.filter(u => u.status !== 'active').length,
         admins: users.filter(u => ['admin', 'super_admin'].includes(u.role)).length,
