@@ -37,7 +37,8 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
   }
   const publicUser = user => {
     const e = effective(user);
-    return { ...user, isPro: e.isPro, paidActive: e.paidActive, manualPro: e.manualPro,
+    const { superAdminVia, ...rest } = user; // internal designation source
+    return { ...rest, isPro: e.isPro, paidActive: e.paidActive, manualPro: e.manualPro,
       proExpiresAt: e.proExpiresAt, proLifetime: e.proLifetime,
       features: e.features, grants: e.grants };
   };
@@ -65,7 +66,10 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     // Refresh profile: Backend API when secret configured, otherwise the
     // Frontend API with the user's own session token (no secret needed).
     // Skip the round-trip once we already hold a verified profile.
-    if (auth.hasSecret || !user.email || !user.emailVerified || !user.name) {
+    // Super admins always re-verify profile so an email change away from
+    // SUPER_ADMIN_EMAIL is picked up instead of trusting the stored copy.
+    if (auth.hasSecret || !user.email || !user.emailVerified || !user.name ||
+        user.role === 'super_admin') {
       try {
         const profile = auth.hasSecret
           ? auth.profileFromClerk(await auth.clerkApi('/users/' + encodeURIComponent(payload.sub)))

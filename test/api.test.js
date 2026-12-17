@@ -272,7 +272,7 @@ test('SEO tool pages served with meta', async () => {
   const home = await (await fetch(base + '/')).text();
   // main page: tool flashcards only, no embedded generators
   for (const a of ['whatsapp','review','builder','menu','bio','offer'])
-    assert.match(home, new RegExp('/tools\\.html#' + a), a);
+    assert.ok(home.includes('href="#demo-' + a + '"'), 'signed-out demo route ' + a);
   assert.doesNotMatch(home, /id="waPhone"/);
   assert.doesNotMatch(home, /id="leadForm"/);
   // Space-synced home: hero, flashcards, motion, pricing, FAQ in Space order/copy
@@ -287,7 +287,7 @@ test('SEO tool pages served with meta', async () => {
     'WhatsApp, menu, reviews, offers &amp; enquiries — one QR.',
     'Pick one.', 'Chat, message ready.',
     'Straight to your review page.', 'Menu, order, table booking.',
-    'Bookable offer slots.', 'class="open">Open <i aria-hidden="true">&rarr;</i>',
+    'Bookable offer slots.', 'class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i>',
     'Scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
     'Every enquiry. One inbox.', 'Where customers are.',
@@ -712,9 +712,18 @@ test('mobile logo tool cards, less text synced from Space', async () => {
   const tools = await (await fetch(base + '/tools.html')).text();
   // brand logo tiles: one class per tool, own colours, inline SVG
   for (const cls of ['tool-wa','tool-review','tool-menu','tool-ig','tool-offer','tool-enquiry']) {
-    assert.match(home, new RegExp(`class="flash-card ${cls}" href="/tools\\.html#`));
+    // signed-out default: flashcards render the demo page row;
+    // syncToolLinks swaps to the real tool hash when signed in
+    assert.match(home, new RegExp(`class="flash-card ${cls}" href="#demo-`));
     assert.ok(home.includes(`.flash-card.${cls} .t-icon{background:`), cls + ' tile colour');
   }
+  for (const s of ['function syncToolLinks', '"#demo-" + tool', 'See demo',
+      'href="#demo-builder" data-auth-href-in="#builder" data-auth-href-out="#demo-builder"',
+      'href="#demo" data-auth-href-in="#tools" data-auth-href-out="#demo"',
+      'See the enquiry inbox', 'See all six QR tools'])
+    assert.ok(home.includes(s), s);
+  assert.ok(tools.includes('signedIn ? "/tools.html" : "/#demo"'),
+    'tools Start now signed-out goes to home demo');
   for (const s of ['linear-gradient(145deg,#25d366,#128c4a)', // WhatsApp green
       'linear-gradient(145deg,#ffffff,#f1ead9)', // Google review white
       'linear-gradient(145deg,#f59e0b,#b45309)', // menu amber

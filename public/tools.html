@@ -2190,7 +2190,11 @@
      full-width rows, no divided cards or boxed sections */
   .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:64px;
     list-style:none;margin:0;padding:0}
-  .demo-qr-card{display:flex;flex-direction:column}
+  .demo-qr-card{display:flex;flex-direction:column;scroll-margin-top:112px}
+  .demo-qr-card:focus{outline:none}
+  .demo-qr-card:target,.demo-qr-card.demo-target{
+    outline:2px solid var(--blue);outline-offset:14px;
+    border-radius:18px}
   .demo-qr-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
   .demo-qr-head .dt-num{color:var(--blue);font-weight:700;font-size:.85rem;
     letter-spacing:.04em;flex:none}
@@ -2282,7 +2286,7 @@
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>
     </button>
-    <a class="cta" href="/tools.html">Start now &rarr;</a>
+    <a class="cta" id="startNow" href="/#demo">Start now &rarr;</a>
   </div>
 </header>
 
@@ -2873,7 +2877,8 @@ Table booking | Included</textarea>
   "use strict";
   var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
   var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
-  var DEMO_IDS = { demo:1 };
+  var DEMO_IDS = { demo:1, "demo-whatsapp":1, "demo-review":1,
+    "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1 };
   /* Per-view titles/descriptions for search snippets and shares.
      The canonical URL stays the site root for every view: the tools
      are hash routes on one page, and search engines index the page,
@@ -3043,6 +3048,10 @@ Table booking | Included</textarea>
     }
     syncSeoMeta(page, id);
     syncMobileTools(id);
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".demo-qr-card"), function(row){
+        row.classList.toggle("demo-target", row.id === id);
+      });
     /* #demo is a whole page like #tools, not a section to scroll to.
        #myqrs is signed-in only: signed-out it is hidden, so a
        direct link just lands at the top of home. */
@@ -3072,13 +3081,17 @@ Table booking | Included</textarea>
         jumpTo(0, smooth);
       }
     }
+    /* A whole-page switch with no row to land on starts at the
+       top right away, so a deep home-page tap ("See all six QR
+       tools") never flashes the middle of the demo first. */
+    if (pageChanged && !target) jumpTo(0, false);
     /* wait two frames so the newly shown page has laid out before
        measuring where the tool actually is */
     if (window.requestAnimationFrame){
       window.requestAnimationFrame(function(){ window.requestAnimationFrame(place); });
     } else { place(); }
     if (pageChanged && !opts.initial){
-      var head = target ? target.querySelector("h2") :
+      var head = target ? (target.querySelector("h2") || target) :
         (page === "tools" ? $("toolsTitle")
           : page === "demo" ? $("demoTitle")
           : document.querySelector(".hero h1"));
@@ -4602,6 +4615,34 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
     if (changed) persistSaved();
   }
+  /* Flashcards + Start now follow sign-in state: signed-out /
+     first-time visitors land on the demo (a card scrolls to that
+     tool's sample row), signed-in visitors open the real tool.
+     The markup defaults to the demo, so this only has to flip
+     them once Clerk reports a user, and back on sign-out. */
+  function syncToolLinks(forceSignedIn){
+    var signedIn = forceSignedIn === true ? true : !!currentUser;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".flash-card[data-tool]"), function(el){
+        var tool = el.getAttribute("data-tool");
+        el.setAttribute("href", signedIn ? "#" + tool : "#demo-" + tool);
+        el.setAttribute("aria-label", signedIn
+          ? el.getAttribute("data-open-label")
+          : el.getAttribute("data-demo-label"));
+        var label = el.querySelector(".open-label");
+        if (label) label.textContent = signedIn ? "Open" : "See demo";
+      });
+    var start = $("startNow");
+    if (start) start.setAttribute("href", signedIn ? "/tools.html" : "/#demo");
+    /* Home links into the tools ("See the enquiry inbox",
+       "See all six QR tools") follow the same rule. */
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-auth-href-in]"), function(el){
+        el.setAttribute("href", signedIn
+          ? el.getAttribute("data-auth-href-in")
+          : el.getAttribute("data-auth-href-out"));
+      });
+  }
   function syncAuthUI(){
     var btn = $("signInBtn");
     /* One slot in the floating bar, labelled Business tools
@@ -4611,6 +4652,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (navTools) navTools.hidden = !currentUser;
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
+    syncToolLinks();
     /* My QRs is signed-in only: no floating-bar button and no
        home section for signed-out / new visitors. */
     var myQrsBtn = $("myQrsBtn");
@@ -4904,7 +4946,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } catch(e){}
     return false;
   }
-  if (hasClerkHint()) ensureClerk().catch(function(){});
+  if (hasClerkHint()){
+    syncToolLinks(true);
+    ensureClerk().catch(function(){});
+  }
 
   /* Signed-out demo QRs: a different ready-made business
      example per tool (café, salon, kitchen, boutique, gym,
