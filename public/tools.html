@@ -2152,6 +2152,15 @@ document.documentElement.style.visibility="hidden";</script>
      business example per tool, one full-width row each:
      fields are prefilled and disabled, only scan / tap /
      copy works. Editing needs sign-in. */
+  /* brief holding view while Clerk confirms a returning
+     session on a tools link: neither the six tools nor the
+     demo shows until it answers (or the wait times out) */
+  .auth-gate{padding-top:96px;padding-bottom:96px;text-align:center;
+    color:var(--muted);font-weight:600}
+  .auth-gate .gate-spin{width:34px;height:34px;margin:0 auto 18px;
+    border-radius:50%;border:3px solid var(--line);
+    border-top-color:var(--blue);animation:gateSpin .8s linear infinite}
+  @keyframes gateSpin{to{transform:rotate(360deg)}}
   .demo-page{padding-top:64px;padding-bottom:8px}
   .demo-page h2{font-size:clamp(2.5rem,5.4vw,3.9rem);margin:0 0 20px;max-width:16ch}
   .demo-page h2:focus{outline:none}
@@ -2329,6 +2338,11 @@ document.documentElement.style.visibility="hidden";</script>
     <a class="cta" id="startNow" href="/#demo">Start now &rarr;</a>
   </div>
 </header>
+
+<div class="wrap auth-gate" id="authGate" role="status" hidden>
+  <div class="gate-spin" aria-hidden="true"></div>
+  Checking your sign-in&hellip;
+</div>
 
 <main id="pageTools">
 <div class="wrap tools-hero">
@@ -2815,7 +2829,7 @@ Table booking | Included</textarea>
     <p>Google or email link. QRs on this device stay saved.</p>
     <button type="button" class="google-btn" id="googleSignIn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.8-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
     <p class="signin-note" id="signInNote" role="alert" hidden></p>
-    <p class="guest-line"><button type="button" class="linklike" id="signInClose">Continue as guest</button></p>
+    <p class="guest-line"><button type="button" class="linklike" id="signInClose">Not now</button></p>
     </div>
   </div>
 </div>
@@ -2912,7 +2926,11 @@ Table booking | Included</textarea>
 <script>
 /* Three pages in one file: home (flashcards, pricing, questions),
    the signed-out business tools demo, and business tools (every
-   generator). This router is deliberately its own script,
+   generator). Signed-out and signed-in stay separate: the six
+   real tools only render for a signed-in visitor, so directly
+   opening tools.html (or #tools / #whatsapp / …) signed out
+   lands on the demo instead — the matching demo row for a
+   specific tool. This router is deliberately its own script,
    loaded before the generators, and it never depends on history or
    hash writes succeeding (sandboxed iframes can refuse both): a tap on
    a flashcard always switches the page and scrolls to that tool. */
@@ -2964,11 +2982,54 @@ Table booking | Included</textarea>
     setMeta('meta[name="twitter:title"]', title);
     setMeta('meta[name="twitter:description"]', desc);
     setMeta('meta[property="og:url"]',
-      "https://leadpage-tools.vercel.app/" + (page !== "home" && id ? "#" + id : ""));
+      "https://leadpage-tools.vercel.app/tools.html" + (id && id !== "tools" ? "#" + id : ""));
   }
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
   var currentPage = null;
+  var currentId = "";
+  /* Tool gate: the six real tools are signed-in only, and
+     only Clerk confirming a session in the auth script below
+     (reported through window.__leadpageSetAuth) opens them —
+     never a cookie, a query parameter or any other part of a
+     hand-edited link. A session hint (Clerk's __client_uat
+     cookie above zero, the sign-in handshake in the URL, or
+     Clerk keys left in local storage) only decides the wait:
+     with one, a tools link holds on a brief "checking your
+     sign-in" view — neither tools nor demo — until Clerk
+     answers or the wait times out onto the demo, so a
+     returning signed-in visitor gets the six tools with no
+     demo flash and a signed-out visitor never sees them.
+     With no hint (or __client_uat=0, Clerk's signed-out
+     mark) the demo shows straight away. */
+  var authSignedIn = false;
+  var authKnown = false;
+  var authHint = (function(){
+    try {
+      var uat = document.cookie.match(/(?:^|;\s*)__client_uat=(\d+)/);
+      if (uat) return parseInt(uat[1], 10) > 0;
+      if (/[?&]__clerk/.test(window.location.search)) return true;
+      for (var i = 0; i < window.localStorage.length; i++){
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf("clerk") !== -1) return true;
+      }
+    } catch(e){}
+    return false;
+  })();
+  var pendingToolId = null;
+  var authGateTimer = null;
+  function canShowTools(){ return authSignedIn; }
+  function demoIdFor(toolId){
+    return toolId === "tools" ? "demo" : "demo-" + toolId;
+  }
+  function replaceHash(id){
+    /* best-effort only, like the click handler below: the page
+       switch happens whether or not the URL can be rewritten */
+    try {
+      if (location.hash !== "#" + id)
+        history.replaceState(null, "", "#" + id);
+    } catch(e){}
+  }
   var TOOL_ORDER = ["whatsapp","review","menu","bio","offer","builder"];
   function isMobile(){
     try { return window.matchMedia("(max-width: 700px)").matches; }
@@ -3003,6 +3064,14 @@ Table booking | Included</textarea>
   function $(id){ return document.getElementById(id); }
   function hashId(){
     try { return location.hash.replace(/^#\/?/, ""); } catch(e){ return ""; }
+  }
+  /* tools.html with no hash is the six-tools page on the live
+     site; treat it as the #tools route so the same signed-out
+     gate (demo instead) applies however it was opened. */
+  function isToolsPath(){
+    try {
+      return /(?:^|\/)tools(?:\.html)?\/?$/.test(window.location.pathname);
+    } catch(e){ return false; }
   }
   function jumpTo(y, smooth){
     if (smooth && !reduced){
@@ -3146,15 +3215,52 @@ Table booking | Included</textarea>
   function route(opts){
     opts = opts || {};
     var id = (typeof opts.id === "string") ? opts.id : hashId();
-    var page = "tools"; if (!TOOL_IDS[id]) id = "tools";
+    if (!id && isToolsPath()) id = "tools";
+    /* Signed-out gate: a tools route (direct tools.html, a
+       hand-edited #tools/#whatsapp link, a footer tool link)
+       shows the demo instead of the six tools. The requested
+       tool is remembered only until Clerk speaks: a confirmed
+       sign-in opens it, any explicit move to home/demo drops
+       it, so View demo for a signed-in visitor stays demo.
+       While Clerk is still checking a hinted session the
+       holding view shows instead of either page; if it never
+       answers, the wait times out onto the demo. */
+    var holding = false;
+    if (TOOL_IDS[id] && !canShowTools()){
+      pendingToolId = id;
+      id = demoIdFor(id);
+      replaceHash(id);
+      holding = !authKnown && authHint && !opts.releaseGate;
+    } else if (!TOOL_IDS[id] && !opts.keepPending){
+      pendingToolId = null;
+    } else if (TOOL_IDS[id]){
+      pendingToolId = null;
+    }
+    var page = TOOL_IDS[id] ? "tools" : DEMO_IDS[id] ? "demo" : "home"; if (page !== "tools" && !holding){ window.location.replace("/#" + (DEMO_IDS[id] ? id : "demo")); return id; }
     var pageChanged = page !== currentPage;
     currentPage = page;
-    var _ph = $("pageHome"); if (_ph) _ph.hidden = page !== "home";
-    var _pd = $("pageDemo"); if (_pd) _pd.hidden = page !== "demo";
+    currentId = id;
+    var _ph = $("pageHome"); if (_ph) _ph.hidden = holding || page !== "home";
+    var _pd = $("pageDemo"); if (_pd) _pd.hidden = holding || page !== "demo";
     if (page !== "demo" && demoVideo && !demoVideo.paused){
       demoVideo.pause();
     }
-    $("pageTools").hidden = page !== "tools";
+    $("pageTools").hidden = holding || page !== "tools";
+    var gate = $("authGate");
+    if (gate) gate.hidden = !holding;
+    if (holding){
+      if (!authGateTimer){
+        authGateTimer = setTimeout(function(){
+          authGateTimer = null;
+          if (!authKnown && pendingToolId && currentPage === "demo")
+            route({ id: demoIdFor(pendingToolId),
+              keepPending: true, releaseGate: true });
+        }, 6000);
+      }
+    } else if (authGateTimer){
+      clearTimeout(authGateTimer);
+      authGateTimer = null;
+    }
     var navDemo = $("navDemo");
     if (navDemo){
       if (page === "demo") navDemo.setAttribute("aria-current", "page");
@@ -3205,11 +3311,14 @@ Table booking | Included</textarea>
        tools") never flashes the middle of the demo first. */
     if (pageChanged && !target) jumpTo(0, false);
     /* wait two frames so the newly shown page has laid out before
-       measuring where the tool actually is */
-    if (window.requestAnimationFrame){
-      window.requestAnimationFrame(function(){ window.requestAnimationFrame(place); });
-    } else { place(); }
-    if (pageChanged && !opts.initial){
+       measuring where the tool actually is; the holding view
+       has nothing to place yet — the reveal route does it */
+    if (!holding){
+      if (window.requestAnimationFrame){
+        window.requestAnimationFrame(function(){ window.requestAnimationFrame(place); });
+      } else { place(); }
+    }
+    if (pageChanged && !opts.initial && !holding){
       var head = target ? (target.querySelector("h2") || target) :
         (page === "tools" ? $("toolsTitle")
           : page === "demo" ? $("demoTitle")
@@ -3219,7 +3328,39 @@ Table booking | Included</textarea>
         try { head.focus({ preventScroll: true }); } catch(e){}
       }
     }
+    return id;
   }
+  /* Clerk has spoken (auth script below): only this opens
+     the tools. A visitor who opened tools.html signed out is
+     on the demo (or the holding view) and gets the demo; one
+     whose session Clerk restores gets the tool they asked
+     for; one Clerk reports signed out while the tools are
+     showing (sign-out in another tab) is moved to the
+     matching demo row, never left on the tools. */
+  window.__leadpageSetAuth = function(signedIn){
+    authSignedIn = !!signedIn;
+    authKnown = true;
+    authHint = false;
+    if (authSignedIn){
+      if (pendingToolId && currentPage === "demo"){
+        var toolId = pendingToolId;
+        pendingToolId = null;
+        replaceHash(toolId);
+        route({ id: toolId });
+      }
+    } else if (currentPage === "tools"){
+      var currentTool = TOOL_IDS[currentId] ? currentId : "tools";
+      pendingToolId = currentTool;
+      var demoId = demoIdFor(currentTool);
+      replaceHash(demoId);
+      route({ id: demoId, keepPending: true });
+    } else if (pendingToolId && currentPage === "demo" &&
+        $("authGate") && !$("authGate").hidden){
+      /* holding view was waiting on this answer: signed out,
+         so reveal the demo row for the tool they asked for */
+      route({ id: demoIdFor(pendingToolId), keepPending: true });
+    }
+  };
   document.addEventListener("click", function(e){
     var a = (e.target && e.target.closest) ? e.target.closest("a[href^='#']") : null;
     if (!a || a.target === "_blank") return;
@@ -3232,19 +3373,20 @@ Table booking | Included</textarea>
     } catch(err){
       try { location.hash = id; } catch(err2){}
     }
-    route({ id: id, smooth: true });
+    var shownId = route({ id: id, smooth: true });
     /* Entering the demo by click (Business tools on the
-       floating bar, View demo, a flashcard, Start now)
+       floating bar, View demo, a flashcard, Start now — or a
+       signed-out tool link the gate sent to its demo row)
        starts the video with sound, synchronously inside
        this click so the browser allows unmuted playback.
        route() above has already unhidden the demo page. */
-    if (DEMO_IDS[id]) startDemoVideo();
+    if (DEMO_IDS[shownId]) startDemoVideo();
   });
   window.addEventListener("resize", function(){
     var mobile = isMobile();
     if (mobile === wasMobile) return;
     wasMobile = mobile;
-    syncMobileTools(hashId());
+    syncMobileTools(currentId);
     if (mobile && currentPage === "tools"){
       var t = $(syncMobileTools._active || "whatsapp");
       var sw = document.querySelector(".tool-nav");
@@ -4948,6 +5090,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       openDashboard();
       return;
     }
+    /* Tell the router Clerk's confirmed state: it opens a
+       pending tool for a restored signed-in session and
+       moves a confirmed signed-out visitor off the six
+       tools onto the demo. After the fresh-sign-in return
+       above, so completing sign-in goes straight to the
+       dashboard without flashing the tools first. */
+    if (window.__leadpageSetAuth)
+      window.__leadpageSetAuth(!!currentUser);
     if (currentUser && announce && prevId !== currentUser.id &&
         authToastShownFor !== currentUser.id){
       authToastShownFor = currentUser.id;
@@ -5091,12 +5241,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var signInReturnFocus = null;
   var signInOpening = false;
   /* Signed in: straight to the dashboard, no intermediate
-     Account modal (sign out lives in the dashboard). Guest:
-     Clerk's sign-in modal directly (Google + email). The
-     LeadPage modal below is only a fallback if Clerk fails
-     to load, so retry and continue-as-guest stay available;
-     closing Clerk's modal also leaves the tools working
-     as guest. */
+     Account modal (sign out lives in the dashboard). Signed
+     out: Clerk's sign-in modal directly (Google + email).
+     The LeadPage modal below is only a fallback if Clerk
+     fails to load, so retry stays available; closing it
+     leaves the visitor on the signed-out demo/home — the
+     six real tools stay signed-in only. */
   function openDashboard(){
     window.location.assign("/dashboard.html");
   }
@@ -5160,8 +5310,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         openSignInFallback();
       note.hidden = false;
       note.textContent = "Sign-in couldn't load. Check your connection " +
-        "and try again, or continue as guest — your QRs stay saved " +
-        "on this device.";
+        "and try again, or keep browsing the demo — your QRs stay " +
+        "saved on this device.";
       $("googleSignIn").focus();
     });
   }
