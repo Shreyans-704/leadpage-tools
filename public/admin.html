@@ -16,12 +16,13 @@
 html[data-theme=dark]{--bg:#14110d;--bg2:#1a1712;--card:#1d1913;--card2:#26211a;--ink:#f2ecdf;--muted:#b3a893;
 --faint:#8d8471;--line:rgba(242,236,223,.14);--blue:#3b8bff;--green:#3ecf8e;--amber:#f6b73c;--red:#ff8a7a;
 --shadow:0 24px 60px rgba(0,0,0,.45)}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
 font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
 .layout{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh;transition:grid-template-columns .2s}
+body:not(.admin-confirmed) .layout{grid-template-columns:1fr}
 body.collapsed{--side:76px}
 aside{position:sticky;top:0;height:100vh;height:100dvh;padding:18px 14px;border-right:1px solid var(--line);
 background:var(--card);display:flex;flex-direction:column;gap:6px;z-index:60}
@@ -154,7 +155,7 @@ transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head><body>
 <div class="layout">
-<aside id="sidebar" aria-label="Admin navigation">
+<aside id="sidebar" aria-label="Admin navigation" hidden>
 <a class="brand" href="/"><img src="/favicon.svg" alt="">
 <span>LeadPage Tools<small>Admin Dashboard</small></span></a>
 <nav class="side-nav" id="sideNav"></nav>
@@ -170,7 +171,7 @@ transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center
 
 <main>
 <div class="topbar">
-<button class="icon-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+<button class="icon-btn" id="menuBtn" aria-label="Open navigation" hidden>☰</button>
 <div><h1 id="pageTitle">Overview</h1><p class="sub" id="pageSub">Loading…</p></div>
 <div class="spacer"></div><span id="navUser"></span>
 </div>
@@ -224,6 +225,11 @@ const TABS=[
  ["admins","Admin Management","♛","Admins and the Super Admin."],
  ["settings","Settings","⚙","Platform configuration and security notes."]];
 let tab="overview",me=null,users=[],auditEntries=[];
+const SUPER_ADMIN_EMAIL="shreyansjaiswalgskills704@gmail.com";
+const canSeeAdmin=user=>user?.role==="super_admin"&&user.emailVerified===true&&
+ String(user.email||"").toLowerCase()===SUPER_ADMIN_EMAIL;
+function hideAdminNav(){document.body.classList.remove("admin-confirmed","nav-open");
+ $("sidebar").hidden=true;$("menuBtn").hidden=true}
 $("sideNav").innerHTML=TABS.map(t=>
  `<button data-tab="${t[0]}" class="${t[0]===tab?"on":""}"><span class="ic" aria-hidden="true">${t[2]}</span><span class="lbl">${t[1]}</span></button>`).join("");
 document.querySelectorAll("#sideNav button").forEach(b=>b.onclick=()=>{
@@ -574,24 +580,28 @@ $("authBtn").onclick=async()=>{
  else window.Clerk?.openSignIn()};
 
 async function boot(){
+ hideAdminNav();
  if(!window.Clerk?.user){
   $("authLbl").textContent="Sign in";
   $("pageSub").textContent="Admin access is verified on the server for every action.";
   $("view").innerHTML=`<div class="empty"><h2>Sign in to continue</h2>
-   <p>The Admin Dashboard is restricted to admin accounts.</p>
+   <p>This area is restricted to the Super Admin account.</p>
    <button class="btn" id="signInBtn">Sign in</button></div>`;
   $("signInBtn").onclick=()=>window.Clerk?.openSignIn();return}
  $("authLbl").textContent="Sign out";
  try{
   const d=await api("/api/me");me=d.user;
   $("navUser").innerHTML=avatar(me);
-  if(!["admin","super_admin"].includes(me.role)){
-   $("pageSub").textContent="Signed in as "+(me.email||"");
+  if(!canSeeAdmin(me)){
+   $("pageSub").textContent="Restricted area.";
    $("view").innerHTML=`<div class="empty"><h2>Admin access required</h2>
-    <p>Your account (${esc(me.email||"")}) does not have admin access. The Super Admin can grant it from User Management.</p>
+    <p>This area is restricted to the Super Admin account.</p>
     <a class="btn" href="/dashboard.html">Go to my dashboard</a></div>`;return}
+  document.body.classList.add("admin-confirmed");
+  $("sidebar").hidden=false;$("menuBtn").hidden=false;
   notice("");show("overview");
  }catch(e){
+  hideAdminNav();
   $("view").innerHTML=`<div class="empty"><h2>Could not verify admin access</h2>
    <p>${esc(e.message)}</p><button class="btn" id="retryBoot">Try again</button></div>`;
   $("retryBoot").onclick=boot}

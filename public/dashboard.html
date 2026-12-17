@@ -16,7 +16,7 @@
 html[data-theme=dark]{--bg:#14110d;--bg2:#1a1712;--card:#1d1913;--card2:#26211a;--ink:#f2ecdf;--muted:#b3a893;
 --faint:#8d8471;--line:rgba(242,236,223,.14);--blue:#3b8bff;--green:#3ecf8e;--amber:#f6b73c;--red:#ff8a7a;
 --shadow:0 24px 60px rgba(0,0,0,.45)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
 font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
@@ -259,6 +259,9 @@ function notice(html,bad){const n=$("notice");n.hidden=!html;
  n.className="notice"+(bad?" bad":"");n.innerHTML=html||""}
 
 let me=null,allQrs=[],claimed=false;
+const SUPER_ADMIN_EMAIL="shreyansjaiswalgskills704@gmail.com";
+const canSeeAdmin=user=>user?.role==="super_admin"&&user.emailVerified===true&&
+ String(user.email||"").toLowerCase()===SUPER_ADMIN_EMAIL;
 const initials=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
 function avatarHtml(user,size){const url=user.imageUrl||window.Clerk?.user?.imageUrl;
  return url?`<img class="avatar" src="${esc(url)}" alt="" referrerpolicy="no-referrer">`
@@ -305,7 +308,7 @@ function renderAccount(user){
   ${user.isPro?'<a class="btn ghost" href="/#pricing">Manage plan</a>'
    :'<a class="btn" href="/#pricing">Upgrade to Pro</a>'}`;
  $("upgradeBtn").textContent=user.isPro?"Manage plan":"Upgrade to Pro";
- if(["admin","super_admin"].includes(user.role))$("adminNav").hidden=false;
+ $("adminNav").hidden=!canSeeAdmin(user);
  if(user.business){$("bizName").value=user.business.name||"";$("bizCat").value=user.business.category||""}
  $("navUser").innerHTML=avatarHtml({...user,name});
 }
@@ -394,10 +397,11 @@ $("bizForm").onsubmit=async e=>{e.preventDefault();
  catch(err){$("bizMsg").textContent=err.message;$("bizMsg").className="msg bad"}
  btn.disabled=false;btn.textContent="Save business"};
 
-async function signOut(){try{await window.Clerk.signOut()}catch(e){}location.href="/"}
+async function signOut(){$("adminNav").hidden=true;try{await window.Clerk.signOut()}catch(e){}location.href="/"}
 $("authBtn").onclick=()=>{if(window.Clerk?.user)signOut();else window.Clerk?.openSignIn()};
 
 function guestView(){
+ $("adminNav").hidden=true;
  $("greeting").textContent="Your dashboard";
  $("heroSub").textContent="Sign in to sync QR codes across devices and manage your plan.";
  $("account").innerHTML=`<p class="sub">You are browsing as a guest. Tools work right away, and QRs you create on this device move to your account when you sign in.</p>
@@ -425,6 +429,7 @@ async function load(){
   renderAccount(me);
   const q=await api("/api/me/qrs");allQrs=q.qrs||[];renderQrs();
  }catch(e){
+  $("adminNav").hidden=true;
   notice(`<b>Could not load your account.</b> ${esc(e.message)}
    <div class="row" style="margin-top:12px"><button class="btn small" id="retryLoad">Try again</button></div>`,true);
   $("retryLoad").onclick=()=>{claimed=false;load()};

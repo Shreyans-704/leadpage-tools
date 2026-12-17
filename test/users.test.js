@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
+import { readFileSync } from 'node:fs';
 
 async function start() {
   const { server, store } = createApp({
@@ -280,4 +281,31 @@ test('stored super_admin is revalidated against env designation', async () => {
     r = await call('/api/admin/overview', 'tok-user');
     assert.equal(r.status, 200);
   } finally { server.close(); }
+});
+
+test('Admin nav is hidden except for the verified super-admin email', () => {
+  const email = 'shreyansjaiswalgskills704@gmail.com';
+  const gate = 'user?.role==="super_admin"&&user.emailVerified===true';
+  const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
+  const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
+  const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
+  // Default hidden, and [hidden] must beat the nav link display:flex rule.
+  assert.match(dash, /id="adminNav" hidden>Admin<\/a>/);
+  assert.ok(dash.includes('[hidden]{display:none!important}'));
+  assert.ok(dash.includes(`const SUPER_ADMIN_EMAIL="${email}"`));
+  assert.ok(dash.includes(gate));
+  assert.ok(dash.includes('$("adminNav").hidden=!canSeeAdmin(user)'));
+  assert.ok(!dash.includes('["admin","super_admin"].includes(user.role))$("adminNav")'));
+  // Admin page sidebar/menu hidden until /api/me confirms the same gate.
+  assert.match(admin, /<aside id="sidebar"[^>]* hidden>/);
+  assert.match(admin, /id="menuBtn"[^>]* hidden>/);
+  assert.ok(admin.includes('[hidden]{display:none!important}'));
+  assert.ok(admin.includes(`const SUPER_ADMIN_EMAIL="${email}"`));
+  assert.ok(admin.includes(gate));
+  assert.ok(admin.includes('if(!canSeeAdmin(me))'));
+  assert.ok(admin.indexOf('await api("/api/me")') < admin.indexOf('$("sidebar").hidden=false'));
+  // No Admin link on home/tools at all.
+  assert.ok(!home.includes('/admin.html'));
+  assert.ok(!tools.includes('/admin.html'));
 });
