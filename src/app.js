@@ -143,6 +143,9 @@ export function createApp(config = {}) {
   const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry']);
   const QR_VALID_SEC = 7 * 86400;
   const qrRenewLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 60 });
+  // Abuse reports: tight per-IP limit so the report queue itself can't be spammed.
+  const qrReportLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 10 });
+  const REPORT_REASONS = new Set(['spam','scam','fake_reviews','impersonation','harassment','other']);
   function qrStableKey(tool, dest) {
     const str = tool + '|' + dest;
     let h1 = 0x811c9dc5, h2 = 5381;
@@ -214,7 +217,10 @@ export function createApp(config = {}) {
     });
     res.end(html);
   }
-  function renderQrTextPage(res, payload) {
+  const reportLink = token => '<p style="margin-top:18px;font-size:.9rem">' +
+    'Something wrong with this QR? <a href="/report?t=' + encodeURIComponent(token || '') +
+    '">Report this QR</a></p>';
+  function renderQrTextPage(res, payload, token) {
     // Menu destination is plain text. Escape everything, then linkify
     // only allowlisted https URLs (wa.me / Instagram / Google).
     const linked = escHtml(payload.d).replace(/https:\/\/[^\s<]+/g, m => {
@@ -226,7 +232,7 @@ export function createApp(config = {}) {
       return ok ? '<a href="' + m + '" rel="noopener noreferrer">' + m + '</a>' : m;
     });
     const title = 'Menu';
-    sendQrPage(res, 200, title, '<h1>' + title + '</h1><pre>' + linked + '</pre>');
+    sendQrPage(res, 200, title, '<h1>' + title + '</h1><pre>' + linked + '</pre>' + reportLink(token));
   }
   async function handleQr(req, res, url) {
     if (url.pathname === '/q/renew') {
@@ -235,6 +241,7 @@ export function createApp(config = {}) {
       if (req.method === 'POST') await readBody(req); // drain, body cap enforced
       const payload = parseQrToken(url.searchParams.get('t'));
       if (!payload) return fail(res, 400, 'invalid_token');
+      if (await store.getQrBlock(payload.k)) return fail(res, 403, 'qr_disabled');
       const now = Math.floor(Date.now() / 1000);
       // Fresh token carries its own 7-day expiry; an old token renews from now.
       const expiresAt = Math.max(payload.e, now + QR_VALID_SEC);
@@ -253,7 +260,17 @@ export function createApp(config = {}) {
       return sendQrPage(res, 400, 'Invalid QR link',
         '<h1>This QR link is not valid</h1><p>The link may be incomplete or ' +
         'changed. Ask the business for a fresh QR, or create your own on LeadPage.</p>' +
-        '<a class="btn" href="/tools.html">Open LeadPage tools</a>');
+        '<a class="btn" href="/tools.html">Open LeadPage tools</a>' +
+        reportLink(url.searchParams.get('t')));
+    }
+    // Admin-disabled QRs never redirect, whatever their expiry.
+    if (await store.getQrBlock(payload.k)) {
+      return sendQrPage(res, 403, 'QR disabled',
+        '<h1>This QR has been disabled</h1><p>LeadPage disabled this QR ' +
+        'after an abuse review (spam, scam, fake reviews or impersonation). ' +
+        'If this is your business and you believe this is a mistake, contact ' +
+        '<a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>.</p>' +
+        '<a class="btn" href="/">Open LeadPage</a>');
     }
     const now = Math.floor(Date.now() / 1000);
     const renewal = await store.getQrRenewal(payload.k);
@@ -266,7 +283,8 @@ export function createApp(config = {}) {
         '<p>Starter QR codes stay valid for 7 days. If this is your business, ' +
         'renew or go permanent from pricing — your already-printed poster ' +
         'keeps working, no reprint needed. Pro QR codes stay permanent.</p>' +
-        '<a class="btn" href="/#pricing">Renew or go permanent</a>');
+        '<a class="btn" href="/#pricing">Renew or go permanent</a>' +
+        reportLink(url.searchParams.get('t')));
     }
     // Privacy-minimal scan analytics: no IP, no user agent string stored.
     try { const ua = String(req.headers['user-agent'] || '');
@@ -276,9 +294,71 @@ export function createApp(config = {}) {
         referrer: (() => { try { return new URL(req.headers.referer || '').hostname || null; } catch { return null; } })(),
         country: /^[A-Z]{2}$/.test(req.headers['x-vercel-ip-country'] || '') ? req.headers['x-vercel-ip-country'] : null });
     } catch { /* analytics never blocks the scan */ }
-    if (payload.tool === 'menu') return renderQrTextPage(res, payload);
+    if (payload.tool === 'menu') return renderQrTextPage(res, payload, url.searchParams.get('t'));
     res.writeHead(302, { ...SECURITY_HEADERS, location: payload.d, 'cache-control': 'no-store' });
     return res.end();
+  }
+
+  // Public abuse-report page + endpoint. The scanner reports the QR token
+  // they scanned (or pastes the QR link); only key/tool/reason are stored,
+  // never the destination. Rate-limited + honeypot.
+  function handleReportPage(req, res, url) {
+    const t = escHtml(url.searchParams.get('t') || '');
+    sendQrPage(res, 200, 'Report this QR',
+      '<h1>Report this QR</h1><p>If this QR is being used for spam, a scam, ' +
+      'fake reviews, impersonation or harassment, tell us. An admin reviews ' +
+      'every report and can disable the QR and the account behind it.</p>' +
+      '<form id="rf" style="display:grid;gap:12px;margin-top:16px">' +
+      '<label>Reason<select id="reason" required style="width:100%;padding:10px;border-radius:10px">' +
+      '<option value="spam">Spam</option><option value="scam">Scam / fraud</option>' +
+      '<option value="fake_reviews">Fake reviews</option>' +
+      '<option value="impersonation">Impersonation</option>' +
+      '<option value="harassment">Harassment</option><option value="other">Other</option></select></label>' +
+      '<label>Details (optional)<textarea id="details" maxlength="500" rows="3" ' +
+      'style="width:100%;padding:10px;border-radius:10px"></textarea></label>' +
+      '<label>Your email (optional, for follow-up)<input id="email" type="email" ' +
+      'style="width:100%;padding:10px;border-radius:10px"></label>' +
+      '<label>QR link (only if not already filled)<input id="link" ' +
+      'placeholder="Paste the QR link you scanned" style="width:100%;padding:10px;border-radius:10px"></label>' +
+      '<input id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+      '<button class="btn" type="submit" style="border:0;cursor:pointer">Send report</button>' +
+      '<p id="msg" role="status"></p></form>' +
+      '<script>var t=' + JSON.stringify(t) + ';' +
+      'document.getElementById("rf").addEventListener("submit",async function(e){e.preventDefault();' +
+      'var m=document.getElementById("msg");m.textContent="Sending…";' +
+      'try{var r=await fetch("/api/qr/report",{method:"POST",headers:{"content-type":"application/json"},' +
+      'body:JSON.stringify({token:t,link:document.getElementById("link").value,' +
+      'reason:document.getElementById("reason").value,details:document.getElementById("details").value,' +
+      'email:document.getElementById("email").value,website:document.getElementById("website").value})});' +
+      'var d=await r.json().catch(function(){return{}});' +
+      'm.textContent=r.ok?"Thank you — report received. An admin will review it.":' +
+      '(d.error==="rate_limited"?"Too many reports. Please wait a few minutes.":' +
+      '"Could not send that report. Check the QR link and try again.");}' +
+      'catch(_){m.textContent="Could not send that report. Please try again."}});</' + 'script>');
+  }
+  async function handleQrReport(req, res) {
+    if (!qrReportLimiter.allow('qr-report:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+    const body = await readJson(req);
+    if (body.website) return sendJson(res, 202, { ok: true }); // honeypot
+    let token = typeof body.token === 'string' ? body.token.trim() : '';
+    if (!token && typeof body.link === 'string') {
+      try { token = new URL(body.link.trim()).searchParams.get('t') || ''; } catch { token = ''; }
+    }
+    const payload = parseQrToken(token);
+    if (!payload) return fail(res, 400, 'invalid_token');
+    if (!REPORT_REASONS.has(body.reason)) return fail(res, 400, 'reason_invalid');
+    const email = body.email ? validateEmail(body.email) : null;
+    if (email && !email.ok) return fail(res, 400, email.error);
+    const report = await store.addQrReport({
+      id: newId('rep'), key: payload.k, tool: payload.tool, reason: body.reason,
+      details: cleanText(body.details, 500) || null,
+      reporterEmail: email?.email || null, status: 'open',
+      reviewedBy: null, reviewedAt: null, createdAt: new Date().toISOString() });
+    try { await store.addAudit({ id: newId('aud'), actorId: 'public-report',
+      actorEmail: report.reporterEmail, action: 'qr.reported', targetId: payload.k,
+      detail: { tool: payload.tool, reason: body.reason, reportId: report.id },
+      createdAt: report.createdAt }); } catch { /* audit never blocks a report */ }
+    return sendJson(res, 201, { ok: true, reportId: report.id });
   }
 
   async function handleApi(req, res, url) {
@@ -288,6 +368,7 @@ export function createApp(config = {}) {
     if (path.startsWith('/api/restaurant') || path.startsWith('/api/me/restaurant')) {
       return restaurantService.handle(req, res, url);
     }
+    if (path === '/api/qr/report' && method === 'POST') return handleQrReport(req, res);
     if (path.startsWith('/api/me') || path.startsWith('/api/admin')) {
       return userService.handle(req, res, url);
     }
@@ -618,6 +699,7 @@ export function createApp(config = {}) {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/q' || url.pathname === '/q/renew') await handleQr(req, res, url);
+      else if (url.pathname === '/report' && (req.method === 'GET' || req.method === 'HEAD')) handleReportPage(req, res, url);
       else if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
       else if (req.method === 'GET' || req.method === 'HEAD') await handleStatic(req, res, url);
       else { res.writeHead(405, SECURITY_HEADERS); res.end('Method not allowed'); }

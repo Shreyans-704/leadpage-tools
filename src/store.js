@@ -26,6 +26,8 @@ export class MemoryStore {
     this.offers = []; this.bookings = []; this.subscriptions = [];
     this.userPermissions = []; this.activityLogs = []; this.qrScans = [];
     this.webhookEvents = new Set();
+    this.qrReports = [];           // public abuse reports on QR codes
+    this.qrBlocks = new Map();     // stable QR key -> admin block record
     // Restaurant ordering
     this.restaurantMenus=[]; this.menuCategories=[]; this.menuItems=[];
     this.restaurantTables=[]; this.restaurantOrders=[]; this.restaurantOrderItems=[];
@@ -144,6 +146,18 @@ export class MemoryStore {
     return this.qrScans.filter(s=>ids.has(s.qrId)); }
   qrScansForKeys(keys){ const set=new Set(keys||[]);
     return this.qrScans.filter(s=>set.has(s.qrKey)); }
+  // ---- abuse safeguards: QR reports + admin QR blocks ----
+  addQrReport(r){ this.qrReports.push(r); return r; }
+  listQrReports(status){ return [...this.qrReports].reverse()
+    .filter(r=>!status||r.status===status); }
+  getQrReport(id){ return this.qrReports.find(r=>r.id===id)||null; }
+  updateQrReport(id,patch){ const r=this.getQrReport(id);
+    if(r) Object.assign(r,patch); return r; }
+  setQrBlock(rec){ this.qrBlocks.set(rec.key,rec); return rec; }
+  getQrBlock(key){ return this.qrBlocks.get(key)||null; }
+  listQrBlocks(){ return [...this.qrBlocks.values()]
+    .sort((a,b)=>String(b.blockedAt).localeCompare(String(a.blockedAt))); }
+  removeQrBlock(key){ return this.qrBlocks.delete(key); }
   hasWebhookEvent(id){ return this.webhookEvents.has(id); }
   markWebhookEvent(id){ this.webhookEvents.add(id); }
 
@@ -196,7 +210,9 @@ export class MemoryStore {
   async counts(){ return { businesses:this.businesses.filter(b=>!b.deletedAt).length,
     qrCodes:this.qrCodes.length, enquiries:this.enquiries.length,
     offers:this.offers.filter(o=>!o.deletedAt).length, bookings:this.bookings.length,
-    subscriptions:this.subscriptions.length, qrScans:this.qrScans.length }; }
+    subscriptions:this.subscriptions.length, qrScans:this.qrScans.length,
+    openReports:this.qrReports.filter(r=>r.status==='open').length,
+    blockedQrs:this.qrBlocks.size }; }
 }
 
 export class FileStore extends MemoryStore {
@@ -222,6 +238,8 @@ export class FileStore extends MemoryStore {
       for (const k of ['businesses','qrCodes','enquiries','offers','bookings','subscriptions','userPermissions','activityLogs','qrScans','restaurantMenus','menuCategories','menuItems','restaurantTables','restaurantOrders','restaurantOrderItems','restaurantStaff']) this[k]=data[k]||[];
       this.orderSeq=data.orderSeq||1041;
       this.webhookEvents = new Set(data.webhookEvents || []);
+      this.qrReports = data.qrReports || [];
+      this.qrBlocks = new Map(data.qrBlocks || []);
     } else {
       this.persist();
     }
@@ -240,7 +258,8 @@ export class FileStore extends MemoryStore {
       activityLogs:this.activityLogs,qrScans:this.qrScans,
       restaurantMenus:this.restaurantMenus,menuCategories:this.menuCategories,menuItems:this.menuItems,
       restaurantTables:this.restaurantTables,restaurantOrders:this.restaurantOrders,
-      restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq
+      restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq,
+      qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()]
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -285,6 +304,10 @@ export class FileStore extends MemoryStore {
   deleteRestaurantStaff(id){const r=super.deleteRestaurantStaff(id);this.persist();return r;}
   addRestaurantOrder(o,items){const r=super.addRestaurantOrder(o,items);this.persist();return r;}
   markWebhookEvent(id){super.markWebhookEvent(id);this.persist();}
+  addQrReport(r){const x=super.addQrReport(r);this.persist();return x;}
+  updateQrReport(id,p){const x=super.updateQrReport(id,p);this.persist();return x;}
+  setQrBlock(r){const x=super.setQrBlock(r);this.persist();return x;}
+  removeQrBlock(k){const x=super.removeQrBlock(k);this.persist();return x;}
 }
 
 export function newId(prefix) {

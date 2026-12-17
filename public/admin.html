@@ -238,6 +238,7 @@ const TABS=[
  ["users","Users","☺","Every registered account. Click a user to manage them."],
  ["access","Access & Permissions","⚿","Grant or revoke Pro and individual features."],
  ["subs","Subscriptions","▤","Paid subscriptions vs admin-granted access."],
+ ["reports","Abuse Reports","⚑","QR reports, blocked QRs and takedowns."],
  ["audit","Activity Logs","≣","Who did what, and when."],
  ["admins","Admin Management","♛","Admins and the Super Admin."],
  ["settings","Settings","⚙","Platform configuration and security notes."]];
@@ -362,7 +363,10 @@ function userListView({title,filterFn=()=>true,extra=""}){
  draw();
 }
 
-const actionLabel=a=>({"user.registered":"User registered","user.role_changed":"Role changed",
+const actionLabel=a=>({"qr.reported":"QR reported","qr.blocked":"QR disabled",
+ "qr.unblocked":"QR re-enabled","user.qrs_disabled":"All user QRs disabled",
+ "user.qrs_enabled":"All user QRs enabled","qr.report_actioned":"Report actioned",
+ "qr.report_dismissed":"Report dismissed","qr.report_reviewed":"Report reviewed","user.registered":"User registered","user.role_changed":"Role changed",
  "user.status_changed":"Status changed","access.granted":"Access granted","access.revoked":"Access revoked",
  "user.email_changed":"Email changed","sessions.revoked":"Sessions revoked","user.deleted":"User deleted",
  "guest_qrs.claimed":"Guest QRs claimed"}[a]||a);
@@ -449,6 +453,43 @@ async function show(next){
    :'<div class="empty"><h2>No users yet</h2><p>Subscriptions appear here once users register.</p></div>'}
    </div>`;
    bindTable(()=>{});
+  }
+  else if(tab==="reports"){
+   const d=await api("/api/admin/reports");
+   const reps=d.reports||[],blocks=d.blocks||[];
+   const open=reps.filter(r=>r.status==="open");
+   v.innerHTML=`<div class="card"><h2>Abuse reports</h2>
+   <p class="hint">${open.length} open · ${blocks.length} QR(s) currently disabled.
+   Disabling a QR stops every scan immediately. Suspending a user disables all their QRs.</p>
+   ${reps.length?reps.map(r=>`<div class="grant"><div>
+     <b>${esc(r.reason.replace("_"," "))}</b> · ${esc(r.tool)} QR
+     <span>${esc(r.status)} · ${fmtWhen(r.createdAt)}${r.reporterEmail?" · "+esc(r.reporterEmail):""}
+     ${r.details?" · "+esc(r.details):""} · key ${esc(r.key)}</span></div>
+     <span class="row">
+     ${r.status==="open"?`<button class="btn danger small" data-block="${esc(r.key)}" data-tool="${esc(r.tool)}" data-report="${esc(r.id)}">Disable QR</button>
+     <button class="btn ghost small" data-dismiss="${esc(r.id)}">Dismiss</button>`
+     :`<span class="badge">${esc(r.status)}</span>`}</span></div>`).join("")
+   :'<div class="empty"><h2>No reports yet</h2><p>Public QR reports appear here.</p></div>'}
+   </div>
+   <div class="card" style="margin-top:16px"><h2>Disabled QRs</h2>
+   ${blocks.length?blocks.map(b=>`<div class="grant"><div><b>${esc(b.tool)} QR</b>
+     <span>${esc(b.source)} · ${fmtWhen(b.blockedAt)} · ${esc(b.reason||"")} · key ${esc(b.key)}</span></div>
+     <button class="btn ghost small" data-unblock="${esc(b.key)}" data-tool="${esc(b.tool)}">Re-enable</button></div>`).join("")
+   :'<p style="color:var(--muted)">No QRs are disabled.</p>'}</div>`;
+   v.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>dialog({
+     title:"Disable this QR?",text:"Every scan stops redirecting immediately, including printed posters.",
+     yes:"Disable QR",danger:true},
+    async()=>{await api("/api/admin/qr/block",{method:"POST",body:JSON.stringify(
+      {key:b.dataset.block,tool:b.dataset.tool,reportId:b.dataset.report})});
+     toast("QR disabled.");show("reports")}));
+   v.querySelectorAll("[data-dismiss]").forEach(b=>b.onclick=async()=>{
+     await api("/api/admin/reports/"+encodeURIComponent(b.dataset.dismiss),
+      {method:"PATCH",body:JSON.stringify({status:"dismissed"})});
+     toast("Report dismissed.");show("reports")});
+   v.querySelectorAll("[data-unblock]").forEach(b=>b.onclick=async()=>{
+     await api("/api/admin/qr/unblock",{method:"POST",body:JSON.stringify(
+      {key:b.dataset.unblock,tool:b.dataset.tool})});
+     toast("QR re-enabled.");show("reports")});
   }
   else if(tab==="audit"){
    const d=await api("/api/admin/audit");auditEntries=d.entries;
@@ -556,6 +597,11 @@ function renderDrawer(user,qrs){
    <button class="btn danger" id="dDelete">Delete account…</button>
   </div>
   <p style="color:var(--muted);font-size:.88rem">Email change, session revoke and Clerk deletion need the Clerk secret key configured on the server.</p>
+  <div class="row" style="margin-top:10px">
+   <button class="btn danger" id="dDisableQrs">Disable all QRs</button>
+   <button class="btn ghost" id="dEnableQrs">Re-enable QRs</button>
+  </div>
+  <p style="color:var(--muted);font-size:.88rem">Suspending this account also disables all their QRs automatically.</p>
  </div>`;
 
  const refresh=async msg=>{toast(msg);await loadUsers().catch(()=>{});openUser(id);show(tab)};
@@ -588,6 +634,14 @@ function renderDrawer(user,qrs){
    yes:"Update status",danger:status!=="active"},
    async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/status`,
      {method:"POST",body:JSON.stringify({status})});refresh("Status updated.")})};
+ $("dDisableQrs").onclick=()=>dialog({title:"Disable all QRs?",
+   text:"Every QR this user saved stops redirecting immediately, including printed posters.",
+   yes:"Disable all QRs",danger:true},
+  async()=>{const d=await api(`/api/admin/users/${encodeURIComponent(id)}/qrs/disable`,
+    {method:"POST",body:"{}"});refresh(`Disabled ${d.count} QR(s).`)});
+ $("dEnableQrs").onclick=async()=>{
+  const d=await api(`/api/admin/users/${encodeURIComponent(id)}/qrs/enable`,
+   {method:"POST",body:"{}"});refresh(`Re-enabled ${d.count} QR(s).`)};
  $("dEmail").onclick=()=>dialog({title:"Change registered email",
    text:"The new address becomes primary in Clerk and the user must verify it. Their account and QRs stay intact.",
    fields:'<label for="gEmail">New email<input id="gEmail" type="email" placeholder="new@email.com" autocomplete="off"></label>',

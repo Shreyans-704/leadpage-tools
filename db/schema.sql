@@ -280,3 +280,24 @@ ALTER TABLE restaurant_tables ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_staff ENABLE ROW LEVEL SECURITY;
+
+-- ===== Abuse safeguards: public QR reports + admin QR blocks =====
+CREATE TABLE IF NOT EXISTS qr_reports (
+  id TEXT PRIMARY KEY, qr_key TEXT NOT NULL, tool TEXT NOT NULL
+    CHECK (tool IN ('whatsapp','review','menu','bio','offer','enquiry')),
+  reason TEXT NOT NULL CHECK (reason IN ('spam','scam','fake_reviews','impersonation','harassment','other')),
+  details TEXT, reporter_email TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','reviewed','dismissed','actioned')),
+  reviewed_by TEXT, reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_qr_reports_status ON qr_reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_qr_reports_key ON qr_reports(qr_key);
+CREATE TABLE IF NOT EXISTS qr_blocks (
+  qr_key TEXT PRIMARY KEY, tool TEXT NOT NULL
+    CHECK (tool IN ('whatsapp','review','menu','bio','offer','enquiry')),
+  reason TEXT, source TEXT NOT NULL DEFAULT 'admin'
+    CHECK (source IN ('admin','report','user_suspended')),
+  owner_id TEXT, blocked_by TEXT,
+  blocked_at TIMESTAMPTZ NOT NULL DEFAULT now());
+ALTER TABLE qr_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qr_blocks ENABLE ROW LEVEL SECURITY;

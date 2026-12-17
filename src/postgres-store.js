@@ -285,6 +285,27 @@ ALTER TABLE restaurant_tables ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE restaurant_staff ENABLE ROW LEVEL SECURITY;
+
+-- ===== Abuse safeguards: public QR reports + admin QR blocks =====
+CREATE TABLE IF NOT EXISTS qr_reports (
+  id TEXT PRIMARY KEY, qr_key TEXT NOT NULL, tool TEXT NOT NULL
+    CHECK (tool IN ('whatsapp','review','menu','bio','offer','enquiry')),
+  reason TEXT NOT NULL CHECK (reason IN ('spam','scam','fake_reviews','impersonation','harassment','other')),
+  details TEXT, reporter_email TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','reviewed','dismissed','actioned')),
+  reviewed_by TEXT, reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_qr_reports_status ON qr_reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_qr_reports_key ON qr_reports(qr_key);
+CREATE TABLE IF NOT EXISTS qr_blocks (
+  qr_key TEXT PRIMARY KEY, tool TEXT NOT NULL
+    CHECK (tool IN ('whatsapp','review','menu','bio','offer','enquiry')),
+  reason TEXT, source TEXT NOT NULL DEFAULT 'admin'
+    CHECK (source IN ('admin','report','user_suspended')),
+  owner_id TEXT, blocked_by TEXT,
+  blocked_at TIMESTAMPTZ NOT NULL DEFAULT now());
+ALTER TABLE qr_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qr_blocks ENABLE ROW LEVEL SECURITY;
 `;
 
 const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -309,6 +330,11 @@ const qrRow = r => r && ({ id: r.id, userId: r.user_id, tool: r.tool, label: r.l
   link: r.link, dest: r.dest, expiry: Number(r.expiry), fields: r.fields || {},
   booking: Boolean(r.booking), createdAt: iso(r.created_at), updatedAt: iso(r.updated_at) });
 
+const reportRow = r => r && ({ id:r.id, key:r.qr_key, tool:r.tool, reason:r.reason,
+  details:r.details, reporterEmail:r.reporter_email, status:r.status,
+  reviewedBy:r.reviewed_by, reviewedAt:iso(r.reviewed_at), createdAt:iso(r.created_at) });
+const blockRow = r => r && ({ key:r.qr_key, tool:r.tool, reason:r.reason, source:r.source,
+  ownerId:r.owner_id, blockedBy:r.blocked_by, blockedAt:iso(r.blocked_at) });
 const bizRow = r => r && ({ id:r.id, userId:r.user_id, businessName:r.business_name, category:r.category,
   description:r.description, logoUrl:r.logo_url, phone:r.phone, email:r.email, address:r.address,
   website:r.website, instagramUrl:r.instagram_url, whatsappNumber:r.whatsapp_number,
@@ -620,6 +646,34 @@ export class PostgresStore {
     const {rows}=await this.q(
     'SELECT * FROM qr_scans WHERE qr_key = ANY($1) ORDER BY scanned_at DESC LIMIT 500',[keys]);
     return rows.map(r=>({id:r.id,qrId:r.qr_id,qrKey:r.qr_key,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
+  async addQrReport(r){ const {rows}=await this.q(
+    `INSERT INTO qr_reports (id,qr_key,tool,reason,details,reporter_email,status,created_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'open',$7) RETURNING *`,
+    [r.id,r.key,r.tool,r.reason,r.details||null,r.reporterEmail||null,r.createdAt]);
+    return reportRow(rows[0]); }
+  async listQrReports(status){ const {rows}=status
+    ? await this.q('SELECT * FROM qr_reports WHERE status=$1 ORDER BY created_at DESC LIMIT 500',[status])
+    : await this.q('SELECT * FROM qr_reports ORDER BY created_at DESC LIMIT 500');
+    return rows.map(reportRow); }
+  async getQrReport(id){ const {rows}=await this.q('SELECT * FROM qr_reports WHERE id=$1',[id]);
+    return reportRow(rows[0])||null; }
+  async updateQrReport(id,p){ const cur=await this.getQrReport(id); if(!cur) return null;
+    const r={...cur,...p}; const {rows}=await this.q(
+    `UPDATE qr_reports SET status=$2,reviewed_by=$3,reviewed_at=$4 WHERE id=$1 RETURNING *`,
+    [id,r.status,r.reviewedBy||null,r.reviewedAt||null]); return reportRow(rows[0]); }
+  async setQrBlock(rec){ const {rows}=await this.q(
+    `INSERT INTO qr_blocks (qr_key,tool,reason,source,owner_id,blocked_by,blocked_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (qr_key) DO UPDATE SET tool=EXCLUDED.tool,
+       reason=EXCLUDED.reason, source=EXCLUDED.source, owner_id=EXCLUDED.owner_id,
+       blocked_by=EXCLUDED.blocked_by, blocked_at=EXCLUDED.blocked_at RETURNING *`,
+    [rec.key,rec.tool,rec.reason||null,rec.source||'admin',rec.ownerId||null,
+     rec.blockedBy||null,rec.blockedAt]); return blockRow(rows[0]); }
+  async getQrBlock(key){ const {rows}=await this.q('SELECT * FROM qr_blocks WHERE qr_key=$1',[key]);
+    return blockRow(rows[0])||null; }
+  async listQrBlocks(){ const {rows}=await this.q('SELECT * FROM qr_blocks ORDER BY blocked_at DESC LIMIT 500');
+    return rows.map(blockRow); }
+  async removeQrBlock(key){ const r=await this.q('DELETE FROM qr_blocks WHERE qr_key=$1',[key]);
+    return r.rowCount>0; }
   async hasWebhookEvent(id){ const {rows}=await this.q('SELECT 1 FROM webhook_events WHERE id=$1',[id]); return rows.length>0; }
   async markWebhookEvent(id,provider='clerk',type='unknown'){ await this.q(
     'INSERT INTO webhook_events (id,provider,event_type) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[id,provider,type]); }
@@ -699,7 +753,8 @@ export class PostgresStore {
     (SELECT count(*) FROM qr_codes) qr_codes, (SELECT count(*) FROM enquiries) enquiries,
     (SELECT count(*) FROM offers WHERE deleted_at IS NULL) offers,
     (SELECT count(*) FROM bookings) bookings, (SELECT count(*) FROM subscriptions) subscriptions,
-    (SELECT count(*) FROM qr_scans) qr_scans, (SELECT count(*) FROM restaurant_menus WHERE deleted_at IS NULL) restaurant_menus, (SELECT count(*) FROM restaurant_orders WHERE NOT is_demo) restaurant_orders`);
+    (SELECT count(*) FROM qr_scans) qr_scans, (SELECT count(*) FROM restaurant_menus WHERE deleted_at IS NULL) restaurant_menus, (SELECT count(*) FROM restaurant_orders WHERE NOT is_demo) restaurant_orders,
+    (SELECT count(*) FROM qr_reports WHERE status='open') open_reports, (SELECT count(*) FROM qr_blocks) blocked_qrs`);
     const r=rows[0]; return { businesses:+r.businesses, qrCodes:+r.qr_codes, enquiries:+r.enquiries,
-      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans, restaurantMenus:+r.restaurant_menus, restaurantOrders:+r.restaurant_orders }; }
+      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans, restaurantMenus:+r.restaurant_menus, restaurantOrders:+r.restaurant_orders, openReports:+r.open_reports, blockedQrs:+r.blocked_qrs }; }
 }

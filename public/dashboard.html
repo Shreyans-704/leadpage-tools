@@ -89,6 +89,17 @@ input[aria-invalid=true]{border-color:var(--red)}
 .qr-preview{background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:170px}
 .qr-preview canvas,.qr-preview img,.qr-preview svg{width:150px;height:150px}
 .qr-card h3{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
+.qr-preview{position:relative}
+.qr-preview.locked canvas,.qr-preview.locked img,.qr-preview.locked svg{filter:grayscale(1);opacity:.28}
+.qr-lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+ font-weight:800;color:#b91c1c;padding:12px}
+.expiry-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+ background:rgba(245,158,11,.16);color:var(--amber);font-size:.82rem;font-weight:700}
+.timeline{height:8px;border-radius:999px;background:var(--card2,rgba(127,127,127,.25));overflow:hidden}
+.timeline i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.timeline i.warn{background:var(--amber)}.timeline i.bad{background:var(--red)}
+.countdown{font-size:.88rem;color:var(--muted);font-weight:600}
+.btn[disabled]{opacity:.45;pointer-events:none}
 .meta{color:var(--muted);font-size:.86rem;display:grid;gap:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:44px 24px;text-align:center;background:var(--card)}
@@ -274,7 +285,7 @@ function renderAccount(user){
   ` <span class="badge ${user.isPro?"pro":""}">${user.isPro?"Pro":"Starter"}</span>`;
  $("heroSub").textContent=user.isPro
   ?"Your Pro access is active. Permanent QRs, inbox and analytics are on."
-  :"You are on Starter. QRs stay valid 7 days and renew on the same poster.";
+  :"You are on Starter. QRs are valid 7 days only, then lock until Pro.";
  $("account").innerHTML=`<div class="who">${avatarHtml({...user,name})}
   <span><b>${esc(name||"LeadPage user")}</b><span>${esc(email)}</span></span></div>
   <div class="row">
@@ -309,6 +320,22 @@ function qrStatus(q){
  if(days<=0)return['<span class="badge bad">● Expired</span>','Renew to reactivate the same poster'];
  if(days<=2)return['<span class="badge warn">● Expires in '+days+'d</span>','Valid until '+fmtDate(exp)];
  return['<span class="badge ok">● Active</span>','Valid until '+fmtDate(exp)]}
+function qrLocked(q){return !me?.isPro&&q.expiry&&Number(q.expiry)*1000<=Date.now()}
+function qrCountdown(q){
+ if(me?.isPro)return '<div class="countdown">Pro — permanent, no countdown.</div>';
+ const exp=q.expiry?Number(q.expiry)*1000:0;
+ if(!exp)return '<div class="countdown">Valid 7 days only</div>';
+ const created=Date.parse(q.createdAt||"")||(exp-7*86400000);
+ const total=Math.max(exp-created,1),left=exp-Date.now();
+ const pct=Math.max(0,Math.min(100,Math.round(left/total*100)));
+ const cls=left<=0?"bad":left<=2*86400000?"warn":"";
+ const label=left<=0?"Expired — locked until Pro"
+  :left<86400000?Math.max(1,Math.ceil(left/3600000))+" hours left"
+  :Math.ceil(left/86400000)+" days left";
+ return `<span class="expiry-pill">Valid 7 days only</span>
+  <div class="timeline" role="progressbar" aria-label="QR validity remaining"
+   aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i class="${cls}" style="width:${pct}%"></i></div>
+  <div class="countdown">${label} · Created ${fmtDate(created)} → Expires ${fmtDate(exp)}</div>`}
 
 function renderQrs(){
  const q=$("qrSearch").value.trim().toLowerCase(),f=$("qrFilter").value,sort=$("qrSort").value;
@@ -325,17 +352,19 @@ function renderQrs(){
   <p>No saved QR matches that search. Try a different name or type.</p>
   <button class="btn ghost" id="clearQrSearch">Clear search</button></div>`;
   $("clearQrSearch").onclick=()=>{$("qrSearch").value="";$("qrFilter").value="";renderQrs()};return}
- $("qrArea").innerHTML='<div class="qr-grid">'+list.map(x=>{const[bd,note]=qrStatus(x);return `
+ $("qrArea").innerHTML='<div class="qr-grid">'+list.map(x=>{const[bd,note]=qrStatus(x);
+  const locked=qrLocked(x);return `
   <article class="card qr-card">
-   <div class="qr-preview" data-qr="${esc(x.link||x.dest||"")}" role="img" aria-label="QR code for ${esc(x.biz||toolName(x.tool))}"></div>
+   <div class="qr-preview${locked?" locked":""}" data-qr="${esc(x.link||x.dest||"")}" role="img" aria-label="QR code for ${esc(x.biz||toolName(x.tool))}">${locked?'<span class="qr-lock">Expired<br>Locked until Pro</span>':""}</div>
    <h3>${esc(x.biz||"Your business")}</h3>
    <div>${bd} <span class="badge">${esc(toolName(x.tool))}</span></div>
-   <div class="meta"><span>Created ${fmtDate(x.createdAt)}</span>
-   <span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
+   ${qrCountdown(x)}
+   <div class="meta"><span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
    <div class="row">
-    <a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>
-    <button class="btn ghost small" data-dl="${esc(x.id)}">Download</button>
-    <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link?"":"disabled"}>Copy link</button>
+    ${locked?'<a class="btn small" href="/#pricing">Upgrade to Pro</a>'
+     :`<a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>`}
+    <button class="btn ghost small" data-dl="${esc(x.id)}" ${locked?"disabled title='Expired — upgrade to Pro to download'":""}>Download</button>
+    <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link&&!locked?"":"disabled"}>Copy link</button>
     <button class="btn danger small" data-del="${esc(x.id)}">Delete</button>
    </div></article>`}).join("")+"</div>";
  document.querySelectorAll("[data-qr]").forEach(el=>{
@@ -347,6 +376,7 @@ function renderQrs(){
   catch(e){toast("Copy failed. Open Edit and copy from the tool.")}});
  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{
   const q=allQrs.find(x=>x.id===b.dataset.dl),text=q&&(q.link||q.dest);
+  if(q&&qrLocked(q)){toast("Expired — upgrade to Pro to download again.");return}
   if(!text||typeof QRCode==="undefined"){toast("Nothing to download for this QR yet.");return}
   const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;background:#fff;padding:24px";
   document.body.appendChild(holder);
@@ -380,6 +410,31 @@ function renderQrs(){
    if(ctx.roundRect)ctx.roundRect(70,60,W-140,H-120,54);else ctx.rect(70,60,W-140,H-120);
    ctx.fill();ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.stroke();
+   // Floating category icons inside the poster, same corner
+   // marks and strength as the generator PNG.
+   const MOTIFS={whatsapp:{paths:[["M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z",0],["M8.9 7.6c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.1.4-.2.6-.1l1.9.8c.5.2.5.4.5.6v.6c0 .3-.1.6-.6.8-2.9.8-7.6-2.9-8.4-6.2-.2-.9 0-1.5.4-1.9z",1]]},
+    review:{color:"#f0a020",alpha:1.05,paths:[["M12 2.8l2.85 5.9 6.45.85-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.05 1.15-6.4-4.7-4.5 6.45-.85z",1]]},
+    menu:{alpha:1.05,paths:[["M8.5 4.8c.7-.8.7-1.6 0-2.4M15.5 4.8c.7-.8.7-1.6 0-2.4",0],["M10.7 6.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0",0],["M12 9.5V7.7",0],["M4 17.5a8 8 0 0 1 16 0z",0],["M2.6 20.3h18.8",0]]},
+    bio:{alpha:1.1,paths:[["M7.5 3.8h9a3.7 3.7 0 0 1 3.7 3.7v9a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7z",0],["M7.9 12a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0-8.2 0",0],["M15.95 6.9a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0-2.3 0",1]]},
+    offer:{alpha:1.15,paths:[["M3.8 3.8h7.4l9 9-7.4 7.4-9-9z",0],["M6.3 8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0",1]]},
+    builder:{paths:[["M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-5 4.5V5.5z",0],["M7.8 8h8.4M7.8 11.8h5.4",0]]}};
+   MOTIFS.enquiry=MOTIFS.builder;
+   const motif=MOTIFS[q.tool]||MOTIFS.whatsapp;
+   if(typeof Path2D!=="undefined"){
+     ctx.save();ctx.beginPath();
+     if(ctx.roundRect)ctx.roundRect(70,60,W-140,H-120,54);else ctx.rect(70,60,W-140,H-120);
+     ctx.clip();ctx.translate(70,60);
+     const PW=W-140,hexA=(hex,a)=>{const n=parseInt(hex.replace("#",""),16);
+       return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+     [[-.11,-.07,.36,-14,.34],[.81,.03,.27,16,.27],[-.09,1.02,.30,12,.27],[.76,1.03,.38,-10,.34]]
+     .forEach(m=>{const size=m[2]*PW,paint=hexA(motif.color||st[2],m[4]*(motif.alpha||1));
+       ctx.save();ctx.translate(m[0]*PW+size/2,m[1]*PW+size/2);
+       ctx.rotate(m[3]*Math.PI/180);ctx.scale(size/24,size/24);ctx.translate(-12,-12);
+       ctx.lineWidth=1.9;ctx.lineCap="round";ctx.lineJoin="round";
+       motif.paths.forEach(pp=>{if(pp[1]){ctx.fillStyle=paint;ctx.fill(new Path2D(pp[0]))}
+         else{ctx.strokeStyle=paint;ctx.stroke(new Path2D(pp[0]))}});
+       ctx.restore()});
+     ctx.restore()}
    ctx.fillStyle=st[2];ctx.textAlign="center";
    ctx.font="800 96px 'Plus Jakarta Sans',sans-serif";
    ctx.fillText(q.biz||"Your business",W/2,240,W-290);

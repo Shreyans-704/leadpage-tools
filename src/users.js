@@ -156,6 +156,31 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       booking: Boolean(body.booking) };
   }
 
+  // Stable QR keys for a user's saved QRs (builder tool = enquiry token).
+  async function userQrKeys(userId) {
+    const qrs = await store.savedQrsForUser(userId);
+    return qrs.filter(q => q.dest).map(q => ({
+      key: qrStableKey(q.tool === 'builder' ? 'enquiry' : q.tool, q.dest),
+      tool: q.tool === 'builder' ? 'enquiry' : q.tool, qrId: q.id }));
+  }
+  async function blockUserQrs(actor, target, source, reason) {
+    let n = 0;
+    for (const { key, tool } of await userQrKeys(target.clerkUserId)) {
+      await store.setQrBlock({ key, tool, reason, source,
+        ownerId: target.clerkUserId, blockedBy: actor.clerkUserId, blockedAt: nowIso() });
+      n++;
+    }
+    return n;
+  }
+  async function unblockUserQrs(target, source) {
+    let n = 0;
+    for (const { key } of await userQrKeys(target.clerkUserId)) {
+      const b = await store.getQrBlock(key);
+      if (b && (!source || b.source === source)) { await store.removeQrBlock(key); n++; }
+    }
+    return n;
+  }
+
   async function handle(req, res, url) {
     const path = url.pathname, method = req.method;
     if (!path.startsWith('/api/me') && !path.startsWith('/api/admin')) return false;
@@ -201,6 +226,14 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         }
         const id = user.clerkUserId + ':' + v.tool; // one cloud record per tool, claim is idempotent
         const existing = await store.getSavedQr(id);
+        // Starter expiry lock: once a saved QR passes day 7 it cannot be
+        // edited/re-saved (or downloaded from the dashboard) until Pro.
+        // Deleting it stays allowed. Pro users are never locked.
+        if (existing?.expiry && existing.expiry * 1000 <= Date.now() &&
+            !(await effective(user)).isPro) {
+          if (!path.endsWith('/claim')) { fail(res, 403, 'qr_expired_upgrade_required'); return true; }
+          skipped.push(v.tool); continue;
+        }
         saved.push(await store.putSavedQr({ id, userId: user.clerkUserId, ...v,
           createdAt: existing?.createdAt || nowIso(), updatedAt: nowIso() }));
       }
@@ -399,6 +432,64 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       return sendJson(res, 200, { ok: true, users: await Promise.all((await store.listUsers()).map(publicUser)) }), true;
     }
 
+    if (path === '/api/admin/reports' && method === 'GET') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const status = url.searchParams.get('status') || '';
+      if (status && !['open','reviewed','dismissed','actioned'].includes(status)) {
+        fail(res, 400, 'status_invalid'); return true; }
+      return sendJson(res, 200, { ok: true,
+        reports: await store.listQrReports(status || undefined),
+        blocks: await store.listQrBlocks() }), true;
+    }
+    const repMatch = path.match(/^\/api\/admin\/reports\/([^/]+)$/);
+    if (repMatch && method === 'PATCH') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const body = await readJson(req);
+      if (!['open','reviewed','dismissed','actioned'].includes(body.status)) {
+        fail(res, 400, 'status_invalid'); return true; }
+      const report = await store.getQrReport(decodeURIComponent(repMatch[1]));
+      if (!report) { fail(res, 404, 'report_not_found'); return true; }
+      const updated = await store.updateQrReport(report.id,
+        { status: body.status, reviewedBy: actor.clerkUserId, reviewedAt: nowIso() });
+      await audit(actor, 'qr.report_' + body.status, report.key, { reportId: report.id });
+      return sendJson(res, 200, { ok: true, report: updated }), true;
+    }
+    if (path === '/api/admin/qr/blocks' && method === 'GET') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      return sendJson(res, 200, { ok: true, blocks: await store.listQrBlocks() }), true;
+    }
+    if ((path === '/api/admin/qr/block' || path === '/api/admin/qr/unblock') && method === 'POST') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const body = await readJson(req);
+      let key = typeof body.key === 'string' ? body.key : '';
+      let tool = typeof body.tool === 'string' ? body.tool : '';
+      let ownerId = null;
+      if (body.savedQrId) {
+        const rec = await store.getSavedQr(String(body.savedQrId));
+        if (!rec || !rec.dest) { fail(res, 404, 'qr_not_found'); return true; }
+        tool = rec.tool === 'builder' ? 'enquiry' : rec.tool;
+        key = qrStableKey(tool, rec.dest); ownerId = rec.userId;
+      }
+      if (!/^[a-z0-9]{4,32}$/.test(key) || !['whatsapp','review','menu','bio','offer','enquiry'].includes(tool)) {
+        fail(res, 400, 'qr_key_invalid'); return true; }
+      if (path.endsWith('/unblock')) {
+        const removed = await store.removeQrBlock(key);
+        await audit(actor, 'qr.unblocked', key, { tool });
+        return sendJson(res, 200, { ok: true, key, removed }), true;
+      }
+      const block = await store.setQrBlock({ key, tool,
+        reason: cleanText(body.reason, 200) || 'Disabled by admin after abuse review',
+        source: body.reportId ? 'report' : 'admin', ownerId,
+        blockedBy: actor.clerkUserId, blockedAt: nowIso() });
+      if (body.reportId) {
+        const report = await store.getQrReport(String(body.reportId));
+        if (report) await store.updateQrReport(report.id,
+          { status: 'actioned', reviewedBy: actor.clerkUserId, reviewedAt: nowIso() });
+      }
+      await audit(actor, 'qr.blocked', key, { tool, reason: block.reason, reportId: body.reportId || null });
+      return sendJson(res, 200, { ok: true, block }), true;
+    }
+
     const m = path.match(/^\/api\/admin\/users\/([^/]+)(\/.*)?$/);
     if (m) {
       const actor = await requireAdmin(req, res); if (!actor) return true;
@@ -434,8 +525,26 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         if (!['active', 'suspended', 'disabled'].includes(body.status)) { fail(res, 400, 'status_invalid'); return true; }
         if (target.clerkUserId === actor.clerkUserId) { fail(res, 400, 'cannot_suspend_self'); return true; }
         const prev = target.status; target.status = body.status; await store.upsertUser(target);
-        await audit(actor, 'user.status_changed', targetId, { from: prev, to: body.status });
-        return sendJson(res, 200, { ok: true, user: await publicUser(target) }), true;
+        // True admin power: suspending/disabling also disables every QR
+        // the user saved (scans stop redirecting immediately). Reactivating
+        // lifts only the suspension blocks, never manual/report blocks.
+        let qrBlocks = 0;
+        if (body.status !== 'active')
+          qrBlocks = await blockUserQrs(actor, target, 'user_suspended',
+            'Account ' + body.status + ' by admin');
+        else qrBlocks = await unblockUserQrs(target, 'user_suspended');
+        await audit(actor, 'user.status_changed', targetId,
+          { from: prev, to: body.status, qrBlocks });
+        return sendJson(res, 200, { ok: true, user: await publicUser(target), qrBlocks }), true;
+      }
+      if ((rest === '/qrs/disable' || rest === '/qrs/enable') && method === 'POST') {
+        const n = rest.endsWith('/disable')
+          ? await blockUserQrs(actor, target, 'admin',
+              cleanText(body.reason, 200) || 'All QRs disabled by admin')
+          : await unblockUserQrs(target, null);
+        await audit(actor, rest.endsWith('/disable') ? 'user.qrs_disabled' : 'user.qrs_enabled',
+          targetId, { count: n });
+        return sendJson(res, 200, { ok: true, count: n }), true;
       }
       if (rest === '/grant' && method === 'POST') {
         const feature = body.feature || 'pro';

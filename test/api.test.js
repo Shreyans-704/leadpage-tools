@@ -575,7 +575,7 @@ test('qr frontend: 7-day validity, renew buttons, no free/10-lead wording', asyn
   const tools = await (await fetch(base + '/tools.html')).text();
   assert.match(tools, /QR_VALID_DAYS = 7/);
   assert.match(tools, /Valid 7 days/);
-  assert.equal((tools.match(/Renew QR \(7 days\)/g) || []).length, 6);
+  assert.equal((tools.match(/Go permanent — Pro/g) || []).length, 6);
   assert.match(tools, /leadpage-tools\.vercel\.app\/q/);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /7 days/); assert.match(home, /permanent/);
@@ -864,8 +864,8 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
   // 6 tool copy buttons (trimmed label, aria-label names the link)
   assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 6);
-  assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b)Renew" href="\/#pricing">Renew QR \(7 days\)/g) || []).length, 6);
-  assert.equal((tools.match(/Valid 7 days\.<\/b> Renew — same poster\. Pro is permanent\./g) || []).length, 6);
+  assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b)Renew" href="\/#pricing">Go permanent — Pro/g) || []).length, 6);
+  assert.equal((tools.match(/Valid 7 days only\.<\/b> Then locked until Pro\./g) || []).length, 6);
   assert.equal(tools.includes('function renewQR'), false, 'instant renew gone');
   assert.match(tools, /Valid 7 days/);
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];
