@@ -88,6 +88,15 @@ CREATE INDEX IF NOT EXISTS idx_saved_qrs_user ON saved_qrs(user_id);
 ALTER TABLE pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS analytics_events (
+  id TEXT PRIMARY KEY, type TEXT NOT NULL
+    CHECK (type IN ('page_view','tool_click','tool_view','signup_click','signup_completed')),
+  path TEXT, tool TEXT, session_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_type_created ON analytics_events (type, created_at DESC);
+ALTER TABLE analytics_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reserve_intents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE processed_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE magic_tokens ENABLE ROW LEVEL SECURITY;

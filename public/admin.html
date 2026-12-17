@@ -238,6 +238,7 @@ const TABS=[
  ["users","Users","☺","Every registered account. Click a user to manage them."],
  ["access","Access & Permissions","⚿","Grant or revoke Pro and individual features."],
  ["subs","Subscriptions","▤","Paid subscriptions vs admin-granted access."],
+ ["analytics","Analytics","◔","Consent-gated visits, tool use and signup conversion."],
  ["reports","Abuse Reports","⚑","QR reports, blocked QRs and takedowns."],
  ["audit","Activity Logs","≣","Who did what, and when."],
  ["admins","Admin Management","♛","Admins and the Super Admin."],
@@ -426,6 +427,24 @@ async function show(next){
      </div></div>
    </div>`;
    v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+  }
+  else if(tab==="analytics"){
+   const {analytics:a}=await api("/api/admin/analytics");
+   const card=(label,x)=>`<div class="stat"><div class="n">${x}</div><div class="l">${label}</div></div>`;
+   const block=(title,d)=>`<div class="card" style="margin-bottom:16px"><h2>${title}</h2>
+    <div class="stats" style="margin-top:12px">${card("Visits",d.visits)}${card("Unique sessions",d.uniqueSessions)}
+    ${card("Tool clicks",d.toolClicks)}${card("Signup clicks",d.signupClicks)}
+    ${card("Signups",d.signups)}${card("Visit → signup",d.conversionPct+"%")}</div>
+    <p class="hint">Tools: ${Object.entries(d.byTool).length?
+      Object.entries(d.byTool).sort((x,y)=>y[1]-x[1]).map(([t,n])=>esc(t)+" "+n).join(" · "):"none yet"}</p></div>`;
+   v.innerHTML=block("Last 7 days",a.last7d)+block("Last 30 days",a.last30d)+
+    `<div class="card"><h2>Last 14 days</h2><p class="hint">${esc(a.note)}</p>
+     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Visits</th><th>Sessions</th>
+     <th>Tool clicks</th><th>Signup clicks</th><th>Signups</th><th>Conversion</th></tr></thead>
+     <tbody>${a.byDay.map(d=>`<tr><td data-l="Date">${esc(d.date)}</td><td data-l="Visits">${d.visits}</td>
+      <td data-l="Sessions">${d.uniqueSessions}</td><td data-l="Tool clicks">${d.toolClicks}</td>
+      <td data-l="Signup clicks">${d.signupClicks}</td><td data-l="Signups">${d.signups}</td>
+      <td data-l="Conversion">${d.conversionPct}%</td></tr>`).join("")}</tbody></table></div></div>`;
   }
   else if(tab==="users"){await loadUsers();userListView({title:"All users"})}
   else if(tab==="access"){await loadUsers();

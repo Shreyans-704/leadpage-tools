@@ -539,6 +539,33 @@ export function createApp(config = {}) {
       return fail(res, 404, 'not_found');
     }
 
+    // Consent-gated first-party analytics: visits, tool use and
+    // signup conversion. Client sends only after "Accept all";
+    // server re-checks consent flag, allowlists type/path/tool,
+    // stores a SHA-256 hash of the anonymous session id (never
+    // the raw id, IP or user agent), pruned after 12 months.
+    if (path === '/api/analytics' && method === 'POST') {
+      if (!publicWriteLimiter.allow('analytics:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+      const body = await readJson(req);
+      if (body.consent !== true) return fail(res, 403, 'consent_required');
+      const TYPES = new Set(['page_view','tool_click','tool_view','signup_click','signup_completed']);
+      if (!TYPES.has(body.type)) return fail(res, 400, 'event_type_invalid');
+      const TOOLS = new Set(['whatsapp','review','menu','bio','offer','builder','enquiry']);
+      const tool = body.tool == null ? null : String(body.tool);
+      if (tool !== null && !TOOLS.has(tool)) return fail(res, 400, 'tool_invalid');
+      const pathOk = typeof body.path === 'string' &&
+        /^\/(index\.html|tools\.html|dashboard\.html|restaurant\.html|menu\.html)?$/.test(body.path);
+      if (!pathOk) return fail(res, 400, 'path_invalid');
+      if (typeof body.sessionId !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(body.sessionId))
+        return fail(res, 400, 'session_invalid');
+      const { createHash } = await import('node:crypto');
+      await store.addAnalyticsEvent({ id: newId('an'), type: body.type,
+        path: body.path, tool,
+        sessionHash: createHash('sha256').update(body.sessionId).digest('hex'),
+        createdAt: new Date().toISOString() });
+      return sendJson(res, 202, { ok: true });
+    }
+
     if (path === '/api/events' && method === 'POST') {
       if (!publicWriteLimiter.allow('events:' + clientIp(req))) return fail(res, 429, 'rate_limited');
       const body = await readJson(req);

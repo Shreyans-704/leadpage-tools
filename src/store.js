@@ -27,6 +27,7 @@ export class MemoryStore {
     this.userPermissions = []; this.activityLogs = []; this.qrScans = [];
     this.webhookEvents = new Set();
     this.qrReports = [];           // public abuse reports on QR codes
+    this.analyticsEvents = [];     // consent-gated first-party analytics (hashed session)
     this.qrBlocks = new Map();     // stable QR key -> admin block record
     // Restaurant ordering
     this.restaurantMenus=[]; this.menuCategories=[]; this.menuItems=[];
@@ -52,6 +53,11 @@ export class MemoryStore {
     const e=this.enquiries.find(x=>x.pageSlug===l?.pageSlug&&x.customerPhone===l?.phone);
     if(e){e.status=status;e.updatedAt=new Date().toISOString();} return l; }
   addEvent(ev) { this.events.push(ev); return ev; }
+  addAnalyticsEvent(ev) { this.analyticsEvents.push(ev);
+    const cutoff = Date.now() - 365*24*60*60*1000;
+    this.analyticsEvents = this.analyticsEvents.filter(e => Date.parse(e.createdAt) >= cutoff);
+    return ev; }
+  listAnalyticsEvents(sinceMs=0) { return this.analyticsEvents.filter(e => Date.parse(e.createdAt) >= sinceMs); }
   eventsForPage(slug) { return this.events.filter(e => e.pageSlug === slug); }
   addReserveIntent(intent) { this.reserveIntents.push(intent); return intent; }
   hasProcessedPayment(id) { return this.processedPayments.has(id); }
@@ -239,6 +245,7 @@ export class FileStore extends MemoryStore {
       this.orderSeq=data.orderSeq||1041;
       this.webhookEvents = new Set(data.webhookEvents || []);
       this.qrReports = data.qrReports || [];
+      this.analyticsEvents = data.analyticsEvents || [];
       this.qrBlocks = new Map(data.qrBlocks || []);
     } else {
       this.persist();
@@ -259,7 +266,7 @@ export class FileStore extends MemoryStore {
       restaurantMenus:this.restaurantMenus,menuCategories:this.menuCategories,menuItems:this.menuItems,
       restaurantTables:this.restaurantTables,restaurantOrders:this.restaurantOrders,
       restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq,
-      qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()]
+      qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()],analyticsEvents:this.analyticsEvents
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -272,6 +279,7 @@ export class FileStore extends MemoryStore {
   updateLeadStatus(id, status) { const r = super.updateLeadStatus(id, status); this.persist(); return r; }
   addLead(lead) { const r = super.addLead(lead); this.persist(); return r; }
   addEvent(ev) { const r = super.addEvent(ev); this.persist(); return r; }
+  addAnalyticsEvent(ev) { const r = super.addAnalyticsEvent(ev); this.persist(); return r; }
   addReserveIntent(intent) { const r = super.addReserveIntent(intent); this.persist(); return r; }
   markPaymentProcessed(id) { super.markPaymentProcessed(id); this.persist(); }
   saveMagicToken(hash, rec) { super.saveMagicToken(hash, rec); this.persist(); }

@@ -902,7 +902,7 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
       assert.ok(html.includes(s), s);
     assert.match(html, /refund/i);
     // guest autosave + My QRs + real Clerk sign-in (pk_test dev key), no fake session
-    for (const s of ['leadpage_saved_qrs_v1', 'id="myQrsBtn"', 'My QRs',
+    for (const s of ['leadpage_saved_qrs_v1', 'My QRs',
         'id="signInBtn"', 'Continue with Google',
         'data-clerk-publishable-key="pk_test_',
         'https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js',
@@ -916,8 +916,9 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
     // header floating bar: no Enquiry page item (tool itself stays)
     const header = html.match(/<header[\s\S]*?<\/header>/)[0];
     assert.equal(header.includes('Enquiry'), false, 'no Enquiry in header');
-    for (const s of ['Business tools', 'Pricing', 'About', 'My QRs', 'Sign in'])
+    for (const s of ['Business tools', 'Pricing', 'About', 'Sign in'])
       assert.ok(header.includes(s), 'header ' + s);
+    assert.equal(header.includes('My QRs'), false, 'no My QRs in floating bar');
     // zero Jalandhar, zero visible free word anywhere
     assert.equal(/jalandhar/i.test(html), false, 'no Jalandhar');
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');

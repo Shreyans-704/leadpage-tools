@@ -93,6 +93,15 @@ CREATE INDEX IF NOT EXISTS idx_saved_qrs_user ON saved_qrs(user_id);
 ALTER TABLE pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS analytics_events (
+  id TEXT PRIMARY KEY, type TEXT NOT NULL
+    CHECK (type IN ('page_view','tool_click','tool_view','signup_click','signup_completed')),
+  path TEXT, tool TEXT, session_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_type_created ON analytics_events (type, created_at DESC);
+ALTER TABLE analytics_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reserve_intents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE processed_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE magic_tokens ENABLE ROW LEVEL SECURITY;
@@ -451,6 +460,19 @@ export class PostgresStore {
     await this.q('INSERT INTO events (id,type,page_slug,created_at) VALUES ($1,$2,$3,$4)',
       [ev.id, ev.type, ev.pageSlug, ev.createdAt]);
     return ev;
+  }
+  async addAnalyticsEvent(ev) {
+    await this.q('INSERT INTO analytics_events (id,type,path,tool,session_hash,created_at) VALUES ($1,$2,$3,$4,$5,$6)',
+      [ev.id, ev.type, ev.path, ev.tool, ev.sessionHash, ev.createdAt]);
+    await this.q("DELETE FROM analytics_events WHERE created_at < now() - interval '365 days'");
+    return ev;
+  }
+  async listAnalyticsEvents(sinceMs=0) {
+    const { rows } = await this.q(
+      'SELECT * FROM analytics_events WHERE created_at >= $1 ORDER BY created_at',
+      [new Date(sinceMs).toISOString()]);
+    return rows.map(r => ({ id:r.id, type:r.type, path:r.path, tool:r.tool,
+      sessionHash:r.session_hash, createdAt:iso(r.created_at) }));
   }
   async eventsForPage(slug) {
     const { rows } = await this.q('SELECT * FROM events WHERE page_slug=$1 ORDER BY created_at', [slug]);

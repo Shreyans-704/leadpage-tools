@@ -410,6 +410,33 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         recent: await Promise.all([...users].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 10).map(publicUser)),
         recentActivity: (await store.listAudit()).slice(0, 20), ...(await store.counts()) } }), true;
     }
+    if (path === '/api/admin/analytics' && method === 'GET') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const now = Date.now(), day = 24*60*60*1000;
+      const all = await store.listAnalyticsEvents(now - 365*day);
+      const agg = (evs) => {
+        const byType = {}, sessions = new Set(), byTool = {};
+        for (const e of evs) { byType[e.type] = (byType[e.type]||0)+1;
+          sessions.add(e.sessionHash);
+          if (e.tool) byTool[e.tool] = (byTool[e.tool]||0)+1; }
+        const visits = byType.page_view||0, signups = byType.signup_completed||0;
+        return { visits, uniqueSessions: sessions.size,
+          toolClicks: byType.tool_click||0, toolViews: byType.tool_view||0,
+          signupClicks: byType.signup_click||0, signups,
+          conversionPct: visits ? Math.round(signups/visits*1000)/10 : 0, byTool };
+      };
+      const byDay = [];
+      for (let i = 13; i >= 0; i--) {
+        const start = new Date(now - i*day); start.setHours(0,0,0,0);
+        const evs = all.filter(e => { const t = Date.parse(e.createdAt);
+          return t >= start.getTime() && t < start.getTime()+day; });
+        byDay.push({ date: start.toISOString().slice(0,10), ...agg(evs) });
+      }
+      return sendJson(res, 200, { ok: true, analytics: {
+        last7d: agg(all.filter(e => Date.parse(e.createdAt) >= now-7*day)),
+        last30d: agg(all.filter(e => Date.parse(e.createdAt) >= now-30*day)),
+        byDay, note: 'Consent-gated first-party events only (Accept all). Sessions are hashed; no IP or user agent stored.' } }), true;
+    }
     if (path === '/api/admin/users' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
       const q = (url.searchParams.get('q') || '').toLowerCase();

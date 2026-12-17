@@ -6,6 +6,34 @@
    toolsAuthGuard in the main script). Signed-out, tampered-URL
    and Clerk-failure cases all fail closed to the demo page. */
 document.documentElement.style.visibility="hidden";</script>
+<script>
+/* Auth hint before first paint (17 Dec): a returning signed-in
+   visitor must not see the signed-out bar (Business tools /
+   Sign in / See demo) flash for ~1s while Clerk confirms the
+   session. Our own last-known hint wins; Clerk's __client_uat
+   cookie (timestamp signed-in, 0 signed-out) is the fallback.
+   This only reserves the signed-in layout (skeleton avatar,
+   View demo, Open labels) — Clerk still decides real access,
+   and syncAuthUI clears the hint state once it answers. */
+(function(){
+  var hint = null, initial = "";
+  try {
+    var saved = window.localStorage.getItem("leadpage-auth-hint");
+    if (saved === "1" || saved === "0") hint = saved === "1";
+    initial = window.localStorage.getItem("leadpage-auth-initial") || "";
+  } catch(e){}
+  if (hint === null)
+    hint = /[?&]__clerk/.test(window.location.search) ||
+      /(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);
+  var el = document.documentElement;
+  el.setAttribute("data-auth-hint", hint ? "signed-in" : "signed-out");
+  if (hint){
+    el.classList.add("auth-hint-signed-in");
+    if (/^[A-Za-z0-9]$/.test(initial))
+      el.style.setProperty("--auth-initial", '"' + initial + '"');
+  }
+})();
+</script>
 <noscript><meta http-equiv="refresh" content="0;url=/#demo" /></noscript>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -1644,7 +1672,6 @@ document.documentElement.style.visibility="hidden";</script>
   .nav a[href="#pricing"]{order:3}
   .nav a[href="#faq"]{order:4}
   .nav a[href="#about"]{order:5}
-  .nav #myQrsBtn{order:6}
   .nav .signin{order:7}
   .nav .cta{order:8}
   .nav a,.nav button{color:var(--muted);font-weight:600;font-size:.94rem;
@@ -2025,7 +2052,7 @@ document.documentElement.style.visibility="hidden";</script>
       border-radius:18px;padding:8px 10px}
     .nav .brand,.nav #navDemo,.nav a[href="#pricing"],
     .nav a[href="#faq"],.nav a[href="#about"],.nav #navViewDemo,
-    .nav #myQrsBtn,.nav .signin,.nav .theme-toggle,.nav .cta{order:0}
+    .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
       padding:7px 12px}
     .nav .signin{margin-left:2px}
@@ -2063,7 +2090,6 @@ document.documentElement.style.visibility="hidden";</script>
       .nav{padding:6px 8px;gap:2px;border-radius:16px}
       .nav .brand{font-size:1.08rem;padding:6px 4px;gap:7px;min-height:44px}
       .brand-mark{width:26px;height:26px;border-radius:8px}
-      .nav #myQrsBtn{padding:8px 6px;font-size:.88rem;min-height:44px}
       .qrs-count{display:none}
       .nav .signin{padding:8px 11px;margin-left:0;font-size:.9rem;min-height:44px}
       .nav .cta{display:none}
@@ -2082,7 +2108,6 @@ document.documentElement.style.visibility="hidden";</script>
       .nav{padding:6px;gap:1px}
       .nav .brand{font-size:.98rem;padding:6px 2px;gap:6px}
       .brand-mark{width:24px;height:24px}
-      .nav #myQrsBtn{padding:8px 3px;font-size:.82rem}
       .nav .signin{padding:8px 9px;font-size:.86rem}
       .theme-toggle{width:40px;height:40px;min-height:40px}
     }
@@ -2147,6 +2172,35 @@ document.documentElement.style.visibility="hidden";</script>
   .nav button.signin.is-avatar .avatar-initial{width:100%;height:100%;
     border-radius:50%;display:grid;place-items:center;
     background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
+
+  /* ===== signed-in no-flash reserve (17 Dec) =====
+     While Clerk confirms a hinted session, the floating bar
+     already shows the signed-in shape: View demo instead of
+     Business tools, a 44px skeleton avatar (cached initial)
+     instead of the Sign in pill, and Open on the tool cards.
+     syncAuthUI adds .auth-resolved when Clerk answers, so a
+     stale hint falls back to the real signed-out UI. */
+  html.auth-hint-signed-in:not(.auth-resolved) #navDemo{display:none!important}
+  html.auth-hint-signed-in:not(.auth-resolved) #navViewDemo,
+  html.auth-hint-signed-in:not(.auth-resolved) #footerViewDemo{display:inline-flex!important}
+  html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{
+    width:44px;height:44px;min-height:44px;padding:2px;flex:none;
+    border-radius:50%;justify-content:center;overflow:hidden;
+    color:transparent;font-size:0;background:var(--blue);
+    animation:authSkeleton 1.1s ease-in-out infinite}
+  html.auth-hint-signed-in:not(.auth-resolved) #signInBtn::after{
+    content:var(--auth-initial,"");color:#fff;font-size:1rem;
+    font-weight:700;line-height:1}
+  @keyframes authSkeleton{0%,100%{opacity:1}50%{opacity:.55}}
+  @media(prefers-reduced-motion:reduce){
+    html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{animation:none}}
+  html.auth-hint-signed-in:not(.auth-resolved) .flash-card .open-label{
+    font-size:0}
+  html.auth-hint-signed-in:not(.auth-resolved) .flash-card .open-label::after{
+    content:"Open";font-size:.9rem}
+  @media(max-width:700px){
+    html.auth-hint-signed-in:not(.auth-resolved) .flash-card .open-label::after{
+      font-size:.8rem}}
 
   /* Business tools demo: its own page/view for signed-out
      visitors, reached from the floating bar. Clicking into
@@ -2580,7 +2634,6 @@ document.documentElement.style.visibility="hidden";</script>
     <!-- signed-in only: preview the signed-out demo without
          signing out; the logo/home stays the signed-in home -->
     <a href="/#demo" id="navViewDemo" hidden>View demo</a>
-    <button type="button" id="myQrsBtn" hidden>My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
     <button type="button" class="signin" id="signInBtn">Sign in</button>
     <button type="button" class="theme-toggle" id="themeToggle"
       aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -3134,12 +3187,16 @@ Table booking | Included</textarea>
         <li>You are responsible for the accuracy of every phone number, review link, price, offer and message you enter. <b>Test-scan every QR with your own phone before printing or sharing it.</b> We are not liable for printing costs or lost enquiries caused by a wrong number or link you supplied.</li>
         <li>You keep ownership of your business content and your business and customer data. You give us a limited, non-exclusive licence to host, display and process it only as needed to provide, secure and support the service. We claim no ownership over it, and we do not sell it.</li>
         <li>Do not upload content you do not have rights to, or that is unlawful, misleading or infringes anyone's rights.</li>
+        <li><b>You alone are responsible for your business, your offers, your customer communications and everything your QR codes and pages link to.</b> LeadPage only provides the tool and the redirect; we do not create, verify, approve or control your content, prices, claims or fulfilment, and providing the tool does not make us a party to any deal between you and your customers.</li>
+        <li>You must keep your account credentials secure and are responsible for activity under your account. Tell us promptly about unauthorised use.</li>
         <li>Honour the prices and offers you publish, and state their validity and conditions clearly. If an offer changes or ends, update or remove its page and poster promptly.</li>
       </ul>
       <h5>4. Acceptable use</h5>
       <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section. Where practical we will tell you why and give you a reasonable chance to fix the problem or explain; we may act immediately, without a refund for the affected period, where the breach is serious, unlawful, fraudulent or puts other people or the service at risk.</p>
+      <h5>4A. Abuse reports and takedowns</h5>
+      <p>Anyone who scans a LeadPage QR can report it from the Report this QR page if it is used for spam, a scam, fake or incentivised reviews, impersonation or harassment. We are not obliged to monitor user content, but we may review reports and content, and may disable a QR (scans stop redirecting immediately, including printed posters), suspend or terminate the account behind it, preserve records, and share relevant information with authorities or affected platforms where law requires or permits. Serious or unlawful abuse may be acted on immediately without prior notice and without a refund for the affected period. If your QR or account was disabled and you believe it is a mistake, contact the grievance officer with your account email and business name; we will review and restore access if the report was wrong. Starter QR codes are <b>valid 7 days only</b>: after day 7 they stop working and cannot be edited or downloaded until you upgrade to Pro.</p>
       <h5>5. No affiliation, no guaranteed results</h5>
-      <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta or Google. Their names and marks belong to them. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
+      <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta, Google or Instagram. Their names and marks belong to them. Equally, a business using LeadPage is not endorsed, verified or recommended by us, and example or demo businesses shown on this site are illustrations, not customers or endorsements, unless we say so expressly. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
       <h5>6. Plans, prices and payment</h5>
       <ul>
         <li><b>Starter QR codes and copied links stay valid for 7 days from creation, and this expiry is shown on the tool before you download or print a poster.</b> After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes are permanent while your Pro plan is active. Please check the expiry before printing. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal, but renewing restores the same poster without reprinting.</li>
@@ -3150,9 +3207,9 @@ Table booking | Included</textarea>
       <h5>7. Availability and changes</h5>
       <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
       <h5>8. Liability</h5>
-      <p>To the extent permitted by law, the service is provided &ldquo;as is&rdquo; with reasonable efforts to keep it working, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, or losses caused by third-party platforms or by information you supplied. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <p>To the extent permitted by law, the service is provided &ldquo;as is&rdquo; with reasonable efforts to keep it working, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, lost enquiries or reviews, printing or advertising costs, or losses caused by third-party platforms, by information you supplied, by your customers, or by a QR being disabled or expired in line with these Terms. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
       <h5>9. Indemnity</h5>
-      <p>You agree to indemnify us against claims and reasonable costs arising from your content, your misuse of the service, or your breach of these Terms or of WhatsApp/Google policies.</p>
+      <p>You agree to indemnify and hold harmless Shreyans Jaiswal as operator of LeadPage Tools against third-party claims, damages, penalties and reasonable legal costs arising from your content or links, your business or customer dealings, your misuse of the service, or your breach of these Terms, of law, or of WhatsApp/Google/Instagram policies. This does not cover claims caused by our own negligence or wilful misconduct. We will notify you of a claim we seek indemnity for and let you participate in its defence where practical.</p>
       <h5>10. Ending the service</h5>
       <p>You may stop using LeadPage and cancel a paid plan at any time under the Refunds policy. We may suspend or terminate access for breach, non-payment, fraud risk or legal reasons, with notice and a reasonable chance to respond where practical, except where immediate action is needed for safety, fraud or legal reasons. Sections that by nature should survive (content licence for material already shared, liability, indemnity, governing law) survive termination.</p>
       <h5>11. Changes, law and disputes</h5>
@@ -3161,7 +3218,7 @@ Table booking | Included</textarea>
       <h4 id="legal-privacy">Privacy Notice</h4>
       <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <b>Shreyans Jaiswal</b>, builder and operator of LeadPage Tools. Grievance officer: <b>Shreyans Jaiswal</b>, <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>. We collect only the personal data needed to run the tools, your pages and your plan (data minimisation), and we do not sell personal data.</p>
       <h5>What happens on this website today</h5>
-      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. If you sign in, Clerk, our sign-in provider, processes your name and email and sets essential cookies to keep you signed in; QRs saved on this device are then shown under your account on this device and are not yet synced to other devices. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising or analytics cookies (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. If you sign in, Clerk, our sign-in provider, processes your name and email and sets essential cookies to keep you signed in; QRs saved on this device are then shown under your account on this device and are not yet synced to other devices. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising cookies. First-party analytics (visits, tool use and sign-up conversion, with an anonymous session id hashed on our server) run only if you choose Accept all in the cookie bar; otherwise nothing is sent (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
       <h5>What we collect when you become a customer</h5>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
@@ -3170,7 +3227,7 @@ Table booking | Included</textarea>
         <li><b>Technical data:</b> basic logs needed for security and operation (such as IP address, device/browser type and timestamps) from our hosting provider.</li>
       </ul>
       <h5>Why we use it and who sees it</h5>
-      <p>We use personal data to provide and secure the service, activate plans, support you, prevent abuse, meet legal and tax duties, and, only with your consent, send product updates. We share data only with processors we need (hosting, payment, messaging/email providers) under contract, with WhatsApp/Google when you or your customer use their links, and where law requires. We do not sell personal data.</p>
+      <p>We use personal data to provide and secure the service, activate plans, support you, prevent abuse, meet legal and tax duties, and, only with your consent, send product updates. We share data only with processors we need (hosting, payment, messaging/email providers) under contract, with WhatsApp/Google when you or your customer use their links, and where law requires or permits, including with authorities or affected platforms when investigating abuse, fraud or unlawful use. Abuse reports about a QR, and our audit records of disabling, suspending or restoring QRs and accounts, are kept as long as needed for safety, legal and dispute purposes. For lead data your customers submit, you are responsible for having a lawful basis and consent to contact them; do not use LeadPage to collect data you have no right to collect. We do not sell personal data.</p>
       <h5>Retention, security and your rights</h5>
       <p>We keep account and lead data while your account is active and for a reasonable period after for legal, tax and dispute purposes, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is perfectly secure; tell us immediately if you suspect unauthorised access. You may request access to, correction, updating or deletion (erasure) of your personal data, withdraw consent where processing is based on consent, and complain first to our grievance officer, Shreyans Jaiswal, and to the Data Protection Board of India. Contact <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>; we will respond within the timelines required by law. Our service is for businesses and adults; do not submit children's data.</p>
 
@@ -3186,7 +3243,7 @@ Table booking | Included</textarea>
       </ul>
 
       <h4 id="legal-cookies">Cookie Notice</h4>
-      <p>We currently use <b>no advertising, analytics or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies are set before you choose. <b>Accept all</b> allows non-essential cookies if we add them later, <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works and remembers your light or dark mode choice, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. If we later add analytics or other non-essential cookies, we will update this notice first and keep them off until you accept. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
+      <p>We use <b>no advertising or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies or analytics run before you choose. <b>Accept all</b> turns on our own first-party analytics only: page visits, which tools are opened and whether sign-up completes, tied to an anonymous random session id stored on your device and hashed on our server (no IP address, user agent, name or business data; kept up to 12 months), <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works and remembers your light or dark mode choice, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. Choosing Reject or Only essential, or changing your choice later, keeps analytics off and deletes nothing you created; you can also clear the session id by clearing site data. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>.<br>
@@ -5069,6 +5126,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     storeCookieChoice(choice);
     $("cookieBar").classList.remove("show");
     syncCookieOffset();
+    if (choice === "accepted") track("page_view");
     toast(choice === "accepted"
       ? "Thanks. Cookie choice saved for 180 days"
       : choice === "essential"
@@ -5092,6 +5150,47 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!e || e.key === COOKIE_KEY || e.key === null) syncCookieBar();
   });
   syncCookieBar();
+
+  /* Consent-gated first-party analytics (17 Dec): NOTHING is
+     sent and no session id is created until the visitor picks
+     "Accept all". Then only page/tool/signup events with an
+     anonymous random session id (hashed server-side; no IP,
+     user agent, name or business data). Reject / Only
+     essential / no choice = analytics stays off. */
+  var analyticsSession = "";
+  function analyticsOn(){ return cookieChoice === "accepted"; }
+  function track(type, tool){
+    if (!analyticsOn()) return;
+    try {
+      if (!analyticsSession){
+        analyticsSession = window.localStorage.getItem("leadpage-analytics-session") || "";
+        if (!/^[A-Za-z0-9_-]{16,64}$/.test(analyticsSession)){
+          analyticsSession = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID().replace(/-/g, "")
+            : String(Date.now()) + Math.random().toString(36).slice(2, 18);
+          window.localStorage.setItem("leadpage-analytics-session", analyticsSession);
+        }
+      }
+      var payload = JSON.stringify({ type: type, tool: tool || null,
+        path: window.location.pathname === "/tools.html" ? "/tools.html" : "/",
+        sessionId: analyticsSession, consent: true });
+      if (navigator.sendBeacon)
+        navigator.sendBeacon("/api/analytics",
+          new Blob([payload], { type: "application/json" }));
+      else fetch("/api/analytics", { method: "POST", keepalive: true,
+        headers: { "content-type": "application/json" }, body: payload })
+        .catch(function(){});
+    } catch(e){}
+  }
+  window.__leadpageTrack = track;
+  if (analyticsOn()) track("page_view");
+  document.addEventListener("click", function(e){
+    var card = e.target.closest && e.target.closest(".flash-card[data-tool]");
+    if (card) track("tool_click", card.getAttribute("data-tool"));
+    var su = e.target.closest &&
+      e.target.closest("#signInBtn, .js-signin, #googleSignIn");
+    if (su && !currentUser) track("signup_click");
+  });
 
 
 
@@ -5433,7 +5532,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       toast("Deleted from My QRs on this device");
     }
   });
-  $("myQrsBtn").addEventListener("click", function(){ window.location.href = "/#myqrs"; });
 
   /* Clerk sign-in: real Google / email-link via Clerk's modal */
   function clerkEmail(u){
@@ -5502,6 +5600,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       });
   }
   function syncAuthUI(){
+    /* Clerk has answered: drop the pre-paint skeleton reserve
+       and remember the confirmed state so the next load paints
+       the right bar immediately (no signed-out flash). */
+    document.documentElement.classList.add("auth-resolved");
+    document.documentElement.classList.remove("auth-hint-signed-in");
+    try {
+      window.localStorage.setItem("leadpage-auth-hint",
+        currentUser ? "1" : "0");
+      if (currentUser)
+        window.localStorage.setItem("leadpage-auth-initial",
+          (clerkName(currentUser).trim().charAt(0) || "").toUpperCase());
+      else window.localStorage.removeItem("leadpage-auth-initial");
+    } catch(e){}
     var btn = $("signInBtn");
     /* Business tools in the floating bar is signed-out only
        (it opens the demo page). Signed-in there is no Business
@@ -5535,8 +5646,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     syncToolLinks();
     /* My QRs is signed-in only: no floating-bar button and no
        home section for signed-out / new visitors. */
-    var myQrsBtn = $("myQrsBtn");
-    if (myQrsBtn) myQrsBtn.hidden = !currentUser;
     var myQrsSec = $("myqrs");
     if (myQrsSec) myQrsSec.hidden = !currentUser;
     if (currentUser){
@@ -5604,6 +5713,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (currentUser && prevId !== currentUser.id &&
         freshSignInPending()){
       clearFreshSignIn();
+      track("signup_completed");
       authToastShownFor = currentUser.id;
       closeSignIn();
       openDashboard();
@@ -5858,12 +5968,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      header shows the account. Guests skip it until they tap. */
   function hasClerkHint(){
     try {
+      var saved = window.localStorage.getItem("leadpage-auth-hint");
+      if (saved === "1" || saved === "0") return saved === "1";
+    } catch(e){}
+    try {
       if (/[?&]__clerk/.test(window.location.search)) return true;
       if (/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie)) return true;
-      for (var i = 0; i < window.localStorage.length; i++){
-        var k = window.localStorage.key(i);
-        if (k && k.indexOf("clerk") !== -1) return true;
-      }
     } catch(e){}
     return false;
   }

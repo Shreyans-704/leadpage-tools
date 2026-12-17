@@ -160,3 +160,47 @@ test('expiry UI: short label beside QR, dashboard countdown + lock', () => {
   assert.match(terms, /Abuse reports and takedowns/);
   assert.match(terms, /valid 7 days only/);
 });
+
+test('Analytics: consent-gated, hashed session, admin funnel', async () => {
+  const { server, store, call } = await start();
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const post = (body) => fetch(base + '/api/analytics', { method:'POST',
+      headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
+    // no consent -> rejected, nothing stored
+    let r = await post({ type:'page_view', path:'/', sessionId:'a'.repeat(32) });
+    assert.equal(r.status, 403);
+    assert.equal(store.analyticsEvents.length, 0);
+    r = await post({ type:'page_view', path:'/', sessionId:'a'.repeat(32), consent:true });
+    assert.equal(r.status, 202);
+    r = await post({ type:'tool_click', path:'/', tool:'whatsapp', sessionId:'a'.repeat(32), consent:true });
+    assert.equal(r.status, 202);
+    r = await post({ type:'signup_completed', path:'/', sessionId:'a'.repeat(32), consent:true });
+    assert.equal(r.status, 202);
+    r = await post({ type:'evil', path:'/', sessionId:'a'.repeat(32), consent:true });
+    assert.equal(r.status, 400);
+    // raw session id never stored
+    assert.ok(store.analyticsEvents.every(e => e.sessionHash && e.sessionHash !== 'a'.repeat(32)));
+    // admin view requires admin; funnel math correct
+    const anon = await fetch(base + '/api/admin/analytics');
+    assert.equal(anon.status, 401);
+    const d = (await call('/api/admin/analytics', 'tok-super')).body;
+    assert.equal(d.analytics.last7d.visits, 1);
+    assert.equal(d.analytics.last7d.signups, 1);
+    assert.equal(d.analytics.last7d.conversionPct, 100);
+    assert.equal(d.analytics.last7d.byTool.whatsapp, 1);
+    assert.equal(d.analytics.byDay.length, 14);
+    // frontend: tracking gated on Accept all, privacy accurate
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['index.html','tools.html']) {
+      const html = readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+      assert.ok(html.includes('cookieChoice === "accepted"'), f);
+      assert.ok(html.includes('signup_completed'), f);
+      assert.ok(html.includes('First-party analytics'), f);
+      assert.ok(!html.includes('no advertising or analytics cookies'), f);
+    }
+    const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
+    assert.ok(admin.includes('/api/admin/analytics'));
+    assert.ok(admin.includes('"Analytics"'));
+  } finally { server.close(); }
+});

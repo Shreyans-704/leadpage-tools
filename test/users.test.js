@@ -346,6 +346,21 @@ test('Tools page is signed-in only: guard hides pre-paint, fails closed to demo'
   assert.ok(!home.includes('toolsAuthGuard'));
 });
 
+test('Signed-in no-flash: auth hint reserves bar, My QRs off floating bar', () => {
+  for (const f of ['index.html','tools.html']) {
+    const html = readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+    // hint script in head, before body paints
+    assert.ok(html.indexOf('leadpage-auth-hint') < html.indexOf('<body>'), f);
+    for (const m of ['auth-hint-signed-in','auth-resolved','leadpage-auth-initial',
+        '__client_uat=[1-9]','@keyframes authSkeleton','content:"Open"'])
+      assert.ok(html.includes(m), f + ' ' + m);
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    assert.ok(!header.includes('My QRs') && !header.includes('myQrsBtn'), f + ' floating bar');
+  }
+  const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
+  assert.ok(dash.includes('My QRs'), 'dashboard My QRs kept');
+});
+
 test('Admin overview: only 4 stat cards, activity, quick actions, real health', () => {
   const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
   const start = admin.indexOf('if(tab==="overview"){');
