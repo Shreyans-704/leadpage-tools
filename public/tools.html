@@ -21,7 +21,7 @@
 })();
 </script>
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; media-src 'self'; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -602,7 +602,8 @@
   .legal-body .fill{color:#ffb877;font-weight:600}
   .legal-updated{font-size:.86rem;color:var(--faint)}
 
-  /* two pages in one file: home (pageHome) + business tools (pageTools) */
+  /* pages in one file: home (pageHome), signed-out demo (pageDemo),
+     business tools (pageTools) */
   [hidden]{display:none!important}
   .nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
   .bento-sub{text-align:center;color:var(--muted);font-size:1.05rem;
@@ -1998,8 +1999,8 @@
   } /* end light theme scope */
 
   /* ===== floating pill header + theme toggle (both modes) =====
-     The floating bar: Business tools (signed-in only) or Demo
-     (signed-out only) in the same slot, Pricing,
+     The floating bar: Business tools in one slot — signed-in
+     it opens the tools page, signed-out the demo page — Pricing,
      LeadPage in the middle, Questions, About, My QRs, Sign in,
      theme toggle, Start now. Same pill in light and dark; only the
      surface colours change with the theme. */
@@ -2032,6 +2033,15 @@
     @media(max-width:980px){
       .nav{width:100%;max-width:100%;justify-content:space-between}
       .nav a:not(.brand):not(.cta){display:none}
+      /* Business tools stays reachable on phones: signed-out it
+         is the only way into the demo page and its video */
+      .nav #navTools:not([hidden]),.nav #navDemo:not([hidden]){
+        display:inline-flex}
+    }
+    @media(max-width:560px){
+      /* mark only, so Business tools + Sign in fit the pill */
+      .nav .brand-name{display:none}
+      .nav #navTools,.nav #navDemo{padding:8px 6px;font-size:.9rem}
     }
     @media(max-width:700px){
       header{top:8px;padding:0 10px}
@@ -2124,10 +2134,115 @@
     border-radius:50%;display:grid;place-items:center;
     background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
 
-  /* Demo placeholder on the home page: heading only for now,
-     content to be added. */
-  .demo-sec{padding-top:72px}
-  .demo-sec h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0}
+  /* Business tools demo: its own page/view for signed-out
+     visitors, reached from the floating bar. The video waits
+     behind a poster and a big Play button; one click plays it
+     with sound and shows the native controls. Then six
+     ready-made demo QRs
+     below, a different
+     business example per tool, one full-width row each:
+     fields are prefilled and disabled, only scan / tap /
+     copy works. Editing needs sign-in. */
+  .demo-page{padding-top:64px;padding-bottom:8px}
+  .demo-page h2{font-size:clamp(2.5rem,5.4vw,3.9rem);margin:0 0 20px;max-width:16ch}
+  .demo-page h2:focus{outline:none}
+  .demo-page h2 .accent{color:#8fbcff}
+  html[data-theme="light"] .demo-page h2 .accent{color:var(--blue)}
+  .demo-lead{color:var(--muted);font-size:1.12rem;line-height:1.65;
+    max-width:38rem;margin:0 0 36px}
+  .demo-video{position:relative;aspect-ratio:16/9;border-radius:18px;
+    overflow:hidden;border:1px solid var(--line);background:#14110d}
+  .demo-video video{position:absolute;inset:0;width:100%;height:100%;
+    display:block;object-fit:cover;background:#14110d}
+  /* Poster image + one big Play button over the player.
+     Nothing autoplays: the poster and button stay until the
+     visitor clicks Play, then both hide for good and the
+     native controls take over. (The old autoplay/retry loop
+     kept resetting the load, so the poster never cleared and
+     only the starting frame was ever visible.) */
+  .demo-poster-img{position:absolute;inset:0;width:100%;height:100%;
+    display:block;object-fit:cover;pointer-events:none}
+  .demo-play{position:absolute;inset:0;z-index:2;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    border:0;padding:24px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,rgba(10,8,6,.18),rgba(10,8,6,.42))}
+  .demo-play-pill{display:inline-flex;align-items:center;gap:14px;
+    min-height:64px;padding:12px 30px 12px 14px;border-radius:999px;
+    background:rgba(16,14,10,.86);border:1px solid rgba(255,255,255,.4);
+    font-size:1.12rem;font-weight:700;letter-spacing:.01em;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:background .15s,transform .15s}
+  .demo-play:hover .demo-play-pill{background:rgba(16,14,10,.96)}
+  .demo-play:active .demo-play-pill{transform:scale(.98)}
+  .demo-play:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+  .demo-play-icon{width:44px;height:44px;border-radius:50%;flex:none;
+    background:var(--blue);display:grid;place-items:center}
+  .demo-play-icon svg{width:18px;height:18px;fill:#fff;margin-left:3px}
+  /* once started, poster and Play button are gone entirely */
+  .demo-video.is-started .demo-poster-img,
+  .demo-video.is-started .demo-play{display:none}
+  .demo-tools{margin-top:56px}
+  .demo-tools h3{font-size:clamp(1.7rem,3.2vw,2.3rem);margin:0 0 10px}
+  .demo-tools .demo-tools-sub{color:var(--muted);margin:0 0 28px;
+    max-width:36rem;line-height:1.6}
+  /* one full line per tool: a single continuous list of
+     full-width rows, no divided cards or boxed sections */
+  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:64px;
+    list-style:none;margin:0;padding:0}
+  .demo-qr-card{display:flex;flex-direction:column}
+  .demo-qr-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+  .demo-qr-head .dt-num{color:var(--blue);font-weight:700;font-size:.85rem;
+    letter-spacing:.04em;flex:none}
+  .demo-qr-head b{font-size:1.12rem;font-weight:600;display:block}
+  .demo-qr-head span{font-size:.9rem;color:var(--muted)}
+  .demo-badge{margin-left:auto;flex:none;font-size:.7rem;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;
+    border-radius:999px;background:rgba(59,139,255,.14);color:#8fbcff}
+  html[data-theme="light"] .demo-badge{color:var(--blue)}
+  .demo-qr-body{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:36px;align-items:start}
+  .demo-fields{border:0;margin:0;padding:0;min-width:0}
+  .demo-fields label{margin-top:16px}
+  .demo-fields label:first-child{margin-top:0}
+  .demo-fields input,.demo-fields textarea{cursor:not-allowed}
+  .demo-fields input:disabled,.demo-fields textarea:disabled{
+    opacity:.78;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .demo-poster{padding:24px 20px;border-radius:16px;width:264px}
+  .demo-poster .p-biz{font-size:1.85rem}
+  .demo-poster h4{font-size:1.02rem;font-weight:700;margin:10px 0 4px;
+    line-height:1.3}
+  .demo-poster .p-sub{font-size:.86rem;margin:0 0 16px}
+  .demo-poster .qr-box{width:168px;min-height:168px;padding:12px;
+    border-radius:12px}
+  .demo-poster .qr-box img,.demo-poster .qr-box canvas{
+    width:144px!important;height:144px!important}
+  .demo-poster .p-foot{margin-top:14px;font-size:.78rem}
+  a.demo-qr-link{display:inline-grid;border-radius:12px;
+    text-decoration:none}
+  a.demo-qr-link:focus-visible{outline:3px solid var(--blue);
+    outline-offset:3px}
+  .demo-link-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .demo-link-row input{flex:1 1 180px;min-width:0;font-size:.88rem;
+    background:var(--bg2);color:var(--muted)}
+  html[data-theme="light"] .demo-link-row input{background:#f1f5fa}
+  .demo-link-row .btn{padding:11px 20px;min-height:48px}
+  .demo-cta{margin-top:56px;border:1px solid var(--line);border-radius:18px;
+    background:var(--card);padding:44px 30px;text-align:center}
+  html[data-theme="light"] .demo-cta{background:#fff;box-shadow:var(--shadow-sm)}
+  .demo-cta h3{font-size:clamp(1.8rem,3.6vw,2.5rem);margin:0 0 12px}
+  .demo-cta p{color:var(--muted);margin:0 auto 26px;max-width:32rem;line-height:1.65}
+  .demo-cta .hero-ctas{justify-content:center}
+  @media(max-width:640px){
+    .demo-page{padding-top:40px}
+    .demo-play-pill{min-height:58px;padding:10px 24px 10px 12px;font-size:1.02rem}
+    .demo-tools{margin-top:44px}
+    .demo-qr-grid{gap:52px}
+    .demo-qr-body{grid-template-columns:1fr;justify-items:stretch;gap:24px}
+    .demo-poster{width:100%;max-width:300px;margin:0 auto}
+    .demo-link-row .btn{flex:1}
+    .demo-cta{margin-top:44px;padding:36px 22px}
+  }
 
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
@@ -2150,17 +2265,17 @@
 <header>
   <div class="nav">
     <a href="/tools.html" id="navTools" hidden>Business tools</a>
-    <a href="/#demo" id="navDemo">Demo</a>
+    <a href="/#demo" id="navDemo">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
       </span>
-      LeadPage
+      <span class="brand-name">LeadPage</span>
     </a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
-    <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
+    <button type="button" id="myQrsBtn" hidden>My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
     <button type="button" class="signin" id="signInBtn">Sign in</button>
     <button type="button" class="theme-toggle" id="themeToggle"
       aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -2748,15 +2863,17 @@ Table booking | Included</textarea>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* Two pages in one file: home (flashcards, pricing, questions) + business
-   tools (every generator). This router is deliberately its own script,
+/* Three pages in one file: home (flashcards, pricing, questions),
+   the signed-out business tools demo, and business tools (every
+   generator). This router is deliberately its own script,
    loaded before the generators, and it never depends on history or
    hash writes succeeding (sandboxed iframes can refuse both): a tap on
    a flashcard always switches the page and scrolls to that tool. */
 (function(){
   "use strict";
   var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
-  var HOME_IDS = { top:1, flashcards:1, demo:1, myqrs:1, pricing:1, faq:1, about:1 };
+  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
+  var DEMO_IDS = { demo:1 };
   /* Per-view titles/descriptions for search snippets and shares.
      The canonical URL stays the site root for every view: the tools
      are hash routes on one page, and search engines index the page,
@@ -2787,8 +2904,11 @@ Table booking | Included</textarea>
     if (el && value) el.setAttribute("content", value);
   }
   function syncSeoMeta(page, id){
-    var title = page === "tools" ? (TOOL_TITLES[id] || TOOL_TITLES.tools) : HOME_TITLE;
-    var desc = page === "tools" ? (TOOL_DESCRIPTIONS[id] || TOOL_DESCRIPTIONS.tools) : HOME_DESCRIPTION;
+    var title = page === "tools" ? (TOOL_TITLES[id] || TOOL_TITLES.tools)
+      : page === "demo" ? "LeadPage Tools | Business Tools Demo" : HOME_TITLE;
+    var desc = page === "tools" ? (TOOL_DESCRIPTIONS[id] || TOOL_DESCRIPTIONS.tools)
+      : page === "demo" ? "Watch the LeadPage business tools demo: WhatsApp QR, Google review QR, QR menu, Instagram bio link, offer booking and enquiry inbox."
+      : HOME_DESCRIPTION;
     document.title = title;
     setMeta('meta[name="description"]', desc);
     setMeta('meta[property="og:title"]', title);
@@ -2796,7 +2916,7 @@ Table booking | Included</textarea>
     setMeta('meta[name="twitter:title"]', title);
     setMeta('meta[name="twitter:description"]', desc);
     setMeta('meta[property="og:url"]',
-      "https://leadpage-tools.vercel.app/tools.html" + (id && id !== "tools" ? "#" + id : ""));
+      "https://leadpage-tools.vercel.app/" + (page !== "home" && id ? "#" + id : ""));
   }
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
@@ -2847,6 +2967,58 @@ Table booking | Included</textarea>
     window.scrollTo(0, y);
     root.style.scrollBehavior = prev;
   }
+  /* Demo video: no autoplay. The poster and big Play button
+     cover the player until clicked; that click is the user
+     gesture browsers require, so playback starts with sound,
+     the poster/button hide, and the native controls show.
+     Nothing retries or reloads on its own, so the load is
+     never reset out from under the playing video. Leaving
+     the demo page just pauses it. */
+  var demoVideo = $("demoVideo"), demoPlay = $("demoPlay");
+  var demoWrap = $("demoVideoWrap");
+  function showDemoPlay(){
+    if (demoWrap) demoWrap.classList.remove("is-started");
+    if (demoVideo) demoVideo.controls = false;
+  }
+  if (demoVideo && demoPlay){
+    demoPlay.addEventListener("click", function(){
+      /* hide poster + button and show controls immediately,
+         so the playing video is what is on screen */
+      if (demoWrap) demoWrap.classList.add("is-started");
+      demoVideo.controls = true;
+      demoVideo.muted = false;
+      demoVideo.defaultMuted = false;
+      demoVideo.volume = 1;
+      /* only a dead load needs load(); calling it on a healthy
+         element aborts the pending play() and stalls playback */
+      if (demoVideo.error || demoVideo.networkState === 3){
+        try { demoVideo.load(); } catch(e){}
+      }
+      var p = null;
+      try { p = demoVideo.play(); } catch(e){}
+      if (p && p.catch) p.catch(function(err){
+        if (err && err.name === "NotAllowedError"){
+          showDemoPlay();
+          return;
+        }
+        /* interrupted while buffering: play once data is ready */
+        var retry = function(){
+          demoVideo.removeEventListener("canplay", retry);
+          var q = null;
+          try { q = demoVideo.play(); } catch(e){}
+          if (q && q.catch) q.catch(showDemoPlay);
+        };
+        demoVideo.addEventListener("canplay", retry);
+      });
+    });
+    /* belt and braces: any real playback keeps the poster hidden */
+    demoVideo.addEventListener("playing", function(){
+      if (demoWrap) demoWrap.classList.add("is-started");
+      demoVideo.controls = true;
+    });
+    /* a failed load brings the Play button back for another tap */
+    demoVideo.addEventListener("error", showDemoPlay, true);
+  }
   function route(opts){
     opts = opts || {};
     var id = (typeof opts.id === "string") ? opts.id : hashId();
@@ -2854,20 +3026,34 @@ Table booking | Included</textarea>
     var pageChanged = page !== currentPage;
     currentPage = page;
     var _ph = $("pageHome"); if (_ph) _ph.hidden = page !== "home";
+    var _pd = $("pageDemo"); if (_pd) _pd.hidden = page !== "demo";
+    if (page !== "demo" && demoVideo && !demoVideo.paused){
+      demoVideo.pause();
+    }
     $("pageTools").hidden = page !== "tools";
     var nav = $("navTools");
     if (nav){
       if (page === "tools") nav.setAttribute("aria-current", "page");
       else nav.removeAttribute("aria-current");
     }
+    var navDemo = $("navDemo");
+    if (navDemo){
+      if (page === "demo") navDemo.setAttribute("aria-current", "page");
+      else navDemo.removeAttribute("aria-current");
+    }
     syncSeoMeta(page, id);
     syncMobileTools(id);
-    var target = (id && id !== "tools" && id !== "top") ? $(id) : null;
+    /* #demo is a whole page like #tools, not a section to scroll to.
+       #myqrs is signed-in only: signed-out it is hidden, so a
+       direct link just lands at the top of home. */
+    var target = (id && id !== "tools" && id !== "top" && id !== "demo")
+      ? $(id) : null;
+    if (target && target.hidden) target = null;
     /* a phone tool switch is an instant swap, not a scroll */
     var smooth = !!opts.smooth && !pageChanged &&
       !(isMobile() && page === "tools");
     function place(){
-      if (target && (TOOL_IDS[id] || HOME_IDS[id])){
+      if (target && (TOOL_IDS[id] || HOME_IDS[id] || DEMO_IDS[id])){
         /* matches the scroll-margin-top on anchored sections, so a
            router jump and a native anchor jump land in the same
            place, clear of the sticky header / tool switcher */
@@ -2881,7 +3067,8 @@ Table booking | Included</textarea>
         }
         var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
         jumpTo(Math.max(0, y), smooth);
-      } else if (pageChanged || opts.initial || id === "tools" || id === "top" || !id){
+      } else if (pageChanged || opts.initial || id === "tools" ||
+          id === "demo" || id === "top" || id === "myqrs" || !id){
         jumpTo(0, smooth);
       }
     }
@@ -2892,7 +3079,9 @@ Table booking | Included</textarea>
     } else { place(); }
     if (pageChanged && !opts.initial){
       var head = target ? target.querySelector("h2") :
-        (page === "tools" ? $("toolsTitle") : document.querySelector(".hero h1"));
+        (page === "tools" ? $("toolsTitle")
+          : page === "demo" ? $("demoTitle")
+          : document.querySelector(".hero h1"));
       if (head){
         if (!head.hasAttribute("tabindex")) head.setAttribute("tabindex", "-1");
         try { head.focus({ preventScroll: true }); } catch(e){}
@@ -2903,7 +3092,7 @@ Table booking | Included</textarea>
     var a = (e.target && e.target.closest) ? e.target.closest("a[href^='#']") : null;
     if (!a || a.target === "_blank") return;
     var id = a.getAttribute("href").slice(1).replace(/^\//, "");
-    if (!TOOL_IDS[id] && !HOME_IDS[id]) return;
+    if (!TOOL_IDS[id] && !HOME_IDS[id] && !DEMO_IDS[id]) return;
     e.preventDefault();
     /* best-effort URL update; navigation below happens regardless */
     try {
@@ -3201,15 +3390,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         { day:"numeric", month:"short", year:"numeric" });
     } catch(e){ return new Date(epochSec * 1000).toDateString(); }
   }
-  function qrLink(tool, dest, forceRenew){
-    var cached = qrTokens[tool];
+  function qrLink(tool, dest, forceRenew, cacheKey){
+    /* cacheKey lets the signed-out demo mint its own tokens
+       (payload tool stays a real tool name) without touching
+       the signed-in tools' cached tokens or renewals. */
+    var key = cacheKey || tool;
+    var cached = qrTokens[key];
     if (!forceRenew && cached && cached.dest === dest) return cached;
     var now = Math.floor(Date.now() / 1000);
     var exp = now + QR_VALID_DAYS * 86400;
     var payload = { v:1, k:stableKey(tool, dest), tool:tool, d:dest, i:now, e:exp };
     var rec = { dest:dest, expiry:exp, key:payload.k,
                 url: QR_BASE + "?t=" + b64urlUtf8(JSON.stringify(payload)) };
-    qrTokens[tool] = rec;
+    qrTokens[key] = rec;
     return rec;
   }
   function setValidity(id, rec){
@@ -4411,12 +4604,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function syncAuthUI(){
     var btn = $("signInBtn");
-    /* One slot in the floating bar: Business tools for signed-in
-       users, Demo in its place for signed-out visitors. */
+    /* One slot in the floating bar, labelled Business tools
+       either way: signed-in it opens the tools page, signed-out
+       the demo page. */
     var navTools = $("navTools");
     if (navTools) navTools.hidden = !currentUser;
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
+    /* My QRs is signed-in only: no floating-bar button and no
+       home section for signed-out / new visitors. */
+    var myQrsBtn = $("myQrsBtn");
+    if (myQrsBtn) myQrsBtn.hidden = !currentUser;
+    var myQrsSec = $("myqrs");
+    if (myQrsSec) myQrsSec.hidden = !currentUser;
     if (currentUser){
       /* Photo avatar only in the floating bar, never the name.
          Clicking it opens the dashboard directly (openSignIn). */
@@ -4706,13 +4906,78 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   if (hasClerkHint()) ensureClerk().catch(function(){});
 
+  /* Signed-out demo QRs: a different ready-made business
+     example per tool (café, salon, kitchen, boutique, gym,
+     clinic).
+     The fields in the markup are prefilled and disabled; here
+     each QR, its copyable link and its Open / tap target are
+     wired to the same demo destination. Nothing here reads or
+     writes the editable tools' inputs. */
+  function renderDemoQrs(){
+    var waDest = "https://wa.me/919999999999?text=" +
+      safeEncode("Hi Brew Corner Café! I want to book a table for two.");
+    var menuText = "Spice Route Kitchen — Menu\n\nMAINS\n" +
+      "Butter Chicken — ₹349\nPaneer Tikka — ₹279\n" +
+      "Dal Makhani — ₹249\nVeg Biryani — ₹219\n\n" +
+      "BREADS\nGarlic Naan — ₹69\n\n" +
+      "COMBOS\nFamily Combo for 4 — ₹999";
+    var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
+      "Hi FitZone Gym! I want to book this offer: " +
+      "7-Day Trial + Personal Training Session.\n" +
+      "Slots: 6:00 am - 10:00 am\nPlease confirm availability.");
+    var enquiryDest = "https://wa.me/919999999999?text=" + safeEncode(
+      "Hi Sharma Dental Clinic! I have an enquiry about teeth cleaning.");
+    var demos = [
+      { tool:"whatsapp", dest:waDest, qr:"demoWaQr",
+        link:"demoWaLink", open:["demoWaOpen","demoWaOpenBtn"] },
+      { tool:"review", dest:"https://www.google.com/maps",
+        qr:"demoRvQr", link:"demoRvLink",
+        open:["demoRvOpen","demoRvOpenBtn"] },
+      { tool:"menu", dest:menuText, qr:"demoMnQr",
+        link:"demoMnLink", open:["demoMnOpen","demoMnOpenBtn"] },
+      { tool:"bio", dest:"https://www.instagram.com/urbanthreads.demo/",
+        qr:"demoBioQr", link:"demoBioLink",
+        open:["demoBioOpen","demoBioOpenBtn"] },
+      { tool:"offer", dest:offerDest, qr:"demoOfQr",
+        link:"demoOfLink", open:["demoOfOpen","demoOfOpenBtn"] },
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr",
+        link:"demoBLink", open:["demoBOpen","demoBOpenBtn"] }
+    ];
+    demos.forEach(function(d){
+      var rec = qrLink(d.tool, d.dest, false, "demo-" + d.tool);
+      makeQR(d.qr, rec.url);
+      var input = $(d.link);
+      if (input) input.value = rec.url;
+      d.open.forEach(function(id){
+        var a = $(id);
+        if (a) a.href = rec.url;
+      });
+    });
+    /* locked fields get spoken labels: "Business name: FitZone Gym" */
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".demo-fields label"), function(label){
+        var field = label.nextElementSibling;
+        if (field && (field.tagName === "INPUT" ||
+            field.tagName === "TEXTAREA"))
+          field.setAttribute("aria-label",
+            label.textContent.trim() + ": " + field.value);
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-demo-copy]"), function(btn){
+        btn.addEventListener("click", function(){
+          var input = $(btn.getAttribute("data-demo-copy"));
+          copyText(input ? input.value : "", "Demo link copied");
+        });
+      });
+  }
+
   /* returning guest: restore every saved tool before first render */
   SAVE_TOOLS.forEach(function(t){ applyRecord(t, savedQrs[t.id]); });
   renderSaved();
 
   /* init */
   updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
-  updateBuilder(); renderLeads();
+  updateBuilder(); renderLeads(); renderDemoQrs();
 })();
 </script>
 <script>

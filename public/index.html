@@ -21,7 +21,7 @@
 })();
 </script>
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; media-src 'self'; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -643,7 +643,8 @@
   .legal-body .fill{color:#ffb877;font-weight:600}
   .legal-updated{font-size:.86rem;color:var(--faint)}
 
-  /* two pages in one file: home (pageHome) + business tools (pageTools) */
+  /* pages in one file: home (pageHome), signed-out demo (pageDemo),
+     business tools (pageTools) */
   [hidden]{display:none!important}
   .nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
   .bento-sub{text-align:center;color:var(--muted);font-size:1.05rem;
@@ -2039,8 +2040,8 @@
   } /* end light theme scope */
 
   /* ===== floating pill header + theme toggle (both modes) =====
-     The floating bar: Business tools (signed-in only) or Demo
-     (signed-out only) in the same slot, Pricing,
+     The floating bar: Business tools in one slot — signed-in
+     it opens the tools page, signed-out the demo page — Pricing,
      LeadPage in the middle, Questions, About, My QRs, Sign in,
      theme toggle, Start now. Same pill in light and dark; only the
      surface colours change with the theme. */
@@ -2073,6 +2074,15 @@
     @media(max-width:980px){
       .nav{width:100%;max-width:100%;justify-content:space-between}
       .nav a:not(.brand):not(.cta){display:none}
+      /* Business tools stays reachable on phones: signed-out it
+         is the only way into the demo page and its video */
+      .nav #navTools:not([hidden]),.nav #navDemo:not([hidden]){
+        display:inline-flex}
+    }
+    @media(max-width:560px){
+      /* mark only, so Business tools + Sign in fit the pill */
+      .nav .brand-name{display:none}
+      .nav #navTools,.nav #navDemo{padding:8px 6px;font-size:.9rem}
     }
     @media(max-width:700px){
       header{top:8px;padding:0 10px}
@@ -2165,10 +2175,115 @@
     border-radius:50%;display:grid;place-items:center;
     background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
 
-  /* Demo placeholder on the home page: heading only for now,
-     content to be added. */
-  .demo-sec{padding-top:72px}
-  .demo-sec h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0}
+  /* Business tools demo: its own page/view for signed-out
+     visitors, reached from the floating bar. The video waits
+     behind a poster and a big Play button; one click plays it
+     with sound and shows the native controls. Then six
+     ready-made demo QRs
+     below, a different
+     business example per tool, one full-width row each:
+     fields are prefilled and disabled, only scan / tap /
+     copy works. Editing needs sign-in. */
+  .demo-page{padding-top:64px;padding-bottom:8px}
+  .demo-page h2{font-size:clamp(2.5rem,5.4vw,3.9rem);margin:0 0 20px;max-width:16ch}
+  .demo-page h2:focus{outline:none}
+  .demo-page h2 .accent{color:#8fbcff}
+  html[data-theme="light"] .demo-page h2 .accent{color:var(--blue)}
+  .demo-lead{color:var(--muted);font-size:1.12rem;line-height:1.65;
+    max-width:38rem;margin:0 0 36px}
+  .demo-video{position:relative;aspect-ratio:16/9;border-radius:18px;
+    overflow:hidden;border:1px solid var(--line);background:#14110d}
+  .demo-video video{position:absolute;inset:0;width:100%;height:100%;
+    display:block;object-fit:cover;background:#14110d}
+  /* Poster image + one big Play button over the player.
+     Nothing autoplays: the poster and button stay until the
+     visitor clicks Play, then both hide for good and the
+     native controls take over. (The old autoplay/retry loop
+     kept resetting the load, so the poster never cleared and
+     only the starting frame was ever visible.) */
+  .demo-poster-img{position:absolute;inset:0;width:100%;height:100%;
+    display:block;object-fit:cover;pointer-events:none}
+  .demo-play{position:absolute;inset:0;z-index:2;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    border:0;padding:24px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,rgba(10,8,6,.18),rgba(10,8,6,.42))}
+  .demo-play-pill{display:inline-flex;align-items:center;gap:14px;
+    min-height:64px;padding:12px 30px 12px 14px;border-radius:999px;
+    background:rgba(16,14,10,.86);border:1px solid rgba(255,255,255,.4);
+    font-size:1.12rem;font-weight:700;letter-spacing:.01em;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:background .15s,transform .15s}
+  .demo-play:hover .demo-play-pill{background:rgba(16,14,10,.96)}
+  .demo-play:active .demo-play-pill{transform:scale(.98)}
+  .demo-play:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+  .demo-play-icon{width:44px;height:44px;border-radius:50%;flex:none;
+    background:var(--blue);display:grid;place-items:center}
+  .demo-play-icon svg{width:18px;height:18px;fill:#fff;margin-left:3px}
+  /* once started, poster and Play button are gone entirely */
+  .demo-video.is-started .demo-poster-img,
+  .demo-video.is-started .demo-play{display:none}
+  .demo-tools{margin-top:56px}
+  .demo-tools h3{font-size:clamp(1.7rem,3.2vw,2.3rem);margin:0 0 10px}
+  .demo-tools .demo-tools-sub{color:var(--muted);margin:0 0 28px;
+    max-width:36rem;line-height:1.6}
+  /* one full line per tool: a single continuous list of
+     full-width rows, no divided cards or boxed sections */
+  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:64px;
+    list-style:none;margin:0;padding:0}
+  .demo-qr-card{display:flex;flex-direction:column}
+  .demo-qr-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+  .demo-qr-head .dt-num{color:var(--blue);font-weight:700;font-size:.85rem;
+    letter-spacing:.04em;flex:none}
+  .demo-qr-head b{font-size:1.12rem;font-weight:600;display:block}
+  .demo-qr-head span{font-size:.9rem;color:var(--muted)}
+  .demo-badge{margin-left:auto;flex:none;font-size:.7rem;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;
+    border-radius:999px;background:rgba(59,139,255,.14);color:#8fbcff}
+  html[data-theme="light"] .demo-badge{color:var(--blue)}
+  .demo-qr-body{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:36px;align-items:start}
+  .demo-fields{border:0;margin:0;padding:0;min-width:0}
+  .demo-fields label{margin-top:16px}
+  .demo-fields label:first-child{margin-top:0}
+  .demo-fields input,.demo-fields textarea{cursor:not-allowed}
+  .demo-fields input:disabled,.demo-fields textarea:disabled{
+    opacity:.78;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .demo-poster{padding:24px 20px;border-radius:16px;width:264px}
+  .demo-poster .p-biz{font-size:1.85rem}
+  .demo-poster h4{font-size:1.02rem;font-weight:700;margin:10px 0 4px;
+    line-height:1.3}
+  .demo-poster .p-sub{font-size:.86rem;margin:0 0 16px}
+  .demo-poster .qr-box{width:168px;min-height:168px;padding:12px;
+    border-radius:12px}
+  .demo-poster .qr-box img,.demo-poster .qr-box canvas{
+    width:144px!important;height:144px!important}
+  .demo-poster .p-foot{margin-top:14px;font-size:.78rem}
+  a.demo-qr-link{display:inline-grid;border-radius:12px;
+    text-decoration:none}
+  a.demo-qr-link:focus-visible{outline:3px solid var(--blue);
+    outline-offset:3px}
+  .demo-link-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .demo-link-row input{flex:1 1 180px;min-width:0;font-size:.88rem;
+    background:var(--bg2);color:var(--muted)}
+  html[data-theme="light"] .demo-link-row input{background:#f1f5fa}
+  .demo-link-row .btn{padding:11px 20px;min-height:48px}
+  .demo-cta{margin-top:56px;border:1px solid var(--line);border-radius:18px;
+    background:var(--card);padding:44px 30px;text-align:center}
+  html[data-theme="light"] .demo-cta{background:#fff;box-shadow:var(--shadow-sm)}
+  .demo-cta h3{font-size:clamp(1.8rem,3.6vw,2.5rem);margin:0 0 12px}
+  .demo-cta p{color:var(--muted);margin:0 auto 26px;max-width:32rem;line-height:1.65}
+  .demo-cta .hero-ctas{justify-content:center}
+  @media(max-width:640px){
+    .demo-page{padding-top:40px}
+    .demo-play-pill{min-height:58px;padding:10px 24px 10px 12px;font-size:1.02rem}
+    .demo-tools{margin-top:44px}
+    .demo-qr-grid{gap:52px}
+    .demo-qr-body{grid-template-columns:1fr;justify-items:stretch;gap:24px}
+    .demo-poster{width:100%;max-width:300px;margin:0 auto}
+    .demo-link-row .btn{flex:1}
+    .demo-cta{margin-top:44px;padding:36px 22px}
+  }
 
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
@@ -2191,17 +2306,17 @@
 <header>
   <div class="nav">
     <a href="/tools.html" id="navTools" hidden>Business tools</a>
-    <a href="/#demo" id="navDemo">Demo</a>
+    <a href="/#demo" id="navDemo">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
       </span>
-      LeadPage
+      <span class="brand-name">LeadPage</span>
     </a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
-    <button type="button" id="myQrsBtn">My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
+    <button type="button" id="myQrsBtn" hidden>My QRs <span class="qrs-count" id="myQrsCount" hidden>0</span></button>
     <button type="button" class="signin" id="signInBtn">Sign in</button>
     <button type="button" class="theme-toggle" id="themeToggle"
       aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -2263,14 +2378,9 @@
   </div>
 </section>
 
-<section class="wrap demo-sec" id="demo" aria-labelledby="demoTitle">
-  <h2 id="demoTitle">Demo</h2>
-  <!-- Demo content to be added here. -->
-</section>
-
 <!-- motion 1: steps accordion + live panel -->
 
-<section class="wrap myqrs" id="myqrs" aria-labelledby="myQrsTitle">
+<section class="wrap myqrs" id="myqrs" aria-labelledby="myQrsTitle" hidden>
   <div class="myqrs-head">
     <div>
       <h2 id="myQrsTitle">My QRs</h2>
@@ -2592,6 +2702,235 @@
 
 </main>
 
+<main id="pageDemo" hidden>
+<div class="wrap demo-page" id="demo">
+  <h2 id="demoTitle" tabindex="-1">Business tools <span class="accent">demo</span></h2>
+  <p class="demo-lead">Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.</p>
+
+  <div class="demo-video" id="demoVideoWrap">
+    <!-- No autoplay and no controls until Play is clicked:
+         the poster image and big Play button cover the player,
+         one click hides both, shows the controls and plays
+         with sound. preload=metadata only, so the home page
+         does not pull the whole file. -->
+    <video id="demoVideo" loop playsinline
+      preload="metadata" disablepictureinpicture
+      src="/leadpage-demo.mp4"
+      poster="/leadpage-demo-poster.jpg"
+      aria-label="LeadPage Tools business tools demo video">
+      Your browser cannot play this video.
+      <a href="/leadpage-demo.mp4">Download the demo video</a>
+    </video>
+    <img class="demo-poster-img" src="/leadpage-demo-poster.jpg"
+      alt="" fetchpriority="high" decoding="async">
+    <button type="button" class="demo-play" id="demoPlay"
+      aria-label="Play video with sound">
+      <span class="demo-play-pill">
+        <span class="demo-play-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+        </span>
+        Play video
+      </span>
+    </button>
+  </div>
+
+  <section class="demo-tools" aria-labelledby="demoToolsTitle">
+    <h3 id="demoToolsTitle">Try the demo QRs</h3>
+    <p class="demo-tools-sub">Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.</p>
+    <ul class="demo-qr-grid">
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">01</span>
+          <div><b>WhatsApp link + QR</b><span>Brew Corner Café — chat, message ready.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="WhatsApp demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="Brew Corner Café" tabindex="-1">
+            <label>WhatsApp number</label>
+            <input type="tel" value="+91 99999 99999" tabindex="-1">
+            <label>Customer message</label>
+            <textarea rows="2" tabindex="-1">Hi Brew Corner Café! I want to book a table for two.</textarea>
+          </fieldset>
+          <div class="poster demo-poster" data-theme="whatsapp">
+            <div class="p-biz">Brew Corner Café</div>
+            <h4>Scan to chat on WhatsApp</h4>
+            <p class="p-sub">Ask, book, order.</p>
+            <a class="demo-qr-link" id="demoWaOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo WhatsApp chat link">
+              <span class="qr-box" id="demoWaQr" role="img" aria-label="Demo QR code linking to WhatsApp chat"></span></a>
+            <div class="p-foot">wa.me/919999999999</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoWaLink" readonly aria-label="Demo WhatsApp link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoWaLink">Copy</button>
+          <a class="btn btn-ghost" id="demoWaOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">02</span>
+          <div><b>Google review QR</b><span>Glow Studio Salon — straight to the review page.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="Google review demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="Glow Studio Salon" tabindex="-1">
+            <label>Google review link</label>
+            <input type="text" value="https://www.google.com/maps" tabindex="-1">
+          </fieldset>
+          <div class="poster demo-poster" data-theme="google">
+            <div class="p-biz">Glow Studio Salon</div>
+            <h4>Loved your haircut? Review us on Google</h4>
+            <p class="p-sub">Takes 30 seconds.</p>
+            <a class="demo-qr-link" id="demoRvOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Google review link">
+              <span class="qr-box" id="demoRvQr" role="img" aria-label="Demo QR code linking to Google review page"></span></a>
+            <div class="p-foot">Thank you!</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoRvLink" readonly aria-label="Demo Google review link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoRvLink">Copy</button>
+          <a class="btn btn-ghost" id="demoRvOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">03</span>
+          <div><b>Menu / price QR</b><span>Spice Route Kitchen — menu, order, table booking.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="Menu demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="Spice Route Kitchen" tabindex="-1">
+            <label>Menu items</label>
+            <textarea rows="6" tabindex="-1">Butter Chicken | ₹349
+Paneer Tikka | ₹279
+Dal Makhani | ₹249
+Veg Biryani | ₹219
+Garlic Naan | ₹69
+Family Combo for 4 | ₹999</textarea>
+          </fieldset>
+          <div class="poster demo-poster" data-theme="amber">
+            <div class="p-biz">Spice Route Kitchen</div>
+            <h4>Scan for our menu</h4>
+            <p class="p-sub">Menu &amp; prices on your phone.</p>
+            <a class="demo-qr-link" id="demoMnOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo menu link">
+              <span class="qr-box" id="demoMnQr" role="img" aria-label="Demo QR code containing the menu and prices"></span></a>
+            <div class="p-foot">Scan to see the full menu</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoMnLink" readonly aria-label="Demo menu link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoMnLink">Copy</button>
+          <a class="btn btn-ghost" id="demoMnOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">04</span>
+          <div><b>Instagram bio link</b><span>Urban Threads Boutique — straight to the profile.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="Instagram demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="Urban Threads Boutique" tabindex="-1">
+            <label>Instagram handle</label>
+            <input type="text" value="@urbanthreads.demo" tabindex="-1">
+          </fieldset>
+          <div class="poster demo-poster" data-theme="instagram">
+            <div class="p-biz">Urban Threads Boutique</div>
+            <h4>@urbanthreads.demo</h4>
+            <p class="p-sub">New drops every Friday</p>
+            <a class="demo-qr-link" id="demoBioOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Instagram link">
+              <span class="qr-box" id="demoBioQr" role="img" aria-label="Demo QR code linking to the Instagram profile"></span></a>
+            <div class="p-foot">instagram.com/urbanthreads.demo</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoBioLink" readonly aria-label="Demo Instagram link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoBioLink">Copy</button>
+          <a class="btn btn-ghost" id="demoBioOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">05</span>
+          <div><b>Offer booking page</b><span>FitZone Gym — bookable offer slots.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="Offer demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="FitZone Gym" tabindex="-1">
+            <label>Offer headline</label>
+            <input type="text" value="7-Day Trial + Personal Training Session" tabindex="-1">
+            <label>Offer price</label>
+            <input type="text" value="₹499" tabindex="-1">
+            <label>Booking slots</label>
+            <input type="text" value="6:00 am - 10:00 am" tabindex="-1">
+          </fieldset>
+          <div class="poster demo-poster" data-theme="orange">
+            <div class="p-biz">FitZone Gym</div>
+            <h4>7-Day Trial + Personal Training Session</h4>
+            <p class="p-sub">Scan to book · 6:00 am - 10:00 am</p>
+            <a class="demo-qr-link" id="demoOfOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo offer booking link">
+              <span class="qr-box" id="demoOfQr" role="img" aria-label="Demo QR code to claim the offer on WhatsApp"></span></a>
+            <div class="p-foot">₹499</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoOfLink" readonly aria-label="Demo offer booking link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoOfLink">Copy</button>
+          <a class="btn btn-ghost" id="demoOfOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+      <li class="demo-qr-card">
+        <div class="demo-qr-head"><span class="dt-num">06</span>
+          <div><b>Enquiry page + inbox</b><span>Sharma Dental Clinic — every lead in one list.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="Enquiry demo details, read only">
+            <label>Business name</label>
+            <input type="text" value="Sharma Dental Clinic" tabindex="-1">
+            <label>Services &amp; prices</label>
+            <textarea rows="4" tabindex="-1">Dental check-up | ₹300
+Teeth cleaning | ₹799
+Root canal | ₹4,999
+Braces consultation | Included</textarea>
+            <label>WhatsApp number</label>
+            <input type="tel" value="+91 99999 99999" tabindex="-1">
+          </fieldset>
+          <div class="poster demo-poster" data-theme="ink">
+            <div class="p-biz">Sharma Dental Clinic</div>
+            <h4>Scan to enquire</h4>
+            <p class="p-sub">Services, prices, message us.</p>
+            <a class="demo-qr-link" id="demoBOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo enquiry link">
+              <span class="qr-box" id="demoBQr" role="img" aria-label="Demo QR code linking to WhatsApp enquiry chat"></span></a>
+            <div class="p-foot">wa.me/919999999999</div>
+          </div>
+        </div>
+        <div class="demo-link-row">
+          <input type="text" id="demoBLink" readonly aria-label="Demo enquiry link">
+          <button type="button" class="btn btn-primary" data-demo-copy="demoBLink">Copy</button>
+          <a class="btn btn-ghost" id="demoBOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+  <div class="demo-cta">
+    <h3>Ready to make yours?</h3>
+    <p>Sign in to edit these details for your business and create your own QRs.</p>
+    <div class="hero-ctas">
+      <button type="button" class="btn btn-primary js-signin">Sign in</button>
+      <a class="btn btn-ghost" href="#top">&larr; Home</a>
+    </div>
+  </div>
+</div>
+</main>
+
 <footer>
   <div class="wrap">
     <div>
@@ -2741,6 +3080,267 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* Three pages in one file: home (flashcards, pricing, questions),
+   the signed-out business tools demo, and business tools (every
+   generator). This router is deliberately its own script,
+   loaded before the generators, and it never depends on history or
+   hash writes succeeding (sandboxed iframes can refuse both): a tap on
+   a flashcard always switches the page and scrolls to that tool. */
+(function(){
+  "use strict";
+  var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
+  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
+  var DEMO_IDS = { demo:1 };
+  /* Per-view titles/descriptions for search snippets and shares.
+     The canonical URL stays the site root for every view: the tools
+     are hash routes on one page, and search engines index the page,
+     not its fragments. */
+  var TOOL_TITLES = {
+    tools: "LeadPage Tools | Business QR Tools",
+    whatsapp: "LeadPage Tools | WhatsApp QR Code Generator — Chat Link & Poster",
+    review: "LeadPage Tools | Google Review QR Code Generator & Poster",
+    menu: "LeadPage Tools | QR Menu Generator with Table Booking for Cafés",
+    bio: "LeadPage Tools | Instagram QR Code & Bio Link Generator",
+    offer: "LeadPage Tools | Offer Booking QR Page for Salons, Clinics & Cafés",
+    builder: "LeadPage Tools | Enquiry Page & Lead Inbox for Small Businesses"
+  };
+  var TOOL_DESCRIPTIONS = {
+    tools: "Six QR tools for small businesses: WhatsApp QR, Google review QR, QR menu with table booking, Instagram QR, offer booking and an enquiry page.",
+    whatsapp: "Create a WhatsApp QR code and chat link with the customer's message ready to send. Print the poster for your counter, table or shop window.",
+    review: "Make a Google review QR code poster that takes happy customers straight to your review page. For cafés, salons, clinics and local shops.",
+    menu: "Build a QR menu with prices and table booking for your café or restaurant. Customers scan, see the menu and book on WhatsApp — no app needed.",
+    bio: "Create an Instagram QR code and bio link that takes customers straight to your profile, menu, offers and WhatsApp chat from one scan.",
+    offer: "Turn an offer into a bookable QR page with time slots for salons, clinics and cafés. Bookings land in your inbox, ready to confirm.",
+    builder: "An enquiry page with services, prices and a lead inbox for small businesses. Every scan, booking and enquiry in one list, ready to reply."
+  };
+  var HOME_TITLE = document.title;
+  var metaDesc = document.querySelector('meta[name="description"]');
+  var HOME_DESCRIPTION = metaDesc ? metaDesc.getAttribute("content") : "";
+  function setMeta(selector, value){
+    var el = document.querySelector(selector);
+    if (el && value) el.setAttribute("content", value);
+  }
+  function syncSeoMeta(page, id){
+    var title = page === "tools" ? (TOOL_TITLES[id] || TOOL_TITLES.tools)
+      : page === "demo" ? "LeadPage Tools | Business Tools Demo" : HOME_TITLE;
+    var desc = page === "tools" ? (TOOL_DESCRIPTIONS[id] || TOOL_DESCRIPTIONS.tools)
+      : page === "demo" ? "Watch the LeadPage business tools demo: WhatsApp QR, Google review QR, QR menu, Instagram bio link, offer booking and enquiry inbox."
+      : HOME_DESCRIPTION;
+    document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[property="og:url"]',
+      "https://leadpage-tools.vercel.app/" + (page !== "home" && id ? "#" + id : ""));
+  }
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+  var currentPage = null;
+  var TOOL_ORDER = ["whatsapp","review","menu","bio","offer","builder"];
+  function isMobile(){
+    try { return window.matchMedia("(max-width: 700px)").matches; }
+    catch(e){ return window.innerWidth <= 700; }
+  }
+  var wasMobile = isMobile();
+  /* Phones show one tool at a time under the sticky switcher, so
+     switching tools is one tap instead of a long scroll past the
+     other five. Desktop keeps every tool on the page. */
+  function syncMobileTools(id){
+    var mobile = isMobile();
+    document.documentElement.classList.toggle("mobile-tools",
+      mobile && currentPage === "tools");
+    var specific = !!(TOOL_IDS[id] && id !== "tools");
+    if (specific) syncMobileTools._active = id;
+    var sectionActive = syncMobileTools._active || "whatsapp";
+    TOOL_ORDER.forEach(function(tid){
+      var sec = $(tid);
+      if (sec) sec.classList.toggle("mobile-active", tid === sectionActive);
+    });
+    var links = document.querySelectorAll(".tool-nav a");
+    Array.prototype.forEach.call(links, function(a){
+      var lid = a.getAttribute("href").slice(1);
+      var on = currentPage === "tools" &&
+        (specific ? lid === id : (mobile && lid === sectionActive));
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  function $(id){ return document.getElementById(id); }
+  function hashId(){
+    try { return location.hash.replace(/^#\/?/, ""); } catch(e){ return ""; }
+  }
+  function jumpTo(y, smooth){
+    if (smooth && !reduced){
+      try { window.scrollTo({ top: y, behavior: "smooth" }); return; } catch(e){}
+    }
+    /* plain scrollTo with CSS smooth temporarily off: behaviour
+       "instant" is not understood by every mobile browser */
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = prev;
+  }
+  /* Demo video: no autoplay. The poster and big Play button
+     cover the player until clicked; that click is the user
+     gesture browsers require, so playback starts with sound,
+     the poster/button hide, and the native controls show.
+     Nothing retries or reloads on its own, so the load is
+     never reset out from under the playing video. Leaving
+     the demo page just pauses it. */
+  var demoVideo = $("demoVideo"), demoPlay = $("demoPlay");
+  var demoWrap = $("demoVideoWrap");
+  function showDemoPlay(){
+    if (demoWrap) demoWrap.classList.remove("is-started");
+    if (demoVideo) demoVideo.controls = false;
+  }
+  if (demoVideo && demoPlay){
+    demoPlay.addEventListener("click", function(){
+      /* hide poster + button and show controls immediately,
+         so the playing video is what is on screen */
+      if (demoWrap) demoWrap.classList.add("is-started");
+      demoVideo.controls = true;
+      demoVideo.muted = false;
+      demoVideo.defaultMuted = false;
+      demoVideo.volume = 1;
+      /* only a dead load needs load(); calling it on a healthy
+         element aborts the pending play() and stalls playback */
+      if (demoVideo.error || demoVideo.networkState === 3){
+        try { demoVideo.load(); } catch(e){}
+      }
+      var p = null;
+      try { p = demoVideo.play(); } catch(e){}
+      if (p && p.catch) p.catch(function(err){
+        if (err && err.name === "NotAllowedError"){
+          showDemoPlay();
+          return;
+        }
+        /* interrupted while buffering: play once data is ready */
+        var retry = function(){
+          demoVideo.removeEventListener("canplay", retry);
+          var q = null;
+          try { q = demoVideo.play(); } catch(e){}
+          if (q && q.catch) q.catch(showDemoPlay);
+        };
+        demoVideo.addEventListener("canplay", retry);
+      });
+    });
+    /* belt and braces: any real playback keeps the poster hidden */
+    demoVideo.addEventListener("playing", function(){
+      if (demoWrap) demoWrap.classList.add("is-started");
+      demoVideo.controls = true;
+    });
+    /* a failed load brings the Play button back for another tap */
+    demoVideo.addEventListener("error", showDemoPlay, true);
+  }
+  function route(opts){
+    opts = opts || {};
+    var id = (typeof opts.id === "string") ? opts.id : hashId();
+    var page = DEMO_IDS[id] ? "demo" : "home"; if (TOOL_IDS[id] && !opts.initial){ window.location.href = "/tools.html" + (id !== "tools" ? "#" + id : ""); return; }
+    var pageChanged = page !== currentPage;
+    currentPage = page;
+    $("pageHome").hidden = page !== "home";
+    $("pageDemo").hidden = page !== "demo";
+    if (page !== "demo" && demoVideo && !demoVideo.paused){
+      demoVideo.pause();
+    }
+    var _pt = $("pageTools"); if (_pt) _pt.hidden = page !== "tools";
+    var nav = $("navTools");
+    if (nav){
+      if (page === "tools") nav.setAttribute("aria-current", "page");
+      else nav.removeAttribute("aria-current");
+    }
+    var navDemo = $("navDemo");
+    if (navDemo){
+      if (page === "demo") navDemo.setAttribute("aria-current", "page");
+      else navDemo.removeAttribute("aria-current");
+    }
+    syncSeoMeta(page, id);
+    syncMobileTools(id);
+    /* #demo is a whole page like #tools, not a section to scroll to.
+       #myqrs is signed-in only: signed-out it is hidden, so a
+       direct link just lands at the top of home. */
+    var target = (id && id !== "tools" && id !== "top" && id !== "demo")
+      ? $(id) : null;
+    if (target && target.hidden) target = null;
+    /* a phone tool switch is an instant swap, not a scroll */
+    var smooth = !!opts.smooth && !pageChanged &&
+      !(isMobile() && page === "tools");
+    function place(){
+      if (target && (TOOL_IDS[id] || HOME_IDS[id] || DEMO_IDS[id])){
+        /* matches the scroll-margin-top on anchored sections, so a
+           router jump and a native anchor jump land in the same
+           place, clear of the sticky header / tool switcher */
+        var offset = 112;
+        if (isMobile()){
+          offset = 84;
+          if (page === "tools" && TOOL_IDS[id] && id !== "tools"){
+            var sw = document.querySelector(".tool-nav");
+            offset = 64 + (sw ? sw.offsetHeight : 110) + 12;
+          }
+        }
+        var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        jumpTo(Math.max(0, y), smooth);
+      } else if (pageChanged || opts.initial || id === "tools" ||
+          id === "demo" || id === "top" || id === "myqrs" || !id){
+        jumpTo(0, smooth);
+      }
+    }
+    /* wait two frames so the newly shown page has laid out before
+       measuring where the tool actually is */
+    if (window.requestAnimationFrame){
+      window.requestAnimationFrame(function(){ window.requestAnimationFrame(place); });
+    } else { place(); }
+    if (pageChanged && !opts.initial){
+      var head = target ? target.querySelector("h2") :
+        (page === "tools" ? $("toolsTitle")
+          : page === "demo" ? $("demoTitle")
+          : document.querySelector(".hero h1"));
+      if (head){
+        if (!head.hasAttribute("tabindex")) head.setAttribute("tabindex", "-1");
+        try { head.focus({ preventScroll: true }); } catch(e){}
+      }
+    }
+  }
+  document.addEventListener("click", function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest("a[href^='#']") : null;
+    if (!a || a.target === "_blank") return;
+    var id = a.getAttribute("href").slice(1).replace(/^\//, "");
+    if (!TOOL_IDS[id] && !HOME_IDS[id] && !DEMO_IDS[id]) return;
+    e.preventDefault();
+    /* best-effort URL update; navigation below happens regardless */
+    try {
+      if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    } catch(err){
+      try { location.hash = id; } catch(err2){}
+    }
+    route({ id: id, smooth: true });
+  });
+  window.addEventListener("resize", function(){
+    var mobile = isMobile();
+    if (mobile === wasMobile) return;
+    wasMobile = mobile;
+    syncMobileTools(hashId());
+    if (mobile && currentPage === "tools"){
+      var t = $(syncMobileTools._active || "whatsapp");
+      var sw = document.querySelector(".tool-nav");
+      if (t) jumpTo(Math.max(0, t.getBoundingClientRect().top +
+        window.pageYOffset - (64 + (sw ? sw.offsetHeight : 110) + 12)), false);
+    }
+  });
+  window.addEventListener("hashchange", function(){ route({}); });
+  window.addEventListener("popstate", function(){ route({}); });
+  route({ initial: true });
+})();
+</script>
+<script>
+/* Bundled QR encoder (qrcodejs), inlined for demo QRs. */
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
 <script>
 (function(){
   "use strict";
@@ -3006,15 +3606,19 @@
         { day:"numeric", month:"short", year:"numeric" });
     } catch(e){ return new Date(epochSec * 1000).toDateString(); }
   }
-  function qrLink(tool, dest, forceRenew){
-    var cached = qrTokens[tool];
+  function qrLink(tool, dest, forceRenew, cacheKey){
+    /* cacheKey lets the signed-out demo mint its own tokens
+       (payload tool stays a real tool name) without touching
+       the signed-in tools' cached tokens or renewals. */
+    var key = cacheKey || tool;
+    var cached = qrTokens[key];
     if (!forceRenew && cached && cached.dest === dest) return cached;
     var now = Math.floor(Date.now() / 1000);
     var exp = now + QR_VALID_DAYS * 86400;
     var payload = { v:1, k:stableKey(tool, dest), tool:tool, d:dest, i:now, e:exp };
     var rec = { dest:dest, expiry:exp, key:payload.k,
                 url: QR_BASE + "?t=" + b64urlUtf8(JSON.stringify(payload)) };
-    qrTokens[tool] = rec;
+    qrTokens[key] = rec;
     return rec;
   }
   function setValidity(id, rec){
@@ -3498,12 +4102,19 @@
   }
   function syncAuthUI(){
     var btn = $("signInBtn");
-    /* One slot in the floating bar: Business tools for signed-in
-       users, Demo in its place for signed-out visitors. */
+    /* One slot in the floating bar, labelled Business tools
+       either way: signed-in it opens the tools page, signed-out
+       the demo page. */
     var navTools = $("navTools");
     if (navTools) navTools.hidden = !currentUser;
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
+    /* My QRs is signed-in only: no floating-bar button and no
+       home section for signed-out / new visitors. */
+    var myQrsBtn = $("myQrsBtn");
+    if (myQrsBtn) myQrsBtn.hidden = !currentUser;
+    var myQrsSec = $("myqrs");
+    if (myQrsSec) myQrsSec.hidden = !currentUser;
     if (currentUser){
       /* Photo avatar only in the floating bar, never the name.
          Clicking it opens the dashboard directly (openSignIn). */
@@ -3793,7 +4404,72 @@
   }
   if (hasClerkHint()) ensureClerk().catch(function(){});
 
-  renderSaved();
+  /* Signed-out demo QRs: a different ready-made business
+     example per tool (café, salon, kitchen, boutique, gym,
+     clinic).
+     The fields in the markup are prefilled and disabled; here
+     each QR, its copyable link and its Open / tap target are
+     wired to the same demo destination. Nothing here reads or
+     writes the editable tools' inputs. */
+  function renderDemoQrs(){
+    var waDest = "https://wa.me/919999999999?text=" +
+      safeEncode("Hi Brew Corner Café! I want to book a table for two.");
+    var menuText = "Spice Route Kitchen — Menu\n\nMAINS\n" +
+      "Butter Chicken — ₹349\nPaneer Tikka — ₹279\n" +
+      "Dal Makhani — ₹249\nVeg Biryani — ₹219\n\n" +
+      "BREADS\nGarlic Naan — ₹69\n\n" +
+      "COMBOS\nFamily Combo for 4 — ₹999";
+    var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
+      "Hi FitZone Gym! I want to book this offer: " +
+      "7-Day Trial + Personal Training Session.\n" +
+      "Slots: 6:00 am - 10:00 am\nPlease confirm availability.");
+    var enquiryDest = "https://wa.me/919999999999?text=" + safeEncode(
+      "Hi Sharma Dental Clinic! I have an enquiry about teeth cleaning.");
+    var demos = [
+      { tool:"whatsapp", dest:waDest, qr:"demoWaQr",
+        link:"demoWaLink", open:["demoWaOpen","demoWaOpenBtn"] },
+      { tool:"review", dest:"https://www.google.com/maps",
+        qr:"demoRvQr", link:"demoRvLink",
+        open:["demoRvOpen","demoRvOpenBtn"] },
+      { tool:"menu", dest:menuText, qr:"demoMnQr",
+        link:"demoMnLink", open:["demoMnOpen","demoMnOpenBtn"] },
+      { tool:"bio", dest:"https://www.instagram.com/urbanthreads.demo/",
+        qr:"demoBioQr", link:"demoBioLink",
+        open:["demoBioOpen","demoBioOpenBtn"] },
+      { tool:"offer", dest:offerDest, qr:"demoOfQr",
+        link:"demoOfLink", open:["demoOfOpen","demoOfOpenBtn"] },
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr",
+        link:"demoBLink", open:["demoBOpen","demoBOpenBtn"] }
+    ];
+    demos.forEach(function(d){
+      var rec = qrLink(d.tool, d.dest, false, "demo-" + d.tool);
+      makeQR(d.qr, rec.url);
+      var input = $(d.link);
+      if (input) input.value = rec.url;
+      d.open.forEach(function(id){
+        var a = $(id);
+        if (a) a.href = rec.url;
+      });
+    });
+    /* locked fields get spoken labels: "Business name: FitZone Gym" */
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".demo-fields label"), function(label){
+        var field = label.nextElementSibling;
+        if (field && (field.tagName === "INPUT" ||
+            field.tagName === "TEXTAREA"))
+          field.setAttribute("aria-label",
+            label.textContent.trim() + ": " + field.value);
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-demo-copy]"), function(btn){
+        btn.addEventListener("click", function(){
+          var input = $(btn.getAttribute("data-demo-copy"));
+          copyText(input ? input.value : "", "Demo link copied");
+        });
+      });
+  }
+
+  renderSaved(); if (typeof renderDemoQrs === "function") renderDemoQrs();
 })();
 </script>
 <script>
