@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { MemoryStore, RateLimiter, newId, newOwnerToken, hashToken, tokenMatches } from './store.js';
+import { MemoryStore, RateLimiter, newId, newUuid, newOwnerToken, hashToken, tokenMatches } from './store.js';
 import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from './validate.js';
 import { createClerkAuth } from './auth.js';
 import { createUserService } from './users.js';
@@ -265,6 +265,14 @@ export function createApp(config = {}) {
         'keeps working, no reprint needed. Pro QR codes stay permanent.</p>' +
         '<a class="btn" href="/#pricing">Renew or go permanent</a>');
     }
+    // Privacy-minimal scan analytics: no IP, no user agent string stored.
+    try { const ua = String(req.headers['user-agent'] || '');
+      await store.addQrScan({ id: newUuid(), qrId: null, qrKey: payload.k, tool: payload.tool,
+        scannedAt: new Date().toISOString(),
+        deviceType: /mobile|android|iphone/i.test(ua) ? 'mobile' : 'desktop',
+        referrer: (() => { try { return new URL(req.headers.referer || '').hostname || null; } catch { return null; } })(),
+        country: /^[A-Z]{2}$/.test(req.headers['x-vercel-ip-country'] || '') ? req.headers['x-vercel-ip-country'] : null });
+    } catch { /* analytics never blocks the scan */ }
     if (payload.tool === 'menu') return renderQrTextPage(res, payload);
     res.writeHead(302, { ...SECURITY_HEADERS, location: payload.d, 'cache-control': 'no-store' });
     return res.end();
@@ -489,6 +497,44 @@ export function createApp(config = {}) {
       const dev = process.env.NODE_ENV === 'development' &&
         process.env.ALLOW_DEV_MAGIC_TOKEN === 'true';
       return sendJson(res, 202, { ok: true, note: 'If this email has an account, a sign-in link will be sent.', ...(dev ? { devToken: token } : {}) });
+    }
+
+
+    if (path === '/api/webhooks/clerk' && method === 'POST') {
+      const raw = await readBody(req);
+      return userService.handleClerkWebhook(req, res, raw);
+    }
+
+    // Public customer booking against an owner's offer. Slot uniqueness is
+    // enforced here and by a partial unique index in Postgres.
+    if (path === '/api/bookings' && method === 'POST') {
+      if (!enquiryLimiter.allow('booking:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+      const body = await readJson(req);
+      if (body.website) return sendJson(res, 202, { ok: true }); // honeypot
+      const offer = /^[0-9a-f-]{36}$/i.test(body.offerId || '') ? await store.getOffer(body.offerId) : null;
+      if (!offer || offer.status !== 'active') return fail(res, 404, 'offer_not_found');
+      const name = cleanText(body.name, 80);
+      if (!name) return fail(res, 400, 'name_required');
+      const phone = validatePhone(body.phone);
+      if (!phone.ok) return fail(res, 400, phone.error);
+      const email = body.email ? validateEmail(body.email) : null;
+      if (email && !email.ok) return fail(res, 400, email.error);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date || '') || Number.isNaN(Date.parse(body.date)))
+        return fail(res, 400, 'date_invalid');
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time || '')) return fail(res, 400, 'time_invalid');
+      if (body.consent !== true) return fail(res, 400, 'consent_required');
+      if (await store.slotTaken(offer.id, body.date, body.time)) return fail(res, 409, 'slot_unavailable');
+      try {
+        const booking = await store.addBooking({ id: newUuid(), userId: offer.userId,
+          businessId: offer.businessId || null, offerId: offer.id, customerName: name,
+          customerEmail: email?.email || null, customerPhone: phone.e164,
+          bookingDate: body.date, bookingTime: body.time, bookingStatus: 'pending',
+          consent: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        return sendJson(res, 201, { ok: true, bookingId: booking.id, status: booking.bookingStatus });
+      } catch (e) {
+        if (e.code === '23505') return fail(res, 409, 'slot_unavailable');
+        throw e;
+      }
     }
 
     // Razorpay webhook: HMAC-SHA256 over the RAW body, timing-safe compare,

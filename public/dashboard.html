@@ -416,6 +416,11 @@ async function load(){
   const d=await api("/api/me");me=d.user;notice("");
   renderAccount(me);
   const q=await api("/api/me/qrs");allQrs=q.qrs||[];renderQrs();
+  try{const dash=await api("/api/me/dashboard");const c=dash.counts||{};
+   const el=document.createElement("p");el.className="hint";el.id="dashCounts";
+   el.textContent=`Businesses ${c.businesses||0} · Enquiries ${c.enquiries||0} · Offers ${c.offers||0} · Bookings ${c.bookings||0} · QR scans ${c.qrScans||0}`;
+   document.getElementById("dashCounts")?.remove();
+   $("qrArea").before(el);}catch(e){}
  }catch(e){
   $("adminNav").hidden=true;
   notice(`<b>Could not load your account.</b> ${esc(e.message)}

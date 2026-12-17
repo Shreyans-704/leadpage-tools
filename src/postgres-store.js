@@ -4,6 +4,7 @@
 // Supabase project works as soon as DATABASE_URL is set in Vercel — no
 // manual psql step required (db/schema.sql holds the same DDL for review).
 import pg from 'pg';
+import { randomUUID } from 'node:crypto';
 
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS pages (
@@ -100,6 +101,120 @@ ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entitlement_grants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE saved_qrs ENABLE ROW LEVEL SECURITY;
+-- ===== Normalized Supabase architecture (incremental, additive only) =====
+-- Existing tables/columns are never dropped or renamed. users keeps
+-- clerk_user_id as PK (identity from Clerk); spec fields are added/mapped.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS id UUID NOT NULL DEFAULT (md5(random()::text || clock_timestamp()::text)::uuid);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS full_name TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_image TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS account_status TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_uuid ON users(id);
+UPDATE users SET full_name=COALESCE(full_name,name), profile_image=COALESCE(profile_image,image_url),
+  account_status=COALESCE(account_status,status) WHERE full_name IS NULL OR profile_image IS NULL OR account_status IS NULL;
+
+CREATE TABLE IF NOT EXISTS businesses (
+  id UUID PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  business_name TEXT NOT NULL CHECK (char_length(business_name) BETWEEN 1 AND 80),
+  category TEXT, description TEXT, logo_url TEXT, phone TEXT, email TEXT, address TEXT,
+  website TEXT, instagram_url TEXT, whatsapp_number TEXT, google_review_url TEXT,
+  deleted_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_businesses_user ON businesses(user_id) WHERE deleted_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS qr_codes (
+  id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  qr_name TEXT, qr_type TEXT NOT NULL CHECK (qr_type IN ('whatsapp','review','menu','bio','offer','enquiry','builder')),
+  qr_content TEXT, qr_image_url TEXT, customization JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','expired','disabled','deleted')),
+  expires_at TIMESTAMPTZ, deleted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_qr_codes_user ON qr_codes(user_id, qr_type);
+
+CREATE TABLE IF NOT EXISTS enquiries (
+  id UUID PRIMARY KEY, user_id TEXT REFERENCES users(clerk_user_id) ON DELETE SET NULL,
+  business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  qr_id TEXT REFERENCES qr_codes(id) ON DELETE SET NULL, page_slug TEXT,
+  customer_name TEXT NOT NULL, customer_email TEXT, customer_phone TEXT NOT NULL,
+  message TEXT, service TEXT,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','resolved','converted','lost')),
+  consent BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_enquiries_user_created ON enquiries(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS offers (
+  id UUID PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  title TEXT NOT NULL, description TEXT, original_price NUMERIC(12,2) CHECK (original_price IS NULL OR original_price>=0),
+  discounted_price NUMERIC(12,2) CHECK (discounted_price IS NULL OR discounted_price>=0),
+  image_url TEXT, start_date DATE, end_date DATE, available_slots JSONB NOT NULL DEFAULT '[]'::jsonb,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','expired','deleted')),
+  deleted_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_offers_user ON offers(user_id) WHERE deleted_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id UUID PRIMARY KEY, user_id TEXT REFERENCES users(clerk_user_id) ON DELETE SET NULL,
+  business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  offer_id UUID REFERENCES offers(id) ON DELETE SET NULL,
+  customer_name TEXT NOT NULL, customer_email TEXT, customer_phone TEXT NOT NULL,
+  booking_date DATE NOT NULL, booking_time TIME NOT NULL,
+  booking_status TEXT NOT NULL DEFAULT 'pending' CHECK (booking_status IN ('pending','confirmed','cancelled','completed','no_show')),
+  consent BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+-- One active booking per offer slot; cancelled bookings free the slot.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_offer_slot ON bookings(offer_id, booking_date, booking_time)
+  WHERE offer_id IS NOT NULL AND booking_status IN ('pending','confirmed');
+CREATE INDEX IF NOT EXISTS idx_bookings_user_date ON bookings(user_id, booking_date);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id UUID PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  plan_name TEXT NOT NULL DEFAULT 'starter' CHECK (plan_name IN ('starter','pro')),
+  subscription_status TEXT NOT NULL DEFAULT 'active' CHECK (subscription_status IN ('active','cancelled','expired','past_due')),
+  start_date TIMESTAMPTZ NOT NULL DEFAULT now(), expiry_date TIMESTAMPTZ,
+  payment_provider TEXT, payment_reference TEXT, auto_renewal BOOLEAN NOT NULL DEFAULT false,
+  source TEXT NOT NULL DEFAULT 'paid' CHECK (source IN ('paid','manual','system')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id, subscription_status);
+
+CREATE TABLE IF NOT EXISTS user_permissions (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  feature_name TEXT NOT NULL, access_granted BOOLEAN NOT NULL DEFAULT true,
+  granted_by TEXT, access_type TEXT NOT NULL DEFAULT 'manual' CHECK (access_type IN ('manual','paid','system')),
+  start_date TIMESTAMPTZ NOT NULL DEFAULT now(), expiry_date TIMESTAMPTZ, revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_permissions_user ON user_permissions(user_id, feature_name);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id TEXT PRIMARY KEY, actor_user_id TEXT, target_user_id TEXT, action TEXT NOT NULL,
+  entity_type TEXT, entity_id TEXT, previous_values JSONB, new_values JSONB,
+  detail JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_target ON activity_logs(target_user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS qr_scans (
+  id UUID PRIMARY KEY, qr_id TEXT, business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  qr_key TEXT, tool TEXT, scanned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  device_type TEXT, referrer TEXT, country TEXT);
+CREATE INDEX IF NOT EXISTS idx_qr_scans_key_time ON qr_scans(qr_key, scanned_at DESC);
+
+CREATE TABLE IF NOT EXISTS webhook_events (
+  id TEXT PRIMARY KEY, provider TEXT NOT NULL, event_type TEXT NOT NULL,
+  processed_at TIMESTAMPTZ NOT NULL DEFAULT now());
+-- RLS on every private table, no anon/authenticated policies: only the
+-- trusted server (DATABASE_URL owner connection) reads/writes. Authorization
+-- is enforced in the API from the verified Clerk subject. Never expose a
+-- Supabase service-role key to the browser.
+ALTER TABLE businesses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qr_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE enquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE offers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qr_scans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE webhook_events ENABLE ROW LEVEL SECURITY;
 `;
 
 const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -123,6 +238,23 @@ const grantRow = r => r && ({ id: r.id, userId: r.user_id, feature: r.feature, s
 const qrRow = r => r && ({ id: r.id, userId: r.user_id, tool: r.tool, label: r.label, biz: r.biz,
   link: r.link, dest: r.dest, expiry: Number(r.expiry), fields: r.fields || {},
   booking: Boolean(r.booking), createdAt: iso(r.created_at), updatedAt: iso(r.updated_at) });
+
+const bizRow = r => r && ({ id:r.id, userId:r.user_id, businessName:r.business_name, category:r.category,
+  description:r.description, logoUrl:r.logo_url, phone:r.phone, email:r.email, address:r.address,
+  website:r.website, instagramUrl:r.instagram_url, whatsappNumber:r.whatsapp_number,
+  googleReviewUrl:r.google_review_url, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
+const enqRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business_id, qrId:r.qr_id, pageSlug:r.page_slug,
+  customerName:r.customer_name, customerEmail:r.customer_email, customerPhone:r.customer_phone,
+  message:r.message, service:r.service, status:r.status, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
+const offerRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business_id, title:r.title,
+  description:r.description, originalPrice:r.original_price==null?null:+r.original_price,
+  discountedPrice:r.discounted_price==null?null:+r.discounted_price, imageUrl:r.image_url,
+  startDate:r.start_date?iso(r.start_date).slice(0,10):null, endDate:r.end_date?iso(r.end_date).slice(0,10):null,
+  availableSlots:r.available_slots||[], status:r.status, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
+const bookingRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business_id, offerId:r.offer_id,
+  customerName:r.customer_name, customerEmail:r.customer_email, customerPhone:r.customer_phone,
+  bookingDate:iso(r.booking_date).slice(0,10), bookingTime:String(r.booking_time).slice(0,5),
+  bookingStatus:r.booking_status, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
 
 export class PostgresStore {
   constructor(connectionString, { pool } = {}) {
@@ -176,6 +308,9 @@ export class PostgresStore {
       `INSERT INTO leads (id,page_slug,name,phone,service,message,status,created_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [l.id, l.pageSlug, l.name, l.phone, l.service, l.message, l.status || 'new', l.createdAt]);
+    await this.q(`INSERT INTO enquiries (id,user_id,page_slug,customer_name,customer_phone,message,service,status,consent,created_at,updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$9)`,
+      [randomUUID(), l.userId||null, l.pageSlug, l.name, l.phone, l.message, l.service, l.status||'new', l.createdAt]).catch(()=>{});
     return leadRow(rows[0]);
   }
   async leadsForPage(slug) {
@@ -241,22 +376,24 @@ export class PostgresStore {
   async upsertUser(u) {
     const { rows } = await this.q(
       `INSERT INTO users (clerk_user_id,email,email_verified,name,image_url,auth_methods,role,status,
-         super_admin_via,paid_pro_until,business,banned,locked,clerk_created_at,last_login_at,last_sign_in_at,created_at,updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now())
+         super_admin_via,paid_pro_until,business,banned,locked,clerk_created_at,last_login_at,last_sign_in_at,created_at,updated_at,full_name,profile_image,auth_provider,account_status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,now(),$18,$19,$20,$21)
        ON CONFLICT (clerk_user_id) DO UPDATE SET email=EXCLUDED.email,
          email_verified=EXCLUDED.email_verified, name=EXCLUDED.name, image_url=EXCLUDED.image_url,
          auth_methods=EXCLUDED.auth_methods, role=EXCLUDED.role, status=EXCLUDED.status,
          super_admin_via=EXCLUDED.super_admin_via, paid_pro_until=EXCLUDED.paid_pro_until,
          business=EXCLUDED.business, banned=EXCLUDED.banned, locked=EXCLUDED.locked,
          clerk_created_at=EXCLUDED.clerk_created_at, last_login_at=EXCLUDED.last_login_at,
-         last_sign_in_at=EXCLUDED.last_sign_in_at, updated_at=now()
+         last_sign_in_at=EXCLUDED.last_sign_in_at, full_name=EXCLUDED.full_name, profile_image=EXCLUDED.profile_image, auth_provider=EXCLUDED.auth_provider, account_status=EXCLUDED.account_status, updated_at=now()
        RETURNING *`,
       [u.clerkUserId, u.email || null, Boolean(u.emailVerified), u.name || null, u.imageUrl || null,
        JSON.stringify(u.authMethods || []), u.role || 'free', u.status || 'active',
        u.superAdminVia || null, u.paidProUntil || null,
        u.business ? JSON.stringify(u.business) : null, Boolean(u.banned), Boolean(u.locked),
        u.clerkCreatedAt || null, u.lastLoginAt || null, u.lastSignInAt || null,
-       u.createdAt || new Date().toISOString()]);
+       u.createdAt || new Date().toISOString(), u.name || null, u.imageUrl || null,
+       (u.authMethods || []).includes('google') ? 'google' : (u.authMethods || [])[0] || 'clerk',
+       u.status || 'active']);
     return userRow(rows[0]);
   }
   async deleteUser(id) { await this.q('DELETE FROM users WHERE clerk_user_id=$1', [id]); }
@@ -270,6 +407,12 @@ export class PostgresStore {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [g.id, g.userId, g.feature, g.source || 'manual', g.grantedBy || null,
        g.expiresAt || null, g.revokedAt || null, g.createdAt]);
+    await this.q(`INSERT INTO user_permissions (id,user_id,feature_name,access_granted,granted_by,access_type,start_date,expiry_date,created_at,updated_at)
+      VALUES ($1,$2,$3,true,$4,$5,$6,$7,$6,$6) ON CONFLICT (id) DO NOTHING`,
+      [g.id,g.userId,g.feature,g.grantedBy||null,g.source||'manual',g.createdAt,g.expiresAt||null]).catch(()=>{});
+    if (g.feature==='pro') await this.q(`INSERT INTO subscriptions (id,user_id,plan_name,subscription_status,start_date,expiry_date,source,created_at,updated_at)
+      VALUES ($1,$2,'pro','active',$3,$4,$5,$3,$3)`,
+      [randomUUID(),g.userId,g.createdAt,g.expiresAt||null,g.source||'manual']).catch(()=>{});
     return grantRow(rows[0]);
   }
   async grantsForUser(userId) {
@@ -280,6 +423,7 @@ export class PostgresStore {
   async revokeGrant(id) {
     const { rows } = await this.q(
       'UPDATE entitlement_grants SET revoked_at=now() WHERE id=$1 RETURNING *', [id]);
+    await this.q('UPDATE user_permissions SET access_granted=false, revoked_at=now(), updated_at=now() WHERE id=$1',[id]).catch(()=>{});
     return grantRow(rows[0]) || null;
   }
   async addAudit(e) {
@@ -288,6 +432,10 @@ export class PostgresStore {
        VALUES ($1,$2,$3,$4,$5,$6,$7)`,
       [e.id, e.actorId, e.actorEmail, e.action, e.targetId,
        JSON.stringify(e.detail || {}), e.createdAt]);
+    await this.q(`INSERT INTO activity_logs (id,actor_user_id,target_user_id,action,entity_type,entity_id,new_values,detail,created_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8) ON CONFLICT (id) DO NOTHING`,
+      [e.id,e.actorId,e.targetId,e.action,e.detail?.entityType||null,e.detail?.entityId||null,
+       JSON.stringify(e.detail||{}),e.createdAt]).catch(()=>{});
     return e;
   }
   async listAudit() {
@@ -305,6 +453,14 @@ export class PostgresStore {
        RETURNING *`,
       [rec.id, rec.userId, rec.tool, rec.label, rec.biz, rec.link, rec.dest, rec.expiry || 0,
        JSON.stringify(rec.fields || {}), Boolean(rec.booking), rec.createdAt, rec.updatedAt]);
+    await this.q(`INSERT INTO qr_codes (id,user_id,qr_name,qr_type,qr_content,customization,status,expires_at,created_at,updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO UPDATE SET qr_name=EXCLUDED.qr_name,
+      qr_type=EXCLUDED.qr_type, qr_content=EXCLUDED.qr_content, customization=EXCLUDED.customization,
+      status=EXCLUDED.status, expires_at=EXCLUDED.expires_at, updated_at=EXCLUDED.updated_at`,
+      [rec.id,rec.userId,rec.label||rec.biz,rec.tool,rec.link||rec.dest||null,
+       JSON.stringify({fields:rec.fields||{},dest:rec.dest||null,booking:Boolean(rec.booking)}),
+       rec.expiry && rec.expiry*1000<Date.now()?'expired':'active',
+       rec.expiry?new Date(rec.expiry*1000).toISOString():null,rec.createdAt,rec.updatedAt]).catch(()=>{});
     return qrRow(rows[0]);
   }
   async getSavedQr(id) {
@@ -316,7 +472,63 @@ export class PostgresStore {
     return rows.map(qrRow);
   }
   async deleteSavedQr(id) {
+    await this.q('DELETE FROM qr_codes WHERE id=$1', [id]).catch(()=>{});
     const r = await this.q('DELETE FROM saved_qrs WHERE id=$1', [id]);
     return r.rowCount > 0;
   }
+  // ---- normalized architecture ----
+  async upsertBusiness(b){
+    const {rows}=await this.q(`INSERT INTO businesses (id,user_id,business_name,category,description,logo_url,phone,email,address,website,instagram_url,whatsapp_number,google_review_url,created_at,updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+      ON CONFLICT (id) DO UPDATE SET business_name=EXCLUDED.business_name,category=EXCLUDED.category,
+      description=EXCLUDED.description,logo_url=EXCLUDED.logo_url,phone=EXCLUDED.phone,email=EXCLUDED.email,
+      address=EXCLUDED.address,website=EXCLUDED.website,instagram_url=EXCLUDED.instagram_url,
+      whatsapp_number=EXCLUDED.whatsapp_number,google_review_url=EXCLUDED.google_review_url,updated_at=EXCLUDED.updated_at RETURNING *`,
+      [b.id,b.userId,b.businessName,b.category,b.description,b.logoUrl,b.phone,b.email,b.address,b.website,b.instagramUrl,b.whatsappNumber,b.googleReviewUrl,b.createdAt,b.updatedAt]);
+    return bizRow(rows[0]); }
+  async getBusiness(id){ const {rows}=await this.q('SELECT * FROM businesses WHERE id=$1 AND deleted_at IS NULL',[id]); return bizRow(rows[0])||null; }
+  async businessesForUser(userId){ const {rows}=await this.q('SELECT * FROM businesses WHERE user_id=$1 AND deleted_at IS NULL ORDER BY created_at',[userId]); return rows.map(bizRow); }
+  async deleteBusiness(id){ const r=await this.q('UPDATE businesses SET deleted_at=now(),updated_at=now() WHERE id=$1 AND deleted_at IS NULL',[id]); return r.rowCount>0; }
+  async enquiriesForUser(userId){ const {rows}=await this.q('SELECT * FROM enquiries WHERE user_id=$1 ORDER BY created_at DESC LIMIT 500',[userId]); return rows.map(enqRow); }
+  async updateEnquiryStatus(id,status){ const {rows}=await this.q('UPDATE enquiries SET status=$2,updated_at=now() WHERE id=$1 RETURNING *',[id,status]); return enqRow(rows[0])||null; }
+  async addOffer(o){ const {rows}=await this.q(`INSERT INTO offers (id,user_id,business_id,title,description,original_price,discounted_price,image_url,start_date,end_date,available_slots,status,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+    [o.id,o.userId,o.businessId,o.title,o.description,o.originalPrice,o.discountedPrice,o.imageUrl,o.startDate,o.endDate,JSON.stringify(o.availableSlots||[]),o.status||'active',o.createdAt,o.updatedAt]);
+    return offerRow(rows[0]); }
+  async getOffer(id){ const {rows}=await this.q('SELECT * FROM offers WHERE id=$1 AND deleted_at IS NULL',[id]); return offerRow(rows[0])||null; }
+  async offersForUser(userId){ const {rows}=await this.q('SELECT * FROM offers WHERE user_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC',[userId]); return rows.map(offerRow); }
+  async updateOffer(id,p){ const cur=await this.getOffer(id); if(!cur) return null;
+    const o={...cur,...p}; const {rows}=await this.q(`UPDATE offers SET title=$2,description=$3,original_price=$4,discounted_price=$5,image_url=$6,start_date=$7,end_date=$8,available_slots=$9,status=$10,updated_at=now() WHERE id=$1 RETURNING *`,
+    [id,o.title,o.description,o.originalPrice,o.discountedPrice,o.imageUrl,o.startDate,o.endDate,JSON.stringify(o.availableSlots||[]),o.status]); return offerRow(rows[0]); }
+  async deleteOffer(id){ const r=await this.q("UPDATE offers SET deleted_at=now(),status='deleted',updated_at=now() WHERE id=$1 AND deleted_at IS NULL",[id]); return r.rowCount>0; }
+  async addBooking(b){ const {rows}=await this.q(`INSERT INTO bookings (id,user_id,business_id,offer_id,customer_name,customer_email,customer_phone,booking_date,booking_time,booking_status,consent,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+    [b.id,b.userId,b.businessId,b.offerId,b.customerName,b.customerEmail,b.customerPhone,b.bookingDate,b.bookingTime,b.bookingStatus||'pending',Boolean(b.consent),b.createdAt,b.updatedAt]);
+    return bookingRow(rows[0]); }
+  async bookingsForUser(userId){ const {rows}=await this.q('SELECT * FROM bookings WHERE user_id=$1 ORDER BY booking_date,booking_time LIMIT 500',[userId]); return rows.map(bookingRow); }
+  async getBooking(id){ const {rows}=await this.q('SELECT * FROM bookings WHERE id=$1',[id]); return bookingRow(rows[0])||null; }
+  async updateBookingStatus(id,status){ const {rows}=await this.q('UPDATE bookings SET booking_status=$2,updated_at=now() WHERE id=$1 RETURNING *',[id,status]); return bookingRow(rows[0])||null; }
+  async slotTaken(offerId,date,time){ const {rows}=await this.q(
+    "SELECT 1 FROM bookings WHERE offer_id=$1 AND booking_date=$2 AND booking_time=$3 AND booking_status IN ('pending','confirmed')",[offerId,date,time]);
+    return rows.length>0; }
+  async subscriptionsForUser(userId){ const {rows}=await this.q('SELECT * FROM subscriptions WHERE user_id=$1 ORDER BY created_at DESC',[userId]);
+    return rows.map(r=>({id:r.id,userId:r.user_id,planName:r.plan_name,subscriptionStatus:r.subscription_status,
+      startDate:iso(r.start_date),expiryDate:iso(r.expiry_date),paymentProvider:r.payment_provider,
+      paymentReference:r.payment_reference,autoRenewal:Boolean(r.auto_renewal),source:r.source,createdAt:iso(r.created_at)})); }
+  async addQrScan(s){ await this.q('INSERT INTO qr_scans (id,qr_id,business_id,qr_key,tool,scanned_at,device_type,referrer,country) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+    [s.id||randomUUID(),s.qrId||null,s.businessId||null,s.qrKey||null,s.tool||null,s.scannedAt,s.deviceType||null,s.referrer||null,s.country||null]); return s; }
+  async qrScansForUser(userId){ const {rows}=await this.q(
+    'SELECT s.* FROM qr_scans s JOIN qr_codes q ON q.id=s.qr_id WHERE q.user_id=$1 ORDER BY s.scanned_at DESC LIMIT 500',[userId]);
+    return rows.map(r=>({id:r.id,qrId:r.qr_id,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
+  async hasWebhookEvent(id){ const {rows}=await this.q('SELECT 1 FROM webhook_events WHERE id=$1',[id]); return rows.length>0; }
+  async markWebhookEvent(id,provider='clerk',type='unknown'){ await this.q(
+    'INSERT INTO webhook_events (id,provider,event_type) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[id,provider,type]); }
+  async counts(){ const {rows}=await this.q(`SELECT
+    (SELECT count(*) FROM businesses WHERE deleted_at IS NULL) businesses,
+    (SELECT count(*) FROM qr_codes) qr_codes, (SELECT count(*) FROM enquiries) enquiries,
+    (SELECT count(*) FROM offers WHERE deleted_at IS NULL) offers,
+    (SELECT count(*) FROM bookings) bookings, (SELECT count(*) FROM subscriptions) subscriptions,
+    (SELECT count(*) FROM qr_scans) qr_scans`);
+    const r=rows[0]; return { businesses:+r.businesses, qrCodes:+r.qr_codes, enquiries:+r.enquiries,
+      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans }; }
 }

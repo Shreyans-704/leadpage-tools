@@ -1,7 +1,8 @@
 // User management, RBAC, entitlements, admin APIs, cloud QR sync.
 // Authorization is enforced here on the backend from the verified Clerk
 // subject + stored role. Frontend visibility is never trusted.
-import { newId } from './store.js';
+import { newId, newUuid } from './store.js';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cleanText, validateEmail } from './validate.js';
 
 export const ROLES = ['super_admin', 'admin', 'pro', 'free'];
@@ -194,6 +195,131 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       return sendJson(res, 200, { ok: true }), true;
     }
 
+
+    // ---- normalized architecture: businesses / enquiries / offers / bookings ----
+    const httpsUrl = v => { if (!v) return null; try { const u=new URL(String(v));
+      return u.protocol==='https:' && !u.username && !u.password ? u.href : undefined; } catch { return undefined; } };
+    if (path === '/api/me/dashboard' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const [businesses, enquiries, offers, bookings, subscriptions, scans] = await Promise.all([
+        store.businessesForUser(user.clerkUserId), store.enquiriesForUser(user.clerkUserId),
+        store.offersForUser(user.clerkUserId), store.bookingsForUser(user.clerkUserId),
+        store.subscriptionsForUser(user.clerkUserId), store.qrScansForUser(user.clerkUserId)]);
+      return sendJson(res, 200, { ok: true, user: await publicUser(user),
+        counts: { businesses: businesses.length, enquiries: enquiries.length, offers: offers.length,
+          bookings: bookings.length, qrScans: scans.length },
+        businesses, enquiries: enquiries.slice(0,50), offers, bookings: bookings.slice(0,50),
+        subscriptions }), true;
+    }
+    if (path === '/api/me/businesses' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      return sendJson(res, 200, { ok: true, businesses: await store.businessesForUser(user.clerkUserId) }), true;
+    }
+    if (path === '/api/me/businesses' && method === 'POST') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const body = await readJson(req);
+      const businessName = cleanText(body.businessName, 80);
+      if (!businessName) { fail(res, 400, 'business_name_required'); return true; }
+      const urls = {};
+      for (const [k, f] of [['logoUrl','logoUrl'],['website','website'],['instagramUrl','instagramUrl'],['googleReviewUrl','googleReviewUrl']]) {
+        urls[k] = httpsUrl(body[f]); if (urls[k] === undefined) { fail(res, 400, f + '_https_only'); return true; }
+      }
+      const email = body.email ? validateEmail(body.email) : null;
+      if (email && !email.ok) { fail(res, 400, email.error); return true; }
+      const biz = await store.upsertBusiness({ id: newUuid(), userId: user.clerkUserId, businessName,
+        category: cleanText(body.category,40)||null, description: cleanText(body.description,500)||null,
+        ...urls, phone: cleanText(body.phone,20)||null, email: email?.email||null,
+        address: cleanText(body.address,200)||null, whatsappNumber: cleanText(body.whatsappNumber,20)||null,
+        createdAt: nowIso(), updatedAt: nowIso() });
+      await audit(user, 'business.created', user.clerkUserId, { entityType:'business', entityId: biz.id });
+      return sendJson(res, 201, { ok: true, business: biz }), true;
+    }
+    const bizMatch = path.match(/^\/api\/me\/businesses\/([0-9a-f-]{36})$/i);
+    if (bizMatch && (method === 'PATCH' || method === 'DELETE')) {
+      const user = await requireUser(req, res); if (!user) return true;
+      const existing = await store.getBusiness(bizMatch[1]);
+      if (!existing || existing.userId !== user.clerkUserId) { fail(res, 404, 'business_not_found'); return true; }
+      if (method === 'DELETE') { await store.deleteBusiness(existing.id);
+        await audit(user, 'business.deleted', user.clerkUserId, { entityType:'business', entityId: existing.id });
+        return sendJson(res, 200, { ok: true }), true; }
+      const body = await readJson(req);
+      const patch = { ...existing, updatedAt: nowIso() };
+      if (body.businessName !== undefined) patch.businessName = cleanText(body.businessName,80) || existing.businessName;
+      for (const f of ['category','description','phone','address','whatsappNumber'])
+        if (body[f] !== undefined) patch[f] = cleanText(body[f], f==='description'?500:200) || null;
+      for (const f of ['logoUrl','website','instagramUrl','googleReviewUrl'])
+        if (body[f] !== undefined) { const u=httpsUrl(body[f]);
+          if (u===undefined) { fail(res,400,f+'_https_only'); return true; } patch[f]=u; }
+      const biz = await store.upsertBusiness(patch);
+      return sendJson(res, 200, { ok: true, business: biz }), true;
+    }
+    if (path === '/api/me/enquiries' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      return sendJson(res, 200, { ok: true, enquiries: await store.enquiriesForUser(user.clerkUserId) }), true;
+    }
+    const enqMatch = path.match(/^\/api\/me\/enquiries\/([0-9a-f-]{36})$/i);
+    if (enqMatch && method === 'PATCH') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const body = await readJson(req);
+      if (!['new','contacted','resolved'].includes(body.status)) { fail(res,400,'status_invalid'); return true; }
+      const mine = (await store.enquiriesForUser(user.clerkUserId)).find(e => e.id === enqMatch[1]);
+      if (!mine) { fail(res,404,'enquiry_not_found'); return true; }
+      return sendJson(res, 200, { ok: true, enquiry: await store.updateEnquiryStatus(mine.id, body.status) }), true;
+    }
+    const price = v => v===undefined||v===null ? null :
+      (typeof v==='number' && Number.isFinite(v) && v>=0 && v<=10000000 ? v : undefined);
+    if (path === '/api/me/offers' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      return sendJson(res, 200, { ok: true, offers: await store.offersForUser(user.clerkUserId) }), true;
+    }
+    if (path === '/api/me/offers' && method === 'POST') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const body = await readJson(req);
+      const title = cleanText(body.title, 80);
+      const originalPrice = price(body.originalPrice), discountedPrice = price(body.discountedPrice);
+      if (!title || originalPrice===undefined || discountedPrice===undefined) { fail(res,400,'offer_invalid'); return true; }
+      let businessId = null;
+      if (body.businessId) { const b = await store.getBusiness(body.businessId);
+        if (!b || b.userId !== user.clerkUserId) { fail(res,404,'business_not_found'); return true; } businessId = b.id; }
+      const slots = Array.isArray(body.availableSlots) ? body.availableSlots.slice(0,50)
+        .filter(x => /^\d{2}:\d{2}$/.test(x?.time||'') ) : [];
+      const offer = await store.addOffer({ id: newUuid(), userId: user.clerkUserId, businessId, title,
+        description: cleanText(body.description,500)||null, originalPrice, discountedPrice,
+        imageUrl: httpsUrl(body.imageUrl) ?? null,
+        startDate: /^\d{4}-\d{2}-\d{2}$/.test(body.startDate||'') ? body.startDate : null,
+        endDate: /^\d{4}-\d{2}-\d{2}$/.test(body.endDate||'') ? body.endDate : null,
+        availableSlots: slots, status: 'active', createdAt: nowIso(), updatedAt: nowIso() });
+      await audit(user, 'offer.created', user.clerkUserId, { entityType:'offer', entityId: offer.id });
+      return sendJson(res, 201, { ok: true, offer }), true;
+    }
+    const offerMatch = path.match(/^\/api\/me\/offers\/([0-9a-f-]{36})$/i);
+    if (offerMatch && (method === 'PATCH' || method === 'DELETE')) {
+      const user = await requireUser(req, res); if (!user) return true;
+      const existing = await store.getOffer(offerMatch[1]);
+      if (!existing || existing.userId !== user.clerkUserId) { fail(res,404,'offer_not_found'); return true; }
+      if (method === 'DELETE') { await store.deleteOffer(existing.id); return sendJson(res,200,{ok:true}), true; }
+      const body = await readJson(req); const patch = {};
+      if (body.title !== undefined) patch.title = cleanText(body.title,80) || existing.title;
+      if (body.description !== undefined) patch.description = cleanText(body.description,500) || null;
+      if (body.status !== undefined) { if (!['active','paused','expired'].includes(body.status)) { fail(res,400,'status_invalid'); return true; } patch.status = body.status; }
+      for (const f of ['originalPrice','discountedPrice']) if (body[f] !== undefined) {
+        const v = price(body[f]); if (v===undefined) { fail(res,400,'offer_invalid'); return true; } patch[f]=v; }
+      return sendJson(res, 200, { ok: true, offer: await store.updateOffer(existing.id, patch) }), true;
+    }
+    if (path === '/api/me/bookings' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      return sendJson(res, 200, { ok: true, bookings: await store.bookingsForUser(user.clerkUserId) }), true;
+    }
+    const bookMatch = path.match(/^\/api\/me\/bookings\/([0-9a-f-]{36})$/i);
+    if (bookMatch && method === 'PATCH') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const body = await readJson(req);
+      if (!['pending','confirmed','cancelled','completed','no_show'].includes(body.status)) { fail(res,400,'status_invalid'); return true; }
+      const mine = (await store.bookingsForUser(user.clerkUserId)).find(b => b.id === bookMatch[1]);
+      if (!mine) { fail(res,404,'booking_not_found'); return true; }
+      return sendJson(res, 200, { ok: true, booking: await store.updateBookingStatus(mine.id, body.status) }), true;
+    }
+
     // ---- admin ----
     if (path === '/api/admin/overview' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
@@ -206,7 +332,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         suspended: users.filter(u => u.status !== 'active').length,
         admins: users.filter(u => ['admin', 'super_admin'].includes(u.role)).length,
         recent: await Promise.all([...users].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 10).map(publicUser)),
-        recentActivity: (await store.listAudit()).slice(0, 20) } }), true;
+        recentActivity: (await store.listAudit()).slice(0, 20), ...(await store.counts()) } }), true;
     }
     if (path === '/api/admin/users' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
@@ -336,5 +462,39 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     }
     fail(res, 404, 'not_found'); return true;
   }
-  return { handle, authenticate, effective, publicUser, audit };
+
+  // Clerk webhook (Svix-signed). Idempotent by svix-id via webhook_events.
+  // 503 until CLERK_WEBHOOK_SECRET is set in Vercel env — never fake success.
+  async function handleClerkWebhook(req, res, raw) {
+    const secret = config.clerkWebhookSecret ?? process.env.CLERK_WEBHOOK_SECRET ?? '';
+    if (!secret) { fail(res, 503, 'clerk_webhook_not_configured'); return true; }
+    const id = req.headers['svix-id'], ts = req.headers['svix-timestamp'], sig = req.headers['svix-signature'];
+    if (!id || !ts || !sig) { fail(res, 400, 'webhook_headers_missing'); return true; }
+    if (Math.abs(Date.now()/1000 - Number(ts)) > 300) { fail(res, 400, 'webhook_stale'); return true; }
+    const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+    const expected = createHmac('sha256', key).update(`${id}.${ts}.${raw.toString('utf8')}`).digest('base64');
+    const ok = String(sig).split(' ').some(part => {
+      const v = part.split(',')[1] || '';
+      const a = Buffer.from(v), b = Buffer.from(expected);
+      return a.length === b.length && timingSafeEqual(a, b);
+    });
+    if (!ok) { fail(res, 400, 'invalid_signature'); return true; }
+    let payload; try { payload = JSON.parse(raw.toString('utf8')); }
+    catch { fail(res, 400, 'invalid_json'); return true; }
+    if (await store.hasWebhookEvent(id)) { sendJson(res, 200, { ok: true, duplicate: true }); return true; }
+    const type = payload.type, data = payload.data || {};
+    if ((type === 'user.created' || type === 'user.updated') && data.id) {
+      const profile = auth.profileFromClerk(data);
+      const existing = await store.getUser(data.id);
+      await store.upsertUser({ ...(existing || { role:'free', status:'active', paidProUntil:null,
+        business:null, createdAt: profile.clerkCreatedAt || nowIso(), lastLoginAt:null }), ...profile });
+      await audit({ clerkUserId:'clerk-webhook' }, 'clerk.' + type, data.id, {});
+    } else if (type === 'user.deleted' && data.id) {
+      await audit({ clerkUserId:'clerk-webhook' }, 'clerk.user.deleted', data.id, {});
+      await store.deleteUser(data.id);
+    }
+    await store.markWebhookEvent(id, 'clerk', type || 'unknown');
+    sendJson(res, 200, { ok: true }); return true;
+  }
+  return { handle, authenticate, effective, publicUser, audit, handleClerkWebhook };
 }

@@ -3,6 +3,15 @@
 **Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT).
 **Deployed to Vercel 16 Dec 2026:** https://leadpage-tools.vercel.app
 (production, deployment `dpl_Fhe194h4C7QCYyj8qod5dvMc9YxY`, READY).
+**Database architecture (17 Dec 2026):** normalized Supabase tables added
+additively (businesses, qr_codes, enquiries, offers, bookings,
+subscriptions, user_permissions, activity_logs, qr_scans, webhook_events;
+users spec fields mapped), RLS on with no anon policies, server-API
+authorization from verified Clerk subject, Clerk webhook endpoint
+(idempotent, 503 until CLERK_WEBHOOK_SECRET set), public booking with
+slot uniqueness, QR scan analytics, dashboard/admin real counts.
+See docs/DATABASE.md. Tests 71/71. Storage buckets not provisioned
+(no upload feature yet; needs service-role key server-side).
 **Persistence caveat:** Postgres/Supabase adapter is wired
 (`src/postgres-store.js`, auto-schema, RLS server-only, tests 65/65) but
 production still runs in-memory (`MemoryStore` via `/api/health`) until
