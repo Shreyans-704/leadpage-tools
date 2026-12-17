@@ -2040,8 +2040,8 @@
   } /* end light theme scope */
 
   /* ===== floating pill header + theme toggle (both modes) =====
-     The floating bar: Business tools (signed-out only, opens
-     the demo page), Pricing, LeadPage in the middle, Questions,
+     The floating bar: LeadPage first, then Business tools
+     (signed-out only, opens the demo page), Pricing, Questions,
      About, View demo (signed-in only, no Business tools link),
      My QRs, Sign in, theme toggle, Start now. Same pill in
      light and dark; only the surface colours change. */
@@ -2348,16 +2348,16 @@
 
 <header>
   <div class="nav">
-    <!-- Business tools is signed-out only (opens the demo);
-         signed-in users get View demo instead, below -->
-    <a href="/#demo" id="navDemo">Business tools</a>
-    <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
       </span>
       <span class="brand-name">LeadPage</span>
     </a>
+    <!-- Business tools is signed-out only (opens the demo);
+         signed-in users get View demo instead, below -->
+    <a href="/#demo" id="navDemo">Business tools</a>
+    <a href="/#pricing">Pricing</a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
     <!-- signed-in only: preview the signed-out demo without
