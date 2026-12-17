@@ -26,6 +26,10 @@ export class MemoryStore {
     this.offers = []; this.bookings = []; this.subscriptions = [];
     this.userPermissions = []; this.activityLogs = []; this.qrScans = [];
     this.webhookEvents = new Set();
+    // Restaurant ordering
+    this.restaurantMenus=[]; this.menuCategories=[]; this.menuItems=[];
+    this.restaurantTables=[]; this.restaurantOrders=[]; this.restaurantOrderItems=[];
+    this.restaurantStaff=[]; this.orderSeq=1041;
   }
   createPage(page) { this.pages.set(page.slug, page); return page; }
   updatePagePlan(slug, plan) { const p=this.pages.get(slug); if(p) p.plan=plan; return p||null; }
@@ -65,6 +69,12 @@ export class MemoryStore {
     this.subscriptions=this.subscriptions.filter(b=>b.userId!==id);
     this.userPermissions=this.userPermissions.filter(b=>b.userId!==id);
     this.grants = this.grants.filter(g => g.userId !== id);
+    const myMenus=this.restaurantMenus.filter(m=>m.userId===id).map(m=>m.id);
+    this.restaurantMenus=this.restaurantMenus.filter(m=>m.userId!==id);
+    this.menuCategories=this.menuCategories.filter(c=>!myMenus.includes(c.menuId));
+    this.menuItems=this.menuItems.filter(c=>!myMenus.includes(c.menuId));
+    this.restaurantTables=this.restaurantTables.filter(c=>!myMenus.includes(c.menuId));
+    this.restaurantStaff=this.restaurantStaff.filter(c=>!myMenus.includes(c.menuId));
     for (const [k, v] of this.savedQrs) if (v.userId === id) this.savedQrs.delete(k);
   }
   listUsers() { return [...this.users.values()]; }
@@ -134,6 +144,53 @@ export class MemoryStore {
     return this.qrScans.filter(s=>ids.has(s.qrId)); }
   hasWebhookEvent(id){ return this.webhookEvents.has(id); }
   markWebhookEvent(id){ this.webhookEvents.add(id); }
+
+  // ---- restaurant ordering ----
+  upsertRestaurantMenu(m){const i=this.restaurantMenus.findIndex(x=>x.id===m.id);
+    if(i>=0)this.restaurantMenus[i]={...this.restaurantMenus[i],...m};else this.restaurantMenus.push(m);
+    return this.restaurantMenus.find(x=>x.id===m.id);}
+  getRestaurantMenu(id){return this.restaurantMenus.find(m=>m.id===id&&!m.deletedAt)||null;}
+  getRestaurantMenuBySlug(slug){return this.restaurantMenus.find(m=>m.slug===slug&&!m.deletedAt)||null;}
+  restaurantMenusForUser(userId){return this.restaurantMenus.filter(m=>m.userId===userId&&!m.deletedAt);}
+  upsertMenuCategory(c){const i=this.menuCategories.findIndex(x=>x.id===c.id);
+    if(i>=0)this.menuCategories[i]={...this.menuCategories[i],...c};else this.menuCategories.push(c);
+    return this.menuCategories.find(x=>x.id===c.id);}
+  menuCategoriesForMenu(menuId){return this.menuCategories.filter(c=>c.menuId===menuId)
+    .sort((a,b)=>(a.displayOrder-b.displayOrder)||String(a.createdAt).localeCompare(String(b.createdAt)));}
+  deleteMenuCategory(id){const n=this.menuCategories.length;
+    this.menuCategories=this.menuCategories.filter(c=>c.id!==id);
+    this.menuItems=this.menuItems.filter(i=>i.categoryId!==id);return this.menuCategories.length<n;}
+  upsertMenuItem(it){const i=this.menuItems.findIndex(x=>x.id===it.id);
+    if(i>=0)this.menuItems[i]={...this.menuItems[i],...it};else this.menuItems.push(it);
+    return this.menuItems.find(x=>x.id===it.id);}
+  menuItemsForMenu(menuId){return this.menuItems.filter(i=>i.menuId===menuId)
+    .sort((a,b)=>(a.displayOrder-b.displayOrder)||String(a.createdAt).localeCompare(String(b.createdAt)));}
+  deleteMenuItem(id){const n=this.menuItems.length;this.menuItems=this.menuItems.filter(i=>i.id!==id);
+    return this.menuItems.length<n;}
+  upsertRestaurantTable(t){const i=this.restaurantTables.findIndex(x=>x.id===t.id);
+    if(i>=0)this.restaurantTables[i]={...this.restaurantTables[i],...t};else this.restaurantTables.push(t);
+    return this.restaurantTables.find(x=>x.id===t.id);}
+  restaurantTablesForMenu(menuId){return this.restaurantTables.filter(t=>t.menuId===menuId);}
+  deleteRestaurantTable(id){const n=this.restaurantTables.length;
+    this.restaurantTables=this.restaurantTables.filter(t=>t.id!==id);return this.restaurantTables.length<n;}
+  addRestaurantOrder(order,items){order.orderNumber=++this.orderSeq;
+    this.restaurantOrders.push(order);for(const it of items){it.orderId=order.id;this.restaurantOrderItems.push(it);}return order;}
+  getRestaurantOrder(id){return this.restaurantOrders.find(o=>o.id===id)||null;}
+  restaurantOrdersForMenu(menuId){return this.restaurantOrders.filter(o=>o.menuId===menuId)
+    .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));}
+  restaurantOrderItemsFor(orderId){return this.restaurantOrderItems.filter(i=>i.orderId===orderId);}
+  restaurantOrderItemsForMenu(menuId){const ids=new Set(this.restaurantOrders.filter(o=>o.menuId===menuId).map(o=>o.id));
+    return this.restaurantOrderItems.filter(i=>ids.has(i.orderId));}
+  updateRestaurantOrderStatus(id,status){const o=this.getRestaurantOrder(id);
+    if(o){o.status=status;o.updatedAt=new Date().toISOString();}return o;}
+  upsertRestaurantStaff(st){const i=this.restaurantStaff.findIndex(x=>x.id===st.id);
+    if(i>=0)this.restaurantStaff[i]={...this.restaurantStaff[i],...st};else this.restaurantStaff.push(st);
+    return this.restaurantStaff.find(x=>x.id===st.id);}
+  restaurantStaffForMenu(menuId){return this.restaurantStaff.filter(s=>s.menuId===menuId);}
+  restaurantStaffForEmail(email){const e=String(email||'').toLowerCase();
+    return this.restaurantStaff.filter(s=>s.isActive&&String(s.email||'').toLowerCase()===e);}
+  deleteRestaurantStaff(id){const n=this.restaurantStaff.length;
+    this.restaurantStaff=this.restaurantStaff.filter(s=>s.id!==id);return this.restaurantStaff.length<n;}
   async counts(){ return { businesses:this.businesses.filter(b=>!b.deletedAt).length,
     qrCodes:this.qrCodes.length, enquiries:this.enquiries.length,
     offers:this.offers.filter(o=>!o.deletedAt).length, bookings:this.bookings.length,
@@ -160,7 +217,8 @@ export class FileStore extends MemoryStore {
       this.grants = data.grants || [];
       this.auditLog = data.auditLog || [];
       this.savedQrs = new Map(data.savedQrs || []);
-      for (const k of ['businesses','qrCodes','enquiries','offers','bookings','subscriptions','userPermissions','activityLogs','qrScans']) this[k]=data[k]||[];
+      for (const k of ['businesses','qrCodes','enquiries','offers','bookings','subscriptions','userPermissions','activityLogs','qrScans','restaurantMenus','menuCategories','menuItems','restaurantTables','restaurantOrders','restaurantOrderItems','restaurantStaff']) this[k]=data[k]||[];
+      this.orderSeq=data.orderSeq||1041;
       this.webhookEvents = new Set(data.webhookEvents || []);
     } else {
       this.persist();
@@ -174,7 +232,13 @@ export class FileStore extends MemoryStore {
       magicTokens: [...this.magicTokens.entries()],
       qrRenewals: [...this.qrRenewals.entries()],
       users: [...this.users.entries()], grants: this.grants,
-      auditLog: this.auditLog, savedQrs: [...this.savedQrs.entries()]
+      auditLog: this.auditLog, savedQrs: [...this.savedQrs.entries()],
+      businesses:this.businesses,qrCodes:this.qrCodes,enquiries:this.enquiries,offers:this.offers,
+      bookings:this.bookings,subscriptions:this.subscriptions,userPermissions:this.userPermissions,
+      activityLogs:this.activityLogs,qrScans:this.qrScans,
+      restaurantMenus:this.restaurantMenus,menuCategories:this.menuCategories,menuItems:this.menuItems,
+      restaurantTables:this.restaurantTables,restaurantOrders:this.restaurantOrders,
+      restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -207,6 +271,17 @@ export class FileStore extends MemoryStore {
   addBooking(b){const r=super.addBooking(b);this.persist();return r;}
   updateBookingStatus(id,s){const r=super.updateBookingStatus(id,s);this.persist();return r;}
   addQrScan(s){const r=super.addQrScan(s);this.persist();return r;}
+  upsertRestaurantMenu(m){const r=super.upsertRestaurantMenu(m);this.persist();return r;}
+  upsertMenuCategory(c){const r=super.upsertMenuCategory(c);this.persist();return r;}
+  deleteMenuCategory(id){const r=super.deleteMenuCategory(id);this.persist();return r;}
+  upsertMenuItem(it){const r=super.upsertMenuItem(it);this.persist();return r;}
+  deleteMenuItem(id){const r=super.deleteMenuItem(id);this.persist();return r;}
+  upsertRestaurantTable(t){const r=super.upsertRestaurantTable(t);this.persist();return r;}
+  deleteRestaurantTable(id){const r=super.deleteRestaurantTable(id);this.persist();return r;}
+  updateRestaurantOrderStatus(id,s){const r=super.updateRestaurantOrderStatus(id,s);this.persist();return r;}
+  upsertRestaurantStaff(st){const r=super.upsertRestaurantStaff(st);this.persist();return r;}
+  deleteRestaurantStaff(id){const r=super.deleteRestaurantStaff(id);this.persist();return r;}
+  addRestaurantOrder(o,items){const r=super.addRestaurantOrder(o,items);this.persist();return r;}
   markWebhookEvent(id){super.markWebhookEvent(id);this.persist();}
 }
 

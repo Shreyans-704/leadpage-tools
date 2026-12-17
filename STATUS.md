@@ -1,4 +1,13 @@
-# LeadPage Tools — honest status (16 Dec 2026)
+# LeadPage Tools — honest status (17 Dec 2026)
+
+**Smart menu ordering (17 Dec 2026):** restaurant menu management,
+public customer menu/cart/order/status, live owner orders (polling),
+table QRs (PNG poster + SVG), staff-by-email orders-only access,
+real analytics, Indian Accent demo (labelled sample prices, separate
+demo orders/dashboard). Supabase tables auto-apply; production health
+PostgresStore/db ok. Tests 76/76. Limits: pay-at-counter only (no
+payment gateway), item/logo images are https URLs (no upload storage),
+live updates are 6s polling not Supabase Realtime, Clerk dev instance.
 
 **Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT).
 **Deployed to Vercel 16 Dec 2026:** https://leadpage-tools.vercel.app

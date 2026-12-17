@@ -228,12 +228,12 @@ $("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dar
 const TOOLS=[
  ["whatsapp","WhatsApp QR","Chat enquiries straight to your WhatsApp number.","#075e54","✆"],
  ["review","Google Review QR","One scan takes customers to your Google review page.","#4285f4","★"],
- ["menu","Menu / Price QR","Menu by scan, with order and table booking.","#b97e10","▤"],
+ ["menu","Smart Menu & Orders","Digital menu, cart, table QRs and live restaurant orders.","#b97e10","▤","/restaurant.html"],
  ["bio","Instagram QR","Scan to open your Instagram profile directly.","#c13584","◎"],
  ["offer","Offer Booking","Offers with time slots customers can book.","#e0521f","%"],
  ["builder","Enquiry Page","Enquiry page plus an inbox for every lead.","#2563eb","✉"]];
 $("toolGrid").innerHTML=TOOLS.map(t=>
- `<a class="tool" href="/tools.html#${t[0]}"><span class="ic" style="background:${t[3]}" aria-hidden="true">${t[4]}</span>
+ `<a class="tool" href="${t[5]||("/tools.html#"+t[0])}"><span class="ic" style="background:${t[3]}" aria-hidden="true">${t[4]}</span>
  <span><b>${t[1]}</b><span>${t[2]}</span></span></a>`).join("");
 $("qrFilter").innerHTML='<option value="">All types</option>'+
  TOOLS.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");

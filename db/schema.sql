@@ -1,7 +1,7 @@
--- LeadPage Tools Postgres schema (Supabase). Same DDL the app auto-applies
--- on first use when DATABASE_URL is set; apply manually with:
---   psql "$DATABASE_URL" -f db/schema.sql
-
+-- LeadPage Tools schema (same DDL auto-applied by src/postgres-store.js on first DB use).
+-- RLS enabled on all tables with no anon/authenticated policies: only the
+-- trusted server connection (DATABASE_URL) reads/writes; authorization is
+-- enforced in the API from the verified Clerk subject / public order rules.
 CREATE TABLE IF NOT EXISTS pages (
   slug TEXT PRIMARY KEY CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND char_length(slug) BETWEEN 3 AND 40),
   type TEXT NOT NULL DEFAULT 'enquiry' CHECK (type IN ('enquiry','menu','bio','offer')),
@@ -210,3 +210,73 @@ ALTER TABLE user_permissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qr_scans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE webhook_events ENABLE ROW LEVEL SECURITY;
+
+-- ===== Smart digital menu / restaurant ordering =====
+CREATE TABLE IF NOT EXISTS restaurant_menus (
+  id UUID PRIMARY KEY, user_id TEXT NOT NULL, business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  slug TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  restaurant_name TEXT NOT NULL, description TEXT, logo_url TEXT, cover_image_url TEXT,
+  address TEXT, phone TEXT, opening_hours TEXT, currency TEXT NOT NULL DEFAULT 'INR',
+  order_types JSONB NOT NULL DEFAULT '{"dineIn":true,"pickup":false,"delivery":false}'::jsonb,
+  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent>=0 AND tax_percent<=40),
+  menu_status TEXT NOT NULL DEFAULT 'published' CHECK (menu_status IN ('draft','published','paused')),
+  is_demo BOOLEAN NOT NULL DEFAULT false, rating NUMERIC(2,1), rating_count TEXT,
+  price_for_two TEXT, cuisine TEXT, deleted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_menus_user ON restaurant_menus(user_id) WHERE deleted_at IS NULL;
+CREATE TABLE IF NOT EXISTS menu_categories (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, description TEXT, display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_menu_categories_menu ON menu_categories(menu_id, display_order);
+CREATE TABLE IF NOT EXISTS menu_items (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  category_id UUID NOT NULL REFERENCES menu_categories(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, description TEXT, image_url TEXT,
+  price NUMERIC(12,2) NOT NULL CHECK (price>=0),
+  discounted_price NUMERIC(12,2) CHECK (discounted_price IS NULL OR discounted_price>=0),
+  food_type TEXT NOT NULL DEFAULT 'veg' CHECK (food_type IN ('veg','non-veg','egg')),
+  is_available BOOLEAN NOT NULL DEFAULT true, is_bestseller BOOLEAN NOT NULL DEFAULT false,
+  is_recommended BOOLEAN NOT NULL DEFAULT false, preparation_time INT,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_menu_items_menu ON menu_items(menu_id, display_order);
+CREATE TABLE IF NOT EXISTS restaurant_tables (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, table_number TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (menu_id, table_number));
+CREATE SEQUENCE IF NOT EXISTS restaurant_order_number_seq START 1042;
+CREATE TABLE IF NOT EXISTS restaurant_orders (
+  id UUID PRIMARY KEY, order_number BIGINT NOT NULL DEFAULT nextval('restaurant_order_number_seq'),
+  menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, user_id TEXT, table_id UUID REFERENCES restaurant_tables(id) ON DELETE SET NULL,
+  table_number TEXT, customer_name TEXT, customer_phone TEXT,
+  order_type TEXT NOT NULL DEFAULT 'dine-in' CHECK (order_type IN ('dine-in','pickup','delivery')),
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','accepted','preparing','ready','served','completed','cancelled')),
+  subtotal NUMERIC(12,2) NOT NULL CHECK (subtotal>=0), tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total_amount NUMERIC(12,2) NOT NULL CHECK (total_amount>=0),
+  special_instructions TEXT, is_demo BOOLEAN NOT NULL DEFAULT false, status_token_hash TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_orders_menu ON restaurant_orders(menu_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS restaurant_order_items (
+  id UUID PRIMARY KEY, order_id UUID NOT NULL REFERENCES restaurant_orders(id) ON DELETE CASCADE,
+  menu_item_id UUID, item_name TEXT NOT NULL, quantity INT NOT NULL CHECK (quantity>=1 AND quantity<=20),
+  unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price>=0), total_price NUMERIC(12,2) NOT NULL,
+  special_instructions TEXT);
+CREATE INDEX IF NOT EXISTS idx_restaurant_order_items_order ON restaurant_order_items(order_id);
+CREATE TABLE IF NOT EXISTS restaurant_staff (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, user_id TEXT, email TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'waiter' CHECK (role IN ('waiter','manager')),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_staff_email ON restaurant_staff(lower(email)) WHERE is_active;
+ALTER TABLE restaurant_menus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE menu_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_staff ENABLE ROW LEVEL SECURITY;

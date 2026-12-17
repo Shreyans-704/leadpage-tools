@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadPage Tools | Restaurant Menu &amp; Orders</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--card2:#eef3fa;--ink:#14213d;--muted:#4d5f78;--line:#dbe4f0;--blue:#2563eb;--green:#12805c;--amber:#b45309;--red:#b3261e;--r:18px;--shadow:0 18px 44px rgba(20,33,61,.10)}
+html[data-theme=dark]{--bg:#14110d;--card:#1d1913;--card2:#26211a;--ink:#f2ecdf;--muted:#b3a893;--line:rgba(242,236,223,.15);--blue:#3b8bff;--green:#3ecf8e;--amber:#f6b73c;--red:#ff8a7a;--shadow:0 24px 60px rgba(0,0,0,.45)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 70px}
+header{position:sticky;top:0;z-index:50;padding:12px 14px 0}
+.nav{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:800;color:var(--ink);padding:4px 8px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav a.link{text-decoration:none;color:var(--muted);font-weight:700;padding:9px 12px;border-radius:10px}
+.spacer{flex:1}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;margin:34px 0 6px}
+h2{margin:0 0 6px}.sub{color:var(--muted);margin:0 0 20px;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+@media(max-width:900px){.span4,.span6,.span8{grid-column:span 12}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{font-size:1.6rem;display:block}.stat span{color:var(--muted);font-size:.88rem;font-weight:700}
+label{display:block;font-weight:700;font-size:.92rem;margin:0 0 12px}
+input,select,textarea{width:100%;margin-top:6px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);min-height:48px;font:inherit}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:640px){.formgrid{grid-template-columns:1fr}.nav a.link{display:none}}
+.check{display:flex;gap:9px;align-items:center;font-weight:700;margin:0 0 12px}
+.check input{width:22px;height:22px;min-height:22px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;font:inherit}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{min-height:40px;padding:7px 15px;font-size:.9rem}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:44px}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.list{display:grid;gap:10px}
+.entry{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--card2)}
+.entry .grow{flex:1;min-width:180px}.entry small{color:var(--muted);display:block}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:700;font-size:.85rem;background:var(--card)}
+.status{font-weight:800;color:var(--blue);text-transform:capitalize}
+.new-order{border-color:var(--amber)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--amber) 45%,transparent)}
+.err{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.qrbox{background:#fff;border-radius:16px;padding:16px;width:fit-content;margin:12px auto}
+.qrbox canvas,.qrbox img{width:240px;height:240px;display:block}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(94vw,560px);max-height:92svh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:90;opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font-weight:700;padding:13px 20px;border-radius:999px;transition:.2s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+<script defer src="/qrcode.js"></script>
+</head>
+<body>
+<header><div class="nav">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="">LeadPage Tools</a>
+  <a class="link" href="/dashboard.html">Dashboard</a>
+  <a class="link" href="/tools.html#menu">Business tools</a>
+  <a class="link" href="/menu.html?slug=indian-accent-demo">Demo menu</a>
+  <span class="spacer"></span>
+  <button class="btn ghost small" id="authBtn" type="button">Sign in</button>
+</div></header>
+<main class="wrap" id="app">
+  <h1>Restaurant menu &amp; orders</h1>
+  <p class="sub">Loading…</p>
+</main>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ME=null,MENUS=[],STAFF_MENUS=[],DATA=null,TAB="orders",ORDERS=[],knownOrderIds=null,soundOn=false,pollTimer=null;
+const money=n=>{const cur=DATA?.menu.currency||"INR";return (cur==="INR"?"₹":cur+" ")+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+async function api(path,opts={}){
+  const token=window.Clerk?.session?await window.Clerk.session.getToken():null;
+  const r=await fetch(path,{...opts,headers:{"content-type":"application/json",
+    ...(token?{authorization:"Bearer "+token}:{}),...(opts.headers||{})}});
+  const b=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((b.error||("HTTP "+r.status)).replace(/_/g," "));
+  return b;
+}
+const post=b=>({method:"POST",body:JSON.stringify(b)});
+const patch=b=>({method:"PATCH",body:JSON.stringify(b)});
+
+async function load(){
+  if(!window.Clerk?.user){
+    $("authBtn").textContent="Sign in";
+    $("app").innerHTML=`<h1>Restaurant menu &amp; orders</h1>
+      <p class="sub">Create a smart digital menu, print one stable QR, and receive customer orders here — table, pickup or delivery. Sign in to set up your restaurant, or try the demo first.</p>
+      <div class="row"><button class="btn" id="si" type="button">Sign in</button>
+      <a class="btn ghost" href="/menu.html?slug=indian-accent-demo">Try the Indian Accent demo</a></div>`;
+    $("si").onclick=()=>window.Clerk?.openSignIn({forceRedirectUrl:"/restaurant.html",signUpForceRedirectUrl:"/restaurant.html"});
+    return;
+  }
+  $("authBtn").textContent="Sign out";
+  try{
+    const r=await api("/api/me/restaurant");
+    MENUS=r.menus;STAFF_MENUS=r.staffMenus;
+    if(!MENUS.length&&!STAFF_MENUS.length)return renderCreate();
+    if(!MENUS.length)return renderStaffOnly();
+    await openMenu(MENUS[0].id);
+  }catch(e){$("app").innerHTML=`<h1>Restaurant</h1><p class="err">${esc(e.message)}</p>
+    <button class="btn" onclick="location.reload()" type="button">Retry</button>`}
+}
+$("authBtn").onclick=async()=>{if(window.Clerk?.user){await window.Clerk.signOut();location.href="/"}else window.Clerk?.openSignIn()};
+
+function renderCreate(){
+  $("app").innerHTML=`<h1>Set up your restaurant</h1>
+  <p class="sub">One stable menu link and QR. Change prices or items any time — the printed QR keeps working.</p>
+  <div class="card"><form id="createForm"><div class="formgrid">
+    <label>Restaurant / café name<input id="cName" required maxlength="80" placeholder="e.g. Spice Route Kitchen"></label>
+    <label>Menu link slug (optional)<input id="cSlug" maxlength="40" placeholder="spice-route-kitchen"></label>
+    <label>Short description<input id="cDesc" maxlength="500" placeholder="North Indian, tandoor and combos"></label>
+    <label>Cuisine<input id="cCuisine" maxlength="60" placeholder="Fine Dining"></label>
+    <label>Address<input id="cAddress" maxlength="200"></label>
+    <label>Contact / WhatsApp number<input id="cPhone" maxlength="20" inputmode="tel"></label>
+    <label>Opening hours<input id="cHours" maxlength="120" placeholder="11 AM – 11 PM"></label>
+    <label>Tax % (0 if none)<input id="cTax" type="number" min="0" max="40" step="0.5" value="0"></label>
+    <label>Logo URL (https, optional)<input id="cLogo" placeholder="https://…"></label>
+    <label>Cover image URL (https, optional)<input id="cCover" placeholder="https://…"></label>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="cDine" checked> Table service (dine-in)</label>
+    <label class="check"><input type="checkbox" id="cPickup"> Pickup</label>
+    <label class="check"><input type="checkbox" id="cDelivery"> Delivery</label>
+  </div>
+  <p class="err" id="cErr"></p>
+  <button class="btn" type="submit">Create my menu</button>
+  <a class="btn ghost" href="/menu.html?slug=indian-accent-demo">See the demo first</a>
+  </form></div>`;
+  $("createForm").onsubmit=async e=>{
+    e.preventDefault();
+    const body={restaurantName:$("cName").value.trim(),slug:$("cSlug").value.trim()||undefined,
+      description:$("cDesc").value.trim()||undefined,cuisine:$("cCuisine").value.trim()||undefined,
+      address:$("cAddress").value.trim()||undefined,phone:$("cPhone").value.trim()||undefined,
+      openingHours:$("cHours").value.trim()||undefined,taxPercent:Number($("cTax").value||0),
+      logoUrl:$("cLogo").value.trim()||undefined,coverImageUrl:$("cCover").value.trim()||undefined,
+      orderTypes:{dineIn:$("cDine").checked,pickup:$("cPickup").checked,delivery:$("cDelivery").checked}};
+    try{const r=await api("/api/me/restaurant",post(body));MENUS=[r.menu];toast("Menu created");openMenu(r.menu.id)}
+    catch(err){$("cErr").textContent=err.message}
+  };
+}
+function renderStaffOnly(){
+  $("app").innerHTML=`<h1>Restaurant orders</h1><p class="sub">You have staff access to:</p>
+  <div class="list">${STAFF_MENUS.map(s=>`<div class="entry"><span class="grow"><b>${esc(s.restaurantName)}</b>
+    <small>${esc(s.role)} · orders only</small></span>
+    <button class="btn small" data-staff="${s.menuId}" data-name="${esc(s.restaurantName)}" type="button">View orders</button></div>`).join("")}</div>
+  <div id="staffOrders"></div>`;
+  document.querySelectorAll("[data-staff]").forEach(b=>b.onclick=()=>loadOrders(b.dataset.staff,$("staffOrders"),b.dataset.name));
+}
+async function openMenu(id){
+  DATA=await api("/api/me/restaurant/menus/"+id);
+  renderShell();
+}
+function menuUrl(tableId){return location.origin+"/menu.html?slug="+DATA.menu.slug+(tableId?"&table="+tableId:"")}
+function renderShell(){
+  const m=DATA.menu,a=DATA.analytics;
+  $("app").innerHTML=`
+  <h1>${esc(m.restaurantName)}</h1>
+  <p class="sub">Menu link: <a href="${menuUrl()}" target="_blank" rel="noopener"><b>${esc(menuUrl())}</b></a>
+  <button class="btn ghost small" id="copyLink" type="button">Copy link</button></p>
+  <div class="stats">
+    <div class="stat"><b>${a.todayOrders}</b><span>Today's orders</span></div>
+    <div class="stat"><b>${a.pendingOrders}</b><span>Pending</span></div>
+    <div class="stat"><b>${a.totalOrders}</b><span>Orders (30 days)</span></div>
+    <div class="stat"><b>${money(a.totalOrderValue)}</b><span>Order value (30 days)</span></div>
+    <div class="stat"><b>${a.completedOrders}</b><span>Completed</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    ${[["orders","Live orders"],["menu","Menu items"],["qr","QR codes"],["settings","Settings & staff"],["analytics","Analytics"]]
+      .map(([k,label])=>`<button class="tab ${TAB===k?"on":""}" data-tab="${k}" type="button">${label}</button>`).join("")}
+  </div>
+  <div id="tabBody"></div>`;
+  $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(menuUrl());toast("Menu link copied")};
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;renderShell()});
+  ({orders:renderOrders,menu:renderMenuTab,qr:renderQrTab,settings:renderSettings,analytics:renderAnalytics})[TAB]();
+}
+// ---------- orders ----------
+async function renderOrders(){
+  $("tabBody").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
+    <h2>Live orders</h2><span class="row">
+    <label class="check" style="margin:0"><input type="checkbox" id="soundToggle" ${soundOn?"checked":""}> Sound on new order</label>
+    <button class="btn ghost small" id="notifyBtn" type="button">Enable browser notifications</button>
+    <button class="btn ghost small" id="refreshOrders" type="button">Refresh</button></span></div>
+    <p class="sub" style="margin-bottom:8px">Updates automatically every 6 seconds. Payment is at the counter.</p>
+    <div id="ordersList">Loading orders…</div></div>`;
+  $("soundToggle").onchange=e=>soundOn=e.target.checked;
+  $("notifyBtn").onclick=async()=>{
+    if(!("Notification" in window))return toast("Browser notifications not supported here");
+    const p=await Notification.requestPermission();
+    toast(p==="granted"?"Notifications on":"Notifications not allowed");
+  };
+  $("refreshOrders").onclick=()=>loadOrders(DATA.menu.id,$("ordersList"),DATA.menu.restaurantName,true);
+  loadOrders(DATA.menu.id,$("ordersList"),DATA.menu.restaurantName);
+  clearInterval(pollTimer);
+  pollTimer=setInterval(()=>{if(TAB==="orders"&&$("ordersList"))loadOrders(DATA.menu.id,$("ordersList"),DATA.menu.restaurantName)},6000);
+}
+function beep(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;
+  o.connect(g);g.connect(ctx.destination);g.gain.value=.12;o.start();o.stop(ctx.currentTime+.35)}catch(e){}}
+async function loadOrders(menuId,el,name,manual){
+  try{
+    const r=await api(`/api/me/restaurant/menus/${menuId}/orders`);
+    ORDERS=r.orders;
+    const ids=new Set(ORDERS.map(o=>o.id));
+    if(knownOrderIds){
+      const fresh=ORDERS.filter(o=>!knownOrderIds.has(o.id)&&o.status==="new");
+      if(fresh.length){
+        if(soundOn)beep();
+        toast(fresh.length+" new order"+(fresh.length>1?"s":"")+" received");
+        if("Notification" in window&&Notification.permission==="granted")
+          new Notification("New order at "+name,{body:"Order #"+fresh[0].orderNumber+" · "+money(fresh[0].totalAmount)});
+      }
+    }
+    knownOrderIds=ids;
+    const next={new:"accepted",accepted:"preparing",preparing:"ready",ready:"served",served:"completed"};
+    el.innerHTML=ORDERS.length?`<div class="list">${ORDERS.map(o=>`
+      <div class="entry ${o.status==="new"?"new-order":""}" style="align-items:flex-start">
+        <span class="grow"><b>Order #${o.orderNumber}</b> <span class="status">${esc(o.status==="new"?"Received":o.status)}</span>
+        <small>${o.tableNumber?"Table "+esc(o.tableNumber)+" · ":""}${esc(o.orderType)} · ${new Date(o.createdAt).toLocaleString()}
+        ${o.customerName?" · "+esc(o.customerName):""}${o.customerPhone?" · "+esc(o.customerPhone):""}</small>
+        ${o.items.map(i=>`<span class="line"><span>${esc(i.itemName)} × ${i.quantity}${i.specialInstructions?" ("+esc(i.specialInstructions)+")":""}</span><b>${money(i.totalPrice)}</b></span>`).join("")}
+        ${o.specialInstructions?`<small>Note: ${esc(o.specialInstructions)}</small>`:""}
+        <span class="line"><span>Total (pay at counter)</span><b>${money(o.totalAmount)}</b></span></span>
+        <span class="row">${next[o.status]?`<button class="btn small" data-next="${o.id}" data-menu="${menuId}" data-status="${next[o.status]}" type="button">Mark ${next[o.status]}</button>
+        <button class="btn danger small" data-next="${o.id}" data-menu="${menuId}" data-status="cancelled" type="button">Cancel</button>`:""}</span>
+      </div>`).join("")}</div>`
+      :"<p>No orders yet. Share your menu QR — customer orders will appear here live.</p>";
+    el.querySelectorAll("[data-next]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      try{await api(`/api/me/restaurant/menus/${b.dataset.menu}/orders/${b.dataset.next}/status`,
+        patch({status:b.dataset.status}));toast("Order marked "+b.dataset.status);
+        loadOrders(menuId,el,name,true)}
+      catch(e){b.disabled=false;toast(e.message)}
+    });
+  }catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+// ---------- menu management ----------
+function renderMenuTab(){
+  const cats=DATA.categories,items=DATA.items;
+  $("tabBody").innerHTML=`
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Categories</h2>
+    <button class="btn small" id="addCat" type="button">Add category</button></div>
+    <div class="list">${cats.map((c,idx)=>`<div class="entry"><span class="grow"><b>${esc(c.name)}</b>
+      <small>${items.filter(i=>i.categoryId===c.id).length} items · ${c.isActive?"visible":"hidden"}</small></span>
+      <button class="btn ghost small" data-cat-up="${c.id}" ${idx===0?"disabled":""} type="button">↑</button>
+      <button class="btn ghost small" data-cat-down="${c.id}" ${idx===cats.length-1?"disabled":""} type="button">↓</button>
+      <button class="btn ghost small" data-cat-edit="${c.id}" type="button">Edit</button>
+      <button class="btn danger small" data-cat-del="${c.id}" type="button">Delete</button></div>`).join("")
+      ||"<p>No categories yet — add Starters, Main Course, Beverages…</p>"}</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Menu items</h2>
+    <button class="btn small" id="addItem" type="button" ${cats.length?"":"disabled"}>Add item</button></div>
+    ${cats.map(c=>{const list=items.filter(i=>i.categoryId===c.id);return list.length?
+      `<h3>${esc(c.name)}</h3><div class="list">${list.map((i,idx)=>`<div class="entry">
+        ${i.imageUrl?`<img src="${esc(i.imageUrl)}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:cover">`:""}
+        <span class="grow"><b>${esc(i.name)}</b> <span class="pill">${esc(i.foodType)}</span>
+        ${i.isBestseller?'<span class="pill">Bestseller</span>':""}${i.isRecommended?'<span class="pill">Recommended</span>':""}
+        <small>${money(i.discountedPrice!=null&&i.discountedPrice<i.price?i.discountedPrice:i.price)}
+        ${i.discountedPrice!=null&&i.discountedPrice<i.price?" (was "+money(i.price)+")":""}
+        · ${i.isAvailable?"available":"unavailable"}${i.preparationTime?" · "+i.preparationTime+" min":""}</small></span>
+        <button class="btn ghost small" data-item-up="${i.id}" ${idx===0?"disabled":""} type="button">↑</button>
+        <button class="btn ghost small" data-item-down="${i.id}" ${idx===list.length-1?"disabled":""} type="button">↓</button>
+        <button class="btn ghost small" data-item-edit="${i.id}" type="button">Edit</button>
+        <button class="btn danger small" data-item-del="${i.id}" type="button">Delete</button></div>`).join("")}</div>`:""}).join("")
+      ||"<p>No items yet.</p>"}</div>`;
+  const reload=async()=>{DATA=await api("/api/me/restaurant/menus/"+DATA.menu.id);renderShell()};
+  $("addCat").onclick=()=>catDialog(null,reload);
+  const ai=$("addItem"); if(ai)ai.onclick=()=>itemDialog(null,reload);
+  document.querySelectorAll("[data-cat-edit]").forEach(b=>b.onclick=()=>catDialog(cats.find(c=>c.id===b.dataset.catEdit),reload));
+  document.querySelectorAll("[data-cat-del]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete this category and its items?"))return;
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/categories/${b.dataset.catDel}`,{method:"DELETE"});reload()});
+  const moveCat=async(id,dir)=>{const idx=cats.findIndex(c=>c.id===id);const other=cats[idx+dir];if(!other)return;
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/categories/${id}`,patch({displayOrder:other.displayOrder}));
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/categories/${other.id}`,patch({displayOrder:cats[idx].displayOrder}));reload()};
+  document.querySelectorAll("[data-cat-up]").forEach(b=>b.onclick=()=>moveCat(b.dataset.catUp,-1));
+  document.querySelectorAll("[data-cat-down]").forEach(b=>b.onclick=()=>moveCat(b.dataset.catDown,1));
+  document.querySelectorAll("[data-item-edit]").forEach(b=>b.onclick=()=>itemDialog(items.find(i=>i.id===b.dataset.itemEdit),reload));
+  document.querySelectorAll("[data-item-del]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete this item? Past orders keep their snapshot."))return;
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/items/${b.dataset.itemDel}`,{method:"DELETE"});reload()});
+  const moveItem=async(id,dir)=>{const item=items.find(i=>i.id===id);
+    const sib=items.filter(i=>i.categoryId===item.categoryId);const idx=sib.findIndex(i=>i.id===id);
+    const other=sib[idx+dir];if(!other)return;
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/items/${id}`,patch({displayOrder:other.displayOrder}));
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/items/${other.id}`,patch({displayOrder:item.displayOrder}));reload()};
+  document.querySelectorAll("[data-item-up]").forEach(b=>b.onclick=()=>moveItem(b.dataset.itemUp,-1));
+  document.querySelectorAll("[data-item-down]").forEach(b=>b.onclick=()=>moveItem(b.dataset.itemDown,1));
+}
+function catDialog(cat,reload){
+  $("dlgBody").innerHTML=`<h2>${cat?"Edit":"Add"} category</h2><form id="catForm">
+    <label>Name<input id="cfName" required maxlength="60" value="${esc(cat?.name||"")}" placeholder="Starters"></label>
+    <label>Description (optional)<input id="cfDesc" maxlength="200" value="${esc(cat?.description||"")}"></label>
+    <label class="check"><input type="checkbox" id="cfActive" ${!cat||cat.isActive?"checked":""}> Visible to customers</label>
+    <p class="err" id="cfErr"></p>
+    <div class="row"><button class="btn" type="submit">Save</button>
+    <button class="btn ghost" type="button" onclick="document.getElementById('dlg').close()">Cancel</button></div></form>`;
+  $("dlg").showModal();
+  $("catForm").onsubmit=async e=>{e.preventDefault();
+    const body={name:$("cfName").value.trim(),description:$("cfDesc").value.trim()||null,isActive:$("cfActive").checked};
+    try{cat?await api(`/api/me/restaurant/menus/${DATA.menu.id}/categories/${cat.id}`,patch(body))
+           :await api(`/api/me/restaurant/menus/${DATA.menu.id}/categories`,post(body));
+      $("dlg").close();reload()}catch(err){$("cfErr").textContent=err.message}};
+}
+function itemDialog(item,reload){
+  $("dlgBody").innerHTML=`<h2>${item?"Edit":"Add"} menu item</h2><form id="itemForm"><div class="formgrid">
+    <label>Item name<input id="ifName" required maxlength="100" value="${esc(item?.name||"")}" placeholder="Butter Chicken"></label>
+    <label>Category<select id="ifCat">${DATA.categories.map(c=>
+      `<option value="${c.id}" ${item?.categoryId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <label>Price (${esc(DATA.menu.currency)})<input id="ifPrice" type="number" min="0" step="0.01" required value="${item?.price??""}"></label>
+    <label>Discounted price (optional)<input id="ifDisc" type="number" min="0" step="0.01" value="${item?.discountedPrice??""}"></label>
+    <label>Type<select id="ifType">${["veg","non-veg","egg"].map(t=>
+      `<option ${item?.foodType===t?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label>Preparation time, minutes (optional)<input id="ifPrep" type="number" min="1" max="240" value="${item?.preparationTime??""}"></label>
+    <label>Image URL (https, optional)<input id="ifImg" value="${esc(item?.imageUrl||"")}" placeholder="https://…"></label>
+  </div>
+  <label>Description<textarea id="ifDesc" rows="2" maxlength="300">${esc(item?.description||"")}</textarea></label>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="ifAvail" ${!item||item.isAvailable?"checked":""}> Available</label>
+    <label class="check"><input type="checkbox" id="ifBest" ${item?.isBestseller?"checked":""}> Bestseller</label>
+    <label class="check"><input type="checkbox" id="ifRec" ${item?.isRecommended?"checked":""}> Recommended</label>
+  </div>
+  <p class="err" id="ifErr"></p>
+  <div class="row"><button class="btn" type="submit">Save item</button>
+  <button class="btn ghost" type="button" onclick="document.getElementById('dlg').close()">Cancel</button></div></form>`;
+  $("dlg").showModal();
+  $("itemForm").onsubmit=async e=>{e.preventDefault();
+    const body={name:$("ifName").value.trim(),categoryId:$("ifCat").value,
+      price:Number($("ifPrice").value),
+      discountedPrice:$("ifDisc").value===""?null:Number($("ifDisc").value),
+      foodType:$("ifType").value,
+      preparationTime:$("ifPrep").value===""?null:Number($("ifPrep").value),
+      imageUrl:$("ifImg").value.trim()||null,description:$("ifDesc").value.trim()||null,
+      isAvailable:$("ifAvail").checked,isBestseller:$("ifBest").checked,isRecommended:$("ifRec").checked};
+    try{item?await api(`/api/me/restaurant/menus/${DATA.menu.id}/items/${item.id}`,patch(body))
+            :await api(`/api/me/restaurant/menus/${DATA.menu.id}/items`,post(body));
+      $("dlg").close();toast("Item saved — live menu updated, same QR");reload()}
+    catch(err){$("ifErr").textContent=err.message}};
+}
+// ---------- QR ----------
+function drawQr(elId,text){
+  const el=$(elId);el.innerHTML="";
+  new QRCode(el,{text,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
+}
+function downloadQr(elId,name,svg){
+  const el=$(elId);
+  if(svg){
+    // Rebuild as SVG from the canvas pixels
+    const canvas=el.querySelector("canvas");if(!canvas)return toast("QR not ready");
+    const ctx=canvas.getContext("2d"),n=canvas.width,img=ctx.getImageData(0,0,n,n).data;
+    // find module size by scanning first row transitions
+    let rects="";const step=Math.max(1,Math.round(n/57));
+    for(let y=0;y<n;y+=step)for(let x=0;x<n;x+=step){
+      if(img[(y*n+x)*4]<128)rects+=`<rect x="${x/step}" y="${y/step}" width="1" height="1"/>`;}
+    const size=Math.ceil(n/step);
+    const blob=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#fff"/><g fill="#000">${rects}</g></svg>`],{type:"image/svg+xml"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".svg";a.click();
+    return;
+  }
+  const canvas=el.querySelector("canvas");if(!canvas)return toast("QR not ready");
+  const out=document.createElement("canvas");out.width=1080;out.height=1350;
+  const c=out.getContext("2d");
+  c.fillStyle="#f6b73c";c.fillRect(0,0,1080,1350);
+  c.fillStyle="#14110d";c.textAlign="center";
+  c.font="800 64px 'Plus Jakarta Sans',sans-serif";
+  c.fillText(DATA.menu.restaurantName.slice(0,28),540,150);
+  c.font="700 44px 'Plus Jakarta Sans',sans-serif";
+  c.fillText("Scan to see the menu & order",540,225);
+  c.fillStyle="#fff";c.fillRect(190,300,700,700);
+  c.drawImage(canvas,230,340,620,620);
+  c.fillStyle="#14110d";c.font="600 34px 'Plus Jakarta Sans',sans-serif";
+  c.fillText(name.replace(/-/g," "),540,1100);
+  c.font="500 28px 'Plus Jakarta Sans',sans-serif";
+  c.fillText("Powered by LeadPage Tools",540,1240);
+  const a=document.createElement("a");a.href=out.toDataURL("image/png");a.download=name+"-poster.png";a.click();
+}
+function renderQrTab(){
+  $("tabBody").innerHTML=`
+  <div class="card" style="text-align:center"><h2>Main menu QR</h2>
+    <p class="sub" style="margin:0 auto">Stable link — menu changes never need a new QR.</p>
+    <div class="qrbox" id="mainQr"></div>
+    <p><a href="${menuUrl()}" target="_blank" rel="noopener">${esc(menuUrl())}</a></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="dlMainPng" type="button">Download poster PNG</button>
+      <button class="btn ghost" id="dlMainSvg" type="button">Download QR SVG</button>
+      <button class="btn ghost" id="copyMain" type="button">Copy menu URL</button>
+    </div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Table QR codes</h2>
+    <form id="tableForm" class="row"><input id="tNum" required maxlength="20" placeholder="Table number"
+      style="width:160px;margin:0"><button class="btn small" type="submit">Add table</button></form></div>
+    <p class="sub">Each table QR opens the menu with that table already selected.</p>
+    <div class="list">${DATA.tables.map(t=>`<div class="entry"><span class="grow"><b>Table ${esc(t.tableNumber)}</b>
+      <small>${esc(menuUrl(t.id))}</small></span>
+      <button class="btn ghost small" data-table-qr="${t.id}" data-num="${esc(t.tableNumber)}" type="button">Show QR</button>
+      <button class="btn danger small" data-table-del="${t.id}" type="button">Delete</button></div>`).join("")
+      ||"<p>No tables yet.</p>"}</div>
+    <div id="tableQrWrap"></div></div>`;
+  drawQr("mainQr",menuUrl());
+  $("dlMainPng").onclick=()=>downloadQr("mainQr",DATA.menu.slug+"-menu",false);
+  $("dlMainSvg").onclick=()=>downloadQr("mainQr",DATA.menu.slug+"-menu",true);
+  $("copyMain").onclick=async()=>{await navigator.clipboard.writeText(menuUrl());toast("Copied")};
+  const reload=async()=>{DATA=await api("/api/me/restaurant/menus/"+DATA.menu.id);renderShell()};
+  $("tableForm").onsubmit=async e=>{e.preventDefault();
+    try{await api(`/api/me/restaurant/menus/${DATA.menu.id}/tables`,post({tableNumber:$("tNum").value.trim()}));reload()}
+    catch(err){toast(err.message)}};
+  document.querySelectorAll("[data-table-del]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete this table QR?"))return;
+    await api(`/api/me/restaurant/menus/${DATA.menu.id}/tables/${b.dataset.tableDel}`,{method:"DELETE"});reload()});
+  document.querySelectorAll("[data-table-qr]").forEach(b=>b.onclick=()=>{
+    $("tableQrWrap").innerHTML=`<div style="text-align:center"><h3>Table ${esc(b.dataset.num)}</h3>
+      <div class="qrbox" id="tableQr"></div>
+      <div class="row" style="justify-content:center">
+      <button class="btn" id="dlTablePng" type="button">Download poster PNG</button>
+      <button class="btn ghost" id="dlTableSvg" type="button">Download QR SVG</button></div></div>`;
+    drawQr("tableQr",menuUrl(b.dataset.tableQr));
+    $("dlTablePng").onclick=()=>downloadQr("tableQr",DATA.menu.slug+"-table-"+b.dataset.num,false);
+    $("dlTableSvg").onclick=()=>downloadQr("tableQr",DATA.menu.slug+"-table-"+b.dataset.num,true);
+  });
+}
+// ---------- settings / staff / analytics ----------
+function renderSettings(){
+  const m=DATA.menu;
+  $("tabBody").innerHTML=`
+  <div class="card"><h2>Restaurant settings</h2><form id="setForm"><div class="formgrid">
+    <label>Name<input id="sName" value="${esc(m.restaurantName)}" maxlength="80"></label>
+    <label>Cuisine<input id="sCuisine" value="${esc(m.cuisine||"")}" maxlength="60"></label>
+    <label>Description<input id="sDesc" value="${esc(m.description||"")}" maxlength="500"></label>
+    <label>Address<input id="sAddress" value="${esc(m.address||"")}" maxlength="200"></label>
+    <label>Phone<input id="sPhone" value="${esc(m.phone||"")}" maxlength="20"></label>
+    <label>Opening hours<input id="sHours" value="${esc(m.openingHours||"")}" maxlength="120"></label>
+    <label>Currency<input id="sCurrency" value="${esc(m.currency)}" maxlength="3"></label>
+    <label>Tax %<input id="sTax" type="number" min="0" max="40" step="0.5" value="${m.taxPercent}"></label>
+    <label>Logo URL (https)<input id="sLogo" value="${esc(m.logoUrl||"")}"></label>
+    <label>Cover image URL (https)<input id="sCover" value="${esc(m.coverImageUrl||"")}"></label>
+    <label>Menu status<select id="sStatus">${["published","draft","paused"].map(s=>
+      `<option ${m.menuStatus===s?"selected":""}>${s}</option>`).join("")}</select></label>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="sDine" ${m.orderTypes.dineIn?"checked":""}> Dine-in</label>
+    <label class="check"><input type="checkbox" id="sPickup" ${m.orderTypes.pickup?"checked":""}> Pickup</label>
+    <label class="check"><input type="checkbox" id="sDelivery" ${m.orderTypes.delivery?"checked":""}> Delivery</label>
+  </div>
+  <p class="err" id="sErr"></p><button class="btn" type="submit">Save settings</button></form></div>
+  <div class="card"><h2>Waiter / staff access</h2>
+    <p class="sub">Staff sign in on LeadPage with the email you add. They can view orders and update status only — no menu, settings or account access.</p>
+    <form id="staffForm" class="row">
+      <input id="stEmail" type="email" required placeholder="waiter@example.com" style="flex:1;min-width:220px;margin:0">
+      <select id="stRole" style="width:auto;margin:0"><option>waiter</option><option>manager</option></select>
+      <button class="btn small" type="submit">Add staff</button></form>
+    <div class="list" style="margin-top:14px">${DATA.staff.map(s=>`<div class="entry">
+      <span class="grow"><b>${esc(s.email)}</b><small>${esc(s.role)} · ${s.isActive?"active":"disabled"}</small></span>
+      <button class="btn ghost small" data-staff-toggle="${s.id}" data-active="${s.isActive}" type="button">${s.isActive?"Disable":"Enable"}</button>
+      <button class="btn danger small" data-staff-del="${s.id}" type="button">Remove</button></div>`).join("")
+      ||"<p>No staff added yet.</p>"}</div></div>`;
+  const reload=async()=>{DATA=await api("/api/me/restaurant/menus/"+DATA.menu.id);renderShell()};
+  $("setForm").onsubmit=async e=>{e.preventDefault();
+    try{await api("/api/me/restaurant/menus/"+m.id,patch({
+      restaurantName:$("sName").value.trim(),cuisine:$("sCuisine").value.trim()||null,
+      description:$("sDesc").value.trim()||null,address:$("sAddress").value.trim()||null,
+      phone:$("sPhone").value.trim()||null,openingHours:$("sHours").value.trim()||null,
+      currency:$("sCurrency").value.trim().toUpperCase(),taxPercent:Number($("sTax").value||0),
+      logoUrl:$("sLogo").value.trim()||null,coverImageUrl:$("sCover").value.trim()||null,
+      menuStatus:$("sStatus").value,
+      orderTypes:{dineIn:$("sDine").checked,pickup:$("sPickup").checked,delivery:$("sDelivery").checked}}));
+      toast("Settings saved");reload()}
+    catch(err){$("sErr").textContent=err.message}};
+  $("staffForm").onsubmit=async e=>{e.preventDefault();
+    try{const r=await api(`/api/me/restaurant/menus/${m.id}/staff`,
+      post({email:$("stEmail").value.trim(),role:$("stRole").value}));
+      toast(r.note);reload()}catch(err){toast(err.message)}};
+  document.querySelectorAll("[data-staff-del]").forEach(b=>b.onclick=async()=>{
+    await api(`/api/me/restaurant/menus/${m.id}/staff/${b.dataset.staffDel}`,{method:"DELETE"});reload()});
+  document.querySelectorAll("[data-staff-toggle]").forEach(b=>b.onclick=async()=>{
+    await api(`/api/me/restaurant/menus/${m.id}/staff/${b.dataset.staffToggle}`,
+      patch({isActive:b.dataset.active!=="true"}));reload()});
+}
+async function renderAnalytics(){
+  $("tabBody").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
+    <h2>Analytics</h2><select id="aDays" style="width:auto;margin:0">
+    <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option>
+    <option value="90">Last 90 days</option></select></div><div id="aBody">Loading…</div></div>`;
+  const draw=async()=>{
+    const r=await api(`/api/me/restaurant/menus/${DATA.menu.id}/analytics?days=`+$("aDays").value);
+    const a=r.analytics;
+    $("aBody").innerHTML=`<div class="stats" style="margin:14px 0">
+      <div class="stat"><b>${a.totalOrders}</b><span>Total orders</span></div>
+      <div class="stat"><b>${a.todayOrders}</b><span>Today</span></div>
+      <div class="stat"><b>${a.pendingOrders}</b><span>Pending</span></div>
+      <div class="stat"><b>${a.completedOrders}</b><span>Completed</span></div>
+      <div class="stat"><b>${money(a.totalOrderValue)}</b><span>Order value</span></div></div>
+      <h3>Most popular items</h3>
+      ${a.popularItems.length?a.popularItems.map(i=>
+        `<div class="line"><span>${esc(i.name)}</span><b>${i.quantity} ordered</b></div>`).join("")
+        :"<p>No orders in this period yet.</p>"}
+      <p class="sub">Real order data only. Cancelled orders are excluded.</p>`;
+  };
+  $("aDays").onchange=draw;draw();
+}
+function boot(){
+  if(window.Clerk&&window.Clerk.load){
+    window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}})
+      .then(()=>{window.Clerk.addListener(load);load()})
+      .catch(()=>load());
+  }else setTimeout(boot,300);
+}
+boot();
+</script>
+</body></html>

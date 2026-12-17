@@ -25,6 +25,25 @@ verified 17 Dec 2026).
 
 ## ✨ Highlights (17 Dec 2026)
 
+- **Smart digital menu & restaurant ordering.** The Menu / Price QR is now
+  a real ordering system: owners manage categories/items (price, discount,
+  veg/non-veg, bestseller, availability, prep time, reorder), tables and
+  staff at [`/restaurant.html`](https://leadpage-tools.vercel.app/restaurant.html);
+  customers scan one stable QR to a mobile menu
+  (`/menu.html?slug=<restaurant>`, table QRs pre-select the table), search,
+  add to cart and order dine-in/pickup/delivery. Prices, tax and totals are
+  recomputed on the server from stored items; orders land in the owner
+  dashboard live (6-second polling, optional sound + browser
+  notifications) with status flow new → accepted → preparing → ready →
+  served → completed, and the customer tracks status from their
+  confirmation. Waiter staff (by email) see orders only. Analytics are
+  computed from real orders. Payment is at the counter — no online payment
+  gateway is connected yet, and item images are https URLs (no upload
+  storage yet). **Demo:** [Indian Accent demo menu](https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo)
+  (4.7 stars, 7.9K reviews, tasting menus as supplied) with clearly
+  labelled sample prices and a separate demo order dashboard — demo orders
+  never mix with real ones and nothing is sent to the real restaurant.
+
 - **Signed-out demo, signed-in tools — kept separate.** A first-time or
   signed-out visitor who clicks **Business tools**, any of the six tool
   flashcards, "See the enquiry inbox", "See all six QR tools" or Start now

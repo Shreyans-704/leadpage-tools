@@ -215,6 +215,76 @@ ALTER TABLE user_permissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qr_scans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE webhook_events ENABLE ROW LEVEL SECURITY;
+
+-- ===== Smart digital menu / restaurant ordering =====
+CREATE TABLE IF NOT EXISTS restaurant_menus (
+  id UUID PRIMARY KEY, user_id TEXT NOT NULL, business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+  slug TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  restaurant_name TEXT NOT NULL, description TEXT, logo_url TEXT, cover_image_url TEXT,
+  address TEXT, phone TEXT, opening_hours TEXT, currency TEXT NOT NULL DEFAULT 'INR',
+  order_types JSONB NOT NULL DEFAULT '{"dineIn":true,"pickup":false,"delivery":false}'::jsonb,
+  tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (tax_percent>=0 AND tax_percent<=40),
+  menu_status TEXT NOT NULL DEFAULT 'published' CHECK (menu_status IN ('draft','published','paused')),
+  is_demo BOOLEAN NOT NULL DEFAULT false, rating NUMERIC(2,1), rating_count TEXT,
+  price_for_two TEXT, cuisine TEXT, deleted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_menus_user ON restaurant_menus(user_id) WHERE deleted_at IS NULL;
+CREATE TABLE IF NOT EXISTS menu_categories (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, description TEXT, display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_menu_categories_menu ON menu_categories(menu_id, display_order);
+CREATE TABLE IF NOT EXISTS menu_items (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  category_id UUID NOT NULL REFERENCES menu_categories(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, description TEXT, image_url TEXT,
+  price NUMERIC(12,2) NOT NULL CHECK (price>=0),
+  discounted_price NUMERIC(12,2) CHECK (discounted_price IS NULL OR discounted_price>=0),
+  food_type TEXT NOT NULL DEFAULT 'veg' CHECK (food_type IN ('veg','non-veg','egg')),
+  is_available BOOLEAN NOT NULL DEFAULT true, is_bestseller BOOLEAN NOT NULL DEFAULT false,
+  is_recommended BOOLEAN NOT NULL DEFAULT false, preparation_time INT,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_menu_items_menu ON menu_items(menu_id, display_order);
+CREATE TABLE IF NOT EXISTS restaurant_tables (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, table_number TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (menu_id, table_number));
+CREATE SEQUENCE IF NOT EXISTS restaurant_order_number_seq START 1042;
+CREATE TABLE IF NOT EXISTS restaurant_orders (
+  id UUID PRIMARY KEY, order_number BIGINT NOT NULL DEFAULT nextval('restaurant_order_number_seq'),
+  menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, user_id TEXT, table_id UUID REFERENCES restaurant_tables(id) ON DELETE SET NULL,
+  table_number TEXT, customer_name TEXT, customer_phone TEXT,
+  order_type TEXT NOT NULL DEFAULT 'dine-in' CHECK (order_type IN ('dine-in','pickup','delivery')),
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','accepted','preparing','ready','served','completed','cancelled')),
+  subtotal NUMERIC(12,2) NOT NULL CHECK (subtotal>=0), tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total_amount NUMERIC(12,2) NOT NULL CHECK (total_amount>=0),
+  special_instructions TEXT, is_demo BOOLEAN NOT NULL DEFAULT false, status_token_hash TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_orders_menu ON restaurant_orders(menu_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS restaurant_order_items (
+  id UUID PRIMARY KEY, order_id UUID NOT NULL REFERENCES restaurant_orders(id) ON DELETE CASCADE,
+  menu_item_id UUID, item_name TEXT NOT NULL, quantity INT NOT NULL CHECK (quantity>=1 AND quantity<=20),
+  unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price>=0), total_price NUMERIC(12,2) NOT NULL,
+  special_instructions TEXT);
+CREATE INDEX IF NOT EXISTS idx_restaurant_order_items_order ON restaurant_order_items(order_id);
+CREATE TABLE IF NOT EXISTS restaurant_staff (
+  id UUID PRIMARY KEY, menu_id UUID NOT NULL REFERENCES restaurant_menus(id) ON DELETE CASCADE,
+  business_id UUID, user_id TEXT, email TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'waiter' CHECK (role IN ('waiter','manager')),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_restaurant_staff_email ON restaurant_staff(lower(email)) WHERE is_active;
+ALTER TABLE restaurant_menus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE menu_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE restaurant_staff ENABLE ROW LEVEL SECURITY;
 `;
 
 const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -255,6 +325,32 @@ const bookingRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business
   customerName:r.customer_name, customerEmail:r.customer_email, customerPhone:r.customer_phone,
   bookingDate:iso(r.booking_date).slice(0,10), bookingTime:String(r.booking_time).slice(0,5),
   bookingStatus:r.booking_status, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
+
+
+const rMenuRow=r=>r&&({id:r.id,userId:r.user_id,businessId:r.business_id,slug:r.slug,
+ restaurantName:r.restaurant_name,description:r.description,logoUrl:r.logo_url,coverImageUrl:r.cover_image_url,
+ address:r.address,phone:r.phone,openingHours:r.opening_hours,currency:r.currency,orderTypes:r.order_types,
+ taxPercent:+r.tax_percent,menuStatus:r.menu_status,isDemo:Boolean(r.is_demo),
+ rating:r.rating==null?null:+r.rating,ratingCount:r.rating_count,priceForTwo:r.price_for_two,cuisine:r.cuisine,
+ createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+const rCatRow=r=>r&&({id:r.id,menuId:r.menu_id,name:r.name,description:r.description,
+ displayOrder:r.display_order,isActive:Boolean(r.is_active),createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+const rItemRow=r=>r&&({id:r.id,menuId:r.menu_id,categoryId:r.category_id,name:r.name,description:r.description,
+ imageUrl:r.image_url,price:+r.price,discountedPrice:r.discounted_price==null?null:+r.discounted_price,
+ foodType:r.food_type,isAvailable:Boolean(r.is_available),isBestseller:Boolean(r.is_bestseller),
+ isRecommended:Boolean(r.is_recommended),preparationTime:r.preparation_time,displayOrder:r.display_order,
+ createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+const rTableRow=r=>r&&({id:r.id,menuId:r.menu_id,businessId:r.business_id,tableNumber:r.table_number,
+ isActive:Boolean(r.is_active),createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+const rOrderRow=r=>r&&({id:r.id,orderNumber:Number(r.order_number),menuId:r.menu_id,businessId:r.business_id,
+ userId:r.user_id,tableId:r.table_id,tableNumber:r.table_number,customerName:r.customer_name,
+ customerPhone:r.customer_phone,orderType:r.order_type,status:r.status,subtotal:+r.subtotal,
+ taxAmount:+r.tax_amount,totalAmount:+r.total_amount,specialInstructions:r.special_instructions,
+ isDemo:Boolean(r.is_demo),statusTokenHash:r.status_token_hash,createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+const rOrderItemRow=r=>r&&({id:r.id,orderId:r.order_id,menuItemId:r.menu_item_id,itemName:r.item_name,
+ quantity:r.quantity,unitPrice:+r.unit_price,totalPrice:+r.total_price,specialInstructions:r.special_instructions});
+const rStaffRow=r=>r&&({id:r.id,menuId:r.menu_id,businessId:r.business_id,userId:r.user_id,email:r.email,
+ role:r.role,isActive:Boolean(r.is_active),createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
 
 export class PostgresStore {
   constructor(connectionString, { pool } = {}) {
@@ -523,12 +619,83 @@ export class PostgresStore {
   async hasWebhookEvent(id){ const {rows}=await this.q('SELECT 1 FROM webhook_events WHERE id=$1',[id]); return rows.length>0; }
   async markWebhookEvent(id,provider='clerk',type='unknown'){ await this.q(
     'INSERT INTO webhook_events (id,provider,event_type) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[id,provider,type]); }
+
+  // ---- restaurant ordering ----
+  async upsertRestaurantMenu(m){const {rows}=await this.q(`INSERT INTO restaurant_menus
+    (id,user_id,business_id,slug,restaurant_name,description,logo_url,cover_image_url,address,phone,opening_hours,currency,order_types,tax_percent,menu_status,is_demo,rating,rating_count,price_for_two,cuisine,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+    ON CONFLICT (id) DO UPDATE SET restaurant_name=EXCLUDED.restaurant_name,description=EXCLUDED.description,
+    logo_url=EXCLUDED.logo_url,cover_image_url=EXCLUDED.cover_image_url,address=EXCLUDED.address,phone=EXCLUDED.phone,
+    opening_hours=EXCLUDED.opening_hours,currency=EXCLUDED.currency,order_types=EXCLUDED.order_types,
+    tax_percent=EXCLUDED.tax_percent,menu_status=EXCLUDED.menu_status,cuisine=EXCLUDED.cuisine,updated_at=EXCLUDED.updated_at
+    RETURNING *`,[m.id,m.userId,m.businessId||null,m.slug,m.restaurantName,m.description||null,m.logoUrl||null,
+    m.coverImageUrl||null,m.address||null,m.phone||null,m.openingHours||null,m.currency||'INR',
+    JSON.stringify(m.orderTypes||{dineIn:true}),m.taxPercent||0,m.menuStatus||'published',Boolean(m.isDemo),
+    m.rating??null,m.ratingCount||null,m.priceForTwo||null,m.cuisine||null,m.createdAt,m.updatedAt]);
+    return rMenuRow(rows[0]);}
+  async getRestaurantMenu(id){const {rows}=await this.q('SELECT * FROM restaurant_menus WHERE id=$1 AND deleted_at IS NULL',[id]);return rMenuRow(rows[0])||null;}
+  async getRestaurantMenuBySlug(slug){const {rows}=await this.q('SELECT * FROM restaurant_menus WHERE slug=$1 AND deleted_at IS NULL',[slug]);return rMenuRow(rows[0])||null;}
+  async restaurantMenusForUser(userId){const {rows}=await this.q('SELECT * FROM restaurant_menus WHERE user_id=$1 AND deleted_at IS NULL ORDER BY created_at',[userId]);return rows.map(rMenuRow);}
+  async upsertMenuCategory(c){const {rows}=await this.q(`INSERT INTO menu_categories (id,menu_id,name,description,display_order,is_active,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,
+    display_order=EXCLUDED.display_order,is_active=EXCLUDED.is_active,updated_at=EXCLUDED.updated_at RETURNING *`,
+    [c.id,c.menuId,c.name,c.description||null,c.displayOrder||0,c.isActive!==false,c.createdAt,c.updatedAt]);return rCatRow(rows[0]);}
+  async menuCategoriesForMenu(menuId){const {rows}=await this.q('SELECT * FROM menu_categories WHERE menu_id=$1 ORDER BY display_order,created_at',[menuId]);return rows.map(rCatRow);}
+  async deleteMenuCategory(id){const r=await this.q('DELETE FROM menu_categories WHERE id=$1',[id]);return r.rowCount>0;}
+  async upsertMenuItem(it){const {rows}=await this.q(`INSERT INTO menu_items
+    (id,menu_id,category_id,name,description,image_url,price,discounted_price,food_type,is_available,is_bestseller,is_recommended,preparation_time,display_order,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+    ON CONFLICT (id) DO UPDATE SET category_id=EXCLUDED.category_id,name=EXCLUDED.name,description=EXCLUDED.description,
+    image_url=EXCLUDED.image_url,price=EXCLUDED.price,discounted_price=EXCLUDED.discounted_price,food_type=EXCLUDED.food_type,
+    is_available=EXCLUDED.is_available,is_bestseller=EXCLUDED.is_bestseller,is_recommended=EXCLUDED.is_recommended,
+    preparation_time=EXCLUDED.preparation_time,display_order=EXCLUDED.display_order,updated_at=EXCLUDED.updated_at RETURNING *`,
+    [it.id,it.menuId,it.categoryId,it.name,it.description||null,it.imageUrl||null,it.price,it.discountedPrice??null,
+    it.foodType||'veg',it.isAvailable!==false,Boolean(it.isBestseller),Boolean(it.isRecommended),
+    it.preparationTime??null,it.displayOrder||0,it.createdAt,it.updatedAt]);return rItemRow(rows[0]);}
+  async menuItemsForMenu(menuId){const {rows}=await this.q('SELECT * FROM menu_items WHERE menu_id=$1 ORDER BY display_order,created_at',[menuId]);return rows.map(rItemRow);}
+  async deleteMenuItem(id){const r=await this.q('DELETE FROM menu_items WHERE id=$1',[id]);return r.rowCount>0;}
+  async upsertRestaurantTable(t){const {rows}=await this.q(`INSERT INTO restaurant_tables (id,menu_id,business_id,table_number,is_active,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO UPDATE SET table_number=EXCLUDED.table_number,
+    is_active=EXCLUDED.is_active,updated_at=EXCLUDED.updated_at RETURNING *`,
+    [t.id,t.menuId,t.businessId||null,t.tableNumber,t.isActive!==false,t.createdAt,t.updatedAt]);return rTableRow(rows[0]);}
+  async restaurantTablesForMenu(menuId){const {rows}=await this.q('SELECT * FROM restaurant_tables WHERE menu_id=$1 ORDER BY table_number',[menuId]);return rows.map(rTableRow);}
+  async deleteRestaurantTable(id){const r=await this.q('DELETE FROM restaurant_tables WHERE id=$1',[id]);return r.rowCount>0;}
+  async addRestaurantOrder(o,items){
+    // Transaction: order + snapshot items atomically; order_number from sequence.
+    await this.init(); const client=await this.pool.connect();
+    try{ await client.query('BEGIN');
+      const {rows}=await client.query(`INSERT INTO restaurant_orders
+        (id,menu_id,business_id,user_id,table_id,table_number,customer_name,customer_phone,order_type,status,subtotal,tax_amount,total_amount,special_instructions,is_demo,status_token_hash,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
+        [o.id,o.menuId,o.businessId||null,o.userId||null,o.tableId||null,o.tableNumber||null,o.customerName||null,
+        o.customerPhone||null,o.orderType,o.status,o.subtotal,o.taxAmount,o.totalAmount,o.specialInstructions||null,
+        Boolean(o.isDemo),o.statusTokenHash||null,o.createdAt,o.updatedAt]);
+      for(const it of items) await client.query(`INSERT INTO restaurant_order_items
+        (id,order_id,menu_item_id,item_name,quantity,unit_price,total_price,special_instructions)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,[it.id,o.id,it.menuItemId||null,it.itemName,it.quantity,it.unitPrice,it.totalPrice,it.specialInstructions||null]);
+      await client.query('COMMIT'); return rOrderRow(rows[0]);
+    }catch(e){ await client.query('ROLLBACK').catch(()=>{}); throw e; }
+    finally{ client.release(); } }
+  async getRestaurantOrder(id){const {rows}=await this.q('SELECT * FROM restaurant_orders WHERE id=$1',[id]);return rOrderRow(rows[0])||null;}
+  async restaurantOrdersForMenu(menuId){const {rows}=await this.q('SELECT * FROM restaurant_orders WHERE menu_id=$1 ORDER BY created_at DESC LIMIT 500',[menuId]);return rows.map(rOrderRow);}
+  async restaurantOrderItemsFor(orderId){const {rows}=await this.q('SELECT * FROM restaurant_order_items WHERE order_id=$1',[orderId]);return rows.map(rOrderItemRow);}
+  async restaurantOrderItemsForMenu(menuId){const {rows}=await this.q(
+    'SELECT i.* FROM restaurant_order_items i JOIN restaurant_orders o ON o.id=i.order_id WHERE o.menu_id=$1',[menuId]);return rows.map(rOrderItemRow);}
+  async updateRestaurantOrderStatus(id,status){const {rows}=await this.q(
+    'UPDATE restaurant_orders SET status=$2,updated_at=now() WHERE id=$1 RETURNING *',[id,status]);return rOrderRow(rows[0])||null;}
+  async upsertRestaurantStaff(st){const {rows}=await this.q(`INSERT INTO restaurant_staff (id,menu_id,business_id,user_id,email,role,is_active,created_at,updated_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO UPDATE SET role=EXCLUDED.role,is_active=EXCLUDED.is_active,updated_at=EXCLUDED.updated_at RETURNING *`,
+    [st.id,st.menuId,st.businessId||null,st.userId||null,st.email,st.role||'waiter',st.isActive!==false,st.createdAt,st.updatedAt]);return rStaffRow(rows[0]);}
+  async restaurantStaffForMenu(menuId){const {rows}=await this.q('SELECT * FROM restaurant_staff WHERE menu_id=$1 ORDER BY created_at',[menuId]);return rows.map(rStaffRow);}
+  async restaurantStaffForEmail(email){const {rows}=await this.q(
+    'SELECT * FROM restaurant_staff WHERE lower(email)=lower($1) AND is_active',[email]);return rows.map(rStaffRow);}
+  async deleteRestaurantStaff(id){const r=await this.q('DELETE FROM restaurant_staff WHERE id=$1',[id]);return r.rowCount>0;}
   async counts(){ const {rows}=await this.q(`SELECT
     (SELECT count(*) FROM businesses WHERE deleted_at IS NULL) businesses,
     (SELECT count(*) FROM qr_codes) qr_codes, (SELECT count(*) FROM enquiries) enquiries,
     (SELECT count(*) FROM offers WHERE deleted_at IS NULL) offers,
     (SELECT count(*) FROM bookings) bookings, (SELECT count(*) FROM subscriptions) subscriptions,
-    (SELECT count(*) FROM qr_scans) qr_scans`);
+    (SELECT count(*) FROM qr_scans) qr_scans, (SELECT count(*) FROM restaurant_menus WHERE deleted_at IS NULL) restaurant_menus, (SELECT count(*) FROM restaurant_orders WHERE NOT is_demo) restaurant_orders`);
     const r=rows[0]; return { businesses:+r.businesses, qrCodes:+r.qr_codes, enquiries:+r.enquiries,
-      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans }; }
+      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans, restaurantMenus:+r.restaurant_menus, restaurantOrders:+r.restaurant_orders }; }
 }

@@ -6,12 +6,13 @@ import { MemoryStore, RateLimiter, newId, newUuid, newOwnerToken, hashToken, tok
 import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from './validate.js';
 import { createClerkAuth } from './auth.js';
 import { createUserService } from './users.js';
+import { createRestaurantService } from './restaurant.js';
 
 export const PLAN_PAGE_LIMIT = { free: 1, pro: 3 };
 const LEAD_STATUSES = new Set(['new', 'contacted', 'converted', 'lost']);
 const EVENT_TYPES = new Set(['page_view', 'generator_used', 'qr_downloaded', 'enquiry_started', 'reserve_clicked']);
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 64 * 1024;
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -25,7 +26,7 @@ const SECURITY_HEADERS = {
 // the captcha, img.clerk.com serves avatars. Keep in sync with the
 // CSP meta tag in public/*.html.
 const CLERK_FAPI = 'https://finer-lemming-6773.clerk.accounts.dev';
-const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' ${CLERK_FAPI} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI}`;
+const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' ${CLERK_FAPI} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI}`;
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 export function createApp(config = {}) {
@@ -92,6 +93,8 @@ export function createApp(config = {}) {
   }
 
   const userService = createUserService({ store, auth: clerkAuth, config, fail, sendJson, readJson, clientIp, limiter: userApiLimiter });
+  const orderLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
+  const restaurantService = createRestaurantService({ store, userService, fail, sendJson, readJson, clientIp, limiter: userApiLimiter, orderLimiter });
   function ownerToken(req) {
     const auth = req.headers.authorization || '';
     if (auth.startsWith('Bearer ')) return auth.slice(7).trim();
@@ -282,6 +285,9 @@ export function createApp(config = {}) {
     const path = url.pathname;
     const method = req.method;
 
+    if (path.startsWith('/api/restaurant') || path.startsWith('/api/me/restaurant')) {
+      return restaurantService.handle(req, res, url);
+    }
     if (path.startsWith('/api/me') || path.startsWith('/api/admin')) {
       return userService.handle(req, res, url);
     }

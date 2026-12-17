@@ -496,5 +496,5 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     await store.markWebhookEvent(id, 'clerk', type || 'unknown');
     sendJson(res, 200, { ok: true }); return true;
   }
-  return { handle, authenticate, effective, publicUser, audit, handleClerkWebhook };
+  return { handle, authenticate, requireUser, effective, publicUser, audit, handleClerkWebhook };
 }

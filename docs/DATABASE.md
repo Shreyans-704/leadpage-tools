@@ -30,8 +30,21 @@ idempotently on first DB request when `DATABASE_URL` is set):
 | `qr_scans` | Privacy-minimal analytics: QR key/tool, time, device type (mobile/desktop), referrer hostname, country code. No IP, no user-agent string. |
 | `webhook_events` | Idempotency keys for Clerk (Svix) webhooks. |
 
+Restaurant ordering tables added 17 Dec 2026: `restaurant_menus`
+(owner Clerk id, unique stable slug, order types, tax %, demo flag),
+`menu_categories`, `menu_items` (price/discount/veg/availability),
+`restaurant_tables` (unique table number per menu), `restaurant_orders`
+(sequence order numbers from 1042, server-computed totals, status,
+demo flag, hashed customer status token), `restaurant_order_items`
+(name/price snapshots), `restaurant_staff` (email + role; staff sign in
+via Clerk and only access orders for their menu). Public order creation
+goes through the server API with rate limiting, honeypot, availability
+and price verification; owners/staff are authorized from the verified
+Clerk subject/email. RLS enabled, no public policies, same model as
+below.
+
 Not created (not needed by current functionality): business memberships,
-menu item tables (menu lives in QR customization JSONB), consent table
+consent table
 (consent flag on enquiries/bookings), payment transactions beyond
 `processed_payments` idempotency, notification preferences, export/
 deletion request tables. Add only when a feature needs them.
