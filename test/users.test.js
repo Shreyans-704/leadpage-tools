@@ -190,3 +190,94 @@ test('real RS256 JWT verified via JWKS; profile from session enables super-admin
     assert.equal(a.body.stats.active, 1);
   } finally { server.close(); }
 });
+
+test('URL tampering: anon/regular cannot reach admin data or other users', async () => {
+  const { server, call } = await start();
+  try {
+    await call('/api/me', 'tok-super');
+    await call('/api/me', 'tok-user');
+    await call('/api/me', 'tok-user2');
+    // Every admin read + mutation, with a real target id in the URL,
+    // must 401 signed-out and 403 for a regular signed-in user.
+    const adminCalls = [
+      ['/api/admin/overview', {}],
+      ['/api/admin/users', {}],
+      ['/api/admin/users?q=one@example.com', {}],
+      ['/api/admin/users/user_1', {}],
+      ['/api/admin/users/user_super', {}],
+      ['/api/admin/audit', {}],
+      ['/api/admin/subscriptions', {}],
+      ['/api/admin/users/user_1/role', { method: 'POST', body: '{"role":"super_admin"}' }],
+      ['/api/admin/users/user_1/status', { method: 'POST', body: '{"status":"active"}' }],
+      ['/api/admin/users/user_1/grant', { method: 'POST', body: '{"feature":"pro"}' }],
+      ['/api/admin/users/user_1/email', { method: 'POST', body: '{"email":"x@example.com","confirm":true}' }],
+      ['/api/admin/users/user_1/sessions/revoke', { method: 'POST', body: '{"confirm":true}' }],
+      ['/api/admin/users/user_1', { method: 'DELETE', body: '{"confirm":true}' }]
+    ];
+    for (const [path, opts] of adminCalls) {
+      let r = await call(path, null, opts);
+      assert.equal(r.status, 401, 'anon ' + path);
+      assert.equal(r.body.users, undefined);
+      assert.equal(r.body.user, undefined);
+      r = await call(path, 'tok-user2', opts);
+      assert.equal(r.status, 403, 'regular ' + path);
+      assert.equal(r.body.users, undefined);
+      assert.equal(r.body.user, undefined);
+    }
+    // Forged/unknown bearer tokens get nothing.
+    let r = await call('/api/admin/users', 'tok-forged');
+    assert.equal(r.status, 401);
+    r = await call('/api/me', 'user_1'); // raw user id is not a token
+    assert.equal(r.status, 401);
+    // User-id injection via query/body/path on /api/me is ignored:
+    // identity comes only from the verified token subject.
+    r = await call('/api/me?userId=user_1&clerkUserId=user_super', 'tok-user2');
+    assert.equal(r.body.user.clerkUserId, 'user_2');
+    assert.equal(r.body.user.role, 'free');
+    r = await call('/api/me', 'tok-user2', { method: 'PATCH',
+      body: JSON.stringify({ clerkUserId: 'user_1', userId: 'user_super', role: 'admin' }) });
+    assert.equal(r.body.user.clerkUserId, 'user_2');
+    assert.equal(r.body.user.role, 'free');
+    // Writing a QR with someone else's userId still lands on the caller.
+    const qr = { tool: 'menu', biz: 'Mine', userId: 'user_1',
+      link: 'https://leadpage-tools.vercel.app/q?t=xyz789', dest: '', fields: {} };
+    r = await call('/api/me/qrs', 'tok-user2', { method: 'POST', body: JSON.stringify(qr) });
+    assert.equal(r.body.qrs[0].userId, 'user_2');
+    assert.equal(r.body.qrs[0].id, 'user_2:menu');
+    r = await call('/api/me/qrs', 'tok-user');
+    assert.equal(r.body.qrs.length, 0);
+    // Encoded/traversal variants do not route around the checks.
+    for (const path of ['/api/admin%2fusers', '/api%2fadmin/users',
+        '/api/admin/users%2fuser_1', '/API/ADMIN/USERS', '/api/admin/users/']) {
+      r = await call(path, 'tok-user2');
+      assert.notEqual(r.status, 200, path);
+      assert.equal(r.body.users, undefined, path);
+    }
+    // The static admin shell contains no user data; data APIs above gate it.
+    r = await call('/api/me', 'tok-user');
+    assert.equal(r.body.user.email, 'one@example.com'); // own data only
+  } finally { server.close(); }
+});
+
+test('stored super_admin is revalidated against env designation', async () => {
+  const { server, store, call } = await start();
+  try {
+    await call('/api/me', 'tok-user');
+    // Simulate a stale/forged stored role with no manual grant marker.
+    store.getUser('user_1').role = 'super_admin';
+    let r = await call('/api/me', 'tok-user');
+    assert.equal(r.body.user.role, 'free');
+    r = await call('/api/admin/users', 'tok-user');
+    assert.equal(r.status, 403);
+    // Env-designated super admin keeps access; manual grant by super works.
+    await call('/api/me', 'tok-super');
+    r = await call('/api/admin/users/user_1/role', 'tok-super',
+      { method: 'POST', body: '{"role":"super_admin"}' });
+    assert.equal(r.status, 200);
+    r = await call('/api/me', 'tok-user');
+    assert.equal(r.body.user.role, 'super_admin');
+    assert.equal(r.body.user.superAdminVia, undefined); // internal, not exposed
+    r = await call('/api/admin/overview', 'tok-user');
+    assert.equal(r.status, 200);
+  } finally { server.close(); }
+});

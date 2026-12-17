@@ -3865,6 +3865,40 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var clerkLoadPromise = null;
   var clerkListenerBound = false;
   var authToastShownFor = null;
+  /* Fresh sign-in only: set when the visitor actually opens
+     Clerk's sign-in from this page, so completing it lands on
+     the dashboard. A restored session on page load never sets
+     it, so returning visitors are not bounced off the page
+     they opened. Mirrored in sessionStorage because Google
+     sign-in leaves the page and comes back; cleared the first
+     time it is used. Nothing here trusts the URL, storage or
+     any client-side role flag for access — who the visitor is
+     comes only from Clerk's session, and saved QRs below are
+     shown only to their owner (or while still unclaimed). */
+  var awaitingFreshSignIn = false;
+  var FRESH_SIGNIN_KEY = "leadpage_fresh_signin";
+  function markFreshSignIn(){
+    awaitingFreshSignIn = true;
+    try {
+      window.sessionStorage.setItem(FRESH_SIGNIN_KEY, String(Date.now()));
+    } catch(e){}
+  }
+  function freshSignInPending(){
+    if (awaitingFreshSignIn) return true;
+    try {
+      /* the stored mark only bridges Google's leave-and-return,
+         so it expires quickly: an abandoned sign-in must not
+         redirect a session restored much later in this tab */
+      var at = parseInt(
+        window.sessionStorage.getItem(FRESH_SIGNIN_KEY), 10);
+      return !!at && (Date.now() - at) < 10 * 60 * 1000;
+    } catch(e){ return false; }
+  }
+  function clearFreshSignIn(){
+    awaitingFreshSignIn = false;
+    try { window.sessionStorage.removeItem(FRESH_SIGNIN_KEY); }
+    catch(e){}
+  }
   var SAVE_KEY = "leadpage_saved_qrs_v1";
   var SAVE_TOOLS = [
     { id:"whatsapp", token:"whatsapp", label:"WhatsApp QR", biz:"waBiz",
@@ -3944,6 +3978,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } catch(e){ return {}; }
   }
   var savedQrs = loadSaved();
+  /* A saved QR belongs to the account that claimed it. It is
+     listed, restored, copied or deleted only for that account;
+     unclaimed guest QRs stay usable until sign-in claims them.
+     Editing the link, the hash or the page markup cannot widen
+     this — ownership is checked against Clerk's signed-in user
+     every time, never against anything in the URL. */
+  function canAccessRecord(rec){
+    return !!rec && (!rec.owner ||
+      (!!currentUser && rec.owner === currentUser.id));
+  }
+  /* Claimed records are not prefilled into the tools on load
+     (the visitor may be someone else on a shared device);
+     they wait here until Clerk confirms the owner. */
+  var pendingRestore = {};
   function persistSaved(){
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(savedQrs)); }
     catch(e){}
@@ -3983,6 +4031,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function saveTool(t){
     delete saveDirty[t.id];
     var st = t.state(), tok = qrTokens[t.token], rec = savedQrs[t.id];
+    /* Never overwrite another account's saved QR: on a shared
+       device a guest (or a different account) editing this tool
+       keeps working in-session, but the owner's record stays
+       untouched until the owner signs in. */
+    if (rec && rec.owner &&
+        (!currentUser || rec.owner !== currentUser.id)) return;
     var biz = cleanText($(t.biz).value, 40) || "Your business";
     if (!st.link || !tok){
       /* inputs still autosave; the last valid QR stays listed */
@@ -4008,6 +4062,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     persistSaved(); renderSaved();
   }
   function scheduleSave(t){
+    /* the visitor is editing this tool themselves now, so a
+       held-back restore must not overwrite their typing later */
+    delete pendingRestore[t.id];
     saveDirty[t.id] = true;
     clearTimeout(saveTimers[t.id]);
     saveTimers[t.id] = setTimeout(function(){ saveTool(t); }, 900);
@@ -4033,8 +4090,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var grid = $("savedGrid"), empty = $("savedEmpty");
     if (!grid || !empty) return;
     var recs = SAVE_TOOLS.map(function(t){ return savedQrs[t.id]; })
-      .filter(function(r){ return r && r.link &&
-        (!currentUser || !r.owner || r.owner === currentUser.id); })
+      .filter(function(r){ return r && r.link && canAccessRecord(r); })
       .sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
     var count = $("myQrsCount");
     if (count){
@@ -4071,12 +4127,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!btn) return;
     var t = saveToolById(btn.getAttribute("data-tool"));
     var rec = t && savedQrs[t.id];
-    if (!t || !rec) return;
+    /* re-check ownership here too: a tampered button must not
+       restore, copy or delete another account's QR */
+    if (!t || !canAccessRecord(rec)) return;
     var action = btn.getAttribute("data-saved");
-    if (action !== "delete" && !validSavedRecord(t, rec)){
-      delete savedQrs[t.id]; persistSaved(); renderSaved();
-      toast("That saved QR was not valid and has been removed"); return;
-    }
     if (action === "restore"){
       window.location.href = "/tools.html#" + t.id;
     } else if (action === "copy"){
@@ -4112,6 +4166,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (r && !r.owner){ r.owner = currentUser.id; changed = true; }
     });
     if (changed) persistSaved();
+  }
+  /* Clerk has confirmed who this is: now the owner's held-back
+     records may prefill their tools. Another account's records
+     stay held back and untouched. */
+  function applyPendingRestore(){
+    if (!currentUser) return;
+    SAVE_TOOLS.forEach(function(t){
+      if (!pendingRestore[t.id]) return;
+      var rec = savedQrs[t.id];
+      if (!rec || rec.owner !== currentUser.id) return;
+      delete pendingRestore[t.id];
+      applyRecord(t, rec);
+      t.update();
+    });
   }
   /* Flashcards + Start now follow sign-in state: signed-out /
      first-time visitors land on the demo (a card scrolls to that
@@ -4204,8 +4272,24 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function setCurrentUser(user, announce){
     var prevId = currentUser && currentUser.id;
     currentUser = user || null;
-    if (currentUser) claimGuestQrs();
+    if (currentUser){
+      claimGuestQrs();
+      applyPendingRestore();
+    }
     syncAuthUI();
+    /* Just signed in from this page: straight to the dashboard.
+       Session restore on load never marked a fresh sign-in, so
+       it cannot trigger this, and the mark is cleared before
+       leaving so the dashboard (or a later visit) cannot loop
+       back through here. */
+    if (currentUser && prevId !== currentUser.id &&
+        freshSignInPending()){
+      clearFreshSignIn();
+      authToastShownFor = currentUser.id;
+      closeSignIn();
+      openDashboard();
+      return;
+    }
     if (currentUser && announce && prevId !== currentUser.id &&
         authToastShownFor !== currentUser.id){
       authToastShownFor = currentUser.id;
@@ -4399,7 +4483,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         return;
       }
       closeSignIn();
-      clerk.openSignIn({ appearance: clerkAppearance() });
+      /* Mark this as a fresh sign-in before Clerk takes over:
+         email-code completion is caught by the listener in
+         setCurrentUser, and forceRedirectUrl covers Google's
+         leave-and-return flow (sign-up from the same modal
+         lands on the dashboard too). The destination is fixed
+         here — never read from the URL — so a crafted link
+         cannot send a fresh sign-in anywhere else. */
+      markFreshSignIn();
+      clerk.openSignIn({
+        appearance: clerkAppearance(),
+        forceRedirectUrl: "/dashboard.html",
+        signUpForceRedirectUrl: "/dashboard.html"
+      });
     }).catch(function(){
       restore();
       if (!$("signInBack").classList.contains("open"))

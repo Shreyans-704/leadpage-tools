@@ -77,10 +77,19 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         if (profile) Object.assign(user, profile);
       } catch { /* keep stored profile; auth already verified */ }
     }
-    // Super admin designation: env only, verified server-side.
-    if ((superAdminId && payload.sub === superAdminId) ||
-        (superAdminEmail && user.email && user.email.toLowerCase() === superAdminEmail && user.emailVerified)) {
+    // Super admin designation: env only, verified server-side, and
+    // revalidated on every sign-in. A stored super_admin that no longer
+    // matches the env id / verified env email is demoted, unless another
+    // super admin granted it manually (superAdminVia === 'manual').
+    const designatedVia = (superAdminId && payload.sub === superAdminId) ? 'env_id'
+      : (superAdminEmail && user.email && user.email.toLowerCase() === superAdminEmail && user.emailVerified)
+        ? 'env_email' : null;
+    if (designatedVia) {
       user.role = 'super_admin';
+      user.superAdminVia = designatedVia;
+    } else if (user.role === 'super_admin' && user.superAdminVia !== 'manual') {
+      user.role = 'free';
+      delete user.superAdminVia;
     }
     user.lastLoginAt = nowIso();
     store.upsertUser(user);
@@ -245,7 +254,10 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         if (!ROLES.includes(body.role)) { fail(res, 400, 'role_invalid'); return true; }
         if (body.role === 'super_admin' && actor.role !== 'super_admin') { fail(res, 403, 'super_admin_required'); return true; }
         if (target.clerkUserId === actor.clerkUserId && body.role !== 'super_admin') { fail(res, 400, 'cannot_demote_self'); return true; }
-        const prev = target.role; target.role = body.role; store.upsertUser(target);
+        const prev = target.role; target.role = body.role;
+        if (body.role === 'super_admin') target.superAdminVia = 'manual';
+        else delete target.superAdminVia;
+        store.upsertUser(target);
         audit(actor, 'user.role_changed', targetId, { from: prev, to: body.role });
         return sendJson(res, 200, { ok: true, user: publicUser(target) }), true;
       }

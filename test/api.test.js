@@ -935,7 +935,7 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
       'window.location.href = "/tools.html#" + t.id'])
     assert.ok(home.includes(s), s);
   // tools page autosaves inputs and restores on return
-  for (const s of ['scheduleSave', 'applyRecord(t, savedQrs[t.id])', 'persistSaved'])
+  for (const s of ['scheduleSave', 'else applyRecord(t, rec)', 'pendingRestore[t.id] = true', 'persistSaved', 'forceRedirectUrl: "/dashboard.html"'])
     assert.ok(tools.includes(s), s);
 });
 
