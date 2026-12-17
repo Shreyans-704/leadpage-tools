@@ -3,10 +3,11 @@
 **Pushed to GitHub 16 Dec 2026:** https://github.com/Shreyans-704/leadpage-tools (public, MIT).
 **Deployed to Vercel 16 Dec 2026:** https://leadpage-tools.vercel.app
 (production, deployment `dpl_Fhe194h4C7QCYyj8qod5dvMc9YxY`, READY).
-**Persistence caveat:** production storage is in-memory (`MemoryStore`,
-confirmed via `/api/health`), so API data will not persist across
-serverless instances/restarts. Demo/validation site only until Postgres
-is wired. See `SCRATCHPAD.md`
+**Persistence caveat:** Postgres/Supabase adapter is wired
+(`src/postgres-store.js`, auto-schema, RLS server-only, tests 65/65) but
+production still runs in-memory (`MemoryStore` via `/api/health`) until
+`DATABASE_URL` (Supabase transaction pooler, port 6543) is set in Vercel
+env and redeployed. Demo/validation site only until then. See `SCRATCHPAD.md`
 for verification evidence, cancelled claims, and open decisions.
 
 ## Space sync (16 Dec 2026)
@@ -50,8 +51,8 @@ for verification evidence, cancelled claims, and open decisions.
   only for email change, session revoke and Clerk deletion (clear 503
   without it, never fake success).
 - Blockers before production use: `CLERK_SECRET_KEY` in Vercel env for the
-  privileged ops above, Postgres adapter (schema in `db/schema.sql`;
-  runtime still Memory/File store, honestly labelled), Clerk production
+  privileged ops above, `DATABASE_URL` in Vercel env (adapter wired
+  17 Dec 2026; runtime Memory until set), Clerk production
   instance/domain, Dodo payments.
 - Tests: 58/58 including RBAC/IDOR/grant expiry/suspension/audit and a
   real RS256 JWT verified against JWKS with no secret configured.
@@ -93,11 +94,12 @@ for verification evidence, cancelled claims, and open decisions.
   after capture, recapture pending headless browser availability).
 
 ## Stubbed / not real yet
-- **Production storage does not exist.** Default `MemoryStore` resets on
-  restart (verified). `FileStore` is single-process local only and is NOT
-  safe on Vercel/serverless. `db/schema.sql` is ready (incl. type/links/
-  offer columns); a Postgres adapter behind `src/store.js` still needs
-  wiring and a `DATABASE_URL`. No real customer data until then.
+- **Production storage not yet switched on.** Postgres adapter wired
+  17 Dec 2026 (`src/postgres-store.js`, `pg` dep, parameterized queries,
+  auto-applied schema + RLS, pg-mem validated, tests 65/65). Default
+  `MemoryStore` resets on restart; `FileStore` is local only. Set
+  Supabase `DATABASE_URL` in Vercel + redeploy, verify `/api/health`
+  shows PostgresStore/db ok. No real customer data until then.
 - **Magic-link login is a stub.** Tokens generated + hashed, no email sent
   (no provider connected). Owner-token auth is the working path.
 - **Manual upgrade endpoint** only behind `ALLOW_MANUAL_UPGRADE=true`
@@ -116,7 +118,7 @@ for verification evidence, cancelled claims, and open decisions.
 
 ## Needs Shreyans's accounts / decisions
 - Repo visibility (public/private) + license choice for `leadpage-tools`
-- Postgres database (Neon/Supabase/etc.) → `DATABASE_URL` + adapter wiring
+- Supabase project → set `DATABASE_URL` (transaction pooler) in Vercel env; adapter already wired
 - Razorpay account + KYC → keys, webhook secret, ₹3,998 founding link
 - Custom domain (optional; update canonical/OG/sitemap/robots) + trademark check
 - Email provider (Resend/Postmark) → API key + from-address

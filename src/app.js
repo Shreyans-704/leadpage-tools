@@ -235,7 +235,7 @@ export function createApp(config = {}) {
       const now = Math.floor(Date.now() / 1000);
       // Fresh token carries its own 7-day expiry; an old token renews from now.
       const expiresAt = Math.max(payload.e, now + QR_VALID_SEC);
-      const rec = store.setQrRenewal({
+      const rec = await store.setQrRenewal({
         key: payload.k, tool: payload.tool, expiresAt,
         updatedAt: new Date().toISOString()
       });
@@ -253,7 +253,7 @@ export function createApp(config = {}) {
         '<a class="btn" href="/tools.html">Open LeadPage tools</a>');
     }
     const now = Math.floor(Date.now() / 1000);
-    const renewal = store.getQrRenewal(payload.k);
+    const renewal = await store.getQrRenewal(payload.k);
     const validUntil = Math.max(payload.e, renewal ? renewal.expiresAt : 0);
     if (now > validUntil) {
       const toolLabel = { whatsapp: 'WhatsApp', review: 'Google review', menu: 'Menu',
@@ -278,7 +278,10 @@ export function createApp(config = {}) {
       return userService.handle(req, res, url);
     }
     if (path === '/api/health' && method === 'GET') {
-      return sendJson(res, 200, { ok: true, service: 'leadpage-tools', storage: store.constructor.name, time: new Date().toISOString() });
+      let db = 'memory';
+      if (store.ping) { try { await store.ping(); db = 'ok'; }
+        catch { return sendJson(res, 503, { ok: false, service: 'leadpage-tools', storage: store.constructor.name, db: 'unavailable', time: new Date().toISOString() }); } }
+      return sendJson(res, 200, { ok: true, service: 'leadpage-tools', storage: store.constructor.name, db, time: new Date().toISOString() });
     }
 
     // Create a business page. Returns owner token ONCE; only its hash is stored.
@@ -291,7 +294,7 @@ export function createApp(config = {}) {
       if (!phone.ok) return fail(res, 400, phone.error);
       const slugCheck = validateSlug(body.slug || slugify(businessName) || '');
       if (!slugCheck.ok) return fail(res, 400, slugCheck.error);
-      if (store.getPage(slugCheck.slug)) return fail(res, 409, 'slug_taken');
+      if (await store.getPage(slugCheck.slug)) return fail(res, 409, 'slug_taken');
       const type = body.type === undefined ? 'enquiry' : body.type;
       if (!PAGE_TYPES.has(type)) return fail(res, 400, 'page_type_invalid');
       let services = [];
@@ -336,7 +339,7 @@ export function createApp(config = {}) {
       let token, hash;
       if (existing) {
         hash = hashToken(existing);
-        const owned = store.listPagesByOwner(hash);
+        const owned = await store.listPagesByOwner(hash);
         if (!owned.length) return fail(res, 401, 'unauthorized');
         const plan = owned.some(p => p.plan === 'pro') ? 'pro' : 'free';
         if (owned.length >= PLAN_PAGE_LIMIT[plan]) return fail(res, 403, 'page_limit_reached');
@@ -344,7 +347,7 @@ export function createApp(config = {}) {
       } else {
         ({ token, hash } = newOwnerToken());
       }
-      const page = store.createPage({
+      const page = await store.createPage({
         slug: slugCheck.slug, type, businessName, whatsappPhone: phone.e164,
         services, links: linksCheck.links, offer,
         plan: 'free', ownerTokenHash: hash, createdAt: new Date().toISOString()
@@ -355,7 +358,7 @@ export function createApp(config = {}) {
     if (path === '/api/pages' && method === 'GET') {
       const token = ownerToken(req);
       if (!token) return fail(res, 401, 'unauthorized');
-      const pages = store.listPagesByOwner(hashToken(token));
+      const pages = await store.listPagesByOwner(hashToken(token));
       if (!pages.length) return fail(res, 401, 'unauthorized');
       return sendJson(res, 200, { ok: true, pages: pages.map(publicPage) });
     }
@@ -363,7 +366,7 @@ export function createApp(config = {}) {
     const pageMatch = path.match(/^\/api\/pages\/([a-z0-9-]+)(\/.*)?$/);
     if (pageMatch) {
       const [, slug, rest = ''] = pageMatch;
-      const page = store.getPage(slug);
+      const page = await store.getPage(slug);
       if (!page) return fail(res, 404, 'page_not_found');
 
       if (rest === '' && method === 'GET') return sendJson(res, 200, { ok: true, page: publicPage(page) });
@@ -384,12 +387,12 @@ export function createApp(config = {}) {
         if (body.message && !message) return fail(res, 400, 'message_invalid');
         if (body.consent !== true) return fail(res, 400, 'consent_required');
         const now = Date.now();
-        const duplicate = store.leadsForPage(slug).some(l =>
+        const duplicate = (await store.leadsForPage(slug)).some(l =>
           l.phone === phone.e164 && l.service === service &&
           now - Date.parse(l.createdAt) < DUPLICATE_WINDOW_MS);
         if (duplicate) return fail(res, 409, 'duplicate_enquiry');
         // Stored as plain text; JSON encoding keeps markup inert. Never render as HTML.
-        const lead = store.addLead({
+        const lead = await store.addLead({
           id: newId('lead'), pageSlug: slug, name, phone: phone.e164,
           service, message, status: 'new', createdAt: new Date(now).toISOString()
         });
@@ -399,7 +402,7 @@ export function createApp(config = {}) {
       // Owner lead inbox. Starter limit is QR validity (7 days), not leads.
       if (rest === '/leads' && method === 'GET') {
         if (!requireOwner(req, res, page)) return;
-        const leads = store.leadsForPage(slug);
+        const leads = await store.leadsForPage(slug);
         return sendJson(res, 200, {
           ok: true, plan: page.plan, totalLeads: leads.length, hiddenCount: 0,
           leads, masked: []
@@ -411,19 +414,18 @@ export function createApp(config = {}) {
         if (!requireOwner(req, res, page)) return;
         const body = await readJson(req);
         if (!LEAD_STATUSES.has(body.status)) return fail(res, 400, 'status_invalid');
-        const lead = store.getLead(leadMatch[1]);
+        const lead = await store.getLead(leadMatch[1]);
         if (!lead || lead.pageSlug !== slug) return fail(res, 404, 'lead_not_found');
-        lead.status = body.status;
-        store.touch?.();
-        return sendJson(res, 200, { ok: true, lead });
+        const updated = await store.updateLeadStatus(lead.id, body.status);
+        return sendJson(res, 200, { ok: true, lead: updated });
       }
 
       if (rest === '/analytics' && method === 'GET') {
         if (!requireOwner(req, res, page)) return;
-        const events = store.eventsForPage(slug);
+        const events = await store.eventsForPage(slug);
         const byType = {};
         for (const e of events) byType[e.type] = (byType[e.type] || 0) + 1;
-        const leads = store.leadsForPage(slug);
+        const leads = await store.leadsForPage(slug);
         const byStatus = {};
         for (const l of leads) byStatus[l.status] = (byStatus[l.status] || 0) + 1;
         return sendJson(res, 200, { ok: true, totalLeads: leads.length, leadsByStatus: byStatus, eventsByType: byType });
@@ -436,9 +438,8 @@ export function createApp(config = {}) {
         if (!allowManualUpgrade) return fail(res, 403, 'upgrade_via_payment_only');
         const body = await readJson(req);
         if (body.plan !== 'pro' && body.plan !== 'free') return fail(res, 400, 'plan_invalid');
-        page.plan = body.plan;
-        store.touch?.();
-        return sendJson(res, 200, { ok: true, page: publicPage(page), note: 'Manual stub upgrade; no payment was taken.' });
+        const updated = await store.updatePagePlan(page.slug, body.plan);
+        return sendJson(res, 200, { ok: true, page: publicPage(updated), note: 'Manual stub upgrade; no payment was taken.' });
       }
       return fail(res, 404, 'not_found');
     }
@@ -448,8 +449,8 @@ export function createApp(config = {}) {
       const body = await readJson(req);
       if (!EVENT_TYPES.has(body.type)) return fail(res, 400, 'event_type_invalid');
       const pageSlug = body.pageSlug === undefined ? null : String(body.pageSlug);
-      if (pageSlug !== null && !store.getPage(pageSlug)) return fail(res, 404, 'page_not_found');
-      store.addEvent({ id: newId('ev'), type: body.type, pageSlug, createdAt: new Date().toISOString() });
+      if (pageSlug !== null && !(await store.getPage(pageSlug))) return fail(res, 404, 'page_not_found');
+      await store.addEvent({ id: newId('ev'), type: body.type, pageSlug, createdAt: new Date().toISOString() });
       return sendJson(res, 202, { ok: true });
     }
 
@@ -466,7 +467,7 @@ export function createApp(config = {}) {
       if (email && !email.ok) return fail(res, 400, email.error);
       if (!phone && !email) return fail(res, 400, 'contact_required');
       if (body.agreeTerms !== true) return fail(res, 400, 'terms_agreement_required');
-      const intent = store.addReserveIntent({
+      const intent = await store.addReserveIntent({
         id: newId('rsv'), businessName, phone: phone?.e164 || null,
         email: email?.email || null, plan: body.plan === 'pro' ? 'pro' : 'founding_setup',
         createdAt: new Date().toISOString()
@@ -482,7 +483,7 @@ export function createApp(config = {}) {
       const email = validateEmail(body.email);
       if (!email.ok) return fail(res, 400, email.error);
       const { token, hash } = newOwnerToken();
-      store.saveMagicToken(hash, { email: email.email, expiresAt: Date.now() + 15 * 60 * 1000 });
+      await store.saveMagicToken(hash, { email: email.email, expiresAt: Date.now() + 15 * 60 * 1000 });
       // Never leak the token just because NODE_ENV is unset. Local debugging
       // requires BOTH explicit development mode and an explicit opt-in flag.
       const dev = process.env.NODE_ENV === 'development' &&
@@ -520,13 +521,13 @@ export function createApp(config = {}) {
           return fail(res, 400, 'payment_amount_or_status_invalid');
         }
         const idemKey = payment?.id || link?.id || subscription?.id;
-        if (idemKey && store.hasProcessedPayment(idemKey)) {
+        if (idemKey && await store.hasProcessedPayment(idemKey)) {
           return sendJson(res, 200, { ok: true, duplicate: true });
         }
         const slug = payment?.notes?.slug || link?.notes?.slug || subscription?.notes?.slug;
-        const page = slug ? store.getPage(slug) : null;
-        if (page) { page.plan = 'pro'; upgraded = slug; store.touch?.(); }
-        if (idemKey) store.markPaymentProcessed(idemKey);
+        const page = slug ? await store.getPage(slug) : null;
+        if (page) { await store.updatePagePlan(slug, 'pro'); upgraded = slug; }
+        if (idemKey) await store.markPaymentProcessed(idemKey);
       }
       return sendJson(res, 200, { ok: true, upgraded });
     }

@@ -15,10 +15,10 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
   const superAdminEmail = (config.superAdminEmail ?? process.env.SUPER_ADMIN_EMAIL ?? '').toLowerCase();
 
   const nowIso = () => new Date().toISOString();
-  const activeGrants = userId => store.grantsForUser(userId).filter(g =>
+  const activeGrants = async userId => (await store.grantsForUser(userId)).filter(g =>
     !g.revokedAt && (!g.expiresAt || Date.parse(g.expiresAt) > Date.now()));
-  function effective(user) {
-    const grants = activeGrants(user.clerkUserId);
+  async function effective(user) {
+    const grants = await activeGrants(user.clerkUserId);
     const paidActive = user.paidProUntil && Date.parse(user.paidProUntil) > Date.now();
     const manualPro = grants.some(g => g.feature === 'pro' && g.source === 'manual');
     const isPro = user.role === 'super_admin' || user.role === 'admin' || user.role === 'pro' || paidActive || manualPro;
@@ -35,14 +35,14 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     return { isPro, paidActive: Boolean(paidActive), manualPro, proExpiresAt,
       proLifetime: Boolean(isPro && !proExpiresAt), features: [...features], grants };
   }
-  const publicUser = user => {
-    const e = effective(user);
+  const publicUser = async user => {
+    const e = await effective(user);
     const { superAdminVia, ...rest } = user; // internal designation source
     return { ...rest, isPro: e.isPro, paidActive: e.paidActive, manualPro: e.manualPro,
       proExpiresAt: e.proExpiresAt, proLifetime: e.proLifetime,
       features: e.features, grants: e.grants };
   };
-  function audit(actor, action, targetId, detail = {}) {
+  async function audit(actor, action, targetId, detail = {}) {
     return store.addAudit({ id: newId('aud'), actorId: actor?.clerkUserId || 'system',
       actorEmail: actor?.email || null, action, targetId: targetId || null,
       detail, createdAt: nowIso() });
@@ -54,7 +54,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     const token = h.slice(7).trim();
     const payload = await auth.verifyToken(token);
     if (!payload?.sub) return null;
-    let user = store.getUser(payload.sub);
+    let user = await store.getUser(payload.sub);
     const isNew = !user;
     if (!user) {
       user = { clerkUserId: payload.sub, email: payload.email || null,
@@ -92,8 +92,8 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       delete user.superAdminVia;
     }
     user.lastLoginAt = nowIso();
-    store.upsertUser(user);
-    if (isNew) audit(user, 'user.registered', user.clerkUserId, { email: user.email });
+    await store.upsertUser(user);
+    if (isNew) await audit(user, 'user.registered', user.clerkUserId, { email: user.email });
     return user;
   }
 
@@ -148,7 +148,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     // ---- current user ----
     if (path === '/api/me' && method === 'GET') {
       const user = await requireUser(req, res); if (!user) return true;
-      return sendJson(res, 200, { ok: true, user: publicUser(user),
+      return sendJson(res, 200, { ok: true, user: await publicUser(user),
         storage: store.constructor.name }), true;
     }
     if (path === '/api/me' && method === 'PATCH') {
@@ -161,12 +161,12 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           category: cleanText(body.business?.category, 40) || null };
       }
       if (body.name !== undefined) user.name = cleanText(body.name, 80) || user.name;
-      store.upsertUser(user);
-      return sendJson(res, 200, { ok: true, user: publicUser(user) }), true;
+      await store.upsertUser(user);
+      return sendJson(res, 200, { ok: true, user: await publicUser(user) }), true;
     }
     if (path === '/api/me/qrs' && method === 'GET') {
       const user = await requireUser(req, res); if (!user) return true;
-      return sendJson(res, 200, { ok: true, qrs: store.savedQrsForUser(user.clerkUserId) }), true;
+      return sendJson(res, 200, { ok: true, qrs: await store.savedQrsForUser(user.clerkUserId) }), true;
     }
     if ((path === '/api/me/qrs' || path === '/api/me/qrs/claim') && method === 'POST') {
       const user = await requireUser(req, res); if (!user) return true;
@@ -178,41 +178,41 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         const v = validateSavedQr(item);
         if (!v) { fail(res, 400, 'qr_invalid'); return true; }
         const id = user.clerkUserId + ':' + v.tool; // one cloud record per tool, claim is idempotent
-        const existing = store.getSavedQr(id);
-        saved.push(store.putSavedQr({ id, userId: user.clerkUserId, ...v,
+        const existing = await store.getSavedQr(id);
+        saved.push(await store.putSavedQr({ id, userId: user.clerkUserId, ...v,
           createdAt: existing?.createdAt || nowIso(), updatedAt: nowIso() }));
       }
-      if (path.endsWith('/claim')) audit(user, 'guest_qrs.claimed', user.clerkUserId, { count: saved.length });
+      if (path.endsWith('/claim')) await audit(user, 'guest_qrs.claimed', user.clerkUserId, { count: saved.length });
       return sendJson(res, 200, { ok: true, qrs: saved }), true;
     }
     const qrMatch = path.match(/^\/api\/me\/qrs\/(.+)$/);
     if (qrMatch && method === 'DELETE') {
       const user = await requireUser(req, res); if (!user) return true;
-      const rec = store.getSavedQr(decodeURIComponent(qrMatch[1]));
+      const rec = await store.getSavedQr(decodeURIComponent(qrMatch[1]));
       if (!rec || rec.userId !== user.clerkUserId) { fail(res, 404, 'qr_not_found'); return true; }
-      store.deleteSavedQr(rec.id);
+      await store.deleteSavedQr(rec.id);
       return sendJson(res, 200, { ok: true }), true;
     }
 
     // ---- admin ----
     if (path === '/api/admin/overview' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
-      const users = store.listUsers();
-      const pub = users.map(publicUser);
+      const users = await store.listUsers();
+      const pub = await Promise.all(users.map(publicUser));
       return sendJson(res, 200, { ok: true, stats: {
         total: users.length, active: users.filter(u => u.status === 'active').length,
         pro: pub.filter(u => u.isPro).length,
         free: pub.filter(u => !u.isPro).length,
         suspended: users.filter(u => u.status !== 'active').length,
         admins: users.filter(u => ['admin', 'super_admin'].includes(u.role)).length,
-        recent: [...users].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 10).map(publicUser),
-        recentActivity: store.listAudit().slice(0, 20) } }), true;
+        recent: await Promise.all([...users].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 10).map(publicUser)),
+        recentActivity: (await store.listAudit()).slice(0, 20) } }), true;
     }
     if (path === '/api/admin/users' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
       const q = (url.searchParams.get('q') || '').toLowerCase();
       const role = url.searchParams.get('role'), status = url.searchParams.get('status');
-      let users = store.listUsers().map(publicUser);
+      let users = await Promise.all((await store.listUsers()).map(publicUser));
       if (q) users = users.filter(u => [u.name, u.email, u.clerkUserId].join(' ').toLowerCase().includes(q));
       if (role) users = users.filter(u => u.role === role);
       if (status) users = users.filter(u => u.status === status);
@@ -221,30 +221,30 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     if (path === '/api/admin/audit' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
       const q = (url.searchParams.get('q') || '').toLowerCase();
-      let entries = store.listAudit();
+      let entries = await store.listAudit();
       if (q) entries = entries.filter(e => JSON.stringify(e).toLowerCase().includes(q));
       return sendJson(res, 200, { ok: true, entries: entries.slice(0, 500) }), true;
     }
     if (path === '/api/admin/subscriptions' && method === 'GET') {
       const actor = await requireAdmin(req, res); if (!actor) return true;
-      return sendJson(res, 200, { ok: true, users: store.listUsers().map(publicUser) }), true;
+      return sendJson(res, 200, { ok: true, users: await Promise.all((await store.listUsers()).map(publicUser)) }), true;
     }
 
     const m = path.match(/^\/api\/admin\/users\/([^/]+)(\/.*)?$/);
     if (m) {
       const actor = await requireAdmin(req, res); if (!actor) return true;
       const targetId = decodeURIComponent(m[1]), rest = m[2] || '';
-      let target = store.getUser(targetId);
+      let target = await store.getUser(targetId);
       if (!target && auth.hasSecret && rest === '' && method === 'GET') {
         try {
           const profile = auth.profileFromClerk(await auth.clerkApi('/users/' + encodeURIComponent(targetId)));
-          target = store.upsertUser({ ...profile, role: 'free', status: 'active', paidProUntil: null, business: null, createdAt: profile.clerkCreatedAt || nowIso(), lastLoginAt: profile.lastSignInAt });
+          target = await store.upsertUser({ ...profile, role: 'free', status: 'active', paidProUntil: null, business: null, createdAt: profile.clerkCreatedAt || nowIso(), lastLoginAt: profile.lastSignInAt });
         } catch { /* fall through 404 */ }
       }
       if (!target) { fail(res, 404, 'user_not_found'); return true; }
       if (rest === '' && method === 'GET') {
-        return sendJson(res, 200, { ok: true, user: publicUser(target),
-          qrs: store.savedQrsForUser(targetId) }), true;
+        return sendJson(res, 200, { ok: true, user: await publicUser(target),
+          qrs: await store.savedQrsForUser(targetId) }), true;
       }
       if (!canModify(actor, target)) { fail(res, 403, 'cannot_modify_super_admin'); return true; }
       const body = method === 'GET' ? {} : await readJson(req);
@@ -257,16 +257,16 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         const prev = target.role; target.role = body.role;
         if (body.role === 'super_admin') target.superAdminVia = 'manual';
         else delete target.superAdminVia;
-        store.upsertUser(target);
-        audit(actor, 'user.role_changed', targetId, { from: prev, to: body.role });
-        return sendJson(res, 200, { ok: true, user: publicUser(target) }), true;
+        await store.upsertUser(target);
+        await audit(actor, 'user.role_changed', targetId, { from: prev, to: body.role });
+        return sendJson(res, 200, { ok: true, user: await publicUser(target) }), true;
       }
       if (rest === '/status' && method === 'POST') {
         if (!['active', 'suspended', 'disabled'].includes(body.status)) { fail(res, 400, 'status_invalid'); return true; }
         if (target.clerkUserId === actor.clerkUserId) { fail(res, 400, 'cannot_suspend_self'); return true; }
-        const prev = target.status; target.status = body.status; store.upsertUser(target);
-        audit(actor, 'user.status_changed', targetId, { from: prev, to: body.status });
-        return sendJson(res, 200, { ok: true, user: publicUser(target) }), true;
+        const prev = target.status; target.status = body.status; await store.upsertUser(target);
+        await audit(actor, 'user.status_changed', targetId, { from: prev, to: body.status });
+        return sendJson(res, 200, { ok: true, user: await publicUser(target) }), true;
       }
       if (rest === '/grant' && method === 'POST') {
         const feature = body.feature || 'pro';
@@ -279,18 +279,18 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           if (Number.isNaN(Date.parse(body.expiresAt))) { fail(res, 400, 'expiry_invalid'); return true; }
           expiresAt = new Date(body.expiresAt).toISOString();
         }
-        const grant = store.addGrant({ id: newId('grt'), userId: targetId, feature,
+        const grant = await store.addGrant({ id: newId('grt'), userId: targetId, feature,
           source: 'manual', grantedBy: actor.clerkUserId, expiresAt, revokedAt: null, createdAt: nowIso() });
-        audit(actor, 'access.granted', targetId, { feature, expiresAt, grantId: grant.id });
-        return sendJson(res, 201, { ok: true, grant, user: publicUser(target) }), true;
+        await audit(actor, 'access.granted', targetId, { feature, expiresAt, grantId: grant.id });
+        return sendJson(res, 201, { ok: true, grant, user: await publicUser(target) }), true;
       }
       const revokeMatch = rest.match(/^\/grant\/([^/]+)\/revoke$/);
       if (revokeMatch && method === 'POST') {
-        const g = store.grantsForUser(targetId).find(x => x.id === revokeMatch[1]);
+        const g = (await store.grantsForUser(targetId)).find(x => x.id === revokeMatch[1]);
         if (!g) { fail(res, 404, 'grant_not_found'); return true; }
-        store.revokeGrant(g.id);
-        audit(actor, 'access.revoked', targetId, { feature: g.feature, grantId: g.id });
-        return sendJson(res, 200, { ok: true, user: publicUser(target) }), true;
+        await store.revokeGrant(g.id);
+        await audit(actor, 'access.revoked', targetId, { feature: g.feature, grantId: g.id });
+        return sendJson(res, 200, { ok: true, user: await publicUser(target) }), true;
       }
       if (rest === '/sessions/revoke' && method === 'POST') {
         if (!confirm()) { fail(res, 400, 'confirmation_required'); return true; }
@@ -300,7 +300,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           for (const s of sessions.data || sessions || []) {
             if (s.status === 'active') { await auth.clerkApi('/sessions/' + s.id + '/revoke', { method: 'POST', body: '{}' }); count++; }
           }
-          audit(actor, 'sessions.revoked', targetId, { count });
+          await audit(actor, 'sessions.revoked', targetId, { count });
           return sendJson(res, 200, { ok: true, revoked: count }), true;
         } catch (e) { fail(res, e.status || 502, e.message); return true; }
       }
@@ -308,16 +308,16 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         if (!confirm()) { fail(res, 400, 'confirmation_required'); return true; }
         const email = validateEmail(body.email);
         if (!email.ok) { fail(res, 400, email.error); return true; }
-        if (store.listUsers().some(u => u.clerkUserId !== targetId && u.email?.toLowerCase() === email.email)) {
+        if ((await store.listUsers()).some(u => u.clerkUserId !== targetId && u.email?.toLowerCase() === email.email)) {
           fail(res, 409, 'email_in_use'); return true;
         }
         try {
           const created = await auth.clerkApi('/email_addresses', { method: 'POST',
             body: JSON.stringify({ user_id: targetId, email_address: email.email, verified: false, primary: true }) });
           const prev = target.email;
-          target.email = email.email; target.emailVerified = false; store.upsertUser(target);
-          audit(actor, 'user.email_changed', targetId, { from: prev, to: email.email, clerkEmailId: created.id });
-          return sendJson(res, 200, { ok: true, user: publicUser(target),
+          target.email = email.email; target.emailVerified = false; await store.upsertUser(target);
+          await audit(actor, 'user.email_changed', targetId, { from: prev, to: email.email, clerkEmailId: created.id });
+          return sendJson(res, 200, { ok: true, user: await publicUser(target),
             note: 'New email added as primary in Clerk; user must verify it.' }), true;
         } catch (e) { fail(res, e.status || 502, e.message); return true; }
       }
@@ -328,8 +328,8 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           try { await auth.clerkApi('/users/' + encodeURIComponent(targetId), { method: 'DELETE' }); }
           catch (e) { fail(res, e.status || 502, e.message); return true; }
         }
-        audit(actor, 'user.deleted', targetId, { email: target.email, deleteFromClerk: Boolean(body.deleteFromClerk) });
-        store.deleteUser(targetId);
+        await audit(actor, 'user.deleted', targetId, { email: target.email, deleteFromClerk: Boolean(body.deleteFromClerk) });
+        await store.deleteUser(targetId);
         return sendJson(res, 200, { ok: true }), true;
       }
       fail(res, 404, 'not_found'); return true;

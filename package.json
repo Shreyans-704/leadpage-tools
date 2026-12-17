@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Free WhatsApp/review QR generators feeding a paid enquiry-page and lead-inbox micro-SaaS for local businesses.",
+  "description": "WhatsApp/review QR generators feeding a paid enquiry-page and lead-inbox micro-SaaS for local businesses.",
   "engines": {
     "node": ">=20"
   },
@@ -11,5 +11,8 @@
     "start": "node server.js",
     "test": "node --test test/*.test.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
 }

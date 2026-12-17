@@ -184,7 +184,7 @@ leadpage-tools/
 │   └── sitemap.xml        (placeholder domain — replace before launch)
 ├── db/schema.sql          Postgres schema for production persistence
 ├── docs/screenshots/      current UI screenshots (captured locally, 16 Dec 2026)
-├── test/api.test.js       node:test suite — 50 tests, no dependencies
+├── test/                  node:test suites (api, users, postgres)
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -196,14 +196,27 @@ leadpage-tools/
 |---|---|---|---|
 | `MemoryStore` (default) | In-process maps/arrays | **No — data resets** | Dev, tests, demos |
 | `FileStore` (opt-in) | Set `DATA_FILE=./data/leadpage.json` | Yes, on one long-lived process with a real disk | Local persistence only |
-| Postgres (planned) | `DATABASE_URL` + adapter against `db/schema.sql` | Yes | **Required for production** |
+| Postgres / Supabase | Set `DATABASE_URL` (adapter: `src/postgres-store.js`, schema auto-applies) | Yes | **Required for production** |
 
 `FileStore` writes atomically (temp file + rename, `0600` permissions) and
 fails closed on a corrupt file instead of wiping it. It is **not**
 production-safe on Vercel/serverless, where the filesystem is ephemeral and
-instances don't share state. The Postgres schema is ready; the adapter
-behind the `src/store.js` interface still needs wiring. **Until then, no
-real customer data should be stored in this system.**
+instances don't share state.
+
+### Supabase setup (production persistence)
+
+1. Create a project at supabase.com (free tier is fine to start).
+2. Supabase Dashboard → **Connect** → copy the **Transaction pooler**
+   connection string (host `*.pooler.supabase.com`, port `6543`) and fill in
+   your database password.
+3. Vercel → leadpage-tools → Settings → Environment Variables: add
+   `DATABASE_URL` with that string (Production + Preview). Never commit it
+   or send it in chat.
+4. Redeploy. The app creates all tables itself on first request
+   (`db/schema.sql`, RLS enabled with no public policies — server-only),
+   and `/api/health` then reports `"storage":"PostgresStore","db":"ok"`.
+5. Until `DATABASE_URL` is set, production stays on `MemoryStore` and data
+   resets on restart — no real customer data until step 4 is verified.
 
 ## Quick start
 
@@ -211,7 +224,7 @@ real customer data should be stored in this system.**
 git clone https://github.com/Shreyans-704/leadpage-tools.git
 cd leadpage-tools
 cp .env.example .env     # fill values; never commit .env
-npm test                 # 50 tests, node:test, no dependencies
+npm test                 # node:test suite (one runtime dep: pg)
 npm start                # http://localhost:3000
 ```
 
@@ -229,7 +242,7 @@ See [`.env.example`](.env.example). Summary:
 |---|---|---|
 | `PORT` | HTTP port (default 3000) | Always (optional) |
 | `DATA_FILE` | Local JSON persistence path | Local only, optional |
-| `DATABASE_URL` | Postgres connection | Production persistence |
+| `DATABASE_URL` | Supabase Postgres pooler connection string | Production persistence |
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
 | `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹3,998 founding Payment Link | Validation deposits |
@@ -267,7 +280,7 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 npm test
 ```
 
-50 tests (`node:test`, no dependencies) covering: phone edge cases (minus
+Tests (`node:test`) covering: phone edge cases (minus
 sign, missing country code, Devanagari digits), slug rules, page creation
 and plan limits, enquiry honeypot/duplicate/consent, XSS payloads stored
 inert, no lead cap, QR 7-day redirect/expired/renew/tamper/unsafe-destination, lead status, analytics,

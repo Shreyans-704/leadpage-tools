@@ -5,9 +5,8 @@ import { dirname } from 'node:path';
 // Storage interface. MemoryStore is for local/dev/tests ONLY (data resets on
 // restart). FileStore (opt-in via DATA_FILE) persists to one local JSON file
 // for a single long-lived process — useful locally, NOT production-safe on
-// serverless/ephemeral hosts. Production must use Postgres via DATABASE_URL —
-// see db/schema.sql and STATUS.md. A Postgres adapter only needs to implement
-// these methods.
+// serverless/ephemeral hosts. Production uses Postgres via DATABASE_URL (src/postgres-store.js,
+// Supabase-ready). Store methods may return values or promises; callers await.
 export class MemoryStore {
   constructor() {
     this.pages = new Map();        // slug -> page
@@ -23,6 +22,7 @@ export class MemoryStore {
     this.savedQrs = new Map();     // id -> {id,userId,tool,...} cloud-synced QRs
   }
   createPage(page) { this.pages.set(page.slug, page); return page; }
+  updatePagePlan(slug, plan) { const p=this.pages.get(slug); if(p) p.plan=plan; return p||null; }
   getPage(slug) { return this.pages.get(slug) || null; }
   listPagesByOwner(ownerTokenHash) {
     return [...this.pages.values()].filter(p => p.ownerTokenHash === ownerTokenHash);
@@ -30,6 +30,7 @@ export class MemoryStore {
   addLead(lead) { this.leads.push(lead); return lead; }
   leadsForPage(slug) { return this.leads.filter(l => l.pageSlug === slug); }
   getLead(id) { return this.leads.find(l => l.id === id) || null; }
+  updateLeadStatus(id, status) { const l=this.getLead(id); if(l) l.status=status; return l; }
   addEvent(ev) { this.events.push(ev); return ev; }
   eventsForPage(slug) { return this.events.filter(e => e.pageSlug === slug); }
   addReserveIntent(intent) { this.reserveIntents.push(intent); return intent; }
@@ -104,6 +105,8 @@ export class FileStore extends MemoryStore {
   }
   touch() { this.persist(); }
   createPage(page) { const r = super.createPage(page); this.persist(); return r; }
+  updatePagePlan(slug, plan) { const r = super.updatePagePlan(slug, plan); this.persist(); return r; }
+  updateLeadStatus(id, status) { const r = super.updateLeadStatus(id, status); this.persist(); return r; }
   addLead(lead) { const r = super.addLead(lead); this.persist(); return r; }
   addEvent(ev) { const r = super.addEvent(ev); this.persist(); return r; }
   addReserveIntent(intent) { const r = super.addReserveIntent(intent); this.persist(); return r; }
