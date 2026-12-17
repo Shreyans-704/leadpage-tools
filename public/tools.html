@@ -2161,14 +2161,17 @@ document.documentElement.style.visibility="hidden";</script>
     border-radius:50%;border:3px solid var(--line);
     border-top-color:var(--blue);animation:gateSpin .8s linear infinite}
   @keyframes gateSpin{to{transform:rotate(360deg)}}
-  .demo-page{padding-top:64px;padding-bottom:8px}
-  .demo-page h2{font-size:clamp(2.5rem,5.4vw,3.9rem);margin:0 0 20px;max-width:16ch}
+  .demo-page{padding-top:32px;padding-bottom:8px}
+  .demo-page h2{font-size:clamp(2.2rem,4.6vw,3.3rem);margin:0 0 12px;max-width:20ch}
   .demo-page h2:focus{outline:none}
   .demo-page h2 .accent{color:#8fbcff}
   html[data-theme="light"] .demo-page h2 .accent{color:var(--blue)}
-  .demo-lead{color:var(--muted);font-size:1.12rem;line-height:1.65;
-    max-width:38rem;margin:0 0 36px}
+  .demo-lead{color:var(--muted);font-size:1.05rem;line-height:1.6;
+    max-width:44rem;margin:0 0 22px}
+  /* capped by viewport height too, so title + lead + player
+     fit one 100% Chrome tab on a short laptop screen */
   .demo-video{position:relative;aspect-ratio:16/9;border-radius:18px;
+    width:min(100%,calc(60svh*16/9));margin:0 auto;
     overflow:hidden;border:1px solid var(--line);background:#14110d}
   .demo-video video{position:absolute;inset:0;width:100%;height:100%;
     display:block;object-fit:cover;background:#14110d}
@@ -2214,17 +2217,23 @@ document.documentElement.style.visibility="hidden";</script>
   .demo-sound:active{transform:scale(.98)}
   .demo-sound:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   @media(max-width:640px){.demo-sound{right:12px;bottom:54px}}
-  .demo-tools{margin-top:56px}
-  .demo-tools h3{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0 0 30px}
+  .demo-tools{margin-top:38px}
+  .demo-tools h3{font-size:clamp(1.7rem,3vw,2.25rem);margin:0 0 20px}
   /* Each demo is a big stage: category gradient, floating
      shapes + a large line motif behind one hero QR poster.
      Locked details sit small in a glass panel beside it.
-     No visible link row — scan the QR or tap it. */
-  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:30px;
+     No visible link row — scan the QR or tap it.
+     Vertical sizes scale with svh (poster width, QR size,
+     type, padding) so one whole stage fits under the nav in
+     a 100% Chrome tab on a short laptop screen, while tall
+     screens still get the big poster. scroll-margin stays 0:
+     html scroll-padding already clears the floating nav. */
+  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:22px;
     list-style:none;margin:0;padding:0}
   .demo-qr-card{position:relative;overflow:hidden;isolation:isolate;
-    display:flex;flex-direction:column;scroll-margin-top:112px;
-    border-radius:28px;padding:clamp(24px,4vw,44px);color:#fff;
+    display:flex;flex-direction:column;scroll-margin-top:0;
+    border-radius:24px;color:#fff;
+    padding:clamp(16px,2.6svh,26px) clamp(20px,3vw,36px);
     border:1px solid rgba(255,255,255,.16);
     box-shadow:0 30px 70px rgba(0,0,0,.35)}
   .demo-qr-card:focus{outline:none}
@@ -2245,44 +2254,47 @@ document.documentElement.style.visibility="hidden";</script>
   .demo-cat-clinic{--demo-bg:radial-gradient(720px 460px at 88% -10%,#38bdf8 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#0e7490 0%,transparent 58%),linear-gradient(135deg,#062a3a,#0b4a5e 58%,#083344);--demo-accent:#9be3ff}
   .demo-orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
     border:1.5px solid rgba(255,255,255,.35)}
-  .demo-orb.o1{width:340px;height:340px;right:-110px;top:-150px;
+  .demo-orb.o1{width:260px;height:260px;right:-90px;top:-120px;
     background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.22),transparent 65%);
     animation:demoDrift 11s ease-in-out infinite alternate}
-  .demo-orb.o2{width:150px;height:150px;left:38%;bottom:-80px;
+  .demo-orb.o2{width:120px;height:120px;left:38%;bottom:-64px;
     background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),transparent 65%);
     animation:demoDrift 9s ease-in-out -4s infinite alternate-reverse}
-  .demo-motif{position:absolute;z-index:-1;right:2%;bottom:-46px;
-    width:min(330px,52vw);color:rgba(255,255,255,.14);pointer-events:none;
+  .demo-motif{position:absolute;z-index:-1;right:2%;bottom:-36px;
+    width:min(240px,44vw);color:rgba(255,255,255,.14);pointer-events:none;
     transform:rotate(-8deg);animation:demoDrift 13s ease-in-out infinite alternate}
   .demo-motif svg{width:100%;height:auto;display:block}
   @keyframes demoDrift{from{transform:translateY(0) rotate(-2deg)}
-    to{transform:translateY(-20px) rotate(3deg)}}
-  .demo-qr-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:28px}
+    to{transform:translateY(-14px) rotate(3deg)}}
+  /* title + subtitle share one line where they fit */
+  .demo-qr-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .demo-qr-head>div{display:flex;align-items:baseline;gap:10px;
+    flex-wrap:wrap;min-width:0}
   .demo-qr-head .dt-num{color:var(--demo-accent);font-weight:800;
-    font-size:1rem;letter-spacing:.06em;flex:none;padding-top:4px}
-  .demo-qr-head b{font-size:clamp(1.35rem,2.6vw,1.8rem);font-weight:800;
-    letter-spacing:-.02em;display:block;line-height:1.15}
-  .demo-qr-head span{font-size:.95rem;color:rgba(255,255,255,.78)}
+    font-size:.95rem;letter-spacing:.06em;flex:none}
+  .demo-qr-head b{font-size:clamp(1.25rem,2.2vw,1.55rem);font-weight:800;
+    letter-spacing:-.02em;line-height:1.15}
+  .demo-qr-head span{font-size:.92rem;color:rgba(255,255,255,.78)}
   .demo-badge{margin-left:auto;flex:none;font-size:.7rem;font-weight:800;
-    letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;
+    letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;
     border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
     border:1px solid rgba(255,255,255,.35)}
-  .demo-qr-body{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
-    gap:clamp(24px,4vw,52px);align-items:center}
+  .demo-qr-body{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+    gap:clamp(20px,3.2vw,40px);align-items:center}
   .demo-qr-card:nth-child(even) .demo-qr-body{
-    grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
   .demo-qr-card:nth-child(even) .demo-poster{order:-1}
   .demo-fields{border:1px solid rgba(255,255,255,.22);margin:0;
-    padding:20px;border-radius:18px;min-width:0;
+    padding:16px;border-radius:16px;min-width:0;
     background:rgba(10,8,6,.28);backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px)}
-  .demo-fields label{margin-top:14px;font-size:.74rem;font-weight:700;
+  .demo-fields label{margin-top:11px;font-size:.72rem;font-weight:700;
     letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .demo-fields label:first-child{margin-top:0}
   .demo-fields input,.demo-fields textarea{cursor:not-allowed;
     background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);
-    color:#fff;min-height:42px;padding:9px 12px;font-size:.92rem;
-    border-radius:10px}
+    color:#fff;min-height:40px;padding:8px 11px;font-size:.9rem;
+    line-height:1.45;border-radius:10px}
   .demo-fields textarea{min-height:0}
   .demo-fields input:disabled,.demo-fields textarea:disabled{
     opacity:1;color:#fff;-webkit-text-fill-color:#fff}
@@ -2292,31 +2304,31 @@ document.documentElement.style.visibility="hidden";</script>
   html[data-theme] .demo-fields input[type=tel],
   html[data-theme] .demo-fields textarea{
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
-    color:#fff;-webkit-text-fill-color:#fff;min-height:42px;
-    padding:9px 12px;border-radius:10px}
-  .demo-poster{justify-self:center;width:min(500px,100%);
-    padding:clamp(28px,4vw,44px) clamp(20px,3.4vw,38px);
-    border-radius:26px;border:1px solid rgba(255,255,255,.35);
+    color:#fff;-webkit-text-fill-color:#fff;min-height:40px;
+    padding:8px 11px;border-radius:10px}
+  .demo-poster{justify-self:center;width:min(430px,100%,58svh);
+    padding:clamp(16px,3svh,26px) clamp(18px,2.6vw,32px);
+    border-radius:22px;border:1px solid rgba(255,255,255,.35);
     box-shadow:0 34px 70px rgba(0,0,0,.42);
-    transform:rotate(-1.4deg);animation:demoFloat 7s ease-in-out infinite}
-  .demo-qr-card:nth-child(even) .demo-poster{transform:rotate(1.4deg)}
-  @keyframes demoFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
-  .demo-poster .p-biz{font-size:clamp(2.1rem,5vw,3.2rem)}
-  .demo-poster h4{font-size:clamp(1.1rem,2.4vw,1.4rem);font-weight:800;
-    margin:14px 0 6px;line-height:1.3}
-  .demo-poster .p-sub{font-size:1rem;margin:0 0 24px}
-  .demo-poster .qr-box{width:min(330px,100%);min-height:0;aspect-ratio:1;
-    padding:18px;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+    transform:rotate(-1deg);animation:demoFloat 7s ease-in-out infinite}
+  .demo-qr-card:nth-child(even) .demo-poster{transform:rotate(1deg)}
+  @keyframes demoFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+  .demo-poster .p-biz{font-size:clamp(1.6rem,min(3.2vw,5.4svh),2.6rem)}
+  .demo-poster h4{font-size:clamp(1.02rem,min(2vw,3.4svh),1.28rem);
+    font-weight:800;margin:10px 0 3px;line-height:1.3}
+  .demo-poster .p-sub{font-size:.95rem;margin:0 0 16px}
+  .demo-poster .qr-box{width:min(270px,100%,34svh);min-height:0;aspect-ratio:1;
+    padding:14px;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
   .demo-poster .qr-box img,.demo-poster .qr-box canvas{
     width:100%!important;height:auto!important;aspect-ratio:1}
-  .demo-poster .p-foot{margin-top:20px;font-size:.92rem;font-weight:700}
+  .demo-poster .p-foot{margin-top:14px;font-size:.88rem;font-weight:700}
   a.demo-qr-link{display:inline-grid;border-radius:20px;text-decoration:none;
     transition:transform .18s}
   a.demo-qr-link:hover{transform:scale(1.02)}
   a.demo-qr-link:active{transform:scale(.99)}
   a.demo-qr-link:focus-visible{outline:3px solid #fff;outline-offset:4px}
-  .demo-cta{margin-top:56px;border:1px solid var(--line);border-radius:18px;
-    background:var(--card);padding:44px 30px;text-align:center}
+  .demo-cta{margin-top:38px;border:1px solid var(--line);border-radius:18px;
+    background:var(--card);padding:36px 28px;text-align:center}
   html[data-theme="light"] .demo-cta{background:#fff;box-shadow:var(--shadow-sm)}
   .demo-cta h3{font-size:clamp(1.8rem,3.6vw,2.5rem);margin:0 0 12px}
   .demo-cta p{color:var(--muted);margin:0 auto 26px;max-width:32rem;line-height:1.65}
@@ -2325,28 +2337,66 @@ document.documentElement.style.visibility="hidden";</script>
      to the real tools / dashboard at the top of the demo */
   .demo-back{display:flex;align-items:center;justify-content:space-between;
     gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;
-    background:var(--card);padding:16px 20px;margin:0 0 36px}
+    background:var(--card);padding:14px 18px;margin:0 0 24px}
   html[data-theme="light"] .demo-back{background:#fff;box-shadow:var(--shadow-sm)}
   .demo-back p{margin:0;color:var(--muted);line-height:1.55}
   .demo-back p b{color:var(--ink)}
   .demo-back-actions{display:flex;gap:10px;flex-wrap:wrap}
   .demo-back-actions .btn{padding:11px 20px;min-height:48px}
   @media(max-width:640px){
-    .demo-page{padding-top:40px}
+    .demo-page{padding-top:28px}
+    .demo-page h2{font-size:2.15rem}
+    .demo-lead{font-size:1rem;margin-bottom:20px}
     .demo-play-pill{min-height:58px;padding:10px 24px 10px 12px;font-size:1.02rem}
-    .demo-tools{margin-top:44px}
-    .demo-qr-grid{gap:22px}
-    .demo-qr-card{border-radius:22px;padding:22px 18px 26px}
-    .demo-qr-head{margin-bottom:20px}
+    .demo-tools{margin-top:30px}
+    .demo-tools h3{margin-bottom:16px}
+    .demo-qr-grid{gap:18px}
+    .demo-qr-card{border-radius:20px;padding:16px 14px 18px}
+    .demo-qr-head{margin-bottom:12px;align-items:flex-start}
+    .demo-qr-head b{font-size:1.22rem}
+    .demo-qr-head span{font-size:.88rem}
     .demo-qr-body,.demo-qr-card:nth-child(even) .demo-qr-body{
-      grid-template-columns:1fr;gap:22px}
-    .demo-poster{order:-1;width:100%;max-width:430px;margin:0 auto}
-    .demo-motif{width:210px;bottom:-30px}
-    .demo-fields{padding:16px}
-    .demo-cta{margin-top:44px;padding:36px 22px}
-    .demo-back{padding:16px;margin-bottom:28px}
+      grid-template-columns:1fr;gap:14px}
+    /* stacked: poster first, sized to the phone width so the
+       QR stays large and scannable without a tall stage */
+    .demo-poster{order:-1;width:100%;max-width:min(330px,100%);
+      margin:0 auto;padding:16px 14px}
+    .demo-poster .p-biz{font-size:1.65rem}
+    .demo-poster h4{font-size:1.02rem;margin-top:7px}
+    .demo-poster .p-sub{margin-bottom:11px;font-size:.9rem}
+    .demo-poster .qr-box{width:min(205px,62vw);padding:11px}
+    .demo-poster .p-foot{margin-top:11px}
+    .demo-motif{width:180px;bottom:-26px}
+    .demo-fields{padding:12px}
+    .demo-fields label{margin-top:8px}
+    .demo-fields label:first-child{margin-top:0}
+    html[data-theme] .demo-fields input[type=text],
+    html[data-theme] .demo-fields input[type=tel],
+    html[data-theme] .demo-fields textarea{min-height:36px;padding:7px 10px}
+    .demo-cta{margin-top:32px;padding:30px 20px}
+    .demo-back{padding:16px;margin-bottom:20px}
     .demo-back-actions{width:100%}
     .demo-back-actions .btn{flex:1}
+  }
+  /* short landscape screens (phone sideways, small laptop
+     window): shrink the stage further instead of cropping it */
+  @media(max-height:560px) and (min-width:641px){
+    .demo-qr-card{padding:14px 22px}
+    .demo-qr-head{margin-bottom:10px}
+    .demo-qr-head b{font-size:1.15rem}
+    .demo-poster{width:min(320px,100%,78svh);padding:14px 18px}
+    .demo-poster .p-biz{font-size:clamp(1.35rem,7svh,1.8rem)}
+    .demo-poster h4{margin:6px 0 2px;font-size:1rem}
+    .demo-poster .p-sub{margin-bottom:10px;font-size:.9rem}
+    .demo-poster .qr-box{width:min(180px,100%,44svh);padding:10px}
+    .demo-poster .p-foot{margin-top:10px}
+    .demo-fields{padding:12px}
+    .demo-fields label{margin-top:8px}
+    .demo-fields label:first-child{margin-top:0}
+    html[data-theme] .demo-fields input[type=text],
+    html[data-theme] .demo-fields input[type=tel],
+    html[data-theme] .demo-fields textarea{
+      min-height:34px;padding:6px 10px}
   }
 
 </style>
