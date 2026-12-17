@@ -2250,54 +2250,106 @@
   .demo-sound:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   @media(max-width:640px){.demo-sound{right:12px;bottom:54px}}
   .demo-tools{margin-top:56px}
-  .demo-tools h3{font-size:clamp(1.7rem,3.2vw,2.3rem);margin:0 0 10px}
-  .demo-tools .demo-tools-sub{color:var(--muted);margin:0 0 28px;
-    max-width:36rem;line-height:1.6}
-  /* one full line per tool: a single continuous list of
-     full-width rows, no divided cards or boxed sections */
-  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:64px;
+  .demo-tools h3{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:0 0 30px}
+  /* Each demo is a big stage: category gradient, floating
+     shapes + a large line motif behind one hero QR poster.
+     Locked details sit small in a glass panel beside it.
+     No visible link row — scan the QR or tap it. */
+  .demo-qr-grid{display:grid;grid-template-columns:1fr;gap:30px;
     list-style:none;margin:0;padding:0}
-  .demo-qr-card{display:flex;flex-direction:column;scroll-margin-top:112px}
+  .demo-qr-card{position:relative;overflow:hidden;isolation:isolate;
+    display:flex;flex-direction:column;scroll-margin-top:112px;
+    border-radius:28px;padding:clamp(24px,4vw,44px);color:#fff;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 30px 70px rgba(0,0,0,.35)}
   .demo-qr-card:focus{outline:none}
   .demo-qr-card:target,.demo-qr-card.demo-target{
-    outline:2px solid var(--blue);outline-offset:14px;
-    border-radius:18px}
-  .demo-qr-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
-  .demo-qr-head .dt-num{color:var(--blue);font-weight:700;font-size:.85rem;
-    letter-spacing:.04em;flex:none}
-  .demo-qr-head b{font-size:1.12rem;font-weight:600;display:block}
-  .demo-qr-head span{font-size:.9rem;color:var(--muted)}
-  .demo-badge{margin-left:auto;flex:none;font-size:.7rem;font-weight:700;
-    letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;
-    border-radius:999px;background:rgba(59,139,255,.14);color:#8fbcff}
-  html[data-theme="light"] .demo-badge{color:var(--blue)}
-  .demo-qr-body{display:grid;grid-template-columns:minmax(0,1fr) auto;
-    gap:36px;align-items:start}
-  .demo-fields{border:0;margin:0;padding:0;min-width:0}
-  .demo-fields label{margin-top:16px}
+    outline:3px solid var(--blue);outline-offset:4px}
+  .demo-qr-card::before{content:"";position:absolute;inset:0;z-index:-2;
+    background:var(--demo-bg)}
+  .demo-qr-card::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:
+      radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.7px) 0 0/26px 26px;
+    -webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 100%);
+    mask-image:linear-gradient(115deg,transparent 42%,#000 100%);opacity:.55}
+  .demo-cat-cafe{--demo-bg:radial-gradient(720px 460px at 88% -10%,#2fbf71 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#0e7a5f 0%,transparent 55%),linear-gradient(135deg,#06392e,#075e54 58%,#0a4a3a);--demo-accent:#7ce8a8}
+  .demo-cat-salon{--demo-bg:radial-gradient(720px 460px at 88% -10%,#e879c6 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#5b2a86 0%,transparent 58%),linear-gradient(135deg,#2a1245,#6d2160 58%,#3d1650);--demo-accent:#ffb3dd}
+  .demo-cat-kitchen{--demo-bg:radial-gradient(720px 460px at 88% -10%,#ffb03a 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#c2410c 0%,transparent 55%),linear-gradient(135deg,#3a1c05,#7c3a08 58%,#4a2406);--demo-accent:#ffd08a}
+  .demo-cat-boutique{--demo-bg:radial-gradient(720px 460px at 88% -10%,#f77737 0%,transparent 52%),radial-gradient(620px 460px at -10% 110%,#833ab4 0%,transparent 58%),linear-gradient(135deg,#31135e,#a4136b 58%,#5e1a52);--demo-accent:#ffc2a3}
+  .demo-cat-gym{--demo-bg:radial-gradient(720px 460px at 88% -10%,#ff6b35 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#b91c1c 0%,transparent 55%),linear-gradient(135deg,#1c1210,#5c2410 58%,#2a140c);--demo-accent:#ffb08a}
+  .demo-cat-clinic{--demo-bg:radial-gradient(720px 460px at 88% -10%,#38bdf8 0%,transparent 55%),radial-gradient(560px 420px at -10% 110%,#0e7490 0%,transparent 58%),linear-gradient(135deg,#062a3a,#0b4a5e 58%,#083344);--demo-accent:#9be3ff}
+  .demo-orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
+    border:1.5px solid rgba(255,255,255,.35)}
+  .demo-orb.o1{width:340px;height:340px;right:-110px;top:-150px;
+    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.22),transparent 65%);
+    animation:demoDrift 11s ease-in-out infinite alternate}
+  .demo-orb.o2{width:150px;height:150px;left:38%;bottom:-80px;
+    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),transparent 65%);
+    animation:demoDrift 9s ease-in-out -4s infinite alternate-reverse}
+  .demo-motif{position:absolute;z-index:-1;right:2%;bottom:-46px;
+    width:min(330px,52vw);color:rgba(255,255,255,.14);pointer-events:none;
+    transform:rotate(-8deg);animation:demoDrift 13s ease-in-out infinite alternate}
+  .demo-motif svg{width:100%;height:auto;display:block}
+  @keyframes demoDrift{from{transform:translateY(0) rotate(-2deg)}
+    to{transform:translateY(-20px) rotate(3deg)}}
+  .demo-qr-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:28px}
+  .demo-qr-head .dt-num{color:var(--demo-accent);font-weight:800;
+    font-size:1rem;letter-spacing:.06em;flex:none;padding-top:4px}
+  .demo-qr-head b{font-size:clamp(1.35rem,2.6vw,1.8rem);font-weight:800;
+    letter-spacing:-.02em;display:block;line-height:1.15}
+  .demo-qr-head span{font-size:.95rem;color:rgba(255,255,255,.78)}
+  .demo-badge{margin-left:auto;flex:none;font-size:.7rem;font-weight:800;
+    letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;
+    border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
+    border:1px solid rgba(255,255,255,.35)}
+  .demo-qr-body{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    gap:clamp(24px,4vw,52px);align-items:center}
+  .demo-qr-card:nth-child(even) .demo-qr-body{
+    grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
+  .demo-qr-card:nth-child(even) .demo-poster{order:-1}
+  .demo-fields{border:1px solid rgba(255,255,255,.22);margin:0;
+    padding:20px;border-radius:18px;min-width:0;
+    background:rgba(10,8,6,.28);backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px)}
+  .demo-fields label{margin-top:14px;font-size:.74rem;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .demo-fields label:first-child{margin-top:0}
-  .demo-fields input,.demo-fields textarea{cursor:not-allowed}
+  .demo-fields input,.demo-fields textarea{cursor:not-allowed;
+    background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);
+    color:#fff;min-height:42px;padding:9px 12px;font-size:.92rem;
+    border-radius:10px}
+  .demo-fields textarea{min-height:0}
   .demo-fields input:disabled,.demo-fields textarea:disabled{
-    opacity:.78;color:var(--muted);-webkit-text-fill-color:var(--muted)}
-  .demo-poster{padding:24px 20px;border-radius:16px;width:264px}
-  .demo-poster .p-biz{font-size:1.85rem}
-  .demo-poster h4{font-size:1.02rem;font-weight:700;margin:10px 0 4px;
-    line-height:1.3}
-  .demo-poster .p-sub{font-size:.86rem;margin:0 0 16px}
-  .demo-poster .qr-box{width:168px;min-height:168px;padding:12px;
-    border-radius:12px}
+    opacity:1;color:#fff;-webkit-text-fill-color:#fff}
+  /* beat the light-theme form rules: stage is always colourful */
+  html[data-theme] .demo-fields label{color:rgba(255,255,255,.72)}
+  html[data-theme] .demo-fields input[type=text],
+  html[data-theme] .demo-fields input[type=tel],
+  html[data-theme] .demo-fields textarea{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    color:#fff;-webkit-text-fill-color:#fff;min-height:42px;
+    padding:9px 12px;border-radius:10px}
+  .demo-poster{justify-self:center;width:min(500px,100%);
+    padding:clamp(28px,4vw,44px) clamp(20px,3.4vw,38px);
+    border-radius:26px;border:1px solid rgba(255,255,255,.35);
+    box-shadow:0 34px 70px rgba(0,0,0,.42);
+    transform:rotate(-1.4deg);animation:demoFloat 7s ease-in-out infinite}
+  .demo-qr-card:nth-child(even) .demo-poster{transform:rotate(1.4deg)}
+  @keyframes demoFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+  .demo-poster .p-biz{font-size:clamp(2.1rem,5vw,3.2rem)}
+  .demo-poster h4{font-size:clamp(1.1rem,2.4vw,1.4rem);font-weight:800;
+    margin:14px 0 6px;line-height:1.3}
+  .demo-poster .p-sub{font-size:1rem;margin:0 0 24px}
+  .demo-poster .qr-box{width:min(330px,100%);min-height:0;aspect-ratio:1;
+    padding:18px;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
   .demo-poster .qr-box img,.demo-poster .qr-box canvas{
-    width:144px!important;height:144px!important}
-  .demo-poster .p-foot{margin-top:14px;font-size:.78rem}
-  a.demo-qr-link{display:inline-grid;border-radius:12px;
-    text-decoration:none}
-  a.demo-qr-link:focus-visible{outline:3px solid var(--blue);
-    outline-offset:3px}
-  .demo-link-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
-  .demo-link-row input{flex:1 1 180px;min-width:0;font-size:.88rem;
-    background:var(--bg2);color:var(--muted)}
-  html[data-theme="light"] .demo-link-row input{background:#f1f5fa}
-  .demo-link-row .btn{padding:11px 20px;min-height:48px}
+    width:100%!important;height:auto!important;aspect-ratio:1}
+  .demo-poster .p-foot{margin-top:20px;font-size:.92rem;font-weight:700}
+  a.demo-qr-link{display:inline-grid;border-radius:20px;text-decoration:none;
+    transition:transform .18s}
+  a.demo-qr-link:hover{transform:scale(1.02)}
+  a.demo-qr-link:active{transform:scale(.99)}
+  a.demo-qr-link:focus-visible{outline:3px solid #fff;outline-offset:4px}
   .demo-cta{margin-top:56px;border:1px solid var(--line);border-radius:18px;
     background:var(--card);padding:44px 30px;text-align:center}
   html[data-theme="light"] .demo-cta{background:#fff;box-shadow:var(--shadow-sm)}
@@ -2318,10 +2370,14 @@
     .demo-page{padding-top:40px}
     .demo-play-pill{min-height:58px;padding:10px 24px 10px 12px;font-size:1.02rem}
     .demo-tools{margin-top:44px}
-    .demo-qr-grid{gap:52px}
-    .demo-qr-body{grid-template-columns:1fr;justify-items:stretch;gap:24px}
-    .demo-poster{width:100%;max-width:300px;margin:0 auto}
-    .demo-link-row .btn{flex:1}
+    .demo-qr-grid{gap:22px}
+    .demo-qr-card{border-radius:22px;padding:22px 18px 26px}
+    .demo-qr-head{margin-bottom:20px}
+    .demo-qr-body,.demo-qr-card:nth-child(even) .demo-qr-body{
+      grid-template-columns:1fr;gap:22px}
+    .demo-poster{order:-1;width:100%;max-width:430px;margin:0 auto}
+    .demo-motif{width:210px;bottom:-30px}
+    .demo-fields{padding:16px}
     .demo-cta{margin-top:44px;padding:36px 22px}
     .demo-back{padding:16px;margin-bottom:28px}
     .demo-back-actions{width:100%}
@@ -2798,10 +2854,11 @@
 
   <section class="demo-tools" aria-labelledby="demoToolsTitle">
     <h3 id="demoToolsTitle">Try the demo QRs</h3>
-    <p class="demo-tools-sub" id="demoToolsSub">Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.</p>
     <ul class="demo-qr-grid">
 
-      <li class="demo-qr-card" id="demo-whatsapp" tabindex="-1">
+      <li class="demo-qr-card demo-cat-cafe" id="demo-whatsapp" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a3 3 0 0 1 0 6H17"/><path d="M7 3.5c0 1.4-1.2 1.8-1.2 3.2M11.5 3.5c0 1.4-1.2 1.8-1.2 3.2"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">01</span>
           <div><b>WhatsApp link + QR</b><span>Brew Corner Café — chat, message ready.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2820,17 +2877,14 @@
             <p class="p-sub">Ask, book, order.</p>
             <a class="demo-qr-link" id="demoWaOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo WhatsApp chat link">
               <span class="qr-box" id="demoWaQr" role="img" aria-label="Demo QR code linking to WhatsApp chat"></span></a>
-            <div class="p-foot">wa.me/919999999999</div>
+            <div class="p-foot">Scan or tap the QR</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoWaLink" readonly aria-label="Demo WhatsApp link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoWaLink">Copy</button>
-          <a class="btn btn-ghost" id="demoWaOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
-      <li class="demo-qr-card" id="demo-review" tabindex="-1">
+      <li class="demo-qr-card demo-cat-salon" id="demo-review" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">02</span>
           <div><b>Google review QR</b><span>Glow Studio Salon — straight to the review page.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2839,7 +2893,7 @@
             <label>Business name</label>
             <input type="text" value="Glow Studio Salon" tabindex="-1">
             <label>Google review link</label>
-            <input type="text" value="https://www.google.com/maps" tabindex="-1">
+            <input type="text" value="Google review page" tabindex="-1">
           </fieldset>
           <div class="poster demo-poster" data-theme="google">
             <div class="p-biz">Glow Studio Salon</div>
@@ -2847,17 +2901,14 @@
             <p class="p-sub">Takes 30 seconds.</p>
             <a class="demo-qr-link" id="demoRvOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Google review link">
               <span class="qr-box" id="demoRvQr" role="img" aria-label="Demo QR code linking to Google review page"></span></a>
-            <div class="p-foot">Thank you!</div>
+            <div class="p-foot">Scan or tap the QR · Thank you!</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoRvLink" readonly aria-label="Demo Google review link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoRvLink">Copy</button>
-          <a class="btn btn-ghost" id="demoRvOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
-      <li class="demo-qr-card" id="demo-menu" tabindex="-1">
+      <li class="demo-qr-card demo-cat-kitchen" id="demo-menu" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0z"/><path d="M2.5 20h19"/><circle cx="12" cy="6.5" r="1.4"/><path d="M12 8v1"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">03</span>
           <div><b>Menu / price QR</b><span>Spice Route Kitchen — menu, order, table booking.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2879,17 +2930,14 @@ Family Combo for 4 | ₹999</textarea>
             <p class="p-sub">Menu &amp; prices on your phone.</p>
             <a class="demo-qr-link" id="demoMnOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo menu link">
               <span class="qr-box" id="demoMnQr" role="img" aria-label="Demo QR code containing the menu and prices"></span></a>
-            <div class="p-foot">Scan to see the full menu</div>
+            <div class="p-foot">Scan or tap the QR</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoMnLink" readonly aria-label="Demo menu link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoMnLink">Copy</button>
-          <a class="btn btn-ghost" id="demoMnOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
-      <li class="demo-qr-card" id="demo-bio" tabindex="-1">
+      <li class="demo-qr-card demo-cat-boutique" id="demo-bio" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">04</span>
           <div><b>Instagram bio link</b><span>Urban Threads Boutique — straight to the profile.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2906,17 +2954,14 @@ Family Combo for 4 | ₹999</textarea>
             <p class="p-sub">New drops every Friday</p>
             <a class="demo-qr-link" id="demoBioOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo Instagram link">
               <span class="qr-box" id="demoBioQr" role="img" aria-label="Demo QR code linking to the Instagram profile"></span></a>
-            <div class="p-foot">instagram.com/urbanthreads.demo</div>
+            <div class="p-foot">Scan or tap the QR</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoBioLink" readonly aria-label="Demo Instagram link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoBioLink">Copy</button>
-          <a class="btn btn-ghost" id="demoBioOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
-      <li class="demo-qr-card" id="demo-offer" tabindex="-1">
+      <li class="demo-qr-card demo-cat-gym" id="demo-offer" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">05</span>
           <div><b>Offer booking page</b><span>FitZone Gym — bookable offer slots.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2937,17 +2982,14 @@ Family Combo for 4 | ₹999</textarea>
             <p class="p-sub">Scan to book · 6:00 am - 10:00 am</p>
             <a class="demo-qr-link" id="demoOfOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo offer booking link">
               <span class="qr-box" id="demoOfQr" role="img" aria-label="Demo QR code to claim the offer on WhatsApp"></span></a>
-            <div class="p-foot">₹499</div>
+            <div class="p-foot">₹499 · Scan or tap the QR</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoOfLink" readonly aria-label="Demo offer booking link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoOfLink">Copy</button>
-          <a class="btn btn-ghost" id="demoOfOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
-      <li class="demo-qr-card" id="demo-builder" tabindex="-1">
+      <li class="demo-qr-card demo-cat-clinic" id="demo-builder" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">06</span>
           <div><b>Enquiry page + inbox</b><span>Sharma Dental Clinic — every lead in one list.</span></div>
           <span class="demo-badge">Demo</span></div>
@@ -2969,13 +3011,8 @@ Braces consultation | Included</textarea>
             <p class="p-sub">Services, prices, message us.</p>
             <a class="demo-qr-link" id="demoBOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo enquiry link">
               <span class="qr-box" id="demoBQr" role="img" aria-label="Demo QR code linking to WhatsApp enquiry chat"></span></a>
-            <div class="p-foot">wa.me/919999999999</div>
+            <div class="p-foot">Scan or tap the QR</div>
           </div>
-        </div>
-        <div class="demo-link-row">
-          <input type="text" id="demoBLink" readonly aria-label="Demo enquiry link">
-          <button type="button" class="btn btn-primary" data-demo-copy="demoBLink">Copy</button>
-          <a class="btn btn-ghost" id="demoBOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
         </div>
       </li>
 
@@ -4505,10 +4542,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (demoLead) demoLead.textContent = currentUser
       ? "Watch how it works, then try the ready-made demo QRs below. Your own tools are unchanged."
       : "Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.";
-    var demoToolsSub = $("demoToolsSub");
-    if (demoToolsSub) demoToolsSub.textContent = currentUser
-      ? "Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — your own QRs in Business tools stay editable."
-      : "Six ready-made examples — a café, a salon, a kitchen, a boutique, a gym and a clinic. Scan a QR with your phone, tap it, or copy its link. The details are locked in this demo — sign in to edit them and make yours.";
     var demoCtaTitle = $("demoCtaTitle");
     if (demoCtaTitle) demoCtaTitle.textContent = currentUser
       ? "Your tools are ready" : "Ready to make yours?";
@@ -4855,8 +4888,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      example per tool (café, salon, kitchen, boutique, gym,
      clinic).
      The fields in the markup are prefilled and disabled; here
-     each QR, its copyable link and its Open / tap target are
-     wired to the same demo destination. Nothing here reads or
+     each big QR and its tap target are wired to the same demo
+     destination. No link is shown in the preview. Nothing here reads or
      writes the editable tools' inputs. */
   function renderDemoQrs(){
     var waDest = "https://wa.me/919999999999?text=" +
@@ -4874,25 +4907,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       "Hi Sharma Dental Clinic! I have an enquiry about teeth cleaning.");
     var demos = [
       { tool:"whatsapp", dest:waDest, qr:"demoWaQr",
-        link:"demoWaLink", open:["demoWaOpen","demoWaOpenBtn"] },
+        open:["demoWaOpen"] },
       { tool:"review", dest:"https://www.google.com/maps",
-        qr:"demoRvQr", link:"demoRvLink",
-        open:["demoRvOpen","demoRvOpenBtn"] },
-      { tool:"menu", dest:menuText, qr:"demoMnQr",
-        link:"demoMnLink", open:["demoMnOpen","demoMnOpenBtn"] },
+        qr:"demoRvQr",
+        open:["demoRvOpen"] },
+      { tool:"menu", dest:menuText, qr:"demoMnQr", open:["demoMnOpen"] },
       { tool:"bio", dest:"https://www.instagram.com/urbanthreads.demo/",
-        qr:"demoBioQr", link:"demoBioLink",
-        open:["demoBioOpen","demoBioOpenBtn"] },
-      { tool:"offer", dest:offerDest, qr:"demoOfQr",
-        link:"demoOfLink", open:["demoOfOpen","demoOfOpenBtn"] },
-      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr",
-        link:"demoBLink", open:["demoBOpen","demoBOpenBtn"] }
+        qr:"demoBioQr",
+        open:["demoBioOpen"] },
+      { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] }
     ];
     demos.forEach(function(d){
       var rec = qrLink(d.tool, d.dest, false, "demo-" + d.tool);
       makeQR(d.qr, rec.url);
-      var input = $(d.link);
-      if (input) input.value = rec.url;
       d.open.forEach(function(id){
         var a = $(id);
         if (a) a.href = rec.url;
@@ -4906,13 +4934,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             field.tagName === "TEXTAREA"))
           field.setAttribute("aria-label",
             label.textContent.trim() + ": " + field.value);
-      });
-    Array.prototype.forEach.call(
-      document.querySelectorAll("[data-demo-copy]"), function(btn){
-        btn.addEventListener("click", function(){
-          var input = $(btn.getAttribute("data-demo-copy"));
-          copyText(input ? input.value : "", "Demo link copied");
-        });
       });
   }
 
