@@ -1627,7 +1627,7 @@
     border:0;border-radius:0;box-shadow:none;padding:10px 24px;gap:4px}
   .nav .brand{order:1;margin-right:auto;color:var(--ink);
     font-size:1.28rem;font-weight:800;padding:8px 6px 8px 0}
-  .nav #navTools{order:2}
+  .nav #navDemo{order:2}
   .nav a[href="#pricing"]{order:3}
   .nav a[href="#faq"]{order:4}
   .nav a[href="#about"]{order:5}
@@ -1999,25 +1999,20 @@
   } /* end light theme scope */
 
   /* ===== floating pill header + theme toggle (both modes) =====
-     The floating bar: Business tools in one slot — signed-in
-     it opens the tools page, signed-out the demo page — Pricing,
-     LeadPage in the middle, Questions, About, My QRs, Sign in,
-     theme toggle, Start now. Same pill in light and dark; only the
-     surface colours change with the theme. */
+     The floating bar: Business tools (signed-out only, opens
+     the demo page), Pricing, LeadPage in the middle, Questions,
+     About, View demo (signed-in only, no Business tools link),
+     My QRs, Sign in, theme toggle, Start now. Same pill in
+     light and dark; only the surface colours change. */
   html[data-theme],html:not([data-theme]){
     header{top:14px;padding:0 16px;background:transparent;border:0;
       backdrop-filter:none;-webkit-backdrop-filter:none}
     body:has(#cookieBar.show) header{top:14px}
     .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
       border-radius:18px;padding:8px 10px}
-    .nav .brand,.nav #navTools,.nav #navDemo,.nav a[href="#pricing"],
+    .nav .brand,.nav #navDemo,.nav a[href="#pricing"],
     .nav a[href="#faq"],.nav a[href="#about"],.nav #navViewDemo,
     .nav #myQrsBtn,.nav .signin,.nav .theme-toggle,.nav .cta{order:0}
-    /* signed-in View demo joins the pill only where it fits;
-       narrower widths use the footer View demo link instead */
-    @media(min-width:981px) and (max-width:1140px){
-      .nav #navViewDemo{display:none}
-    }
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
       padding:7px 12px}
     .nav .signin{margin-left:2px}
@@ -2038,15 +2033,16 @@
     @media(max-width:980px){
       .nav{width:100%;max-width:100%;justify-content:space-between}
       .nav a:not(.brand):not(.cta){display:none}
-      /* Business tools stays reachable on phones: signed-out it
-         is the only way into the demo page and its video */
-      .nav #navTools:not([hidden]),.nav #navDemo:not([hidden]){
+      /* The demo entry stays reachable on phones: Business
+         tools signed-out, View demo signed-in — either is the
+         way into the demo page and its video */
+      .nav #navDemo:not([hidden]),.nav #navViewDemo:not([hidden]){
         display:inline-flex}
     }
     @media(max-width:560px){
-      /* mark only, so Business tools + Sign in fit the pill */
+      /* mark only, so the demo entry + Sign in fit the pill */
       .nav .brand-name{display:none}
-      .nav #navTools,.nav #navDemo{padding:8px 6px;font-size:.9rem}
+      .nav #navDemo,.nav #navViewDemo{padding:8px 6px;font-size:.9rem}
     }
     @media(max-width:700px){
       header{top:8px;padding:0 10px}
@@ -2302,7 +2298,8 @@
 
 <header>
   <div class="nav">
-    <a href="/tools.html" id="navTools" hidden>Business tools</a>
+    <!-- Business tools is signed-out only (opens the demo);
+         signed-in users get View demo instead, below -->
     <a href="/#demo" id="navDemo">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a class="brand" href="/" aria-label="LeadPage Tools home">
@@ -3152,11 +3149,6 @@ Table booking | Included</textarea>
       demoVideo.pause();
     }
     $("pageTools").hidden = page !== "tools";
-    var nav = $("navTools");
-    if (nav){
-      if (page === "tools") nav.setAttribute("aria-current", "page");
-      else nav.removeAttribute("aria-current");
-    }
     var navDemo = $("navDemo");
     if (navDemo){
       if (page === "demo") navDemo.setAttribute("aria-current", "page");
@@ -4840,11 +4832,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function syncAuthUI(){
     var btn = $("signInBtn");
-    /* One slot in the floating bar, labelled Business tools
-       either way: signed-in it opens the tools page, signed-out
-       the demo page. */
-    var navTools = $("navTools");
-    if (navTools) navTools.hidden = !currentUser;
+    /* Business tools in the floating bar is signed-out only
+       (it opens the demo page). Signed-in there is no Business
+       tools link — View demo below is the demo entry. */
     var navDemo = $("navDemo");
     if (navDemo) navDemo.hidden = !!currentUser;
     /* Signed-in home stays signed-in (logo, cards, My QRs);
