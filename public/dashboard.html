@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadPage Tools | Dashboard</title>
+<meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--muted:#5b6b82;--line:#dbe4f0;--blue:#2563eb}
+html[data-theme=dark]{--bg:#14110d;--card:#211c15;--ink:#f2ecdf;--muted:#b8ad99;--line:#3a332a;--blue:#5ea0ff}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.nav{position:sticky;top:12px;margin:12px auto;max-width:1100px;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600}.brand{font-weight:800}
+main{max-width:1100px;margin:24px auto;padding:0 16px 48px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+button,.btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.muted{color:var(--muted)}.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:.85em}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:6px 0 12px}
+</style>
+<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
+</head><body>
+<header class="nav"><a href="/">← LeadPage Tools</a><span class="brand">Dashboard</span>
+<span><button class="ghost" id="themeBtn" aria-label="Toggle theme">◐</button>
+<button id="authBtn">Sign in</button></span></header>
+<main>
+<h1>Your dashboard</h1><p class="muted" id="status">Loading…</p>
+<div class="grid">
+<section class="card"><h2>Account</h2><div id="account">Sign in to see your account.</div></section>
+<section class="card"><h2>Plan & access</h2><div id="plan">Starter: QR valid 7 days. Pro: permanent QR, inbox, analytics, no branding.</div>
+<p><a class="btn" href="/#pricing">See pricing</a></p></section>
+<section class="card"><h2>Tools</h2><p><a href="/tools.html#whatsapp">WhatsApp QR</a> · <a href="/tools.html#review">Google review</a> · <a href="/tools.html#menu">Menu</a> · <a href="/tools.html#bio">Instagram</a> · <a href="/tools.html#offer">Offer booking</a> · <a href="/tools.html#builder">Enquiry</a></p></section>
+<section class="card"><h2>Business</h2><label>Business name<input id="bizName"></label>
+<label>Category<input id="bizCat"></label><button id="saveBiz">Save</button> <span class="muted" id="bizMsg"></span></section>
+</div>
+<h2>My QRs (cloud)</h2><div class="grid" id="qrs"><p class="muted">Sign in to sync QRs across devices.</p></div>
+<p id="adminLink" hidden><a class="btn" href="/admin.html">Open Admin Dashboard</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
+async function token(){return window.Clerk?.session?await window.Clerk.session.getToken():null}
+async function api(path,opts={}){const t=await token();const r=await fetch(path,{...opts,headers:{"content-type":"application/json",authorization:"Bearer "+t}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+ if(!window.Clerk?.user){$("status").textContent="Guest mode. Sign in to sync QRs across devices.";return}
+ $("authBtn").textContent="Sign out";
+ try{
+  // claim guest QRs from this device
+  try{const saved=JSON.parse(localStorage.getItem("leadpage_saved_qrs_v1")||"{}");
+   const qrs=Object.values(saved).filter(r=>r&&r.link);
+   if(qrs.length)await api("/api/me/qrs/claim",{method:"POST",body:JSON.stringify({qrs})});}catch(e){}
+  const {user}=await api("/api/me");
+  $("status").textContent="Signed in as "+(user.email||user.name||"");
+  $("account").innerHTML="<p><b>"+esc(user.name||"")+"</b><br>"+esc(user.email||"")+
+   (user.emailVerified?" ✓ verified":" (not verified)")+"</p><p class='muted'>Sign-in: "+
+   esc((user.authMethods||[]).join(", ")||"Clerk")+"<br>Member since "+esc((user.createdAt||"").slice(0,10))+"</p>";
+  $("plan").innerHTML="<p><span class='pill'>"+esc(user.role)+"</span> <span class='pill'>"+
+   (user.isPro?"Pro active":"Starter")+"</span></p><p class='muted'>"+
+   (user.manualPro?"Pro granted by admin. ":user.paidActive?"Paid Pro. ":"")+
+   "Features: "+esc((user.features||[]).join(", ")||"Starter tools")+"</p>";
+  if(user.business){$("bizName").value=user.business.name||"";$("bizCat").value=user.business.category||""}
+  if(["admin","super_admin"].includes(user.role))$("adminLink").hidden=false;
+  const {qrs}=await api("/api/me/qrs");
+  $("qrs").innerHTML=qrs.length?qrs.map(q=>"<article class='card'><h3>"+esc(q.biz)+"</h3><p class='muted'>"+
+   esc(q.label)+"<br>Updated "+esc((q.updatedAt||"").slice(0,10))+"</p>"+
+   (q.link?"<p><a href='"+esc(q.link)+"'>Open link</a></p>":"")+
+   "<button class='ghost' data-del='"+esc(q.id)+"'>Delete</button></article>").join("")
+   :"<p class='muted'>No cloud QRs yet. Create one in the tools.</p>";
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("Delete this QR from your account?"))return;
+   await api("/api/me/qrs/"+encodeURIComponent(b.dataset.del),{method:"DELETE"});load();});
+ }catch(e){$("status").textContent="Could not load account: "+e.message}
+}
+$("saveBiz").onclick=async()=>{try{await api("/api/me",{method:"PATCH",body:JSON.stringify({business:{name:$("bizName").value,category:$("bizCat").value}})});
+ $("bizMsg").textContent="Saved."}catch(e){$("bizMsg").textContent=e.message}};
+$("authBtn").onclick=async()=>{if(window.Clerk?.user){await window.Clerk.signOut();location.reload()}
+ else window.Clerk?.openSignIn()};
+(function wait(n){if(window.Clerk&&window.Clerk.load){window.Clerk.load().then(()=>{window.Clerk.addListener(load);load()})}
+ else if(n<100)setTimeout(()=>wait(n+1),150);else $("status").textContent="Sign-in could not load."})(0);
+</script></body></html>

@@ -17,6 +17,10 @@ export class MemoryStore {
     this.processedPayments = new Set(); // Razorpay payment ids (idempotency)
     this.magicTokens = new Map();  // tokenHash -> {email, expiresAt}
     this.qrRenewals = new Map();   // stable QR key -> {key, tool, expiresAt, updatedAt}
+    this.users = new Map();        // clerkUserId -> user record (role/status/plan)
+    this.grants = [];              // entitlement grants {id,userId,feature,source,expiresAt,...}
+    this.auditLog = [];            // admin/system audit entries
+    this.savedQrs = new Map();     // id -> {id,userId,tool,...} cloud-synced QRs
   }
   createPage(page) { this.pages.set(page.slug, page); return page; }
   getPage(slug) { return this.pages.get(slug) || null; }
@@ -35,6 +39,28 @@ export class MemoryStore {
   getMagicToken(hash) { return this.magicTokens.get(hash) || null; }
   getQrRenewal(key) { return this.qrRenewals.get(key) || null; }
   setQrRenewal(rec) { this.qrRenewals.set(rec.key, rec); return rec; }
+  // ---- user management / RBAC / entitlements ----
+  getUser(id) { return this.users.get(id) || null; }
+  upsertUser(user) { this.users.set(user.clerkUserId, user); return user; }
+  deleteUser(id) {
+    this.users.delete(id);
+    this.grants = this.grants.filter(g => g.userId !== id);
+    for (const [k, v] of this.savedQrs) if (v.userId === id) this.savedQrs.delete(k);
+  }
+  listUsers() { return [...this.users.values()]; }
+  addGrant(g) { this.grants.push(g); return g; }
+  grantsForUser(userId) { return this.grants.filter(g => g.userId === userId); }
+  revokeGrant(id) {
+    const g = this.grants.find(x => x.id === id);
+    if (g) { g.revokedAt = new Date().toISOString(); }
+    return g || null;
+  }
+  addAudit(entry) { this.auditLog.push(entry); return entry; }
+  listAudit() { return [...this.auditLog].reverse(); }
+  putSavedQr(rec) { this.savedQrs.set(rec.id, rec); return rec; }
+  getSavedQr(id) { return this.savedQrs.get(id) || null; }
+  savedQrsForUser(userId) { return [...this.savedQrs.values()].filter(r => r.userId === userId); }
+  deleteSavedQr(id) { return this.savedQrs.delete(id); }
 }
 
 export class FileStore extends MemoryStore {
@@ -53,6 +79,10 @@ export class FileStore extends MemoryStore {
       this.processedPayments = new Set(data.processedPayments || []);
       this.magicTokens = new Map(data.magicTokens || []);
       this.qrRenewals = new Map(data.qrRenewals || []);
+      this.users = new Map(data.users || []);
+      this.grants = data.grants || [];
+      this.auditLog = data.auditLog || [];
+      this.savedQrs = new Map(data.savedQrs || []);
     } else {
       this.persist();
     }
@@ -63,7 +93,9 @@ export class FileStore extends MemoryStore {
       reserveIntents: this.reserveIntents,
       processedPayments: [...this.processedPayments],
       magicTokens: [...this.magicTokens.entries()],
-      qrRenewals: [...this.qrRenewals.entries()]
+      qrRenewals: [...this.qrRenewals.entries()],
+      users: [...this.users.entries()], grants: this.grants,
+      auditLog: this.auditLog, savedQrs: [...this.savedQrs.entries()]
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -78,6 +110,13 @@ export class FileStore extends MemoryStore {
   markPaymentProcessed(id) { super.markPaymentProcessed(id); this.persist(); }
   saveMagicToken(hash, rec) { super.saveMagicToken(hash, rec); this.persist(); }
   setQrRenewal(rec) { const r = super.setQrRenewal(rec); this.persist(); return r; }
+  upsertUser(u) { const r = super.upsertUser(u); this.persist(); return r; }
+  deleteUser(id) { super.deleteUser(id); this.persist(); }
+  addGrant(g) { const r = super.addGrant(g); this.persist(); return r; }
+  revokeGrant(id) { const r = super.revokeGrant(id); this.persist(); return r; }
+  addAudit(e) { const r = super.addAudit(e); this.persist(); return r; }
+  putSavedQr(r) { const x = super.putSavedQr(r); this.persist(); return x; }
+  deleteSavedQr(id) { const r = super.deleteSavedQr(id); this.persist(); return r; }
 }
 
 export function newId(prefix) {

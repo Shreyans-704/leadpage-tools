@@ -80,3 +80,37 @@ CREATE TABLE IF NOT EXISTS qr_renewals (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_qr_renewals_expiry ON qr_renewals (expires_at);
+
+-- User management / RBAC / entitlements (Clerk user id is the identity)
+CREATE TABLE IF NOT EXISTS users (
+  clerk_user_id TEXT PRIMARY KEY,
+  email TEXT, email_verified BOOLEAN NOT NULL DEFAULT false,
+  name TEXT, image_url TEXT, auth_methods JSONB NOT NULL DEFAULT '[]'::jsonb,
+  role TEXT NOT NULL DEFAULT 'free' CHECK (role IN ('super_admin','admin','pro','free')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','disabled')),
+  paid_pro_until TIMESTAMPTZ, business JSONB,
+  clerk_created_at TIMESTAMPTZ, last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (lower(email)) WHERE email IS NOT NULL;
+CREATE TABLE IF NOT EXISTS entitlement_grants (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  feature TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','paid','system')),
+  granted_by TEXT, expires_at TIMESTAMPTZ, revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_grants_user ON entitlement_grants(user_id, feature);
+CREATE TABLE IF NOT EXISTS audit_log (
+  id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, actor_email TEXT,
+  action TEXT NOT NULL, target_id TEXT, detail JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at DESC);
+CREATE TABLE IF NOT EXISTS saved_qrs (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  tool TEXT NOT NULL, label TEXT, biz TEXT, link TEXT, dest TEXT,
+  expiry BIGINT NOT NULL DEFAULT 0, fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+  booking BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_saved_qrs_user ON saved_qrs(user_id);

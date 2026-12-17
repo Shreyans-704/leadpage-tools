@@ -4,6 +4,8 @@ import { extname, join, resolve, sep } from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { MemoryStore, RateLimiter, newId, newOwnerToken, hashToken, tokenMatches } from './store.js';
 import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from './validate.js';
+import { createClerkAuth } from './auth.js';
+import { createUserService } from './users.js';
 
 export const PLAN_PAGE_LIMIT = { free: 1, pro: 3 };
 const LEAD_STATUSES = new Set(['new', 'contacted', 'converted', 'lost']);
@@ -47,6 +49,8 @@ export function createApp(config = {}) {
   };
   const allowManualUpgrade = config.allowManualUpgrade ?? (process.env.ALLOW_MANUAL_UPGRADE === 'true');
   const razorpayWebhookSecret = config.razorpayWebhookSecret ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
+  const clerkAuth = createClerkAuth(config.clerk || {});
+  const userApiLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 300 });
 
   function sendJson(res, status, obj) {
     const body = JSON.stringify(obj);
@@ -87,6 +91,7 @@ export function createApp(config = {}) {
     catch { throw Object.assign(new Error('invalid_json'), { status: 400 }); }
   }
 
+  const userService = createUserService({ store, auth: clerkAuth, config, fail, sendJson, readJson, clientIp, limiter: userApiLimiter });
   function ownerToken(req) {
     const auth = req.headers.authorization || '';
     if (auth.startsWith('Bearer ')) return auth.slice(7).trim();
@@ -269,6 +274,9 @@ export function createApp(config = {}) {
     const path = url.pathname;
     const method = req.method;
 
+    if (path.startsWith('/api/me') || path.startsWith('/api/admin')) {
+      return userService.handle(req, res, url);
+    }
     if (path === '/api/health' && method === 'GET') {
       return sendJson(res, 200, { ok: true, service: 'leadpage-tools', storage: store.constructor.name, time: new Date().toISOString() });
     }

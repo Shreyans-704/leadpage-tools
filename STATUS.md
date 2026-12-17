@@ -34,7 +34,20 @@ for verification evidence, cancelled claims, and open decisions.
   against the Space before pushing (sandbox captures use fallback fonts;
   live site loads the real Google Font).
 
-## Works now (locally, tested: 50/50; latest sync pending push)
+## User management / Admin / RBAC (17 Dec 2026, local, NOT deployed)
+- Server-side Clerk JWT verification (RS256/JWKS, `src/auth.js`), user records
+  keyed by Clerk ID, roles super_admin/admin/pro/free enforced backend
+  (`src/users.js`), entitlements with expiry, manual Pro separate from paid,
+  suspension blocks APIs, audit log, admin APIs + `/admin.html`, user
+  `/dashboard.html` with cloud QR sync + guest claim, user isolation.
+- Super admin only via env `SUPER_ADMIN_CLERK_USER_ID`/`SUPER_ADMIN_EMAIL`.
+- Blockers before production use: `CLERK_SECRET_KEY` (email change, session
+  revoke, profile/auth-method sync return 503 without it), Postgres adapter
+  (schema in `db/schema.sql`; runtime still Memory/File store, honestly
+  labelled), super-admin identity env, Clerk production instance/domain.
+- Tests: 56/56 including RBAC/IDOR/grant expiry/suspension/audit.
+
+## Works now (locally, tested: 56/56; latest sync pending push)
 - Home page: clean marketing page, six tool flashcards on first screen
   deep-linking to `/tools.html#<tool>`, video-like motion sections
   (auto-accordion + business panel, enquiry timeline, channel tiles),

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadPage Tools | Admin</title><meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem("leadpage-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--muted:#5b6b82;--line:#dbe4f0;--blue:#2563eb;--danger:#c0392b}
+html[data-theme=dark]{--bg:#14110d;--card:#211c15;--ink:#f2ecdf;--muted:#b8ad99;--line:#3a332a;--blue:#5ea0ff}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.nav{position:sticky;top:12px;margin:12px auto;max-width:1200px;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.nav a{color:var(--ink);text-decoration:none;font-weight:700}
+main{max-width:1200px;margin:20px auto;padding:0 16px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tabs button.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+button{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer;min-height:40px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.danger{background:var(--danger)}
+input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:.93em}
+.muted{color:var(--muted)}.big{font-size:2em;font-weight:800}
+@media(max-width:700px){table{font-size:.85em}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
+</head><body>
+<header class="nav"><a href="/">← LeadPage Tools</a><b>Admin Dashboard</b>
+<span><button class="ghost" id="themeBtn">◐</button> <button id="authBtn">Sign in</button></span></header>
+<main><p class="muted" id="status">Loading…</p>
+<nav class="tabs" id="tabs">
+<button data-tab="overview" class="on">Overview</button><button data-tab="users">User Management</button>
+<button data-tab="access">Access & Permissions</button><button data-tab="subs">Subscriptions</button>
+<button data-tab="audit">Activity Logs</button><button data-tab="admins">Admin Management</button>
+<button data-tab="settings">Platform Settings</button></nav>
+<section id="view"></section></main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("leadpage-theme",t)};
+async function api(path,opts={}){const t=window.Clerk?.session?await window.Clerk.session.getToken():null;
+ const r=await fetch(path,{...opts,headers:{"content-type":"application/json",authorization:"Bearer "+t}});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d}
+let users=[];
+const userRow=u=>"<tr><td><b>"+esc(u.name||"—")+"</b><br><span class='muted'>"+esc(u.email||"")+
+ (u.emailVerified?" ✓":"")+"</span></td><td>"+esc(u.role)+"</td><td>"+esc(u.status)+"</td><td>"+
+ esc((u.authMethods||[]).join(", "))+"</td><td>"+(u.isPro?"Pro"+(u.manualPro?" (manual)":u.paidActive?" (paid)":""):"Starter")+
+ "</td><td><button class='ghost' data-manage='"+esc(u.clerkUserId)+"'>Manage</button></td></tr>";
+async function loadUsers(q=""){const d=await api("/api/admin/users"+(q?"?q="+encodeURIComponent(q):""));users=d.users;return users}
+async function show(tab){
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ const v=$("view");
+ try{
+  if(tab==="overview"){const {stats}=await api("/api/admin/overview");
+   v.innerHTML="<div class='grid'>"+[["Total users",stats.total],["Pro",stats.pro],["Starter",stats.free],
+   ["Suspended/disabled",stats.suspended],["Admins",stats.admins]].map(x=>"<div class='card'><div class='big'>"+x[1]+"</div>"+x[0]+"</div>").join("")+
+   "</div><div class='card'><h3>Recent activity</h3>"+stats.recentActivity.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b> · "+esc(a.actorEmail||a.actorId)+" → "+esc(a.targetId||"")+"</p>").join("")+"</div>";}
+  else if(tab==="users"||tab==="access"||tab==="subs"||tab==="admins"){
+   await loadUsers();
+   const list=tab==="admins"?users.filter(u=>["admin","super_admin"].includes(u.role)):users;
+   v.innerHTML="<div class='card'><input id='q' placeholder='Search name, email, Clerk ID' size='34'>"+
+   "<select id='roleF'><option value=''>All roles</option><option>super_admin</option><option>admin</option><option>pro</option><option>free</option></select>"+
+   "<table><tr><th>User</th><th>Role</th><th>Status</th><th>Auth</th><th>Plan</th><th></th></tr>"+
+   list.map(userRow).join("")+"</table></div><div id='detail'></div>";
+   $("q").oninput=async e=>{await loadUsers(e.target.value);show(tab)};
+   $("roleF").onchange=e=>{const r=e.target.value;
+     v.querySelector("table").innerHTML="<tr><th>User</th><th>Role</th><th>Status</th><th>Auth</th><th>Plan</th><th></th></tr>"+
+     users.filter(u=>!r||u.role===r).map(userRow).join("");bindManage();};
+   bindManage();}
+  else if(tab==="audit"){const {entries}=await api("/api/admin/audit");
+   v.innerHTML="<div class='card'><input id='q' placeholder='Search activity' size='34'>"+
+   entries.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b> · "+
+   esc(a.actorEmail||a.actorId)+" → "+esc(a.targetId||"")+" <span class='muted'>"+esc(JSON.stringify(a.detail))+"</span></p>").join("")+"</div>";
+   $("q").oninput=async e=>{const d=await api("/api/admin/audit?q="+encodeURIComponent(e.target.value));
+     v.querySelector(".card").innerHTML="<input id='q' value='"+esc(e.target.value)+"' size='34'>"+
+     d.entries.map(a=>"<p>"+esc(a.createdAt.slice(0,16).replace("T"," "))+" · <b>"+esc(a.action)+"</b></p>").join("");};}
+  else if(tab==="settings"){const {user}=await api("/api/me");
+   v.innerHTML="<div class='card'><h3>Platform settings</h3><p>Signed in as "+esc(user.email)+" ("+esc(user.role)+").</p>"+
+   "<p class='muted'>Super Admin is set by server environment (SUPER_ADMIN_CLERK_USER_ID / SUPER_ADMIN_EMAIL). "+
+   "Clerk secret, database and payment keys live in server environment variables, never in frontend code. "+
+   "Change roles and access from User Management; every change is audit-logged.</p></div>";}
+ }catch(e){v.innerHTML="<div class='card'><b>Not available:</b> "+esc(e.message)+
+  "<p class='muted'>Admin access requires an admin role granted server-side.</p></div>"}
+}
+function bindManage(){document.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>manage(b.dataset.manage))}
+async function manage(id){
+ const {user,qrs}=await api("/api/admin/users/"+encodeURIComponent(id));
+ const d=$("detail");
+ d.innerHTML="<div class='card'><h3>"+esc(user.name||user.email||id)+"</h3>"+
+ "<p class='muted'>"+esc(user.email||"")+(user.emailVerified?" ✓ verified":" not verified")+" · "+
+ esc((user.authMethods||[]).join(", "))+"<br>Clerk ID "+esc(id)+"<br>Joined "+esc((user.createdAt||"").slice(0,10))+
+ " · Last login "+esc((user.lastLoginAt||"").slice(0,16).replace("T"," "))+"<br>Cloud QRs: "+qrs.length+"</p>"+
+ "<p>Role <select id='mRole'>"+["super_admin","admin","pro","free"].map(r=>"<option "+(r===user.role?"selected":"")+">"+r+"</option>").join("")+
+ "</select><button id='mRoleBtn'>Change role</button></p>"+
+ "<p>Status <select id='mStatus'>"+["active","suspended","disabled"].map(r=>"<option "+(r===user.status?"selected":"")+">"+r+"</option>").join("")+
+ "</select><button id='mStatusBtn'>Update status</button></p>"+
+ "<p>Grant <select id='mFeature'><option>pro</option><option>permanent_qr</option><option>inbox</option><option>analytics</option><option>no_branding</option></select>"+
+ "<select id='mDur'><option value='30d'>30 days</option><option value='3m'>3 months</option><option value='6m'>6 months</option><option value='1y'>1 year</option><option value='lifetime'>Lifetime</option></select>"+
+ "<button id='mGrantBtn'>Grant access</button></p>"+
+ "<div>"+(user.grants||[]).map(g=>"<p>"+esc(g.feature)+" · "+esc(g.source)+" · expires "+esc(g.expiresAt?g.expiresAt.slice(0,10):"never")+
+ " <button class='ghost' data-revoke='"+esc(g.id)+"'>Revoke</button></p>").join("")+"</div>"+
+ "<p>New email <input id='mEmail' type='email' placeholder='new@email.com'><button id='mEmailBtn'>Change email</button></p>"+
+ "<p><button class='ghost' id='mSessions'>Revoke sessions</button> "+
+ "<button class='danger' id='mDelete'>Delete account</button></p><p class='muted' id='mMsg'></p></div>";
+ const msg=t=>$("mMsg").textContent=t;
+ const act=async(fn,ok)=>{try{await fn();msg(ok);manage(id)}catch(e){msg("Error: "+e.message)}};
+ $("mRoleBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/role",{method:"POST",body:JSON.stringify({role:$("mRole").value})}),"Role updated.");
+ $("mStatusBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/status",{method:"POST",body:JSON.stringify({status:$("mStatus").value})}),"Status updated.");
+ $("mGrantBtn").onclick=()=>act(()=>api("/api/admin/users/"+id+"/grant",{method:"POST",body:JSON.stringify({feature:$("mFeature").value,duration:$("mDur").value})}),"Access granted.");
+ document.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>act(()=>api("/api/admin/users/"+id+"/grant/"+b.dataset.revoke+"/revoke",{method:"POST",body:"{}"}),"Access revoked."));
+ $("mEmailBtn").onclick=()=>{if(confirm("Change this user's email in Clerk? They must verify the new address."))
+   act(()=>api("/api/admin/users/"+id+"/email",{method:"POST",body:JSON.stringify({email:$("mEmail").value,confirm:true})}),"Email change submitted.")};
+ $("mSessions").onclick=()=>{if(confirm("Revoke all active sessions for this user?"))
+   act(()=>api("/api/admin/users/"+id+"/sessions/revoke",{method:"POST",body:JSON.stringify({confirm:true})}),"Sessions revoked.")};
+ $("mDelete").onclick=()=>{if(confirm("Delete this account and its LeadPage data? This cannot be undone."))
+   act(async()=>{await api("/api/admin/users/"+id,{method:"DELETE",body:JSON.stringify({confirm:true})});show("users")},"Deleted.")};
+ d.scrollIntoView({behavior:"smooth"});
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$("authBtn").onclick=async()=>{if(window.Clerk?.user){await window.Clerk.signOut();location.reload()}else window.Clerk?.openSignIn()};
+(function wait(n){if(window.Clerk&&window.Clerk.load){window.Clerk.load().then(async()=>{
+ if(window.Clerk.user){$("authBtn").textContent="Sign out";$("status").textContent="Admin access is verified on the server for every action.";show("overview")}
+ else{$("status").textContent="Sign in with an admin account.";$("view").innerHTML="<div class='card'>Admin Dashboard is restricted.</div>"}})}
+ else if(n<100)setTimeout(()=>wait(n+1),150);else $("status").textContent="Sign-in could not load."})(0);
+</script></body></html>
