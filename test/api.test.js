@@ -725,13 +725,11 @@ test('mobile logo tool cards, less text synced from Space', async () => {
     assert.ok(home.includes(s), s);
   // trimmed mobile text: short subline + proof line, descriptions hidden on phones only
   assert.ok(home.includes('class="lead-short">WhatsApp, menu, reviews &amp; offers — one scan.'));
-  assert.ok(home.includes('No sign-up to start'), 'proof line');
-  assert.ok(home.includes('No sign-up to start'));
+  assert.equal(home.includes('No sign-up'), false, 'proof line removed');
   assert.match(home, /\.hero-lead \.lead-short\{display:none\}/); // desktop long subline
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.hero-lead \.lead-long\{display:none\}[\s\S]*?\.hero-lead \.lead-short\{display:inline\}/);
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-card \.fc-desc\{display:none\}/);
   assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.flash-head p\{display:none\}/);
-  assert.match(home, /@media\(max-width:700px\)\{[\s\S]*?\.hero-proof \.proof-long,\.hero-proof \.sep\{display:none\}/);
   // six compact cards fit one phone screen; desktop keeps descriptions + big tiles
   assert.match(home, /\.flash-card\{min-height:190px\}/);
   assert.match(home, /\.flash-card \.t-icon\{width:56px;height:56px/);
@@ -868,9 +866,9 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
   const homeRes = await fetch(base + '/');
   const home = await homeRes.text();
   const tools = await (await fetch(base + '/tools.html')).text();
-  // server CSP must allow Clerk jsdelivr/FAPI/captcha/avatar hosts
+  // server CSP must allow Clerk FAPI (clerk-js@6/ui@1)/captcha/avatar hosts, no jsdelivr
   const csp = homeRes.headers.get('content-security-policy') || '';
-  for (const s of ['https://cdn.jsdelivr.net',
+  for (const s of ['https://finer-lemming-6773.clerk.accounts.dev',
       'https://finer-lemming-6773.clerk.accounts.dev',
       'https://challenges.cloudflare.com', 'https://img.clerk.com',
       'https://clerk-telemetry.com', "frame-ancestors 'none'"])
@@ -895,11 +893,13 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
     for (const s of ['leadpage_saved_qrs_v1', 'id="myQrsBtn"', 'My QRs',
         'id="signInBtn"', 'Continue with Google',
         'data-clerk-publishable-key="pk_test_',
-        'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js',
-        'https://finer-lemming-6773.clerk.accounts.dev',
+        'https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js',
+        'https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js',
         'Google or email link. QRs on this device stay saved.'])
       assert.ok(html.includes(s), s);
     assert.equal(html.includes('Opening soon'), false, 'no Opening soon note');
+    assert.equal(html.includes('jsdelivr'), false, 'no jsdelivr Clerk');
+    assert.equal(html.includes('No sign-up'), false, 'no No sign-up text');
     assert.equal(html.includes('leadpage_signed_in'), false, 'no fake auth flag');
     // header floating bar: no Enquiry page item (tool itself stays)
     const header = html.match(/<header[\s\S]*?<\/header>/)[0];
