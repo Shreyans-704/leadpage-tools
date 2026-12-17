@@ -2409,6 +2409,35 @@ document.documentElement.style.visibility="hidden";</script>
       min-height:34px;padding:6px 10px}
   }
 
+
+  /* Smart restaurant menu panel (real tool) + demo actions */
+  .smart-menu-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:0 0 28px}
+  .smart-menu-panel h3{margin:0 0 8px;font-size:1.45rem;line-height:1.2}
+  .smart-menu-panel>p{margin:0;color:var(--muted);line-height:1.6;max-width:46rem}
+  .smart-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 4px;padding:0;list-style:none}
+  .smart-steps li{background:var(--card2,var(--card));border:1px solid var(--line);border-radius:14px;padding:16px}
+  .smart-steps b{display:block;margin-bottom:6px}
+  .smart-steps span{color:var(--muted);line-height:1.5;font-size:.95rem}
+  .smart-steps .step-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;margin-bottom:10px}
+  .quick-qr-head{margin:0 0 16px}
+  .quick-qr-head h3{margin:0 0 4px;font-size:1.15rem}
+  .quick-qr-head p{margin:0;color:var(--muted)}
+  .demo-menu-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .demo-menu-actions a{font-size:.9rem;padding:10px 18px;min-height:44px}
+  /* Indian Accent demo: two tasting menus in the locked panel,
+     so keep that panel compact and centre the poster in its
+     column; the whole stage still fits a short laptop tab. */
+  #demo-menu .demo-fields{padding:14px}
+  #demo-menu .demo-fields label{margin-top:9px}
+  #demo-menu .demo-fields label:first-child{margin-top:0}
+  #demo-menu .demo-fields textarea{font-size:.85rem;line-height:1.4}
+  .demo-menu-poster-wrap{min-width:0}
+  #demo-menu .demo-poster{margin:0 auto}
+  @media(max-width:760px){.smart-steps{grid-template-columns:1fr}.smart-menu-panel{padding:18px}}
+  @media(max-width:640px){
+    .demo-menu-poster-wrap{order:-1;width:100%}
+    .demo-menu-actions a{flex:1 1 150px;text-align:center}
+  }
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
@@ -2468,7 +2497,7 @@ document.documentElement.style.visibility="hidden";</script>
   <nav class="tool-nav" aria-label="Choose a tool">
     <a href="#whatsapp"><b>01</b> <span class="tn-long">WhatsApp QR</span><span class="tn-short">WhatsApp</span></a>
     <a href="#review"><b>02</b> <span class="tn-long">Google review QR</span><span class="tn-short">Reviews</span></a>
-    <a href="#menu"><b>03</b> <span class="tn-long">Menu / price QR</span><span class="tn-short">Menu</span></a>
+    <a href="#menu"><b>03</b> <span class="tn-long">Smart menu QR</span><span class="tn-short">Menu</span></a>
     <a href="#bio"><b>04</b> <span class="tn-long">Instagram bio link</span><span class="tn-short">Bio link</span></a>
     <a href="#offer"><b>05</b> <span class="tn-long">Offer booking</span><span class="tn-short">Offer</span></a>
     <a href="#builder"><b>06</b> <span class="tn-long">Enquiry page + inbox</span><span class="tn-short">Inbox</span></a>
@@ -2555,15 +2584,26 @@ document.documentElement.style.visibility="hidden";</script>
 <section class="block" id="menu" data-tool="03">
   <div class="wrap">
     <div class="sec-head">
-      <h2>QR menu with table booking</h2>
-      <p>Scan → menu. Add table booking.</p>
+      <h2>Smart menu &amp; ordering QR</h2>
+      <p>Customers scan, browse your menu, add to cart and order from their table. Orders land in your live dashboard.</p>
     </div>
-    <div class="wrap" style="margin-bottom:18px"><div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-      <div><b>Smart digital menu &amp; ordering</b><br><span class="hint">Full menu with cart, table QRs and live orders - try the Indian Accent demo, then set up your restaurant.</span></div>
-      <span style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="/restaurant.html">Set up restaurant menu</a>
-      <a class="btn btn-ghost" href="/menu.html?slug=indian-accent-demo">Try demo menu</a></span>
-    </div></div>
-
+    <div class="smart-menu-panel">
+      <h3>Smart digital menu &amp; ordering</h3>
+      <p>Set up categories, dishes, photos and prices once. Print a QR for each table — guests order on their phone, and you accept, prepare and serve from one live order board. Changing a price never means reprinting the QR.</p>
+      <ol class="smart-steps">
+        <li><span class="step-num">1</span><b>Set up your menu</b><span>Business details, categories, items, veg / non-veg, bestsellers, availability and prices.</span></li>
+        <li><span class="step-num">2</span><b>Print table QRs</b><span>One stable QR per table. It opens your live menu — not a static list of prices.</span></li>
+        <li><span class="step-num">3</span><b>Receive live orders</b><span>New orders appear in your dashboard. Move them New → Accepted → Preparing → Ready → Served.</span></li>
+      </ol>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://leadpage-tools.vercel.app/restaurant.html" target="_blank" rel="noopener noreferrer">Set up restaurant menu</a>
+        <a class="btn btn-ghost" href="https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo" target="_blank" rel="noopener noreferrer">Try Indian Accent demo</a>
+      </div>
+    </div>
+    <div class="quick-qr-head">
+      <h3>Quick menu QR</h3>
+      <p>Just need a simple menu poster? Use the quick generator below.</p>
+    </div>
     <div class="builder-grid">
       <div class="card">
         <label for="mnBiz">Business name</label>
@@ -2907,7 +2947,7 @@ Table booking | Included</textarea>
     <nav aria-label="Footer">
       <a href="/tools.html#whatsapp">WhatsApp QR generator</a>
       <a href="/tools.html#review">Google review QR</a>
-      <a href="/tools.html#menu">QR menu &amp; table booking</a>
+      <a href="/tools.html#menu">Smart menu &amp; ordering QR</a>
       <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
       <a href="/tools.html#offer">Offer booking QR</a>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
@@ -4776,7 +4816,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       fields:["rvBiz","rvLink"],
       state:function(){ return rvState; }, update:updateRV,
       act:["rvCopy","rvDlPoster"] },
-    { id:"menu", token:"menu", label:"Menu / price QR", biz:"mnBiz",
+    { id:"menu", token:"menu", label:"Smart menu QR", biz:"mnBiz",
       fields:["mnBiz","mnItems","mnPhone",
         "mnBookFrom1","mnBookFrom1Custom","mnBookTill1","mnBookTill1Custom",
         "mnBookFrom2","mnBookFrom2Custom","mnBookTill2","mnBookTill2Custom"],
@@ -5498,8 +5538,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   toolsAuthGuard();
 
   /* Signed-out demo QRs: a different ready-made business
-     example per tool (café, salon, kitchen, boutique, gym,
-     hospital).
+     example per tool (café, salon, Indian Accent smart menu,
+     boutique, gym, hospital).
      The fields in the markup are prefilled and disabled; here
      each big QR and its tap target are wired to the same demo
      destination. No link is shown in the preview. Nothing here reads or
@@ -5507,11 +5547,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function renderDemoQrs(){
     var waDest = "https://wa.me/919999999999?text=" +
       safeEncode("Hi Brew Corner Café! I want to book a table for two.");
-    var menuText = "Spice Route Kitchen — Menu\n\nMAINS\n" +
-      "Butter Chicken — ₹349\nPaneer Tikka — ₹279\n" +
-      "Dal Makhani — ₹249\nVeg Biryani — ₹219\n\n" +
-      "BREADS\nGarlic Naan — ₹69\n\n" +
-      "COMBOS\nFamily Combo for 4 — ₹999";
+    var menuDest = "https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo";
     var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
       "Hi Gold's Gym! I want to book this offer: " +
       "7-Day Trial + Personal Training Session.\n" +
@@ -5526,7 +5562,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         dest:"https://www.google.com/maps/search/?api=1&query=Looks+Unisex+Salon+Ayyappa+Society+Main+Rd+Madhapur+Hyderabad",
         qr:"demoRvQr",
         open:["demoRvOpen"] },
-      { tool:"menu", dest:menuText, qr:"demoMnQr", open:["demoMnOpen"] },
+      { tool:"menu", dest:menuDest, direct:true, qr:"demoMnQr", open:["demoMnOpen"] },
       { tool:"bio", dest:"https://www.instagram.com/instagram/",
         qr:"demoBioQr",
         open:["demoBioOpen"] },
@@ -5534,11 +5570,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] }
     ];
     demos.forEach(function(d){
-      var rec = qrLink(d.tool, d.dest, false, "demo-" + d.tool);
-      makeQR(d.qr, rec.url);
+      var url = d.direct ? d.dest
+        : qrLink(d.tool, d.dest, false, "demo-" + d.tool).url;
+      makeQR(d.qr, url);
       d.open.forEach(function(id){
         var a = $(id);
-        if (a) a.href = rec.url;
+        if (a) a.href = url;
       });
     });
     /* locked fields get spoken labels: "Business name: Gold's Gym" */

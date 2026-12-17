@@ -2444,6 +2444,35 @@
       min-height:34px;padding:6px 10px}
   }
 
+
+  /* Smart restaurant menu panel (real tool) + demo actions */
+  .smart-menu-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:0 0 28px}
+  .smart-menu-panel h3{margin:0 0 8px;font-size:1.45rem;line-height:1.2}
+  .smart-menu-panel>p{margin:0;color:var(--muted);line-height:1.6;max-width:46rem}
+  .smart-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 4px;padding:0;list-style:none}
+  .smart-steps li{background:var(--card2,var(--card));border:1px solid var(--line);border-radius:14px;padding:16px}
+  .smart-steps b{display:block;margin-bottom:6px}
+  .smart-steps span{color:var(--muted);line-height:1.5;font-size:.95rem}
+  .smart-steps .step-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;margin-bottom:10px}
+  .quick-qr-head{margin:0 0 16px}
+  .quick-qr-head h3{margin:0 0 4px;font-size:1.15rem}
+  .quick-qr-head p{margin:0;color:var(--muted)}
+  .demo-menu-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .demo-menu-actions a{font-size:.9rem;padding:10px 18px;min-height:44px}
+  /* Indian Accent demo: two tasting menus in the locked panel,
+     so keep that panel compact and centre the poster in its
+     column; the whole stage still fits a short laptop tab. */
+  #demo-menu .demo-fields{padding:14px}
+  #demo-menu .demo-fields label{margin-top:9px}
+  #demo-menu .demo-fields label:first-child{margin-top:0}
+  #demo-menu .demo-fields textarea{font-size:.85rem;line-height:1.4}
+  .demo-menu-poster-wrap{min-width:0}
+  #demo-menu .demo-poster{margin:0 auto}
+  @media(max-width:760px){.smart-steps{grid-template-columns:1fr}.smart-menu-panel{padding:18px}}
+  @media(max-width:640px){
+    .demo-menu-poster-wrap{order:-1;width:100%}
+    .demo-menu-actions a{flex:1 1 150px;text-align:center}
+  }
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
@@ -2519,10 +2548,10 @@
       <span class="fc-desc">Straight to your review page.</span>
       <span class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i></span>
     </a>
-    <a class="flash-card tool-menu" href="#demo-menu" data-tool="menu" data-open-label="Open menu and price QR tool" data-demo-label="See the menu and price QR demo" aria-label="See the menu and price QR demo">
+    <a class="flash-card tool-menu" href="#demo-menu" data-tool="menu" data-open-label="Open smart menu and ordering QR tool" data-demo-label="See the Indian Accent smart menu demo" aria-label="See the Indian Accent smart menu demo">
       <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="ic-f" d="M6 3h8l4 4v14H6z"/><path class="ic-fold" d="M14 3v4h4z"/><path class="ic-menu" d="M8.8 11h6.4M8.8 14.5h6.4M8.8 18h4"/></svg></span>
-      <b>Menu / price QR</b>
-      <span class="fc-desc">Menu, order, table booking.</span>
+      <b>Smart menu &amp; ordering QR</b>
+      <span class="fc-desc">Browse, cart, order from table.</span>
       <span class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i></span>
     </a>
     <a class="flash-card tool-ig" href="#demo-bio" data-tool="bio" data-open-label="Open Instagram bio link tool" data-demo-label="See the Instagram bio link demo" aria-label="See the Instagram bio link demo">
@@ -2977,27 +3006,55 @@
         <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
         <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0z"/><path d="M2.5 20h19"/><circle cx="12" cy="6.5" r="1.4"/><path d="M12 8v1"/></svg></span>
         <div class="demo-qr-head"><span class="dt-num">03</span>
-          <div><b>Menu / price QR</b><span>Spice Route Kitchen — menu, order, table booking.</span></div>
+          <div><b>Smart menu &amp; ordering QR</b><span>Indian Accent — 4.7★ (7.9K) · ₹2,000+ · Fine Dining. Browse, add to cart, order from your table.</span></div>
           <span class="demo-badge">Demo</span></div>
         <div class="demo-qr-body">
-          <fieldset class="demo-fields" disabled aria-label="Menu demo details, read only">
+          <fieldset class="demo-fields" disabled aria-label="Indian Accent smart menu demo details, read only">
             <label>Business name</label>
-            <input type="text" value="Spice Route Kitchen" tabindex="-1">
-            <label>Menu items</label>
-            <textarea rows="6" tabindex="-1">Butter Chicken | ₹349
-Paneer Tikka | ₹279
-Dal Makhani | ₹249
-Veg Biryani | ₹219
-Garlic Naan | ₹69
-Family Combo for 4 | ₹999</textarea>
+            <input type="text" value="Indian Accent" tabindex="-1">
+            <label>Google rating</label>
+            <input type="text" value="4.7 ★ · 7.9K reviews · ₹2,000+ · Fine Dining" tabindex="-1">
+            <label>Chef's Tasting Menu — Vegetarian (demo)</label>
+            <textarea rows="3" tabindex="-1">Dahi Vada, Luxardo Cherries, Chironji
+Khari Kachori, Gujrati Kadhi, Daikon
+Chhole Bhature, Indian Accent
+Pumpkin Bitterballen, Mustard Coconut, Appalam
+Dahi Goat Cheese Kebab, Methi Kishmish Launji, Fresh Figs
+Lotus Root Dumpling, Water Chestnut, Yakhni
+Nagpur Orange and Tulsi Sorbet
+Apple Eggplant Bhaja, Panch Phoran Orzo, Kasundi Malai
+Beetroot Terrine, Vadai, Vegetable 'Istoo'
+Black Dairy Dal · Anar Avocado Raita · Indian Accent Kulcha
+Motichoor Ladoo
+Custard Apple Cream, Salted Makhana Chikki, Berries</textarea>
+            <label>Chef's Tasting Menu — Non-Vegetarian (demo)</label>
+            <textarea rows="3" tabindex="-1">Dahi Gujiya, Luxardo Cherries, Chironji
+Khari Kachori, Gujrati Kadhi, Daikon
+Chhole Bhature, Indian Accent
+Kanyakumari Crab, Mustard Coconut, Appalam
+Spiced Confit Duck, Popcorn Upma
+Lamb Dumpling, Aab Gosht
+Nagpur Orange and Tulsi Sorbet
+Poshto Chicken, Panch Phoran Orzo, Kasundi Malai
+Scallops, Seabass, Prawn, Kerala 'Istoo', Asparagus
+Black Dairy Dal · Anar Avocado Raita · Indian Accent Kulcha
+Motichoor Ladoo
+Custard Apple Cream</textarea>
           </fieldset>
+          <div class="demo-menu-poster-wrap">
           <div class="poster demo-poster" data-theme="amber">
-            <div class="p-biz">Spice Route Kitchen</div>
+            <div class="p-biz">Indian Accent</div>
+            <div class="p-rating"><span class="star" aria-hidden="true">★</span> 4.7 (7.9K) · Fine Dining</div>
             <h4>Scan for our menu</h4>
-            <p class="p-sub">Menu &amp; prices on your phone.</p>
-            <a class="demo-qr-link" id="demoMnOpen" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open the demo menu link">
-              <span class="qr-box" id="demoMnQr" role="img" aria-label="Demo QR code containing the menu and prices"></span></a>
-            <div class="p-foot">Scan or tap the QR</div>
+            <p class="p-sub">Order on your phone — browse, add to cart, order from your table.</p>
+            <a class="demo-qr-link" id="demoMnOpen" href="https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo" target="_blank" rel="noopener noreferrer" aria-label="Open the Indian Accent smart menu demo">
+              <span class="qr-box" id="demoMnQr" role="img" aria-label="Demo QR code linking to the Indian Accent smart menu"></span></a>
+            <div class="p-foot">Scan or tap the QR to order</div>
+          </div>
+          <div class="demo-menu-actions">
+            <a class="btn btn-primary" href="https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo" target="_blank" rel="noopener noreferrer">Try Indian Accent demo</a>
+            <a class="btn btn-ghost" href="https://leadpage-tools.vercel.app/restaurant.html" target="_blank" rel="noopener noreferrer">Set up restaurant menu</a>
+          </div>
           </div>
         </div>
       </li>
@@ -3115,7 +3172,7 @@ Family Combo for 4 | ₹999</textarea>
     <nav aria-label="Footer">
       <a href="/tools.html#whatsapp">WhatsApp QR generator</a>
       <a href="/tools.html#review">Google review QR</a>
-      <a href="/tools.html#menu">QR menu &amp; table booking</a>
+      <a href="/tools.html#menu">Smart menu &amp; ordering QR</a>
       <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
       <a href="/tools.html#offer">Offer booking QR</a>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
@@ -4288,7 +4345,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       fields:["rvBiz","rvLink"],
       state:function(){ return {}; }, update:function(){},
       act:["rvCopy","rvDlPoster"] },
-    { id:"menu", token:"menu", label:"Menu / price QR", biz:"mnBiz",
+    { id:"menu", token:"menu", label:"Smart menu QR", biz:"mnBiz",
       fields:["mnBiz","mnItems","mnPhone",
         "mnBookFrom1","mnBookFrom1Custom","mnBookTill1","mnBookTill1Custom",
         "mnBookFrom2","mnBookFrom2Custom","mnBookTill2","mnBookTill2Custom"],
@@ -4955,8 +5012,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
 
   /* Signed-out demo QRs: a different ready-made business
-     example per tool (café, salon, kitchen, boutique, gym,
-     hospital).
+     example per tool (café, salon, Indian Accent smart menu,
+     boutique, gym, hospital).
      The fields in the markup are prefilled and disabled; here
      each big QR and its tap target are wired to the same demo
      destination. No link is shown in the preview. Nothing here reads or
@@ -4964,11 +5021,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function renderDemoQrs(){
     var waDest = "https://wa.me/919999999999?text=" +
       safeEncode("Hi Brew Corner Café! I want to book a table for two.");
-    var menuText = "Spice Route Kitchen — Menu\n\nMAINS\n" +
-      "Butter Chicken — ₹349\nPaneer Tikka — ₹279\n" +
-      "Dal Makhani — ₹249\nVeg Biryani — ₹219\n\n" +
-      "BREADS\nGarlic Naan — ₹69\n\n" +
-      "COMBOS\nFamily Combo for 4 — ₹999";
+    var menuDest = "https://leadpage-tools.vercel.app/menu.html?slug=indian-accent-demo";
     var offerDest = "https://wa.me/919999999999?text=" + safeEncode(
       "Hi Gold's Gym! I want to book this offer: " +
       "7-Day Trial + Personal Training Session.\n" +
@@ -4983,7 +5036,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         dest:"https://www.google.com/maps/search/?api=1&query=Looks+Unisex+Salon+Ayyappa+Society+Main+Rd+Madhapur+Hyderabad",
         qr:"demoRvQr",
         open:["demoRvOpen"] },
-      { tool:"menu", dest:menuText, qr:"demoMnQr", open:["demoMnOpen"] },
+      { tool:"menu", dest:menuDest, direct:true, qr:"demoMnQr", open:["demoMnOpen"] },
       { tool:"bio", dest:"https://www.instagram.com/instagram/",
         qr:"demoBioQr",
         open:["demoBioOpen"] },
@@ -4991,11 +5044,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] }
     ];
     demos.forEach(function(d){
-      var rec = qrLink(d.tool, d.dest, false, "demo-" + d.tool);
-      makeQR(d.qr, rec.url);
+      var url = d.direct ? d.dest
+        : qrLink(d.tool, d.dest, false, "demo-" + d.tool).url;
+      makeQR(d.qr, url);
       d.open.forEach(function(id){
         var a = $(id);
-        if (a) a.href = rec.url;
+        if (a) a.href = url;
       });
     });
     /* locked fields get spoken labels: "Business name: Gold's Gym" */

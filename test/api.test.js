@@ -286,7 +286,7 @@ test('SEO tool pages served with meta', async () => {
   for (const s of ['Everything your customers need.', 'One scan away.',
     'WhatsApp, menu, reviews, offers &amp; enquiries — one QR.',
     'Pick one.', 'Chat, message ready.',
-    'Straight to your review page.', 'Menu, order, table booking.',
+    'Straight to your review page.', 'Browse, cart, order from table.', 'Indian Accent', 'indian-accent-demo',
     'Bookable offer slots.', 'class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i>',
     'Scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
@@ -774,11 +774,14 @@ test('cafe table booking in menu tool synced from Space', async () => {
   const home = await (await fetch(base + '/')).text();
   const tools = await (await fetch(base + '/tools.html')).text();
   // home: menu card + Pro copy mention table booking
-  assert.ok(home.includes('Menu, order, table booking.'), 'menu card copy');
+  assert.ok(home.includes('Browse, cart, order from table.'), 'menu card copy');
+  assert.ok(home.includes('Indian Accent') && home.includes('/menu.html?slug=indian-accent-demo'), 'Indian Accent smart menu demo');
+  assert.ok(!home.includes('Spice Route Kitchen'), 'old demo kitchen gone');
+  assert.ok(tools.includes('Smart digital menu') && tools.includes('/restaurant.html'), 'real generator smart menu panel');
   assert.ok(home.includes('hosted menu &amp; bio'), 'Pro copy');
   assert.ok(!home.includes('Full menu by scan, tap to order.'), 'old menu card copy gone');
   // tools markup: toggle, booking-times field, preview + poster reserve elements
-  for (const s of ['Add table booking.',
+  for (const s of ['Quick menu QR',
       'id="mnBookToggle" aria-pressed="false" aria-controls="mnBookSlotsWrap">Table booking</button>',
       'Reserve on WhatsApp',
       'id="mnBookSlotsWrap"', 'id="mnBookTimesLabel">Booking times',
