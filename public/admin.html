@@ -134,6 +134,12 @@ transform:translateX(105%);transition:transform .25s}
 .grant{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);
 border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.92rem}
 .grant span{color:var(--muted);font-size:.85rem;display:block}
+.support-msg{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg2)}
+.support-msg h3{margin:0 0 4px;font-size:1rem;overflow-wrap:anywhere}
+.support-msg .meta{color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+.support-msg .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;line-height:1.6}
+.support-msg .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.support-msg .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);
 padding:24px;max-width:min(92vw,440px);width:100%;box-shadow:var(--shadow)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
@@ -240,6 +246,7 @@ const TABS=[
  ["subs","Subscriptions","▤","Paid subscriptions vs admin-granted access."],
  ["analytics","Analytics","◔","Consent-gated visits, tool use and signup conversion."],
  ["reports","Abuse Reports","⚑","QR reports, blocked QRs and takedowns."],
+ ["support","Support","✉","Customer messages from the contact form."],
  ["audit","Activity Logs","≣","Who did what, and when."],
  ["admins","Admin Management","♛","Admins and the Super Admin."],
  ["settings","Settings","⚙","Platform configuration and security notes."]];
@@ -370,7 +377,7 @@ const actionLabel=a=>({"qr.reported":"QR reported","qr.blocked":"QR disabled",
  "qr.report_dismissed":"Report dismissed","qr.report_reviewed":"Report reviewed","user.registered":"User registered","user.role_changed":"Role changed",
  "user.status_changed":"Status changed","access.granted":"Access granted","access.revoked":"Access revoked",
  "user.email_changed":"Email changed","sessions.revoked":"Sessions revoked","user.deleted":"User deleted",
- "guest_qrs.claimed":"Guest QRs claimed"}[a]||a);
+ "guest_qrs.claimed":"Guest QRs claimed","support.message_received":"Support message received","support.status_changed":"Support status changed","support.email_retry":"Support email retry"}[a]||a);
 const actionIcon=a=>({"user.registered":"☺","access.granted":"★","access.revoked":"☆",
  "user.status_changed":"⦸","user.role_changed":"♛","user.deleted":"✕","guest_qrs.claimed":"▦",
  "sessions.revoked":"⏻","user.email_changed":"✉"}[a]||"•");
@@ -420,6 +427,7 @@ async function show(next){
       <button data-go="access">Grant Pro Access</button>
       <a href="/tools.html">View QR Codes</a>
       <button data-go="audit">View Activity Logs</button>
+      <button data-go="support">Support inbox${stats.openSupport?` (${stats.openSupport} open)`:""}</button>
      </div>
      <div class="health" aria-label="Platform status"><h2 style="font-size:1rem;margin:6px 0 0">Platform Status</h2>
       ${healthRows.map(h=>`<div class="h"><span class="dot2 ${h[2]}" aria-hidden="true"></span>
@@ -510,6 +518,81 @@ async function show(next){
       {key:b.dataset.unblock,tool:b.dataset.tool})});
      toast("QR re-enabled.");show("reports")});
   }
+  else if(tab==="support"){
+   const d=await api("/api/admin/support");
+   const all=d.messages||[];
+   const statusBadge2=st=>st==="new"?'<span class="badge warn">New</span>'
+    :st==="read"?'<span class="badge">Read</span>'
+    :st==="replied"?'<span class="badge ok">Replied</span>'
+    :'<span class="badge">Closed</span>';
+   const emailBadge=m=>m.emailStatus==="sent"?'<span class="badge ok">Email sent</span>'
+    :m.emailStatus==="failed"?'<span class="badge bad">Email failed</span>'
+    :m.emailStatus==="not_configured"?'<span class="badge warn">Email not configured</span>'
+    :'<span class="badge warn">Email pending</span>';
+   v.innerHTML=`<div class="card"><h2>Support inbox</h2>
+   <p class="hint">${d.open||0} open · ${all.length} message(s) shown.
+   Every contact-form message is stored here. Email delivery starts once
+   Resend or SMTP settings are added on the server; until then messages
+   show Email not configured and can be retried from here.</p>
+   <div class="toolbar">
+    <input type="search" id="sQ" placeholder="Search name, email, subject or message" aria-label="Search support messages">
+    <select id="sStatus" aria-label="Filter by status"><option value="">All statuses</option>
+     <option value="new">New</option><option value="read">Read</option>
+     <option value="replied">Replied</option><option value="closed">Closed</option></select>
+    <select id="sEmail" aria-label="Filter by email status"><option value="">All email states</option>
+     <option value="pending">Email pending</option><option value="sent">Email sent</option>
+     <option value="failed">Email failed</option>
+     <option value="not_configured">Email not configured</option></select>
+   </div><div id="sList"></div></div>`;
+   const draw=()=>{
+    const q=$("sQ").value.toLowerCase(),st=$("sStatus").value,es=$("sEmail").value;
+    const list=all.filter(m=>(!st||m.status===st)&&(!es||m.emailStatus===es)&&
+     (!q||[m.name,m.email,m.subject,m.category,m.message,m.id].join(" ").toLowerCase().includes(q)));
+    $("sList").innerHTML=list.length?list.map(m=>`<article class="support-msg">
+     <h3>${esc(m.subject)}</h3>
+     <div class="meta"><b>${esc(m.name)}</b> · ${esc(m.email)} · ${esc(m.category)}<br>
+     ${fmtWhen(m.createdAt)} · Source: ${esc(m.source||"—")} · Ref: ${esc(m.id)}</div>
+     <p class="body">${esc(m.message)}</p>
+     <div class="badges">${statusBadge2(m.status)}${emailBadge(m)}
+      ${m.emailProvider?`<span class="badge">Provider: ${esc(m.emailProvider)}</span>`:""}
+      ${m.emailAttempts?`<span class="badge">Attempts: ${esc(m.emailAttempts)}</span>`:""}
+      ${m.emailError?`<span class="badge bad">Error: ${esc(m.emailError)}</span>`:""}</div>
+     <div class="actions">
+      <a class="btn ghost small" href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: "+m.subject)}">Reply by email</a>
+      ${m.status==="new"?`<button class="btn ghost small" data-support-status="read" data-id="${esc(m.id)}">Mark read</button>`:""}
+      ${m.status==="new"||m.status==="read"?`<button class="btn ghost small" data-support-status="replied" data-id="${esc(m.id)}">Mark replied</button>`:""}
+      ${m.status!=="closed"?`<button class="btn ghost small" data-support-status="closed" data-id="${esc(m.id)}">Close</button>`
+       :`<button class="btn ghost small" data-support-status="new" data-id="${esc(m.id)}">Reopen</button>`}
+      ${m.emailStatus!=="sent"?`<button class="btn small" data-support-retry="${esc(m.id)}">Retry email</button>`:""}
+     </div></article>`).join("")
+    :`<div class="empty"><h2>${all.length?"No matching messages":"No support messages yet"}</h2>
+      <p>${all.length?"Try a different search or filter.":"Contact-form messages appear here as soon as customers send them."}</p></div>`;
+    $("sList").querySelectorAll("[data-support-status]").forEach(b=>b.onclick=async()=>{
+     b.disabled=true;
+     try{
+      await api("/api/admin/support/"+encodeURIComponent(b.dataset.id),
+       {method:"PATCH",body:JSON.stringify({status:b.dataset.supportStatus})});
+      toast(b.dataset.supportStatus==="new"?"Message reopened."
+       :"Message marked "+b.dataset.supportStatus+".");
+      show("support");
+     }catch(e){b.disabled=false;toast(e.message)}});
+    $("sList").querySelectorAll("[data-support-retry]").forEach(b=>b.onclick=async()=>{
+     b.disabled=true;b.textContent="Sending…";
+     try{
+      const r=await api("/api/admin/support/"+encodeURIComponent(b.dataset.supportRetry)+"/retry-email",
+       {method:"POST",body:"{}"});
+      toast(r.emailStatus==="sent"?"Support email sent."
+       :r.emailStatus==="not_configured"
+        ?"Email provider is not configured yet. The message stays in this inbox."
+        :"Email attempt failed. The message stays in this inbox.");
+      show("support");
+     }catch(e){b.disabled=false;b.textContent="Retry email";toast(e.message)}});
+   };
+   $("sQ").addEventListener("input",draw);
+   $("sStatus").addEventListener("input",draw);
+   $("sEmail").addEventListener("input",draw);
+   draw();
+  }
   else if(tab==="audit"){
    const d=await api("/api/admin/audit");auditEntries=d.entries;
    v.innerHTML=`<div class="card"><h2>Activity logs</h2>
@@ -535,6 +618,7 @@ async function show(next){
     <div class="kv"><dt>Privileged Clerk actions</dt><dd>Need CLERK_SECRET_KEY in Vercel env</dd></div>
     <div class="kv"><dt>Database</dt><dd>Postgres schema ready; adapter wiring pending</dd></div>
     <div class="kv"><dt>Payments</dt><dd>Dodo checkout wiring pending</dd></div>
+    <div class="kv"><dt>Support email</dt><dd>Inbox stored in admin; delivery via Resend or SMTP server settings</dd></div>
    </dl>
    <div class="row" style="margin-top:16px">
     <a class="btn ghost" href="/dashboard.html">My dashboard</a>

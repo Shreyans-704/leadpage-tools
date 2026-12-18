@@ -1614,6 +1614,64 @@ document.documentElement.style.visibility="hidden";</script>
     .about-steps li{padding-top:12px;padding-bottom:12px}
   }
 
+  .about-contact{grid-column:1/-1;margin:-26px 0 0;color:var(--muted)}
+  .about-contact a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+  @media(max-width:920px){.about-contact{margin-top:16px}}
+
+  /* ===== Contact / support =====
+     Same contained tinted box as About; intro text beside a
+     form card on desktop, stacked on phones. */
+  .contact-box{grid-template-columns:.85fr 1.15fr;gap:44px;align-items:start}
+  .contact-lead{color:var(--muted);font-size:1.05rem;line-height:1.7;margin:0}
+  .contact-support{margin:28px 0 0;line-height:1.65;color:var(--muted)}
+  .contact-support a{color:var(--blue);font-weight:600;
+    text-underline-offset:3px;overflow-wrap:anywhere}
+  .contact-ack{margin:14px 0 0;color:var(--muted);line-height:1.65}
+  .contact-card{background:var(--bg2);border:1px solid var(--line);
+    border-radius:18px;padding:28px}
+  #contactForm{display:grid;gap:18px}
+  .contact-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .contact-field{min-width:0}
+  #contactForm label{margin:0 0 7px}
+  #contactForm .req{color:#ff9d8a}
+  #contactForm input[type=text],#contactForm input[type=email],
+  #contactForm select,#contactForm textarea{
+    width:100%;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;min-height:50px;color:var(--ink)}
+  #contactForm textarea{min-height:0}
+  #contactForm input:focus,#contactForm select:focus,
+  #contactForm textarea:focus{outline:3px solid rgba(59,139,255,.35);
+    outline-offset:0;border-color:var(--blue)}
+  #contactForm [aria-invalid="true"]{border-color:#e0654a}
+  .contact-error{color:#ffab99;font-size:.9rem;font-weight:600;
+    margin:7px 0 0;line-height:1.45}
+  /* honeypot: never shown, only bots fill it */
+  .contact-hp{position:absolute;left:-9999px;top:auto;width:1px;
+    height:1px;overflow:hidden;opacity:0}
+  #contactSubmit{justify-self:start;min-width:190px}
+  #contactSubmit:disabled{opacity:.65;cursor:wait}
+  .contact-spinner{width:16px;height:16px;flex:none;border-radius:50%;
+    border:2px solid currentColor;border-top-color:transparent;
+    animation:contactSpin .7s linear infinite}
+  @keyframes contactSpin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){
+    .contact-spinner{animation:none}}
+  .contact-status{border-radius:14px;line-height:1.6;font-weight:600}
+  .contact-status:empty{display:none}
+  .contact-status:not(:empty){padding:14px 16px;border:1px solid var(--line)}
+  .contact-status.is-success{background:rgba(31,170,85,.14);color:#6fe3a0}
+  .contact-status.is-error{background:rgba(224,101,74,.13);color:#ffab99}
+  .contact-status a{color:inherit;text-underline-offset:3px;
+    overflow-wrap:anywhere}
+  @media(max-width:920px){
+    .contact-box{grid-template-columns:1fr;gap:28px}}
+  @media(max-width:640px){
+    .contact-row{grid-template-columns:1fr}
+    .contact-card{padding:22px 18px}
+    .contact-lead{font-size:1rem}
+    #contactSubmit{justify-self:stretch;width:100%}
+  }
+
   /* text trim: secondary lines hidden on phones, roomier desktop */
   @media(max-width:700px){
     .versus .v-row span,.m-lead,.cv-caption,.flash-head p{display:none}
@@ -1837,6 +1895,12 @@ document.documentElement.style.visibility="hidden";</script>
   .about-problems li,.about-steps li{border-top-color:var(--line);color:var(--muted)}
   .about-problems b,.about-steps b{color:var(--ink)}
   .about-steps li::before{background:var(--blue)}
+  #contactForm input[type=text],#contactForm input[type=email],
+  #contactForm select,#contactForm textarea{border-color:#c3d0e0}
+  #contactForm .req,.contact-error{color:#b42318}
+  #contactForm [aria-invalid="true"]{border-color:#b42318}
+  .contact-status.is-success{background:#ecfdf3;color:#067647}
+  .contact-status.is-error{background:#fef3f2;color:#b42318}
 
   /* tools page */
   .tools-hero{padding-top:48px}
@@ -2631,6 +2695,7 @@ document.documentElement.style.visibility="hidden";</script>
     <a href="/#pricing">Pricing</a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
     <!-- signed-in only: preview the signed-out demo without
          signing out; the logo/home stays the signed-in home -->
     <a href="/#demo" id="navViewDemo" hidden>View demo</a>
@@ -3125,6 +3190,7 @@ Table booking | Included</textarea>
       <!-- signed-in only, and the way into the demo on phones
            where the floating bar has no room for it -->
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
+      <a href="/#contact">Contact Us</a>
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
       <button type="button" data-legal="refunds">Refunds</button>
@@ -3247,6 +3313,7 @@ Table booking | Included</textarea>
 
       <h4 id="legal-contact">Contact</h4>
       <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>.<br>
+      <p><b>Contact form:</b> if you send us a message through the contact form, the details you provide (name, email, subject, category and message) are used only to respond to your message. They are stored in our support inbox and may be emailed to our support address through our email provider. We keep them while needed for support, legal or dispute purposes, and we never sell them.</p>
       Support: <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a><br>
       Grievance officer: <b>Shreyans Jaiswal</b>, <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>. We aim to acknowledge support and grievance messages within 2 business days.</p>
     </div>
@@ -3272,7 +3339,7 @@ Table booking | Included</textarea>
 (function(){
   "use strict";
   var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
-  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1 };
+  var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1, contact:1 };
   var DEMO_IDS = { demo:1, "demo-whatsapp":1, "demo-review":1,
     "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1 };
   /* Per-view titles/descriptions for search snippets and shares.
@@ -5192,6 +5259,181 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (su && !currentUser) track("signup_click");
   });
 
+
+
+  /* ---------- Contact form ----------
+     Posts to /api/contact on the live site. Guarded so it
+     does nothing on a page without the form. A failed send
+     (including this preview, which has no backend) keeps
+     the typed text and offers the support email instead;
+     success is only claimed on a 2xx response. */
+  (function(){
+    var form = $("contactForm");
+    if (!form) return;
+    var CATEGORIES = [
+      "Technical Issue / Bug Report",
+      "QR Code Not Working",
+      "Payment & Subscription Issues",
+      "Account & Login Issues",
+      "Feature Request",
+      "General Enquiry",
+      "Other"
+    ];
+    var fields = {
+      name: { el: $("contactName"), err: $("contactNameError"),
+        check: function(v){
+          return (v.length >= 2 && v.length <= 80) ? "" :
+            "Please enter your full name (2-80 characters).";
+        } },
+      email: { el: $("contactEmail"), err: $("contactEmailError"),
+        check: function(v){
+          return (v.length <= 254 &&
+            /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) ? "" :
+            "Please enter a valid email address.";
+        } },
+      subject: { el: $("contactSubject"), err: $("contactSubjectError"),
+        check: function(v){
+          return (v.length >= 3 && v.length <= 120) ? "" :
+            "Please enter a subject (3-120 characters).";
+        } },
+      category: { el: $("contactCategory"), err: $("contactCategoryError"),
+        check: function(v){
+          return CATEGORIES.indexOf(v) !== -1 ? "" :
+            "Please select a category.";
+        } },
+      message: { el: $("contactMessage"), err: $("contactMessageError"),
+        check: function(v){
+          if (v.length > 4000)
+            return "Please keep your message to 4,000 characters or fewer.";
+          return v.length >= 10 ? "" :
+            "Please enter a message of at least 10 characters.";
+        } }
+    };
+    var order = ["name", "email", "subject", "category", "message"];
+    var status = $("contactStatus");
+    var submit = $("contactSubmit");
+    var sending = false;
+    function newKey(){
+      try {
+        if (window.crypto && window.crypto.randomUUID)
+          return window.crypto.randomUUID();
+      } catch(e){}
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,
+        function(c){
+          var r = Math.random() * 16 | 0;
+          var v = c === "x" ? r : (r & 0x3 | 0x8);
+          return v.toString(16);
+        });
+    }
+    /* one key per form load, so a retried send is not stored
+       twice; a fresh key after each successful send */
+    var idempotencyKey = newKey();
+    function value(key){ return fields[key].el.value.trim(); }
+    function showError(key, msg){
+      fields[key].err.textContent = msg;
+      fields[key].err.hidden = false;
+      fields[key].el.setAttribute("aria-invalid", "true");
+    }
+    function clearError(key){
+      fields[key].err.textContent = "";
+      fields[key].err.hidden = true;
+      fields[key].el.removeAttribute("aria-invalid");
+    }
+    function validate(key){
+      var msg = fields[key].check(value(key));
+      if (msg) showError(key, msg); else clearError(key);
+      return !msg;
+    }
+    /* an error clears as soon as the field is fixed */
+    order.forEach(function(key){
+      var recheck = function(){
+        if (!fields[key].err.hidden) validate(key);
+      };
+      fields[key].el.addEventListener("input", recheck);
+      fields[key].el.addEventListener("change", recheck);
+    });
+    function setStatus(kind, html){
+      status.className = "contact-status" + (kind ? " is-" + kind : "");
+      status.innerHTML = html || "";
+    }
+    function setSending(on){
+      sending = on;
+      Array.prototype.forEach.call(
+        form.querySelectorAll("input, select, textarea, button"),
+        function(el){ el.disabled = on; });
+      form.setAttribute("aria-busy", on ? "true" : "false");
+      submit.setAttribute("aria-busy", on ? "true" : "false");
+      submit.innerHTML = on
+        ? '<span class="contact-spinner" aria-hidden="true"></span>Sending…'
+        : "Send Message";
+    }
+    function fail(statusCode, data){
+      setSending(false);
+      var serverErrors = data &&
+        (data.errors || data.fieldErrors || data.fields);
+      var firstBad = null;
+      if (serverErrors && typeof serverErrors === "object"){
+        order.forEach(function(key){
+          var msg = serverErrors[key];
+          if (Array.isArray(msg)) msg = msg[0];
+          if (typeof msg === "string" && msg){
+            showError(key, msg);
+            if (!firstBad) firstBad = key;
+          }
+        });
+      }
+      if (statusCode === 429){
+        setStatus("error",
+          "Too many messages sent. Please wait a few minutes and try again.");
+      } else {
+        setStatus("error",
+          'Your message could not be sent. Please try again, or email us directly at <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>.');
+      }
+      if (firstBad) fields[firstBad].el.focus();
+    }
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (sending) return;
+      setStatus("", "");
+      var firstBad = null;
+      order.forEach(function(key){
+        if (!validate(key) && !firstBad) firstBad = key;
+      });
+      if (firstBad){ fields[firstBad].el.focus(); return; }
+      var payload = {
+        name: value("name"),
+        email: value("email"),
+        subject: value("subject"),
+        category: value("category"),
+        message: value("message"),
+        website: $("contactWebsite").value,
+        idempotencyKey: idempotencyKey,
+        source: window.location.href
+      };
+      setSending(true);
+      if (!window.fetch){ fail(0, null); return; }
+      window.fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function(res){
+        return res.text().then(function(text){
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch(err){}
+          if (!res.ok){ fail(res.status, data); return; }
+          setSending(false);
+          form.reset();
+          order.forEach(clearError);
+          idempotencyKey = newKey();
+          var ref = data && (data.id || data.referenceId);
+          setStatus("success",
+            "Message received. Thank you — we aim to acknowledge support and grievance messages within 2 business days." +
+            (ref ? " Reference: " +
+              String(ref).replace(/[<>&"']/g, "") : ""));
+        });
+      }).catch(function(){ fail(0, null); });
+    });
+  })();
 
 
   /* ---------- Guest autosave + My QRs + Clerk sign-in ----------

@@ -315,6 +315,37 @@ CREATE TABLE IF NOT EXISTS qr_blocks (
   blocked_at TIMESTAMPTZ NOT NULL DEFAULT now());
 ALTER TABLE qr_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qr_blocks ENABLE ROW LEVEL SECURITY;
+
+-- ===== Contact Us / customer support inbox =====
+-- Every public contact-form submission is stored here first, then email
+-- delivery is attempted (Resend or SMTP, server env only). email_status
+-- stays 'not_configured' until a provider is configured; an admin can
+-- retry delivery from the Support inbox. RLS on, no anon policies.
+CREATE TABLE IF NOT EXISTS support_messages (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 2 AND 80),
+  email TEXT NOT NULL CHECK (char_length(email) <= 254),
+  subject TEXT NOT NULL CHECK (char_length(subject) BETWEEN 3 AND 120),
+  category TEXT NOT NULL CHECK (category IN (
+    'Technical Issue / Bug Report','QR Code Not Working',
+    'Payment & Subscription Issues','Account & Login Issues',
+    'Feature Request','General Enquiry','Other')),
+  message TEXT NOT NULL CHECK (char_length(message) BETWEEN 10 AND 4000),
+  source TEXT NOT NULL DEFAULT 'https://leadpage-tools.vercel.app/',
+  status TEXT NOT NULL DEFAULT 'new'
+    CHECK (status IN ('new','read','replied','closed')),
+  email_status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (email_status IN ('pending','sent','failed','not_configured')),
+  email_provider TEXT, email_error TEXT,
+  email_attempts INT NOT NULL DEFAULT 0 CHECK (email_attempts >= 0),
+  email_sent_at TIMESTAMPTZ,
+  idempotency_key TEXT UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_support_status_created ON support_messages(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_email_status_created ON support_messages(email_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_created ON support_messages(created_at DESC);
+ALTER TABLE support_messages ENABLE ROW LEVEL SECURITY;
 `;
 
 const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -344,6 +375,11 @@ const reportRow = r => r && ({ id:r.id, key:r.qr_key, tool:r.tool, reason:r.reas
   reviewedBy:r.reviewed_by, reviewedAt:iso(r.reviewed_at), createdAt:iso(r.created_at) });
 const blockRow = r => r && ({ key:r.qr_key, tool:r.tool, reason:r.reason, source:r.source,
   ownerId:r.owner_id, blockedBy:r.blocked_by, blockedAt:iso(r.blocked_at) });
+const supportRow = r => r && ({ id:r.id, name:r.name, email:r.email, subject:r.subject,
+  category:r.category, message:r.message, source:r.source, status:r.status,
+  emailStatus:r.email_status, emailProvider:r.email_provider, emailError:r.email_error,
+  emailAttempts:Number(r.email_attempts) || 0, emailSentAt:iso(r.email_sent_at),
+  idempotencyKey:r.idempotency_key, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
 const bizRow = r => r && ({ id:r.id, userId:r.user_id, businessName:r.business_name, category:r.category,
   description:r.description, logoUrl:r.logo_url, phone:r.phone, email:r.email, address:r.address,
   website:r.website, instagramUrl:r.instagram_url, whatsappNumber:r.whatsapp_number,
@@ -700,6 +736,59 @@ export class PostgresStore {
   async markWebhookEvent(id,provider='clerk',type='unknown'){ await this.q(
     'INSERT INTO webhook_events (id,provider,event_type) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[id,provider,type]); }
 
+  // ---- Contact Us / customer support inbox ----
+  async addSupportMessage(m){
+    const {rows}=await this.q(
+      `INSERT INTO support_messages (id,name,email,subject,category,message,source,status,
+         email_status,email_provider,email_error,email_attempts,email_sent_at,idempotency_key,
+         created_at,updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+       ON CONFLICT (idempotency_key) DO NOTHING RETURNING *`,
+      [m.id,m.name,m.email,m.subject,m.category,m.message,m.source,m.status||'new',
+       m.emailStatus||'pending',m.emailProvider||null,m.emailError||null,m.emailAttempts||0,
+       m.emailSentAt||null,m.idempotencyKey||null,m.createdAt,m.updatedAt||m.createdAt]);
+    if (rows[0]) return supportRow(rows[0]);
+    // Idempotent replay: return the original record, store nothing new.
+    return this.getSupportMessageByIdempotencyKey(m.idempotencyKey); }
+  async listSupportMessages(filters = {}){
+    const where=[], params=[];
+    const add=(clause,value)=>{ params.push(value); where.push(clause.replace('?', '$'+params.length)); };
+    if (filters.status) add('status = ?', filters.status);
+    if (filters.emailStatus) add('email_status = ?', filters.emailStatus);
+    if (filters.category) add('category = ?', filters.category);
+    if (filters.q) add("(name ILIKE ? OR email ILIKE ? OR subject ILIKE ? OR category ILIKE ? OR message ILIKE ? OR id ILIKE ?)",
+      '%'+String(filters.q).replace(/[%_\\]/g, '\\$&')+'%');
+    // q reuses one parameter position six times; expand placeholders.
+    let sql='SELECT * FROM support_messages';
+    if (where.length) {
+      sql += ' WHERE ' + where.join(' AND ');
+      if (filters.q) {
+        const pos='$'+params.length;
+        sql = sql.replace(/\?/g, pos);
+      }
+    }
+    sql += ' ORDER BY created_at DESC LIMIT 500';
+    const {rows}=await this.q(sql, params);
+    return rows.map(supportRow); }
+  async getSupportMessage(id){
+    const {rows}=await this.q('SELECT * FROM support_messages WHERE id=$1',[id]);
+    return supportRow(rows[0])||null; }
+  async getSupportMessageByIdempotencyKey(key){
+    if (!key) return null;
+    const {rows}=await this.q('SELECT * FROM support_messages WHERE idempotency_key=$1',[key]);
+    return supportRow(rows[0])||null; }
+  async updateSupportMessage(id, patch){
+    const cur=await this.getSupportMessage(id); if(!cur) return null;
+    const m={...cur,...patch};
+    const {rows}=await this.q(
+      `UPDATE support_messages SET name=$2,email=$3,subject=$4,category=$5,message=$6,source=$7,
+         status=$8,email_status=$9,email_provider=$10,email_error=$11,email_attempts=$12,
+         email_sent_at=$13,updated_at=$14 WHERE id=$1 RETURNING *`,
+      [id,m.name,m.email,m.subject,m.category,m.message,m.source,m.status,m.emailStatus,
+       m.emailProvider||null,m.emailError||null,m.emailAttempts||0,m.emailSentAt||null,
+       patch.updatedAt||new Date().toISOString()]);
+    return supportRow(rows[0])||null; }
+
   // ---- restaurant ordering ----
   async upsertRestaurantMenu(m){const {rows}=await this.q(`INSERT INTO restaurant_menus
     (id,user_id,business_id,slug,restaurant_name,description,logo_url,cover_image_url,address,phone,opening_hours,currency,order_types,tax_percent,menu_status,is_demo,rating,rating_count,price_for_two,cuisine,created_at,updated_at)
@@ -776,7 +865,7 @@ export class PostgresStore {
     (SELECT count(*) FROM offers WHERE deleted_at IS NULL) offers,
     (SELECT count(*) FROM bookings) bookings, (SELECT count(*) FROM subscriptions) subscriptions,
     (SELECT count(*) FROM qr_scans) qr_scans, (SELECT count(*) FROM restaurant_menus WHERE deleted_at IS NULL) restaurant_menus, (SELECT count(*) FROM restaurant_orders WHERE NOT is_demo) restaurant_orders,
-    (SELECT count(*) FROM qr_reports WHERE status='open') open_reports, (SELECT count(*) FROM qr_blocks) blocked_qrs`);
+    (SELECT count(*) FROM qr_reports WHERE status='open') open_reports, (SELECT count(*) FROM qr_blocks) blocked_qrs, (SELECT count(*) FROM support_messages WHERE status IN ('new','read')) open_support`);
     const r=rows[0]; return { businesses:+r.businesses, qrCodes:+r.qr_codes, enquiries:+r.enquiries,
-      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans, restaurantMenus:+r.restaurant_menus, restaurantOrders:+r.restaurant_orders, openReports:+r.open_reports, blockedQrs:+r.blocked_qrs }; }
+      offers:+r.offers, bookings:+r.bookings, subscriptions:+r.subscriptions, qrScans:+r.qr_scans, restaurantMenus:+r.restaurant_menus, restaurantOrders:+r.restaurant_orders, openReports:+r.open_reports, blockedQrs:+r.blocked_qrs, openSupport:+r.open_support }; }
 }

@@ -258,6 +258,7 @@ leadpage-tools/
 │   ├── users.js           users, RBAC, entitlements, audit, cloud QR sync
 │   ├── validate.js        phone / slug / text / email validation (strict, reject-first)
 │   ├── postgres-store.js  Supabase Postgres adapter (parameterized queries)
+│   ├── support.js         Contact Us validation + Resend/SMTP email delivery
 │   └── store.js           storage interface: MemoryStore + optional FileStore,
 │                          owner-token auth, rate limiter
 ├── public/
@@ -273,7 +274,7 @@ leadpage-tools/
 ├── db/schema.sql          Postgres schema (auto-applies; RLS, no public policies)
 ├── docs/DATABASE.md       tables, relationships, RLS, webhooks, backups
 ├── docs/screenshots/      UI screenshots + demo video frames
-├── test/                  node:test suites (api, users, postgres, supabase-arch)
+├── test/                  node:test suites (api, users, postgres, supabase-arch, abuse, restaurant, contact)
 ├── STATUS.md              honest works / stubbed / blocked breakdown
 ├── SCRATCHPAD.md          review scratchpad and decision log
 └── vercel.json            Vercel config (live: leadpage-tools.vercel.app)
@@ -339,7 +340,9 @@ See [`.env.example`](.env.example). Summary:
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
 | `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹3,998 founding Payment Link | Validation deposits |
-| `EMAIL_PROVIDER_API_KEY` / `EMAIL_FROM` | Magic links + lead alerts | Before real accounts |
+| `RESEND_API_KEY` + `SUPPORT_FROM_EMAIL` (`EMAIL_FROM` fallback) | Support email via Resend | Before support email sends |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` (+ `SUPPORT_FROM_EMAIL` or `SMTP_FROM_EMAIL`) | Support email via SMTP instead of Resend | Alternative to Resend |
+| `SUPPORT_TO_EMAIL` | Support notification inbox (default shreyansjaiswalgskills704@gmail.com) | Optional override |
 | `APP_BASE_URL` | Public base URL (real domain) | Launch |
 | `ALLOW_MANUAL_UPGRADE` | Dev-only manual plan upgrade | Keep `false` in production |
 | `ALLOW_DEV_MAGIC_TOKEN` | Local magic-link debugging | Keep `false` everywhere else |
@@ -362,6 +365,10 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | POST | `/api/pages/:slug/upgrade` | owner token | Manual stub, only if `ALLOW_MANUAL_UPGRADE=true` |
 | POST | `/api/events` | – | Allowlisted analytics events |
 | POST | `/api/reserve` | – | Founding setup / Pro intent (terms agreement required) |
+| POST | `/api/contact` | – | Contact Us / support message: validated, honeypot, 5/10min/IP rate limit, idempotency key + duplicate window; stored first, then email attempted |
+| GET | `/api/admin/support` | admin JWT | Support inbox, newest first (`status`/`emailStatus`/`category`/`q` filters) |
+| PATCH | `/api/admin/support/:id` | admin JWT | Set status: new / read / replied / closed |
+| POST | `/api/admin/support/:id/retry-email` | admin JWT | Retry email delivery when not yet sent |
 | POST | `/api/auth/magic-link` | – | Stub; no email sent until provider configured |
 | GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu renders as page, bio redirects to Instagram), expired → renew page linking to /#pricing, invalid → 400 |
 | GET/POST | `/q/renew?t=<token>` | – | Extend same stable QR key +7 days, rate limited |
@@ -386,7 +393,12 @@ reserve terms gate, Razorpay webhook bad/good signature + idempotency,
 rate limiting, static pages/robots/sitemap/traversal, page types, menu/bio/
 offer validation, flashcard deep-links and motion-section markup, mobile compact-card/
 sticky-switcher markup and favicon links,
-magic-link token non-leakage, and `FileStore` persistence across restart.
+magic-link token non-leakage, `FileStore` persistence across restart, and
+Contact Us/support: field validation + header-injection rejection,
+honeypot, rate limit, stored-with-`not_configured` honesty, fake-provider
+and Resend/SMTP delivery shape, failure + admin retry, idempotency,
+admin-only inbox/status, schema CHECKs/RLS. Suite: 99/99 passing
+(verified 18 Dec 2026, scratch copy with `npm ci`).
 
 ## Security
 
@@ -456,6 +468,12 @@ Supabase Postgres persistence, REST API, validation, webhook verification.
 - Clerk still runs on a development instance; production instance, custom
   domain, `CLERK_SECRET_KEY` in Vercel, and the Clerk webhook secret are
   pending setup.
+- Support email delivery is not configured in production yet: the
+  contact form stores every submission and the admin Support inbox
+  lists them, but email sends only once Resend (`RESEND_API_KEY` +
+  `SUPPORT_FROM_EMAIL`) or SMTP (`SMTP_*`) env vars are set in Vercel.
+  Until then each message honestly shows `email_status=not_configured`
+  and can be retried from the inbox after configuration.
 - Storage buckets (logos/menu/offer images) not provisioned — no upload
   feature yet; image fields are URLs.
 - Page leads are not yet linked to a Clerk owner, so dashboard enquiries

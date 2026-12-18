@@ -4,6 +4,7 @@
 import { newId, newUuid } from './store.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cleanText, validateEmail } from './validate.js';
+import { SUPPORT_CATEGORIES, SUPPORT_STATUSES, SUPPORT_EMAIL_STATUSES } from './support.js';
 
 export const ROLES = ['super_admin', 'admin', 'pro', 'free'];
 export const FEATURES = ['pro', 'permanent_qr', 'inbox', 'analytics', 'no_branding',
@@ -22,7 +23,7 @@ export function qrStableKey(tool, dest) {
 }
 const DURATIONS = { '30d': 30, '3m': 90, '6m': 180, '1y': 365, lifetime: null };
 
-export function createUserService({ store, auth, config = {}, fail, sendJson, readJson, clientIp, limiter }) {
+export function createUserService({ store, auth, config = {}, fail, sendJson, readJson, clientIp, limiter, supportMailer }) {
   const superAdminId = config.superAdminClerkUserId ?? process.env.SUPER_ADMIN_CLERK_USER_ID ?? '';
   const superAdminEmail = (config.superAdminEmail ?? process.env.SUPER_ADMIN_EMAIL ?? '').toLowerCase();
 
@@ -517,6 +518,59 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       return sendJson(res, 200, { ok: true, block }), true;
     }
 
+    // ---- admin Support inbox (Contact Us messages) ----
+    if (path === '/api/admin/support' && method === 'GET') {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const status = url.searchParams.get('status') || '';
+      const emailStatus = url.searchParams.get('emailStatus') || '';
+      const category = url.searchParams.get('category') || '';
+      const q = (url.searchParams.get('q') || '').slice(0, 200);
+      if (status && !SUPPORT_STATUSES.includes(status)) { fail(res, 400, 'status_invalid'); return true; }
+      if (emailStatus && !SUPPORT_EMAIL_STATUSES.includes(emailStatus)) { fail(res, 400, 'email_status_invalid'); return true; }
+      if (category && !SUPPORT_CATEGORIES.includes(category)) { fail(res, 400, 'category_invalid'); return true; }
+      const messages = await store.listSupportMessages({
+        status: status || undefined, emailStatus: emailStatus || undefined,
+        category: category || undefined, q: q || undefined });
+      const all = await store.listSupportMessages();
+      return sendJson(res, 200, { ok: true, messages, total: messages.length,
+        open: all.filter(m => m.status === 'new' || m.status === 'read').length,
+        categories: SUPPORT_CATEGORIES }), true;
+    }
+    const supportMatch = path.match(/^\/api\/admin\/support\/([^/]+)(\/retry-email)?$/);
+    if (supportMatch && (method === 'PATCH' || method === 'POST')) {
+      const actor = await requireAdmin(req, res); if (!actor) return true;
+      const message = await store.getSupportMessage(decodeURIComponent(supportMatch[1]));
+      if (!message) { fail(res, 404, 'support_message_not_found'); return true; }
+      if (supportMatch[2] && method === 'POST') {
+        // Retry delivery only when the email has not already been sent.
+        if (message.emailStatus === 'sent') { fail(res, 409, 'email_already_sent'); return true; }
+        if (!supportMailer) { fail(res, 503, 'email_not_configured'); return true; }
+        const result = await supportMailer.send(message);
+        const updated = await store.updateSupportMessage(message.id, {
+          emailStatus: result.status,
+          emailProvider: result.provider || null,
+          emailError: result.error || null,
+          emailAttempts: (message.emailAttempts || 0) + (result.configured ? 1 : 0),
+          emailSentAt: result.status === 'sent' ? new Date().toISOString() : message.emailSentAt,
+          updatedAt: nowIso() });
+        await audit(actor, 'support.email_retry', message.id,
+          { emailStatus: result.status, provider: result.provider || null });
+        return sendJson(res, 200, { ok: true, message: updated,
+          emailStatus: result.status }), true;
+      }
+      if (!supportMatch[2] && method === 'PATCH') {
+        const body = await readJson(req);
+        if (!SUPPORT_STATUSES.includes(body.status)) { fail(res, 400, 'status_invalid'); return true; }
+        const prev = message.status;
+        const updated = await store.updateSupportMessage(message.id,
+          { status: body.status, updatedAt: nowIso() });
+        await audit(actor, 'support.status_changed', message.id,
+          { from: prev, to: body.status });
+        return sendJson(res, 200, { ok: true, message: updated }), true;
+      }
+      fail(res, 404, 'not_found'); return true;
+    }
+
     const m = path.match(/^\/api\/admin\/users\/([^/]+)(\/.*)?$/);
     if (m) {
       const actor = await requireAdmin(req, res); if (!actor) return true;
@@ -675,5 +729,5 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     await store.markWebhookEvent(id, 'clerk', type || 'unknown');
     sendJson(res, 200, { ok: true }); return true;
   }
-  return { handle, authenticate, requireUser, effective, publicUser, audit, handleClerkWebhook };
+  return { handle, authenticate, requireUser, requireAdmin, effective, publicUser, audit, handleClerkWebhook };
 }

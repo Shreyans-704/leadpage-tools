@@ -1,4 +1,22 @@
-# LeadPage Tools — honest status (17 Dec 2026)
+# LeadPage Tools — honest status (18 Dec 2026)
+
+**Contact Us / customer support backend (18 Dec 2026, not yet deployed):**
+`POST /api/contact` validates (name/email/subject/category/message,
+header-injection rejected), honeypots, rate-limits 5/10min/IP, dedupes
+by idempotency key and duplicate-content window, and stores every
+submission first (`support_messages`, RLS on, no anon policies) for the
+admin Support inbox (`/admin.html` Support tab: search/filter, status
+new/read/replied/closed, mailto reply, email retry). Email delivery is
+provider-agnostic server-env only: Resend (`RESEND_API_KEY` +
+`SUPPORT_FROM_EMAIL`, `EMAIL_FROM` fallback) or SMTP (`SMTP_HOST/PORT/
+USER/PASS` + sender, implicit TLS 465 / STARTTLS, AUTH LOGIN), to
+`SUPPORT_TO_EMAIL` (default shreyansjaiswalgskills704@gmail.com),
+subject `[LeadPage Support] – {category}`, Reply-To = customer. No
+email provider is configured in Vercel yet, so production messages
+will show `email_status=not_configured` in the inbox until Resend or
+SMTP env vars are set; nothing is lost meanwhile. Tests 99/99
+(verified 18 Dec 2026 in a scratch copy with `npm ci`; 84 before +
+15 new in `test/contact.test.js`).
 
 **Smart menu ordering (17 Dec 2026):** restaurant menu management,
 public customer menu/cart/order/status, live owner orders (polling),

@@ -29,6 +29,7 @@ idempotently on first DB request when `DATABASE_URL` is set):
 | `activity_logs` | Mirror of audit log: actor, target, action, entity, previous/new values JSONB. No update/delete API for ordinary users or admins. |
 | `qr_scans` | Privacy-minimal analytics: QR key/tool, time, device type (mobile/desktop), referrer hostname, country code. No IP, no user-agent string. |
 | `webhook_events` | Idempotency keys for Clerk (Svix) webhooks. |
+| `support_messages` | Contact Us / customer support inbox (added 18 Dec 2026). Every public submission is stored first: name/email/subject/category (CHECK, exact 7 categories)/message/source, workflow status new/read/replied/closed, and email delivery state (`email_status` pending/sent/failed/not_configured, provider, sanitized error code, attempts, sent-at). `idempotency_key` UNIQUE for safe client retries; indexes on status, email_status and created_at. RLS enabled, no anon policies — admin API only. |
 
 Restaurant ordering tables added 17 Dec 2026: `restaurant_menus`
 (owner Clerk id, unique stable slug, order types, tax %, demo flag),
@@ -87,6 +88,15 @@ Supabase service-role key in server env only.
 - `CLERK_SECRET_KEY` — privileged Clerk ops (email change, session revoke, deletion).
 - `CLERK_WEBHOOK_SECRET` — Clerk webhook signing secret.
 - `RAZORPAY_WEBHOOK_SECRET` — when payments connect.
+- Support email (optional, one provider): `RESEND_API_KEY` +
+  `SUPPORT_FROM_EMAIL` (`EMAIL_FROM` fallback) for Resend, or
+  `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` (+ `SUPPORT_FROM_EMAIL`
+  or `SMTP_FROM_EMAIL`) for SMTP. `SUPPORT_TO_EMAIL` overrides the
+  notification inbox (default shreyansjaiswalgskills704@gmail.com).
+  Contact-form messages are stored in `support_messages` and listed in
+  the admin Support inbox whether or not a provider is configured;
+  until one is set in Vercel, `email_status` stays `not_configured`
+  and delivery can be retried from the inbox.
 
 ## Migration & safety
 

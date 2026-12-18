@@ -7,6 +7,7 @@ import { cleanText, validateSlug, slugify, validatePhone, validateEmail } from '
 import { createClerkAuth } from './auth.js';
 import { createUserService } from './users.js';
 import { createRestaurantService } from './restaurant.js';
+import { createSupportMailer, validateSupportSubmission } from './support.js';
 
 export const PLAN_PAGE_LIMIT = { free: 1, pro: 3 };
 const LEAD_STATUSES = new Set(['new', 'contacted', 'converted', 'lost']);
@@ -92,7 +93,12 @@ export function createApp(config = {}) {
     catch { throw Object.assign(new Error('invalid_json'), { status: 400 }); }
   }
 
-  const userService = createUserService({ store, auth: clerkAuth, config, fail, sendJson, readJson, clientIp, limiter: userApiLimiter });
+  // Contact Us / customer support email delivery: provider configured by
+  // server env only (Resend or SMTP, see src/support.js). Tests inject
+  // config.supportEmail (fake sender / fetchImpl / env override).
+  const supportMailer = createSupportMailer(config.supportEmail || {});
+  const contactLimiter = new RateLimiter(config.contactRateLimit || { windowMs: 10 * 60 * 1000, max: 5 });
+  const userService = createUserService({ store, auth: clerkAuth, config, fail, sendJson, readJson, clientIp, limiter: userApiLimiter, supportMailer });
   const orderLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
   const restaurantService = createRestaurantService({ store, userService, fail, sendJson, readJson, clientIp, limiter: userApiLimiter, orderLimiter });
   function ownerToken(req) {
@@ -361,6 +367,80 @@ export function createApp(config = {}) {
     return sendJson(res, 201, { ok: true, reportId: report.id });
   }
 
+  // Public Contact Us / customer support submission. The message is
+  // stored FIRST (admin Support inbox) and only then is email delivery
+  // attempted, so a missing/failing email provider never loses a
+  // message: email_status records sent / failed / not_configured
+  // honestly and an admin can retry from the inbox.
+  async function handleContact(req, res) {
+    const body = (await readJson(req)) || {};
+    if (body.website) return sendJson(res, 202, { ok: true }); // honeypot: pretend success, store nothing
+    if (!contactLimiter.allow('contact:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+    const check = validateSupportSubmission(body);
+    if (!check.ok) {
+      return sendJson(res, 400, { ok: false, error: 'validation_failed', errors: check.errors });
+    }
+    const v = check.value;
+    // Idempotency: same client key returns the existing record without a
+    // duplicate store or a second email.
+    if (v.idempotencyKey && store.getSupportMessageByIdempotencyKey) {
+      const existing = await store.getSupportMessageByIdempotencyKey(v.idempotencyKey);
+      if (existing) {
+        return sendJson(res, 201, { ok: true, id: existing.id, referenceId: existing.id,
+          emailStatus: existing.emailStatus, duplicate: true });
+      }
+    }
+    // Duplicate content window: identical email + subject + message
+    // inside 10 minutes returns the existing record (double-submit guard).
+    const now = Date.now();
+    const duplicate = (await store.listSupportMessages({ q: v.email })).find(m =>
+      m.email === v.email && m.subject === v.subject && m.message === v.message &&
+      now - Date.parse(m.createdAt) < DUPLICATE_WINDOW_MS);
+    if (duplicate) {
+      return sendJson(res, 201, { ok: true, id: duplicate.id, referenceId: duplicate.id,
+        emailStatus: duplicate.emailStatus, duplicate: true });
+    }
+    const createdAt = new Date(now).toISOString();
+    let record;
+    try {
+      record = await store.addSupportMessage({
+        id: newId('sup'), name: v.name, email: v.email, subject: v.subject,
+        category: v.category, message: v.message, source: v.source,
+        status: 'new', emailStatus: 'pending', emailProvider: null,
+        emailError: null, emailAttempts: 0, emailSentAt: null,
+        idempotencyKey: v.idempotencyKey, createdAt, updatedAt: createdAt
+      });
+    } catch {
+      // Never claim a message was received when it was not saved.
+      return fail(res, 500, 'support_message_not_saved');
+    }
+    // Store-level idempotent replay (concurrent same-key submit).
+    if (record.idempotencyKey && v.idempotencyKey && record.createdAt !== createdAt) {
+      return sendJson(res, 201, { ok: true, id: record.id, referenceId: record.id,
+        emailStatus: record.emailStatus, duplicate: true });
+    }
+    try {
+      await store.addAudit({ id: newId('aud'), actorId: 'public-contact',
+        actorEmail: record.email, action: 'support.message_received',
+        targetId: record.id, detail: { category: record.category },
+        createdAt });
+    } catch { /* audit never blocks a stored support message */ }
+    const result = await supportMailer.send(record);
+    const emailStatus = result.status;
+    try {
+      record = await store.updateSupportMessage(record.id, {
+        emailStatus,
+        emailProvider: result.provider || null,
+        emailError: result.error || null,
+        // Attempts count real delivery tries; not_configured is not one.
+        emailAttempts: (record.emailAttempts || 0) + (result.configured ? 1 : 0),
+        emailSentAt: emailStatus === 'sent' ? new Date().toISOString() : record.emailSentAt,
+        updatedAt: new Date().toISOString()
+      }) || record;
+    } catch { /* message is stored; admin retry can reconcile email state */ }
+    return sendJson(res, 201, { ok: true, id: record.id, referenceId: record.id, emailStatus });
+  }
+
   async function handleApi(req, res, url) {
     const path = url.pathname;
     const method = req.method;
@@ -368,6 +448,7 @@ export function createApp(config = {}) {
     if (path.startsWith('/api/restaurant') || path.startsWith('/api/me/restaurant')) {
       return restaurantService.handle(req, res, url);
     }
+    if (path === '/api/contact' && method === 'POST') return handleContact(req, res);
     if (path === '/api/qr/report' && method === 'POST') return handleQrReport(req, res);
     if (path.startsWith('/api/me') || path.startsWith('/api/admin')) {
       return userService.handle(req, res, url);

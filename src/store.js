@@ -29,6 +29,7 @@ export class MemoryStore {
     this.qrReports = [];           // public abuse reports on QR codes
     this.analyticsEvents = [];     // consent-gated first-party analytics (hashed session)
     this.qrBlocks = new Map();     // stable QR key -> admin block record
+    this.supportMessages = [];     // Contact Us / customer support inbox
     // Restaurant ordering
     this.restaurantMenus=[]; this.menuCategories=[]; this.menuItems=[];
     this.restaurantTables=[]; this.restaurantOrders=[]; this.restaurantOrderItems=[];
@@ -167,6 +168,33 @@ export class MemoryStore {
   hasWebhookEvent(id){ return this.webhookEvents.has(id); }
   markWebhookEvent(id){ this.webhookEvents.add(id); }
 
+  // ---- Contact Us / customer support inbox ----
+  addSupportMessage(rec){
+    if (rec.idempotencyKey) {
+      const existing = this.supportMessages.find(m => m.idempotencyKey === rec.idempotencyKey);
+      if (existing) return existing;
+    }
+    this.supportMessages.push(rec); return rec; }
+  listSupportMessages(filters = {}){
+    const q = filters.q ? String(filters.q).toLowerCase() : '';
+    return this.supportMessages
+      .map((m, i) => [m, i])
+      .filter(([m]) => (!filters.status || m.status === filters.status) &&
+        (!filters.emailStatus || m.emailStatus === filters.emailStatus) &&
+        (!filters.category || m.category === filters.category) &&
+        (!q || [m.id, m.name, m.email, m.subject, m.category, m.message]
+          .join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => String(b[0].createdAt).localeCompare(String(a[0].createdAt)) || b[1] - a[1])
+      .map(([m]) => m); }
+  getSupportMessage(id){ return this.supportMessages.find(m => m.id === id) || null; }
+  getSupportMessageByIdempotencyKey(key){
+    if (!key) return null;
+    return this.supportMessages.find(m => m.idempotencyKey === key) || null; }
+  updateSupportMessage(id, patch){
+    const m = this.getSupportMessage(id);
+    if (m) Object.assign(m, patch, { updatedAt: patch.updatedAt || new Date().toISOString() });
+    return m; }
+
   // ---- restaurant ordering ----
   upsertRestaurantMenu(m){const i=this.restaurantMenus.findIndex(x=>x.id===m.id);
     if(i>=0)this.restaurantMenus[i]={...this.restaurantMenus[i],...m};else this.restaurantMenus.push(m);
@@ -218,6 +246,7 @@ export class MemoryStore {
     offers:this.offers.filter(o=>!o.deletedAt).length, bookings:this.bookings.length,
     subscriptions:this.subscriptions.length, qrScans:this.qrScans.length,
     openReports:this.qrReports.filter(r=>r.status==='open').length,
+    openSupport:this.supportMessages.filter(m=>m.status==='new'||m.status==='read').length,
     blockedQrs:this.qrBlocks.size }; }
 }
 
@@ -247,6 +276,7 @@ export class FileStore extends MemoryStore {
       this.qrReports = data.qrReports || [];
       this.analyticsEvents = data.analyticsEvents || [];
       this.qrBlocks = new Map(data.qrBlocks || []);
+      this.supportMessages = data.supportMessages || [];
     } else {
       this.persist();
     }
@@ -266,7 +296,8 @@ export class FileStore extends MemoryStore {
       restaurantMenus:this.restaurantMenus,menuCategories:this.menuCategories,menuItems:this.menuItems,
       restaurantTables:this.restaurantTables,restaurantOrders:this.restaurantOrders,
       restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq,
-      qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()],analyticsEvents:this.analyticsEvents
+      qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()],analyticsEvents:this.analyticsEvents,
+      supportMessages:this.supportMessages
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -316,6 +347,8 @@ export class FileStore extends MemoryStore {
   updateQrReport(id,p){const x=super.updateQrReport(id,p);this.persist();return x;}
   setQrBlock(r){const x=super.setQrBlock(r);this.persist();return x;}
   removeQrBlock(k){const x=super.removeQrBlock(k);this.persist();return x;}
+  addSupportMessage(r){const x=super.addSupportMessage(r);this.persist();return x;}
+  updateSupportMessage(id,p){const x=super.updateSupportMessage(id,p);this.persist();return x;}
 }
 
 export function newId(prefix) {

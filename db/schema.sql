@@ -310,3 +310,34 @@ CREATE TABLE IF NOT EXISTS qr_blocks (
   blocked_at TIMESTAMPTZ NOT NULL DEFAULT now());
 ALTER TABLE qr_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qr_blocks ENABLE ROW LEVEL SECURITY;
+
+-- ===== Contact Us / customer support inbox =====
+-- Every public contact-form submission is stored here first, then email
+-- delivery is attempted (Resend or SMTP, server env only). email_status
+-- stays 'not_configured' until a provider is configured; an admin can
+-- retry delivery from the Support inbox. RLS on, no anon policies.
+CREATE TABLE IF NOT EXISTS support_messages (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 2 AND 80),
+  email TEXT NOT NULL CHECK (char_length(email) <= 254),
+  subject TEXT NOT NULL CHECK (char_length(subject) BETWEEN 3 AND 120),
+  category TEXT NOT NULL CHECK (category IN (
+    'Technical Issue / Bug Report','QR Code Not Working',
+    'Payment & Subscription Issues','Account & Login Issues',
+    'Feature Request','General Enquiry','Other')),
+  message TEXT NOT NULL CHECK (char_length(message) BETWEEN 10 AND 4000),
+  source TEXT NOT NULL DEFAULT 'https://leadpage-tools.vercel.app/',
+  status TEXT NOT NULL DEFAULT 'new'
+    CHECK (status IN ('new','read','replied','closed')),
+  email_status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (email_status IN ('pending','sent','failed','not_configured')),
+  email_provider TEXT, email_error TEXT,
+  email_attempts INT NOT NULL DEFAULT 0 CHECK (email_attempts >= 0),
+  email_sent_at TIMESTAMPTZ,
+  idempotency_key TEXT UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_support_status_created ON support_messages(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_email_status_created ON support_messages(email_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_created ON support_messages(created_at DESC);
+ALTER TABLE support_messages ENABLE ROW LEVEL SECURITY;
