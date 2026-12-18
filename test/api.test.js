@@ -923,12 +923,15 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
     assert.equal(/jalandhar/i.test(html), false, 'no Jalandhar');
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
   }
-  // About on home only, problems, no founder section or invented metrics
-  for (const s of ['id="about"', 'About LeadPage', 'Shreyans Jaiswal'])
-    assert.ok(home.includes(s), s);
+  // About/Contact live only on /about page, not home sections
+  for (const s of ['id="about"', 'id="contact"', 'About LeadPage', 'Need Help?'])
+    assert.equal(home.includes(s), false, 'home has no ' + s);
+  assert.ok(home.includes('Shreyans Jaiswal'));
+  assert.ok(home.includes('href="/about">About</a>'));
+  assert.ok(home.includes('href="/about#contact">Contact</a>'));
   assert.equal(/founder/i.test(home), false, 'no founder section');
   assert.equal(/founder/i.test(tools), false, 'no founder section');
-  assert.equal(tools.includes('id="about"'), false, 'About home only');
+  assert.equal(tools.includes('id="about"'), false, 'About not on tools');
   // tool dividers with number markers on tools page
   assert.match(tools, /#pageTools section\.block\[data-tool\]::before/);
   assert.match(tools, /#pageTools section\.block\[data-tool\]::after/);

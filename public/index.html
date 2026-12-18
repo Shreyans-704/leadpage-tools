@@ -3096,93 +3096,6 @@
 </section>
 
 
-<section class="block" id="about" aria-labelledby="aboutTitle">
-  <div class="wrap">
-    <div class="about-box">
-      <div>
-<h2 id="aboutTitle">About LeadPage</h2>
-        <p class="about-lead">One scan to chat, see the menu, book, review or enquire. No heavy software.</p>
-        <h3>Problems it solves</h3>
-        <ul class="about-problems">
-          <li><b>Missed WhatsApp enquiries</b></li>
-          <li><b>Bookings scattered everywhere</b></li>
-          <li><b>Stale menus &amp; QRs</b> — renew, same poster.</li>
-          <li><b>Reviews forgotten</b></li>
-          <li><b>Bio with no next step</b></li>
-        </ul>
-      </div>
-      <div>
-        <h3 style="margin-top:0">How it works</h3>
-        <ol class="about-steps">
-          <li><b>Pick a tool, add details.</b></li>
-          <li><b>Print or share.</b></li>
-          <li><b>Scan → enquiry in your inbox.</b></li>
-        </ol>
-      </div>
-      <p class="about-contact">Need help? <a href="/about#contact">Contact us</a>.</p>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="contact" aria-labelledby="contactTitle">
-  <div class="wrap">
-    <div class="about-box contact-box">
-      <div>
-        <h2 id="contactTitle">Need Help? We're Here for You.</h2>
-        <p class="contact-lead">Facing an issue, have a question, or need assistance with LeadPage? Send us a message, and we'll get back to you as soon as possible.</p>
-        <p class="contact-support">Support Email: <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a></p>
-        <p class="contact-ack">Brand: LeadPage Tools. Operated by Shreyans Jaiswal. We aim to acknowledge support and grievance messages within 2 business days. <a href="/about#contact">Open the contact page</a>.</p>
-      </div>
-      <div class="contact-card">
-        <form id="contactForm" novalidate>
-          <div class="contact-row">
-            <div class="contact-field">
-              <label for="contactName">Full Name <span class="req" aria-hidden="true">*</span></label>
-              <input id="contactName" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="contactNameError">
-              <p class="contact-error" id="contactNameError" hidden></p>
-            </div>
-            <div class="contact-field">
-              <label for="contactEmail">Email Address <span class="req" aria-hidden="true">*</span></label>
-              <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contactEmailError">
-              <p class="contact-error" id="contactEmailError" hidden></p>
-            </div>
-          </div>
-          <div class="contact-field">
-            <label for="contactSubject">Subject <span class="req" aria-hidden="true">*</span></label>
-            <input id="contactSubject" name="subject" type="text" maxlength="120" required aria-describedby="contactSubjectError">
-            <p class="contact-error" id="contactSubjectError" hidden></p>
-          </div>
-          <div class="contact-field">
-            <label for="contactCategory">Issue Category <span class="req" aria-hidden="true">*</span></label>
-            <select id="contactCategory" name="category" required aria-describedby="contactCategoryError">
-              <option value="" disabled selected>Select a category</option>
-              <option>Technical Issue / Bug Report</option>
-              <option>Payment &amp; Subscription Issues</option>
-              <option>Account &amp; Login Issues</option>
-              <option>QR Code Issues</option>
-              <option>Feature Request</option>
-              <option>General Enquiry</option>
-              <option>Other</option>
-            </select>
-            <p class="contact-error" id="contactCategoryError" hidden></p>
-          </div>
-          <div class="contact-field">
-            <label for="contactMessage">Message <span class="req" aria-hidden="true">*</span></label>
-            <textarea id="contactMessage" name="message" rows="6" maxlength="4000" required aria-describedby="contactMessageError"></textarea>
-            <p class="contact-error" id="contactMessageError" hidden></p>
-          </div>
-          <div class="contact-hp" aria-hidden="true">
-            <input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-          <div class="contact-status" id="contactStatus" role="status" aria-live="polite"></div>
-          <button type="submit" class="btn btn-primary" id="contactSubmit">Send Message</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
-
-
 </main>
 
 <main id="pageDemo" hidden>
@@ -6126,5 +6039,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   sync();
 })();
 </script>
+<script>if(location.hash==="#about")location.replace("/about");else if(location.hash==="#contact")location.replace("/about#contact");</script>
 </body>
 </html>

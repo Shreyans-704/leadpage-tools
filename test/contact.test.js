@@ -601,8 +601,9 @@ test('about/contact links updated site-wide; /contact redirects', async () => {
     assert.ok(s.includes('href="/about">About Us</a>'), name + ' footer About');
     assert.ok(s.includes('href="/about#contact">Contact Us</a>'),
       name + ' footer Contact');
-    // Home/tool anchors preserved.
-    assert.ok(s.includes('id="about"') || name === 'tools.html');
+    // About/Contact sections only on /about page.
+    assert.equal(s.includes('id="about"'), false, name + ' about section');
+    assert.equal(s.includes('id="contact"'), false, name + ' contact section');
   }
   const fallback = readPublic('contact.html');
   assert.ok(fallback.includes('url=/about#contact'));
