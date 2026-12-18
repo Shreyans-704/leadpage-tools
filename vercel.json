@@ -13,6 +13,20 @@
   ],
   "routes": [
     {
+      "src": "/contact",
+      "status": 301,
+      "headers": {
+        "Location": "/about#contact"
+      }
+    },
+    {
+      "src": "/contact.html",
+      "status": 301,
+      "headers": {
+        "Location": "/about#contact"
+      }
+    },
+    {
       "src": "/(.*)",
       "dest": "server.js"
     }

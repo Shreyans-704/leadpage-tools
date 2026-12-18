@@ -647,7 +647,7 @@ export function createApp(config = {}) {
       const tool = body.tool == null ? null : String(body.tool);
       if (tool !== null && !TOOLS.has(tool)) return fail(res, 400, 'tool_invalid');
       const pathOk = typeof body.path === 'string' &&
-        /^\/(index\.html|tools\.html|dashboard\.html|restaurant\.html|menu\.html)?$/.test(body.path);
+        /^\/(index\.html|tools\.html|dashboard\.html|restaurant\.html|menu\.html|about|about\.html)?$/.test(body.path);
       if (!pathOk) return fail(res, 400, 'path_invalid');
       if (typeof body.sessionId !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(body.sessionId))
         return fail(res, 400, 'session_invalid');
@@ -753,7 +753,14 @@ export function createApp(config = {}) {
     try { pathname = decodeURIComponent(url.pathname); }
     catch { res.writeHead(400, SECURITY_HEADERS); return res.end('Bad request'); }
     if (pathname === '/') pathname = '/index.html';
-    const cleanRoutes = { '/contact': '/contact.html', '/terms': '/terms.html',
+    // /contact moved to /about#contact (About + Contact on one
+    // page); old gateway/bookmark links 301 there.
+    if (pathname === '/contact' || pathname === '/contact.html') {
+      res.writeHead(301, { ...SECURITY_HEADERS, location: '/about#contact',
+        'cache-control': 'public, max-age=3600' });
+      return res.end(req.method === 'HEAD' ? undefined : 'Moved to /about#contact');
+    }
+    const cleanRoutes = { '/about': '/about.html', '/terms': '/terms.html',
       '/privacy': '/privacy.html', '/refund': '/terms.html#refunds',
       '/dashboard': '/dashboard.html', '/dashboard/subscription': '/dashboard.html' };
     if (cleanRoutes[pathname]) pathname = cleanRoutes[pathname].split('#')[0];
@@ -762,7 +769,7 @@ export function createApp(config = {}) {
       const body = pathname === '/robots.txt'
         ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.html\nDisallow: /dashboard.html\nSitemap: ' + baseUrl + '/sitemap.xml\n'
         : '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          ['/', '/contact', '/tools.html', '/terms.html', '/privacy.html']
+          ['/', '/about', '/tools.html', '/terms.html', '/privacy.html']
             .map(u => '  <url><loc>' + baseUrl + u + '</loc></url>').join('\n') + '\n</urlset>\n';
       res.writeHead(200, { ...SECURITY_HEADERS,
         'content-type': pathname.endsWith('.xml') ? MIME['.xml'] : MIME['.txt'],

@@ -1729,7 +1729,7 @@ document.documentElement.style.visibility="hidden";</script>
   .nav #navDemo{order:2}
   .nav a[href="#pricing"]{order:3}
   .nav a[href="#faq"]{order:4}
-  .nav a[href="#about"]{order:5}
+  .nav a[href="/about"]{order:5}
   .nav .signin{order:7}
   .nav .cta{order:8}
   .nav a,.nav button{color:var(--muted);font-weight:600;font-size:.94rem;
@@ -2115,7 +2115,7 @@ document.documentElement.style.visibility="hidden";</script>
     .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
       border-radius:18px;padding:8px 10px}
     .nav .brand,.nav #navDemo,.nav a[href="#pricing"],
-    .nav a[href="#faq"],.nav a[href="#about"],.nav #navViewDemo,
+    .nav a[href="#faq"],.nav a[href="/about"],.nav #navViewDemo,
     .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
       padding:7px 12px}
@@ -2701,8 +2701,8 @@ document.documentElement.style.visibility="hidden";</script>
     <a href="/#demo" id="navDemo">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a href="/#faq">Questions</a>
-    <a href="/#about">About</a>
-    <a href="/contact">Contact</a>
+    <a href="/about">About</a>
+    <a href="/about#contact">Contact</a>
     <!-- signed-in only: preview the signed-out demo without
          signing out; the logo/home stays the signed-in home -->
     <a href="/#demo" id="navViewDemo" hidden>View demo</a>
@@ -3200,8 +3200,8 @@ Table booking | Included</textarea>
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
     </nav>
     <nav aria-label="Company"><h4>Company</h4>
-      <a href="/#about">About Us</a>
-      <a href="/contact">Contact Us</a>
+      <a href="/about">About Us</a>
+      <a href="/about#contact">Contact Us</a>
       <a href="/#faq">FAQ</a>
     </nav>
     <nav aria-label="Legal"><h4>Legal</h4>
@@ -3212,7 +3212,7 @@ Table booking | Included</textarea>
       <button type="button" id="cookieChoices">Cookie choices</button>
     </nav>
     <nav aria-label="Support"><h4>Support</h4>
-      <a href="/contact">Contact Support</a>
+      <a href="/about#contact">Contact Support</a>
       <a href="mailto:shreyansjaiswalgskills704@gmail.com">Support Email</a>
       <button type="button" data-legal="contact">Grievance Redressal</button>
     </nav>
@@ -3251,7 +3251,7 @@ Table booking | Included</textarea>
       <button type="button" class="btn btn-primary" id="modalCopy" disabled>Continue to secure checkout</button>
       <button type="button" class="btn btn-ghost" id="modalClose">Close</button>
     </div>
-    <p class="hint">Payments by Razorpay (India, INR) or PayPal (international, USD). LeadPage never sees or stores your card details. Need help? <a href="/contact">Contact support</a>.</p>
+    <p class="hint">Payments by Razorpay (India, INR) or PayPal (international, USD). LeadPage never sees or stores your card details. Need help? <a href="/about#contact">Contact support</a>.</p>
   </div>
 </div>
 

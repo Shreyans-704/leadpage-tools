@@ -499,7 +499,7 @@ offers + 5 demos, kill/pivot instead of adding features.
 
 ## Payments
 
-Razorpay for billing in India (INR), PayPal for international billing (USD), routed by billing-country selection. Code is ready and fake-provider tested; live checkout stays honestly not-configured until merchant keys are set in server env. Full checklist: [docs/PAYMENT_GATEWAY_READINESS.md](docs/PAYMENT_GATEWAY_READINESS.md). Contact: [/contact](https://leadpage-tools.vercel.app/contact).
+Razorpay for billing in India (INR), PayPal for international billing (USD), routed by billing-country selection. Code is ready and fake-provider tested; live checkout stays honestly not-configured until merchant keys are set in server env. Full checklist: [docs/PAYMENT_GATEWAY_READINESS.md](docs/PAYMENT_GATEWAY_READINESS.md). Contact: [/about#contact](https://leadpage-tools.vercel.app/about#contact).
 
 ## License
 

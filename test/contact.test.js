@@ -467,3 +467,174 @@ test('admin UI: Support tab after Abuse Reports with real actions', () => {
     assert.ok(admin.includes(marker), 'admin UI missing: ' + marker);
   }
 });
+
+// ---- About + Contact on /about (18 Dec): same floating bar and
+// footer as the main page, signed in and out; /contact redirects.
+const readPublic = name =>
+  readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
+const slice = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b) + b.length);
+
+test('about page: floating bar and footer exactly match main page', () => {
+  const home = readPublic('index.html');
+  const about = readPublic('about.html');
+  // Header identical except aria-current="page" on About.
+  assert.equal(
+    slice(about, '<header>', '</header>')
+      .replace(' aria-current="page"', ''),
+    slice(home, '<header>', '</header>'),
+    'floating bar must match index.html exactly');
+  assert.equal(slice(about, '<footer>', '</footer>'),
+    slice(home, '<footer>', '</footer>'),
+    'footer must match index.html exactly');
+  assert.equal(slice(about, '<div id="cookieBar"', '</header>')
+    .slice(0, slice(about, '<div id="cookieBar"', '</header>').indexOf('<header>')).trim(),
+    slice(home, '<div id="cookieBar"', '</header>')
+    .slice(0, slice(home, '<div id="cookieBar"', '</header>').indexOf('<header>')).trim(),
+    'cookie bar must match index.html');
+  // LeadPage first, then the signed-out/signed-in entries in order.
+  const nav = slice(about, '<div class="nav">', '</header>');
+  const order = ['class="brand"', 'id="navDemo">Business tools',
+    'href="/#pricing">Pricing', 'href="/#faq">Questions',
+    'href="/about" aria-current="page">About',
+    'href="/about#contact">Contact', 'id="navViewDemo" hidden>View demo',
+    'id="signInBtn">Sign in', 'id="themeToggle"', 'id="startNow"'];
+  let at = -1;
+  for (const marker of order) {
+    const i = nav.indexOf(marker);
+    assert.ok(i > at, 'nav order wrong at: ' + marker);
+    at = i;
+  }
+  assert.ok(nav.includes('class="icon-moon"') && nav.includes('class="icon-sun"'),
+    'theme toggle sun/moon icons');
+  // Footer tool links + legal modal buttons + cookie choices.
+  for (const marker of ['/tools.html#whatsapp', '/tools.html#review',
+    '/tools.html#menu', '/tools.html#bio', '/tools.html#offer',
+    '/tools.html#builder', 'id="footerViewDemo" hidden>View demo',
+    'data-legal="refunds"', 'data-legal="cookies"',
+    'id="cookieChoices">Cookie choices', 'data-legal="contact"',
+    'href="/about">About Us', 'href="/about#contact">Contact Us',
+    'href="/about#contact">Contact Support']) {
+    assert.ok(about.includes(marker), 'about footer missing: ' + marker);
+  }
+  for (const marker of ['id="legalBack"', 'id="legalClose"',
+    'id="legal-terms"', 'id="legal-privacy"', 'id="legal-refunds"',
+    'id="legal-cookies"', 'id="legal-contact"', 'id="cookieAccept"',
+    'id="cookieReject"', 'id="cookieEssential"', 'id="toast"',
+    'id="signInBack"', 'id="googleSignIn"']) {
+    assert.ok(about.includes(marker), 'about modal/cookie missing: ' + marker);
+  }
+});
+
+test('about page: Clerk, auth-hint no-flash, avatar and Start-now logic', () => {
+  const home = readPublic('index.html');
+  const about = readPublic('about.html');
+  const clerkTags = s => s.match(/<script defer[^>]*clerk[^>]*><\/script>/g);
+  assert.deepEqual(clerkTags(about), clerkTags(home),
+    'Clerk script tags must match index.html');
+  assert.ok(about.indexOf('leadpage-auth-hint') < about.indexOf('<body>'),
+    'auth hint must run in head, before first paint');
+  assert.ok(about.indexOf('leadpage-theme') < about.indexOf('<body>'),
+    'theme must be set in head, before first paint');
+  for (const marker of [
+    'auth-hint-signed-in', 'auth-resolved', 'leadpage-auth-initial',
+    'function syncAuthUI', 'navDemo.hidden = !!currentUser',
+    'navViewDemo.hidden = !currentUser',
+    'footerViewDemo.hidden = !currentUser',
+    'btn.classList.add("is-avatar")', 'avatar-initial',
+    'currentUser.imageUrl', '"Open dashboard for "',
+    'function openDashboard', 'window.location.assign("/dashboard.html")',
+    'if (currentUser) openDashboard()',
+    'function clerkAppearance', 'window.Clerk.load',
+    '__internal_ClerkUICtor', 'clerk.openSignIn',
+    'forceRedirectUrl: "/dashboard.html"',
+    'signUpForceRedirectUrl: "/dashboard.html"',
+    'function hasClerkHint', '__client_uat',
+    'signedIn ? "/tools.html" : "/#demo"',
+    'id="startNow" href="/#demo"',
+    'function openLegal', 'leadpage_cookie_choice',
+    'cookieChoice === "accepted"', 'path: "/about"',
+    'html[data-theme="dark"] .theme-toggle .icon-sun',
+    '.nav button.signin.is-avatar',
+    'html.auth-hint-signed-in:not(.auth-resolved) #navDemo'
+  ]) assert.ok(about.includes(marker), 'about auth missing: ' + marker);
+});
+
+test('about page: About content plus contact form and business info', () => {
+  const about = readPublic('about.html');
+  for (const marker of [
+    '<title>LeadPage Tools | About &amp; Contact</title>',
+    '<link rel="canonical" href="https://leadpage-tools.vercel.app/about"',
+    'id="about"', 'About LeadPage',
+    'One scan to chat, see the menu, book, review or enquire',
+    'Problems it solves', 'Missed WhatsApp enquiries',
+    'Bookings scattered everywhere', 'Stale menus',
+    'Reviews forgotten', 'Bio with no next step',
+    'How it works', 'Pick a tool, add details', 'Print or share',
+    'Scan → enquiry in your inbox',
+    'id="contact"', 'Get in Touch',
+    'Brand:</b> LeadPage Tools', 'Operated By:</b> Shreyans Jaiswal',
+    'Support Email:</b>', 'shreyansjaiswalgskills704@gmail.com',
+    'Support Response Time:</b> Within 2 business days',
+    'Grievance Officer:</b> Shreyans Jaiswal',
+    'id="contactForm"', 'id="contactName"', 'id="contactEmail"',
+    'id="contactSubject"', 'id="contactCategory"', 'id="contactMessage"',
+    'id="contactWebsite"', 'id="contactSubmit">Send Message',
+    '/api/contact', 'idempotencyKey', 'source: "/about#contact"',
+    ...SUPPORT_CATEGORIES.map(c => c.replace('&', '&amp;'))
+  ]) assert.ok(about.includes(marker), 'about content missing: ' + marker);
+  assert.ok(about.indexOf('id="about"') < about.indexOf('id="contact"'),
+    'About section comes before the contact form');
+});
+
+test('about/contact links updated site-wide; /contact redirects', async () => {
+  for (const name of ['index.html', 'tools.html', 'privacy.html',
+    'terms.html', 'dashboard.html', 'about.html']) {
+    const s = readPublic(name);
+    assert.ok(!s.includes('href="/#about"'), name + ' still links /#about');
+    assert.ok(!s.includes('href="/contact"'), name + ' still links /contact');
+  }
+  for (const name of ['index.html', 'tools.html']) {
+    const s = readPublic(name);
+    assert.ok(s.includes('href="/about">About</a>'), name + ' nav About');
+    assert.ok(s.includes('href="/about#contact">Contact</a>'),
+      name + ' nav Contact');
+    assert.ok(s.includes('href="/about">About Us</a>'), name + ' footer About');
+    assert.ok(s.includes('href="/about#contact">Contact Us</a>'),
+      name + ' footer Contact');
+    // Home/tool anchors preserved.
+    assert.ok(s.includes('id="about"') || name === 'tools.html');
+  }
+  const fallback = readPublic('contact.html');
+  assert.ok(fallback.includes('url=/about#contact'));
+  assert.ok(fallback.includes('window.location.replace("/about#contact")'));
+  assert.ok(fallback.includes('rel="canonical" href="https://leadpage-tools.vercel.app/about"'));
+  const sitemap = readPublic('sitemap.xml');
+  assert.ok(sitemap.includes('https://leadpage-tools.vercel.app/about</loc>'));
+  assert.ok(!sitemap.includes('vercel.app/contact'));
+
+  const { server, base } = await start();
+  try {
+    for (const path of ['/contact', '/contact.html']) {
+      const r = await fetch(base + path, { redirect: 'manual' });
+      assert.equal(r.status, 301, path);
+      assert.equal(r.headers.get('location'), '/about#contact', path);
+    }
+    const aboutRes = await fetch(base + '/about');
+    assert.equal(aboutRes.status, 200);
+    const aboutBody = await aboutRes.text();
+    assert.ok(aboutBody.includes('About LeadPage'));
+    assert.ok(aboutBody.includes('id="contactForm"'));
+    const sm = await (await fetch(base + '/sitemap.xml')).text();
+    assert.ok(sm.includes('/about</loc>') && !sm.includes('/contact</loc>'));
+    // Consent-gated analytics accepts the /about path.
+    const an = await fetch(base + '/api/analytics', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'page_view', path: '/about',
+        sessionId: 'a'.repeat(32), consent: true }) });
+    assert.equal(an.status, 202);
+  } finally { server.close(); }
+  assert.equal(sanitizeSourcePage('/about#contact'),
+    'https://leadpage-tools.vercel.app/about#contact');
+  assert.equal(sanitizeSourcePage('contact'),
+    'https://leadpage-tools.vercel.app/about#contact');
+});

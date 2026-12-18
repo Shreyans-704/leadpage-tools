@@ -73,7 +73,7 @@ export function sanitizeSourcePage(raw) {
   const s = raw.trim();
   if (!s || s.length > 500 || /[\u0000-\u001F\u007F\s]/.test(s)) return DEFAULT_SUPPORT_SOURCE;
   const pageNames = {
-    home: '/', index: '/', landing: '/', contact: '/contact', support: '/contact',
+    home: '/', index: '/', landing: '/', about: '/about', contact: '/about#contact', support: '/about#contact',
     tools: '/tools.html', dashboard: '/dashboard.html'
   };
   if (pageNames[s.toLowerCase()]) return SITE_ORIGIN + pageNames[s.toLowerCase()];

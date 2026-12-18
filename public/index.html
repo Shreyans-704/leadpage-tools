@@ -1772,7 +1772,7 @@
   .nav #navDemo{order:2}
   .nav a[href="#pricing"]{order:3}
   .nav a[href="#faq"]{order:4}
-  .nav a[href="#about"]{order:5}
+  .nav a[href="/about"]{order:5}
   .nav .signin{order:7}
   .nav .cta{order:8}
   .nav a,.nav button{color:var(--muted);font-weight:600;font-size:.94rem;
@@ -2158,7 +2158,7 @@
     .nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
       border-radius:18px;padding:8px 10px}
     .nav .brand,.nav #navDemo,.nav a[href="#pricing"],
-    .nav a[href="#faq"],.nav a[href="#about"],.nav #navViewDemo,
+    .nav a[href="#faq"],.nav a[href="/about"],.nav #navViewDemo,
     .nav .signin,.nav .theme-toggle,.nav .cta{order:0}
     .nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
       padding:7px 12px}
@@ -2744,8 +2744,8 @@
     <a href="/#demo" id="navDemo">Business tools</a>
     <a href="/#pricing">Pricing</a>
     <a href="/#faq">Questions</a>
-    <a href="/#about">About</a>
-    <a href="/contact">Contact</a>
+    <a href="/about">About</a>
+    <a href="/about#contact">Contact</a>
     <!-- signed-in only: preview the signed-out demo without
          signing out; the logo/home stays the signed-in home -->
     <a href="/#demo" id="navViewDemo" hidden>View demo</a>
@@ -3069,7 +3069,7 @@
         <button type="button" class="btn btn-ghost" id="foundingCta">Founding setup</button>
       </div>
     </div>
-    <p class="hint" style="margin:18px 0 0">Taxes extra where applicable; the final payable amount is shown at checkout. India pays via Razorpay (INR), other countries via PayPal (USD). <button type="button" class="linklike" data-legal="terms">Terms</button> and <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds</button>. Questions? <a href="/contact">Contact us</a>.</p>
+    <p class="hint" style="margin:18px 0 0">Taxes extra where applicable; the final payable amount is shown at checkout. India pays via Razorpay (INR), other countries via PayPal (USD). <button type="button" class="linklike" data-legal="terms">Terms</button> and <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds</button>. Questions? <a href="/about#contact">Contact us</a>.</p>
   </div>
 </section>
 
@@ -3119,7 +3119,7 @@
           <li><b>Scan → enquiry in your inbox.</b></li>
         </ol>
       </div>
-      <p class="about-contact">Need help? <a href="/contact">Contact us</a>.</p>
+      <p class="about-contact">Need help? <a href="/about#contact">Contact us</a>.</p>
     </div>
   </div>
 </section>
@@ -3131,7 +3131,7 @@
         <h2 id="contactTitle">Need Help? We're Here for You.</h2>
         <p class="contact-lead">Facing an issue, have a question, or need assistance with LeadPage? Send us a message, and we'll get back to you as soon as possible.</p>
         <p class="contact-support">Support Email: <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a></p>
-        <p class="contact-ack">Brand: LeadPage Tools. Operated by Shreyans Jaiswal. We aim to acknowledge support and grievance messages within 2 business days. <a href="/contact">Open the contact page</a>.</p>
+        <p class="contact-ack">Brand: LeadPage Tools. Operated by Shreyans Jaiswal. We aim to acknowledge support and grievance messages within 2 business days. <a href="/about#contact">Open the contact page</a>.</p>
       </div>
       <div class="contact-card">
         <form id="contactForm" novalidate>
@@ -3470,8 +3470,8 @@ Custard Apple Cream</textarea>
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
     </nav>
     <nav aria-label="Company"><h4>Company</h4>
-      <a href="/#about">About Us</a>
-      <a href="/contact">Contact Us</a>
+      <a href="/about">About Us</a>
+      <a href="/about#contact">Contact Us</a>
       <a href="/#faq">FAQ</a>
     </nav>
     <nav aria-label="Legal"><h4>Legal</h4>
@@ -3482,7 +3482,7 @@ Custard Apple Cream</textarea>
       <button type="button" id="cookieChoices">Cookie choices</button>
     </nav>
     <nav aria-label="Support"><h4>Support</h4>
-      <a href="/contact">Contact Support</a>
+      <a href="/about#contact">Contact Support</a>
       <a href="mailto:shreyansjaiswalgskills704@gmail.com">Support Email</a>
       <button type="button" data-legal="contact">Grievance Redressal</button>
     </nav>
@@ -3521,7 +3521,7 @@ Custard Apple Cream</textarea>
       <button type="button" class="btn btn-primary" id="modalCopy" disabled>Continue to secure checkout</button>
       <button type="button" class="btn btn-ghost" id="modalClose">Close</button>
     </div>
-    <p class="hint">Payments by Razorpay (India, INR) or PayPal (international, USD). LeadPage never sees or stores your card details. Need help? <a href="/contact">Contact support</a>.</p>
+    <p class="hint">Payments by Razorpay (India, INR) or PayPal (international, USD). LeadPage never sees or stores your card details. Need help? <a href="/about#contact">Contact support</a>.</p>
   </div>
 </div>
 

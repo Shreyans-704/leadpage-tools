@@ -378,14 +378,17 @@ test('email notifications dedupe and record not-configured honestly', async () =
   } finally { a.server.close(); }
 });
 
-test('contact page, footer, checkout and legal markers; no invented business info', async () => {
+test('about/contact page, footer, checkout and legal markers; no invented business info', async () => {
   const a = await start();
   try {
     const get = async p => { const r = await fetch(a.base + p);
       return { status: r.status, text: await r.text(),
         csp: r.headers.get('content-security-policy') || '' }; };
-    const contact = await get('/contact');
+    const contact = await get('/about');
     assert.equal(contact.status, 200);
+    const moved = await fetch(a.base + '/contact', { redirect: 'manual' });
+    assert.equal(moved.status, 301);
+    assert.equal(moved.headers.get('location'), '/about#contact');
     for (const s of ['Get in Touch',
       "Have a question, need assistance, or experiencing an issue with LeadPage?",
       'Technical Issue / Bug Report', 'Payment &amp; Subscription Issues',
@@ -399,7 +402,7 @@ test('contact page, footer, checkout and legal markers; no invented business inf
       '2026 LeadPage Tools. All rights reserved.', 'Billing country',
       'Razorpay (India, INR)', 'PayPal (international, USD)',
       '₹999', '$19', '₹4,999', '₹2,999 + first month of Pro included',
-      'href="/contact"'])
+      'href="/about#contact"', 'href="/about">About</a>'])
       assert.ok(home.text.includes(s), s);
     assert.ok(!home.text.includes('No payment today'));
     assert.ok(home.csp.includes('checkout.razorpay.com'));
@@ -423,7 +426,8 @@ test('contact page, footer, checkout and legal markers; no invented business inf
     const robots = await get('/robots.txt');
     assert.ok(robots.text.includes('Sitemap: https://leadpage-tools.vercel.app/sitemap.xml'));
     const sitemap = await get('/sitemap.xml');
-    assert.ok(sitemap.text.includes('/contact'));
+    assert.ok(sitemap.text.includes('/about'));
+    assert.ok(!sitemap.text.includes('/contact</loc>'));
   } finally { a.server.close(); }
 });
 

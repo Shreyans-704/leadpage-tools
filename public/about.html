@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f4f7fb" />
+<script>
+/* Theme before first paint: saved choice wins, otherwise the
+   system preference. The toggle in the header updates this. */
+(function(){
+  var t = null;
+  try { t = window.localStorage.getItem("leadpage-theme"); } catch(e){}
+  if (t !== "light" && t !== "dark")
+    t = (window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#14110d" : "#f4f7fb");
+})();
+</script>
+<script>
+/* Auth hint before first paint (17 Dec): a returning signed-in
+   visitor must not see the signed-out bar (Business tools /
+   Sign in / See demo) flash for ~1s while Clerk confirms the
+   session. Our own last-known hint wins; Clerk's __client_uat
+   cookie (timestamp signed-in, 0 signed-out) is the fallback.
+   This only reserves the signed-in layout (skeleton avatar,
+   View demo, Open labels) — Clerk still decides real access,
+   and syncAuthUI clears the hint state once it answers. */
+(function(){
+  var hint = null, initial = "";
+  try {
+    var saved = window.localStorage.getItem("leadpage-auth-hint");
+    if (saved === "1" || saved === "0") hint = saved === "1";
+    initial = window.localStorage.getItem("leadpage-auth-initial") || "";
+  } catch(e){}
+  if (hint === null)
+    hint = /[?&]__clerk/.test(window.location.search) ||
+      /(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);
+  var el = document.documentElement;
+  el.setAttribute("data-auth-hint", hint ? "signed-in" : "signed-out");
+  if (hint){
+    el.classList.add("auth-hint-signed-in");
+    if (/^[A-Za-z0-9]$/.test(initial))
+      el.style.setProperty("--auth-initial", '"' + initial + '"');
+  }
+})();
+</script>
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; media-src 'self'; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<title>LeadPage Tools | About &amp; Contact</title>
+<meta name="description" content="About LeadPage Tools: one scan to chat, see the menu, book, review or enquire. Contact support for technical, payment, subscription, account and QR code help." />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="Shreyans Jaiswal" />
+<link rel="canonical" href="https://leadpage-tools.vercel.app/about" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="LeadPage Tools" />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:title" content="LeadPage Tools | About &amp; Contact" />
+<meta property="og:description" content="About LeadPage Tools: one scan to chat, see the menu, book, review or enquire. Contact support for technical, payment, subscription, account and QR code help." />
+<meta property="og:url" content="https://leadpage-tools.vercel.app/about" />
+<meta property="og:image" content="https://leadpage-tools.vercel.app/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="LeadPage Tools | About &amp; Contact" />
+<meta name="twitter:description" content="About LeadPage Tools: one scan to chat, see the menu, book, review or enquire. Contact support for technical, payment, subscription, account and QR code help." />
+<meta name="twitter:image" content="https://leadpage-tools.vercel.app/og-image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Floating pill nav, footer, cookie bar, legal/sign-in modals and
+   About/Contact styles extracted verbatim from public/index.html
+   (main page) so this page matches it exactly; unrelated home/tool
+   rules are omitted. Keep in sync with index.html. */
+:root{
+    --bg:#14110d; --bg2:#1a1712; --card:#1d1913; --card2:#26211a; --ink:#f2ecdf;
+    --muted:#a89f8f; --faint:#7e7769; --line:rgba(242,236,223,.13);
+    --blue:#3b8bff; --banner:#1f7ae0; --wa:#1faa55; --lime:#b8e33d; --orange:#ff6b35;
+    --cream:#f5f1e8; --shadow:0 24px 60px rgba(0,0,0,.45);
+    --poster-bg:#0b3d2e; --poster-fg:#ffffff;
+  }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:104px;
+    scroll-padding-bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;letter-spacing:-.015em;line-height:1.12}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+section[id]{scroll-margin-top:104px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:24px;padding-right:24px;width:100%}
+::selection{background:var(--blue);color:#fff}
+header{position:sticky;top:14px;z-index:50;padding:0 16px}
+.nav{max-width:fit-content;margin:0 auto;display:flex;align-items:center;gap:6px;
+    background:rgba(28,24,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.nav a{text-decoration:none;font-size:.93rem;font-weight:500;color:var(--muted);
+    padding:9px 13px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.nav .brand{color:var(--ink);font-size:1.22rem;font-weight:600;gap:9px;padding:6px 14px;letter-spacing:-.01em}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center;flex:none}
+.brand-mark svg{width:15px;height:15px}
+.nav .cta{background:var(--cream);color:#171410;font-weight:600;border-radius:999px;padding:9px 18px;margin-left:6px}
+.nav .cta:hover{background:#fff;color:#171410}
+@media(max-width:860px){.nav a:not(.brand):not(.cta){display:none}.nav{max-width:100%;justify-content:space-between;width:100%}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+    border-radius:999px;padding:12px 24px;font-weight:600;text-decoration:none;min-height:48px;
+    font-size:.98rem;transition:background .15s,border-color .15s,transform .15s;background:none}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--cream);color:#171410}
+.btn-primary:hover{background:#fff}
+.btn-ghost{border-color:rgba(242,236,223,.28);color:var(--ink)}
+.btn-ghost:hover{border-color:rgba(242,236,223,.55)}
+section.block{padding:130px 0 0}
+@media(max-width:920px){section.block{padding-top:90px}}
+input[type=text],select,textarea{width:100%;border:1px solid var(--line);
+    border-radius:11px;padding:12px 14px;background:#171410;min-height:48px;color:var(--ink)}
+textarea{resize:vertical;min-height:84px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions .btn{padding:11px 22px}
+.err{color:#ff9d8a;font-weight:600;font-size:.9rem;margin-top:12px;display:none}
+footer{margin-top:110px;border-top:1px solid var(--line);
+    padding:44px 0 calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer .f-brand{font-size:1.25rem;font-weight:600;display:flex;align-items:center;gap:9px}
+footer .f-tag{color:var(--faint);font-size:.92rem;margin-top:6px}
+footer nav{display:flex;gap:4px;flex-wrap:wrap}
+footer nav a{padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;
+    color:var(--muted);text-decoration:none;font-size:.94rem}
+footer nav a:hover{color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);visibility:hidden;background:var(--cream);color:#171410;font-weight:600;padding:13px 24px;
+    border-radius:999px;z-index:80;transition:transform .25s;box-shadow:var(--shadow);
+    max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+.modal-back{position:fixed;inset:0;background:rgba(8,6,4,.7);backdrop-filter:blur(4px);
+    z-index:70;display:none;place-items:center;padding:18px}
+.modal-back.open{display:grid}
+.modal{background:var(--card2);border:1px solid rgba(242,236,223,.22);border-radius:20px;
+    padding:32px;max-width:500px;width:100%;max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:1.8rem}
+.modal p{color:var(--muted);line-height:1.65}
+.linklike{background:none;border:0;padding:0;min-height:0;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;font-size:inherit;cursor:pointer}
+.linklike:hover{color:var(--ink)}
+footer nav button{padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;
+    color:var(--muted);background:none;border:0;font-size:.94rem;cursor:pointer}
+footer nav button:hover{color:var(--ink)}
+#cookieBar{position:fixed;left:50%;z-index:65;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);width:min(840px,calc(100% - 32px));
+    background:rgba(38,33,26,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(242,236,223,.25);border-radius:18px;
+    padding:18px 22px;box-shadow:var(--shadow);display:none}
+#cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    column-gap:28px;align-items:center;animation:cookieUp .35s ease}
+@keyframes cookieUp{from{opacity:0;transform:translate(-50%,16px)}
+    to{opacity:1;transform:translate(-50%,0)}}
+#cookieBar .cookie-title{grid-column:1;margin:0 0 5px;font-size:1.12rem;font-weight:600}
+#cookieBar p{grid-column:1;margin:0;color:var(--muted);font-size:.93rem;line-height:1.6}
+#cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}
+#cookieBar .btn{padding:11px 22px;white-space:nowrap}
+body:has(#cookieBar.show){
+    padding-bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body:has(#cookieBar.show) #toast{
+    bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:640px){#cookieBar{width:calc(100% - 24px);padding:12px 14px;
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#cookieBar.show{grid-template-columns:minmax(0,1fr)}#cookieBar .cookie-title{display:none}#cookieBar p{font-size:.84rem;line-height:1.4}#cookieBar .actions{grid-column:1;grid-row:auto;margin-top:10px}#cookieBar .btn{flex:1;padding:8px 8px;min-height:42px;font-size:.92rem}body:has(#cookieBar.show){
+      padding-bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}body:has(#cookieBar.show) #toast{
+      bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+.legal-modal{max-width:780px;max-height:90vh}
+.legal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.legal-nav button{border:1px solid var(--line);background:transparent;border-radius:999px;
+    padding:8px 16px;min-height:42px;font-weight:600;font-size:.9rem;color:var(--muted)}
+.legal-nav button:hover{color:var(--ink);border-color:rgba(242,236,223,.45)}
+.legal-body{color:var(--muted);line-height:1.7;font-size:.95rem}
+.legal-body h4{color:var(--ink);font-size:1.35rem;margin:34px 0 4px;
+    font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:500}
+.legal-body h5{color:var(--ink);font-size:1rem;margin:20px 0 4px}
+.legal-body p,.legal-body li{margin:6px 0}
+.legal-body ul{margin:6px 0;padding-left:22px}
+.legal-body .fill{color:#ffb877;font-weight:600}
+.legal-updated{font-size:.86rem;color:var(--faint)}
+[hidden]{display:none!important}
+.nav a[aria-current="page"]{color:var(--ink);background:rgba(242,236,223,.09)}
+section[id]{scroll-margin-top:0}
+#cookieBar{position:static;left:auto;right:auto;transform:none;
+    width:min(840px,calc(100% - 48px));margin:72px auto 0;padding:20px 24px}
+#cookieBar.show{grid-template-columns:minmax(0,1fr) auto;column-gap:28px;
+    align-items:center;animation:none}
+#cookieBar .cookie-title{font-size:1.05rem;margin-bottom:3px}
+#cookieBar p{font-size:.9rem;line-height:1.55}
+#cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}
+#cookieBar .btn{padding:10px 20px;min-height:44px;white-space:nowrap}
+body:has(#cookieBar.show){
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body:has(#cookieBar.show) #toast{
+    bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:640px){#cookieBar{width:calc(100% - 32px);margin-top:56px;padding:16px 18px}#cookieBar.show{grid-template-columns:minmax(0,1fr)}#cookieBar .cookie-title{display:block}#cookieBar p{font-size:.86rem;line-height:1.5}#cookieBar .actions{grid-column:1;grid-row:auto;margin-top:12px}#cookieBar .btn{flex:1;min-height:44px;padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}}
+.biz-card .bc-head .brand-mark{width:28px;height:28px;border-radius:8px}
+@media(max-width:700px){html{scroll-padding-top:76px}.wrap{padding-left:16px;padding-right:16px}header{top:8px;padding:0 12px}.nav{padding:6px 8px;border-radius:14px}.nav .brand{font-size:1.12rem;padding:5px 8px}.nav .cta{padding:8px 15px;min-height:40px;font-size:.9rem;margin-left:0}footer{margin-top:56px;padding-top:28px}footer nav a,footer nav button{padding:8px 10px}#cookieBar{margin-top:40px}input[type=text],select,textarea{min-height:46px;padding:10px 12px}textarea{min-height:72px}.actions{gap:8px;margin-top:14px}.actions .btn{flex:1 1 auto;padding:10px 16px;min-height:46px}.modal{padding:22px}.legal-nav button{min-height:40px;padding:7px 13px}}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1,h2,h3,.serif,.legal-body h4{
+    font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;
+    letter-spacing:-.028em;line-height:1.12}
+html{scroll-padding-top:0}
+section[id]{scroll-margin-top:112px}
+@media(max-width:700px){section[id]{scroll-margin-top:84px}}
+#cookieBar{position:fixed;top:0;left:0;right:0;bottom:auto;
+    height:auto;max-height:none;z-index:90;
+    width:auto;margin:0;transform:none;border-radius:0;
+    border:0;border-bottom:1px solid rgba(242,236,223,.25);
+    background:rgba(38,33,26,.98);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:calc(12px + env(safe-area-inset-top,0px)) 24px 12px;
+    box-shadow:0 14px 34px rgba(0,0,0,.38)}
+#cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;align-content:center;
+    column-gap:28px;align-items:center;animation:cookieDown .3s ease}
+#cookieBar .cookie-title{grid-column:1;margin:0 0 2px;font-size:1rem}
+#cookieBar p{grid-column:1;margin:0;font-size:.9rem;line-height:1.5}
+#cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;
+    display:grid;grid-template-columns:repeat(3,minmax(118px,1fr));
+    gap:8px;flex-wrap:nowrap}
+#cookieBar .btn{flex:none;padding:10px 14px;min-height:44px;
+    white-space:nowrap;border:1px solid rgba(242,236,223,.35);
+    background:transparent;color:var(--ink);font-weight:600}
+#cookieBar .btn:hover{border-color:rgba(242,236,223,.65);
+    background:rgba(242,236,223,.07)}
+body:has(#cookieBar.show){
+    padding-top:var(--cookie-offset,84px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body:has(#cookieBar.show) header{
+    top:calc(14px + var(--cookie-offset,84px))}
+body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #leadInbox,body:has(#cookieBar.show) #top{
+    scroll-margin-top:calc(112px + var(--cookie-offset,84px))}
+@media(max-width:760px){#cookieBar{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}#cookieBar.show{grid-template-columns:minmax(0,1fr)}#cookieBar .cookie-title{display:none}#cookieBar p{font-size:.84rem;line-height:1.42}#cookieBar .actions{grid-column:1;grid-row:auto;margin-top:9px;
+      grid-template-columns:repeat(3,minmax(0,1fr))}#cookieBar .btn{padding:8px 6px;min-height:42px;font-size:.88rem;
+      white-space:normal;line-height:1.2}body:has(#cookieBar.show) header{
+      top:calc(8px + var(--cookie-offset,118px))}body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #leadInbox,body:has(#cookieBar.show) #top{
+      scroll-margin-top:calc(84px + var(--cookie-offset,118px))}body:has(#cookieBar.show) .tool-nav{
+      top:calc(64px + var(--cookie-offset,118px))}}
+#cookieBar{position:fixed;top:auto;left:50%;right:auto;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);width:min(880px,calc(100% - 24px));
+    margin:0;border-radius:16px;z-index:90;
+    border:1px solid rgba(242,236,223,.25);
+    background:rgba(38,33,26,.97);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:14px 18px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+#cookieBar.show{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;align-content:center;
+    column-gap:24px;align-items:center;animation:cookieRise .3s ease}
+#cookieBar .cookie-title{grid-column:1;margin:0 0 2px;font-size:1rem;display:block}
+#cookieBar p{grid-column:1;margin:0;font-size:.9rem;line-height:1.5}
+#cookieBar .actions{grid-column:2;grid-row:1/span 2;margin-top:0;
+    display:grid;grid-template-columns:repeat(3,minmax(112px,1fr));gap:8px}
+#cookieBar .btn{flex:none;width:100%;padding:10px 12px;min-height:44px;
+    white-space:nowrap;border:1px solid rgba(242,236,223,.35);
+    background:transparent;color:var(--ink);font-weight:600}
+body:has(#cookieBar.show){padding-top:0;
+    padding-bottom:calc(var(--cookie-offset,104px) + 28px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body:has(#cookieBar.show) header{top:14px}
+body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #leadInbox,body:has(#cookieBar.show) #top{scroll-margin-top:0}
+body:has(#cookieBar.show) #toast{
+    bottom:calc(var(--cookie-offset,104px) + 28px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:760px){#cookieBar{width:calc(100% - 20px);padding:12px 14px;
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#cookieBar.show{grid-template-columns:minmax(0,1fr)}#cookieBar .cookie-title{display:none}#cookieBar p{font-size:.85rem;line-height:1.45}#cookieBar .actions{grid-column:1;grid-row:auto;margin-top:10px;
+      grid-template-columns:repeat(3,minmax(0,1fr))}#cookieBar .btn{padding:8px 6px;min-height:44px;font-size:.88rem;
+      white-space:normal;line-height:1.2}body:has(#cookieBar.show) header{top:8px}body:has(#cookieBar.show) .tool-nav{top:64px}}
+.nav button{background:none;border:0;text-decoration:none;font-size:.93rem;
+    font-weight:500;color:var(--muted);padding:9px 13px;border-radius:10px;
+    min-height:40px;display:inline-flex;align-items:center;gap:7px;
+    white-space:nowrap;cursor:pointer}
+.nav button:hover{color:var(--ink)}
+.nav .signin{border:1px solid rgba(242,236,223,.3);border-radius:999px;
+    color:var(--ink);font-weight:600;padding:8px 16px}
+.nav .signin:hover{border-color:rgba(242,236,223,.6)}
+@media(max-width:700px){.nav .cta{display:none}.nav{gap:2px}.nav button{padding:8px 9px;font-size:.9rem}.nav .signin{padding:7px 13px}}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;
+    width:100%;background:#fff;color:#1f1f1f;border:0;border-radius:999px;
+    padding:13px 24px;font-weight:600;min-height:52px;font-size:1rem}
+.google-btn:hover{background:#f1f1f1}
+.google-btn svg{width:20px;height:20px;flex:none}
+.signin-note{border:1px solid var(--line);background:var(--bg2);
+    border-radius:14px;padding:14px 16px;font-size:.92rem}
+.modal .guest-line{text-align:center;margin:16px 0 0}
+.google-btn:disabled{opacity:.65;cursor:wait}
+.nav .signin{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.about-box{border:1px solid rgba(242,236,223,.18);border-radius:22px;
+    background:linear-gradient(150deg,#211c14 0%,#1a1712 60%,#171410 100%);
+    padding:48px;display:grid;grid-template-columns:1.05fr .95fr;gap:52px}
+.about-box h2{font-size:clamp(2rem,4vw,2.9rem);margin:0 0 16px}
+.about-box .about-lead{color:var(--muted);font-size:1.05rem;line-height:1.7;margin:0}
+.about-box h3{font-size:1.05rem;margin:30px 0 6px}
+.about-problems{list-style:none;margin:0;padding:0}
+.about-problems li{padding:13px 0;border-top:1px solid var(--line);
+    color:var(--muted);line-height:1.55}
+.about-problems b{color:var(--ink);font-weight:600}
+.about-steps{list-style:none;counter-reset:astep;margin:0;padding:0}
+.about-steps li{counter-increment:astep;position:relative;
+    padding:14px 0 14px 46px;border-top:1px solid var(--line);
+    color:var(--muted);line-height:1.6}
+.about-steps li::before{content:counter(astep);position:absolute;left:0;top:12px;
+    width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:.88rem}
+.about-steps b{color:var(--ink);font-weight:600}
+@media(max-width:920px){.about-box{grid-template-columns:1fr;gap:8px;padding:34px 26px}}
+@media(max-width:640px){.about-box{padding:26px 20px;border-radius:18px}.about-box .about-long{display:none}.about-problems li{padding:11px 0}.about-steps li{padding-top:12px;padding-bottom:12px}}
+.about-contact{grid-column:1/-1;margin:-26px 0 0;color:var(--muted)}
+.about-contact a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+@media(max-width:920px){.about-contact{margin-top:16px}}
+.contact-box{grid-template-columns:.85fr 1.15fr;gap:44px;align-items:start}
+.contact-lead{color:var(--muted);font-size:1.05rem;line-height:1.7;margin:0}
+.contact-support{margin:28px 0 0;line-height:1.65;color:var(--muted)}
+.contact-support a{color:var(--blue);font-weight:600;
+    text-underline-offset:3px;overflow-wrap:anywhere}
+.contact-ack{margin:14px 0 0;color:var(--muted);line-height:1.65}
+.contact-card{background:var(--bg2);border:1px solid var(--line);
+    border-radius:18px;padding:28px}
+#contactForm{display:grid;gap:18px}
+.contact-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact-field{min-width:0}
+#contactForm label{margin:0 0 7px}
+#contactForm .req{color:#ff9d8a}
+#contactForm input[type=text],#contactForm input[type=email],#contactForm select,#contactForm textarea{
+    width:100%;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;min-height:50px;color:var(--ink)}
+#contactForm textarea{min-height:0}
+#contactForm input:focus,#contactForm select:focus,#contactForm textarea:focus{outline:3px solid rgba(59,139,255,.35);
+    outline-offset:0;border-color:var(--blue)}
+#contactForm [aria-invalid="true"]{border-color:#e0654a}
+.contact-error{color:#ffab99;font-size:.9rem;font-weight:600;
+    margin:7px 0 0;line-height:1.45}
+.contact-hp{position:absolute;left:-9999px;top:auto;width:1px;
+    height:1px;overflow:hidden;opacity:0}
+#contactSubmit{justify-self:start;min-width:190px}
+#contactSubmit:disabled{opacity:.65;cursor:wait}
+.contact-spinner{width:16px;height:16px;flex:none;border-radius:50%;
+    border:2px solid currentColor;border-top-color:transparent;
+    animation:contactSpin .7s linear infinite}
+@keyframes contactSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.contact-spinner{animation:none}}
+.contact-status{border-radius:14px;line-height:1.6;font-weight:600}
+.contact-status:empty{display:none}
+.contact-status:not(:empty){padding:14px 16px;border:1px solid var(--line)}
+.contact-status.is-success{background:rgba(31,170,85,.14);color:#6fe3a0}
+.contact-status.is-error{background:rgba(224,101,74,.13);color:#ffab99}
+.contact-status a{color:inherit;text-underline-offset:3px;
+    overflow-wrap:anywhere}
+@media(max-width:920px){.contact-box{grid-template-columns:1fr;gap:28px}}
+@media(max-width:640px){.contact-row{grid-template-columns:1fr}.contact-card{padding:22px 18px}.contact-lead{font-size:1rem}#contactSubmit{justify-self:stretch;width:100%}}
+@media(max-width:700px){.about-box .about-lead{font-size:1rem}#cookieBar p{white-space:normal}}
+@media(min-width:701px){.about-problems li{padding:11px 0}}
+html[data-theme="light"],html:not([data-theme]){&{
+    --bg:#f4f7fb; --bg2:#edf2f8; --card:#ffffff; --card2:#f1f5fa;
+    --ink:#12233d; --muted:#465b76; --faint:#5b6d84;
+    --line:#d9e2ee; --blue:#1f6feb; --banner:#1f6feb;
+    --wa:#128c4a; --cream:#ffffff;
+    --shadow:0 18px 44px rgba(18,35,61,.14);
+    --shadow-sm:0 1px 3px rgba(18,35,61,.08),0 8px 24px rgba(18,35,61,.06);
+  }&,body{overflow-x:clip}body{background:var(--bg);color:var(--ink)}::selection{background:#bfd7fb;color:#12233d}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:3px solid rgba(31,111,235,.45);outline-offset:2px}header{top:0;padding:0;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}.nav{max-width:1160px;width:100%;margin:0 auto;background:transparent;
+    border:0;border-radius:0;box-shadow:none;padding:10px 24px;gap:4px}.nav .brand{order:1;margin-right:auto;color:var(--ink);
+    font-size:1.28rem;font-weight:800;padding:8px 6px 8px 0}.nav #navDemo{order:2}.nav a[href="#pricing"]{order:3}.nav a[href="#faq"]{order:4}.nav a[href="/about"]{order:5}.nav .signin{order:7}.nav .cta{order:8}.nav a,.nav button{color:var(--muted);font-weight:600;font-size:.94rem;
+    min-height:44px;padding:10px 12px;border-radius:10px}.nav a:hover,.nav button:hover{color:var(--ink);background:#edf3fd}.nav a[aria-current="page"]{color:var(--blue);background:#e3edfd}.nav .brand:hover{background:transparent}.brand-mark{background:var(--blue)}.nav .signin{background:#fff;border:1px solid #c3d0e0;color:var(--ink);
+    border-radius:999px;padding:9px 17px;margin-left:6px}.nav .signin:hover{border-color:var(--blue);color:var(--blue);background:#f4f8ff}.nav .cta{background:var(--blue);color:#fff;border-radius:999px;
+    padding:10px 19px;margin-left:8px}.nav .cta:hover{background:#1859c9;color:#fff}.btn{border-radius:999px;font-weight:700;min-height:48px}.btn-primary{background:var(--blue);color:#fff;box-shadow:var(--shadow-sm)}.btn-primary:hover{background:#1859c9}.btn-ghost{background:#fff;border-color:#c3d0e0;color:var(--ink)}.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:#f4f8ff}.about-box{
+    background:#fff;border:1px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow-sm)}.about-box h2,.about-box h3{color:var(--ink)}.about-box .about-lead{color:var(--muted)}.about-problems li,.about-steps li{border-top-color:var(--line);color:var(--muted)}.about-problems b,.about-steps b{color:var(--ink)}.about-steps li::before{background:var(--blue)}#contactForm input[type=text],#contactForm input[type=email],#contactForm select,#contactForm textarea{border-color:#c3d0e0}#contactForm .req,.contact-error{color:#b42318}#contactForm [aria-invalid="true"]{border-color:#b42318}.contact-status.is-success{background:#ecfdf3;color:#067647}.contact-status.is-error{background:#fef3f2;color:#b42318}input[type=text],select,textarea{
+    background:#fff;border:1px solid #c3d0e0;color:var(--ink);
+    border-radius:12px;min-height:50px}.err{color:#b42318}.linklike{color:var(--blue)}.linklike:hover{color:#1859c9}.modal-back{background:rgba(15,30,51,.55)}.modal{background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 28px 70px rgba(18,35,61,.3);color:var(--ink)}.modal h3{color:var(--ink)}.modal p{color:var(--muted)}.google-btn{background:#fff;color:#12233d;border:1px solid #c3d0e0;
+    border-radius:12px;box-shadow:var(--shadow-sm)}.google-btn:hover{background:#f8fafc;border-color:#8fa8c6}.signin-note{background:#f1f5fa;border-color:var(--line);color:var(--muted)}.legal-nav button{background:#fff;border-color:#c3d0e0;color:var(--muted);min-height:44px}.legal-nav button:hover{color:var(--blue);border-color:var(--blue)}.legal-body{color:var(--muted)}.legal-body h4,.legal-body h5{color:var(--ink)}.legal-body .fill{color:#b45309}.legal-updated{color:var(--faint)}#cookieBar{background:#fff;border:1px solid var(--line);color:var(--ink);
+    box-shadow:0 22px 54px rgba(18,35,61,.24);border-radius:18px}#cookieBar .cookie-title{color:var(--ink)}#cookieBar p{color:var(--muted)}#cookieBar .btn{background:#fff;border:1px solid #c3d0e0;color:var(--ink);min-height:46px}#cookieBar .btn:hover{border-color:var(--blue);color:var(--blue);background:#f4f8ff}#cookieBar #cookieAccept{background:var(--blue);border-color:var(--blue);color:#fff}#cookieBar #cookieAccept:hover{background:#1859c9;color:#fff}#toast{background:#12233d;color:#fff;box-shadow:0 18px 44px rgba(18,35,61,.3)}footer{background:#fff;border-top:1px solid var(--line);margin-top:80px}footer .f-brand{color:var(--ink)}footer .f-tag{color:var(--faint)}footer nav a,footer nav button{color:var(--muted);min-height:44px}footer nav a:hover,footer nav button:hover{color:var(--blue)}section[id]{scroll-margin-top:88px}body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #leadInbox,body:has(#cookieBar.show) #top{scroll-margin-top:88px}body:has(#cookieBar.show) header{top:0}@media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}header{padding:0}.nav{padding:8px 14px;gap:4px}.nav .brand{font-size:1.16rem;padding:6px 4px 6px 0;min-height:44px}.brand-mark{width:28px;height:28px}.nav button{padding:9px 10px;font-size:.9rem;min-height:44px}.nav .signin{padding:8px 14px;margin-left:2px}.about-box{
+      padding:24px 18px;border-radius:20px}input[type=text],select,textarea{min-height:50px}.actions .btn{min-height:50px}.modal{padding:26px 22px;border-radius:20px}#cookieBar{padding:14px 16px}#cookieBar .btn{min-height:46px}footer{margin-top:56px}section[id]{scroll-margin-top:76px}body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #top{scroll-margin-top:76px}body:has(#cookieBar.show) .tool-nav{top:61px}body:has(#cookieBar.show) header{top:0}}}
+html[data-theme],html:not([data-theme]){header{top:14px;padding:0 16px;background:transparent;border:0;
+      backdrop-filter:none;-webkit-backdrop-filter:none}body:has(#cookieBar.show) header{top:14px}.nav{max-width:fit-content;width:auto;margin:0 auto;gap:4px;
+      border-radius:18px;padding:8px 10px}.nav .brand,.nav #navDemo,.nav a[href="#pricing"],.nav a[href="#faq"],.nav a[href="/about"],.nav #navViewDemo,.nav .signin,.nav .theme-toggle,.nav .cta{order:0}.nav .brand{margin-right:0;font-size:1.22rem;font-weight:700;
+      padding:7px 12px}.nav .signin{margin-left:2px}.nav .cta{margin-left:2px}.theme-toggle{width:44px;height:44px;min-height:44px;padding:0;
+      flex:none;display:inline-grid;place-items:center;border-radius:999px;
+      border:1px solid var(--line);background:transparent;color:var(--muted)}.theme-toggle:hover{color:var(--ink);border-color:var(--blue);
+      background:transparent}.theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;
+      stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle .icon-sun{display:none}section[id]{scroll-margin-top:92px}body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #leadInbox,body:has(#cookieBar.show) #top{scroll-margin-top:92px}@media(max-width:980px){.nav{width:100%;max-width:100%;justify-content:space-between}.nav a:not(.brand):not(.cta){display:none}.nav #navDemo:not([hidden]),.nav #navViewDemo:not([hidden]){
+        display:inline-flex}}@media(max-width:560px){.nav .brand-name{display:none}.nav #navDemo,.nav #navViewDemo{padding:8px 6px;font-size:.9rem}}@media(max-width:700px){header{top:8px;padding:0 10px}body:has(#cookieBar.show) header{top:8px}.nav{padding:6px 8px;gap:2px;border-radius:16px}.nav .brand{font-size:1.08rem;padding:6px 4px;gap:7px;min-height:44px}.brand-mark{width:26px;height:26px;border-radius:8px}.nav .signin{padding:8px 11px;margin-left:0;font-size:.9rem;min-height:44px}.nav .cta{display:none}.theme-toggle{width:42px;height:42px;min-height:42px}body:has(#cookieBar.show) .tool-nav{top:72px}section[id]{scroll-margin-top:80px}body:has(#cookieBar.show) section[id],body:has(#cookieBar.show) .flashcards,body:has(#cookieBar.show) #top{scroll-margin-top:80px}}@media(max-width:380px){header{padding:0 8px}.nav{padding:6px;gap:1px}.nav .brand{font-size:.98rem;padding:6px 2px;gap:6px}.brand-mark{width:24px;height:24px}.nav .signin{padding:8px 9px;font-size:.86rem}.theme-toggle{width:40px;height:40px;min-height:40px}}}
+html[data-theme="light"] .nav,html:not([data-theme]) .nav{
+    background:rgba(255,255,255,.92);border:1px solid var(--line);
+    box-shadow:0 14px 36px rgba(18,35,61,.14);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="dark"] .nav{
+    background:rgba(28,24,18,.88);border:1px solid rgba(242,236,223,.18);
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+html[data-theme="dark"]{color-scheme:dark;--muted:#c4baa8;--faint:#aa9f8c;--line:rgba(242,236,223,.19);a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+      outline:3px solid rgba(143,188,255,.65);outline-offset:2px}.nav .signin{border-color:rgba(242,236,223,.4);color:var(--ink)}.nav .signin:hover{border-color:rgba(242,236,223,.7)}.nav .cta{background:var(--cream);color:#171410}.nav .cta:hover{background:#fff;color:#171410}.btn-ghost{border-color:rgba(242,236,223,.42)}.btn-ghost:hover{border-color:rgba(242,236,223,.7)}.linklike{color:#9cc8ff}.linklike:hover{color:#c4deff}input[type=text],select,textarea{
+      border-color:rgba(242,236,223,.3)}.legal-nav button{border-color:rgba(242,236,223,.32)}.err{color:#ffab99}.modal{border-color:rgba(242,236,223,.3)}.google-btn{border:1px solid #c3d0e0}#cookieBar{border-color:rgba(242,236,223,.32)}#cookieBar #cookieAccept{background:var(--cream);
+      border-color:var(--cream);color:#171410}#cookieBar #cookieAccept:hover{background:#fff;color:#171410}}
+.nav button.signin.is-avatar{width:44px;height:44px;min-height:44px;
+    padding:2px;border-radius:50%;flex:none;justify-content:center;
+    overflow:hidden}
+.nav button.signin.is-avatar img{width:100%;height:100%;
+    border-radius:50%;object-fit:cover;display:block}
+.nav button.signin.is-avatar .avatar-initial{width:100%;height:100%;
+    border-radius:50%;display:grid;place-items:center;
+    background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
+html.auth-hint-signed-in:not(.auth-resolved) #navDemo{display:none!important}
+html.auth-hint-signed-in:not(.auth-resolved) #navViewDemo,html.auth-hint-signed-in:not(.auth-resolved) #footerViewDemo{display:inline-flex!important}
+html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{
+    width:44px;height:44px;min-height:44px;padding:2px;flex:none;
+    border-radius:50%;justify-content:center;overflow:hidden;
+    color:transparent;font-size:0;background:var(--blue);
+    animation:authSkeleton 1.1s ease-in-out infinite}
+html.auth-hint-signed-in:not(.auth-resolved) #signInBtn::after{
+    content:var(--auth-initial,"");color:#fff;font-size:1rem;
+    font-weight:700;line-height:1}
+@keyframes authSkeleton{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{animation:none}}
+footer .footer-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;align-items:start}
+footer nav{flex-direction:column;align-items:flex-start}
+footer nav h4{margin:0 0 8px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
+@media (max-width:900px){footer .footer-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){footer .footer-grid{grid-template-columns:1fr}}
+  /* /about page layout: About section + Contact section, same
+     floating bar and footer as the main page */
+  main.about-main{padding-top:56px}
+  main.about-main section.block{padding-top:0}
+  main.about-main section.block + section.block{padding-top:72px}
+  .about-box h1{font-size:clamp(2rem,4vw,2.9rem);margin:0 0 16px}
+  .biz-info{margin-top:24px;display:grid;gap:10px}
+  .biz-info div{border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+  .biz-info b{color:var(--ink)}
+  .biz-info a{color:var(--blue);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+
+</style>
+<script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+</head>
+<body>
+
+<div id="cookieBar" role="region" aria-label="Cookie consent">
+  <p class="cookie-title">Cookies</p>
+  <p>No ads or analytics before you choose. <button type="button" class="linklike" data-legal="cookies">Cookie Notice</button> · <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button></p>
+  <div class="actions">
+    <button type="button" class="btn" id="cookieAccept">Accept all</button>
+    <button type="button" class="btn" id="cookieReject">Reject</button>
+    <button type="button" class="btn" id="cookieEssential">Only essential</button>
+  </div>
+</div>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="/" aria-label="LeadPage Tools home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
+      </span>
+      <span class="brand-name">LeadPage</span>
+    </a>
+    <!-- Business tools is signed-out only (opens the demo);
+         signed-in users get View demo instead, below -->
+    <a href="/#demo" id="navDemo">Business tools</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#faq">Questions</a>
+    <a href="/about" aria-current="page">About</a>
+    <a href="/about#contact">Contact</a>
+    <!-- signed-in only: preview the signed-out demo without
+         signing out; the logo/home stays the signed-in home -->
+    <a href="/#demo" id="navViewDemo" hidden>View demo</a>
+    <button type="button" class="signin" id="signInBtn">Sign in</button>
+    <button type="button" class="theme-toggle" id="themeToggle"
+      aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>
+    </button>
+    <a class="cta" id="startNow" href="/#demo">Start now &rarr;</a>
+  </div>
+</header>
+
+<main class="about-main">
+<section class="block" id="about" aria-labelledby="aboutTitle">
+  <div class="wrap">
+    <div class="about-box">
+      <div>
+<h1 id="aboutTitle">About LeadPage</h1>
+        <p class="about-lead">One scan to chat, see the menu, book, review or enquire. No heavy software.</p>
+        <h3>Problems it solves</h3>
+        <ul class="about-problems">
+          <li><b>Missed WhatsApp enquiries</b></li>
+          <li><b>Bookings scattered everywhere</b></li>
+          <li><b>Stale menus &amp; QRs</b> — renew, same poster.</li>
+          <li><b>Reviews forgotten</b></li>
+          <li><b>Bio with no next step</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">How it works</h3>
+        <ol class="about-steps">
+          <li><b>Pick a tool, add details.</b></li>
+          <li><b>Print or share.</b></li>
+          <li><b>Scan → enquiry in your inbox.</b></li>
+        </ol>
+      </div>
+      <p class="about-contact">Need help? <a href="#contact">Contact us</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="contact" aria-labelledby="contactTitle">
+  <div class="wrap">
+    <div class="about-box contact-box">
+      <div>
+        <h2 id="contactTitle">Get in Touch</h2>
+        <p class="contact-lead">Have a question, need assistance, or experiencing an issue with LeadPage? Send us a message, and we'll get back to you as soon as possible.</p>
+        <div class="biz-info">
+          <div><b>Brand:</b> LeadPage Tools</div>
+          <div><b>Operated By:</b> Shreyans Jaiswal</div>
+          <div><b>Support Email:</b> <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a></div>
+          <div><b>Support Response Time:</b> Within 2 business days</div>
+          <div><b>Grievance Officer:</b> Shreyans Jaiswal</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <form id="contactForm" novalidate>
+          <div class="contact-row">
+            <div class="contact-field">
+              <label for="contactName">Full Name <span class="req" aria-hidden="true">*</span></label>
+              <input id="contactName" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="contactNameError">
+              <p class="contact-error" id="contactNameError" hidden></p>
+            </div>
+            <div class="contact-field">
+              <label for="contactEmail">Email <span class="req" aria-hidden="true">*</span></label>
+              <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contactEmailError">
+              <p class="contact-error" id="contactEmailError" hidden></p>
+            </div>
+          </div>
+          <div class="contact-field">
+            <label for="contactSubject">Subject <span class="req" aria-hidden="true">*</span></label>
+            <input id="contactSubject" name="subject" type="text" maxlength="120" required aria-describedby="contactSubjectError">
+            <p class="contact-error" id="contactSubjectError" hidden></p>
+          </div>
+          <div class="contact-field">
+            <label for="contactCategory">Issue Category <span class="req" aria-hidden="true">*</span></label>
+            <select id="contactCategory" name="category" required aria-describedby="contactCategoryError">
+              <option value="" disabled selected>Select a category</option>
+              <option>Technical Issue / Bug Report</option>
+              <option>Payment &amp; Subscription Issues</option>
+              <option>Account &amp; Login Issues</option>
+              <option>QR Code Issues</option>
+              <option>Feature Request</option>
+              <option>General Enquiry</option>
+              <option>Other</option>
+            </select>
+            <p class="contact-error" id="contactCategoryError" hidden></p>
+          </div>
+          <div class="contact-field">
+            <label for="contactMessage">Message <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="contactMessage" name="message" rows="6" maxlength="4000" required aria-describedby="contactMessageError"></textarea>
+            <p class="contact-error" id="contactMessageError" hidden></p>
+          </div>
+          <div class="contact-hp" aria-hidden="true">
+            <input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="contact-status" id="contactStatus" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary" id="contactSubmit">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <div class="f-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
+        </span>
+        LeadPage Tools
+      </div>
+      <div class="f-tag">Operated by Shreyans Jaiswal</div>
+      <div class="f-tag">Built by Shreyans Jaiswal</div>
+    </div>
+    <nav aria-label="Product"><h4>Product</h4>
+      <a href="/#tools">Features</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/tools.html">QR Tools</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/tools.html#whatsapp">WhatsApp QR generator</a>
+      <a href="/tools.html#review">Google review QR</a>
+      <a href="/tools.html#menu">Smart menu &amp; ordering QR</a>
+      <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
+      <a href="/tools.html#offer">Offer booking QR</a>
+      <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
+      <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
+    </nav>
+    <nav aria-label="Company"><h4>Company</h4>
+      <a href="/about">About Us</a>
+      <a href="/about#contact">Contact Us</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <nav aria-label="Legal"><h4>Legal</h4>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <button type="button" data-legal="refunds">Refund &amp; Cancellation</button>
+      <button type="button" data-legal="cookies">Cookie Policy</button>
+      <button type="button" id="cookieChoices">Cookie choices</button>
+    </nav>
+    <nav aria-label="Support"><h4>Support</h4>
+      <a href="/about#contact">Contact Support</a>
+      <a href="mailto:shreyansjaiswalgskills704@gmail.com">Support Email</a>
+      <button type="button" data-legal="contact">Grievance Redressal</button>
+    </nav>
+  </div>
+  <div class="wrap f-copy">&copy; 2026 LeadPage Tools. All rights reserved.</div>
+</footer>
+
+<div class="modal-back" id="signInBack" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+  <div class="modal">
+    <h3 id="signInTitle">Sign in</h3>
+    <div id="signInGuestView">
+    <p>Google or email link. QRs on this device stay saved.</p>
+    <button type="button" class="google-btn" id="googleSignIn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.8-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+    <p class="signin-note" id="signInNote" role="alert" hidden></p>
+    <p class="guest-line"><button type="button" class="linklike" id="signInClose">Not now</button></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+  <div class="modal legal-modal">
+    <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
+    <p class="legal-updated">Last updated: 18 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
+    <div class="legal-nav">
+      <button type="button" data-legal-jump="legal-terms">Terms</button>
+      <button type="button" data-legal-jump="legal-privacy">Privacy</button>
+      <button type="button" data-legal-jump="legal-refunds">Refunds</button>
+      <button type="button" data-legal-jump="legal-cookies">Cookies</button>
+      <button type="button" data-legal-jump="legal-contact">Contact</button>
+    </div>
+    <div class="legal-body">
+      <h4 id="legal-terms">Terms of Service</h4>
+      <h5>1. Who we are and what this is</h5>
+      <p>LeadPage Tools (&ldquo;LeadPage&rdquo;, &ldquo;we&rdquo;) is built and operated by <b>Shreyans Jaiswal</b> (&ldquo;the operator&rdquo;). References to &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo; mean Shreyans Jaiswal as operator of LeadPage Tools. We provide WhatsApp link/QR, Google review QR and menu QR generators, Instagram bio link and offer booking pages, plus enquiry pages and a lead inbox for local businesses. Some features shown on this site are previews; a feature is included in your plan only when we confirm it in writing or it is live in your account.</p>
+      <h5>2. Accepting these terms</h5>
+      <p>By using the generators, creating a page, reserving a slot or buying a plan, you agree to these Terms, the Privacy Notice and the Cancellation &amp; Refunds policy. If you act for a business, you confirm you are authorised to bind it. You must be 18 or older to buy a paid plan.</p>
+      <h5>3. Your content and your responsibility to check it</h5>
+      <ul>
+        <li>You are responsible for the accuracy of every phone number, review link, price, offer and message you enter. <b>Test-scan every QR with your own phone before printing or sharing it.</b> We are not liable for printing costs or lost enquiries caused by a wrong number or link you supplied.</li>
+        <li>You keep ownership of your business content and your business and customer data. You give us a limited, non-exclusive licence to host, display and process it only as needed to provide, secure and support the service. We claim no ownership over it, and we do not sell it.</li>
+        <li>Do not upload content you do not have rights to, or that is unlawful, misleading or infringes anyone's rights.</li>
+        <li><b>You alone are responsible for your business, your offers, your customer communications and everything your QR codes and pages link to.</b> LeadPage only provides the tool and the redirect; we do not create, verify, approve or control your content, prices, claims or fulfilment, and providing the tool does not make us a party to any deal between you and your customers.</li>
+        <li>You must keep your account credentials secure and are responsible for activity under your account. Tell us promptly about unauthorised use.</li>
+        <li>Honour the prices and offers you publish, and state their validity and conditions clearly. If an offer changes or ends, update or remove its page and poster promptly.</li>
+      </ul>
+      <h5>4. Acceptable use</h5>
+      <p>You must not use LeadPage for spam or bulk unsolicited messaging, fake or incentivised Google reviews, impersonation, fraud, harassment, or anything unlawful. Only message people who have contacted you or consented, and follow WhatsApp's and Google's own policies. We may suspend or remove pages and accounts that break this section. Where practical we will tell you why and give you a reasonable chance to fix the problem or explain; we may act immediately, without a refund for the affected period, where the breach is serious, unlawful, fraudulent or puts other people or the service at risk.</p>
+      <h5>4A. Abuse reports and takedowns</h5>
+      <p>Anyone who scans a LeadPage QR can report it from the Report this QR page if it is used for spam, a scam, fake or incentivised reviews, impersonation or harassment. We are not obliged to monitor user content, but we may review reports and content, and may disable a QR (scans stop redirecting immediately, including printed posters), suspend or terminate the account behind it, preserve records, and share relevant information with authorities or affected platforms where law requires or permits. Serious or unlawful abuse may be acted on immediately without prior notice and without a refund for the affected period. If your QR or account was disabled and you believe it is a mistake, contact the grievance officer with your account email and business name; we will review and restore access if the report was wrong. Starter QR codes are <b>valid 7 days only</b>: after day 7 they stop working and cannot be edited or downloaded until you upgrade to Pro.</p>
+      <h5>5. No affiliation, no guaranteed results</h5>
+      <p>LeadPage is not affiliated with, endorsed by, or a partner of WhatsApp, Meta, Google or Instagram. Their names and marks belong to them. Equally, a business using LeadPage is not endorsed, verified or recommended by us, and example or demo businesses shown on this site are illustrations, not customers or endorsements, unless we say so expressly. We provide tools to collect and organise enquiries; we do not guarantee any number of scans, enquiries, reviews, bookings or sales.</p>
+      <h5>6. Plans, prices and payment</h5>
+      <ul>
+        <li><b>Starter QR codes and copied links stay valid for 7 days from creation, and this expiry is shown on the tool before you download or print a poster.</b> After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes are permanent while your Pro plan is active. Please check the expiry before printing. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal, but renewing restores the same poster without reprinting.</li>
+        <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
+        <li>Payments for billing in India are processed by <b>Razorpay</b> in INR (UPI, cards, netbanking and other methods Razorpay enables). Payments for billing outside India are processed by <b>PayPal</b> in USD. Your billing country decides the provider and currency, and the currency shown at checkout is the currency charged. We never see or store your card number, CVV or banking credentials; the provider handles them under its own terms. Your plan activates only after the provider confirms payment to us server-side, never from a browser redirect alone.</li>
+        <li>Where recurring billing is offered at checkout, subscriptions renew each billing period until cancelled; you can cancel from Dashboard &rarr; Subscription, cancellation stops future renewals and access continues until the end of the paid period. Where checkout says one-time, it buys one month of Pro with no automatic renewal. Pro is ₹999/month in India and $19/month internationally; done-for-you setup is ₹4,999 one-time in India and $149 internationally; the founding setup offer, while shown, is ₹2,999 in India / $99 internationally with the first month of Pro included. Taxes are extra where applicable, and the final payable amount shown at checkout is the amount charged for that purchase. If a renewal payment fails, we may retry or pause Pro at the end of the paid period until payment succeeds. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
+      </ul>
+      <h5>7. Availability and changes</h5>
+      <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
+      <h5>8. Liability</h5>
+      <p>To the extent permitted by law, the service is provided &ldquo;as is&rdquo; with reasonable efforts to keep it working, and our total liability arising from the service is limited to the fees you paid us in the 3 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect or consequential loss, lost profits, lost enquiries or reviews, printing or advertising costs, or losses caused by third-party platforms, by information you supplied, by your customers, or by a QR being disabled or expired in line with these Terms. Nothing in these Terms limits liability that cannot be limited by law, or your rights as a consumer under Indian law.</p>
+      <h5>9. Indemnity</h5>
+      <p>You agree to indemnify and hold harmless Shreyans Jaiswal as operator of LeadPage Tools against third-party claims, damages, penalties and reasonable legal costs arising from your content or links, your business or customer dealings, your misuse of the service, or your breach of these Terms, of law, or of WhatsApp/Google/Instagram policies. This does not cover claims caused by our own negligence or wilful misconduct. We will notify you of a claim we seek indemnity for and let you participate in its defence where practical.</p>
+      <h5>10. Ending the service</h5>
+      <p>You may stop using LeadPage and cancel a paid plan at any time under the Refunds policy. We may suspend or terminate access for breach, non-payment, fraud risk or legal reasons, with notice and a reasonable chance to respond where practical, except where immediate action is needed for safety, fraud or legal reasons. Sections that by nature should survive (content licence for material already shared, liability, indemnity, governing law) survive termination.</p>
+      <h5>11. Changes, law and disputes</h5>
+      <p>We may update these Terms; the version on this site with its date applies, and material changes to paid plans will be notified reasonably in advance. These Terms are governed by the laws of India. Please contact us first so we can try to resolve any dispute in good faith; unresolved disputes are subject to the courts of India, without affecting any consumer forum or other rights you have by law where you live. If any clause is unenforceable, the rest still applies.</p>
+
+      <h4 id="legal-privacy">Privacy Notice</h4>
+      <p>This notice explains how we handle personal data under India's Digital Personal Data Protection Act, 2023 and other applicable law. The data fiduciary is <b>Shreyans Jaiswal</b>, builder and operator of LeadPage Tools. Grievance officer: <b>Shreyans Jaiswal</b>, <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>. We collect only the personal data needed to run the tools, your pages and your plan (data minimisation), and we do not sell personal data.</p>
+      <h5>What happens on this website today</h5>
+      <p>The generators and the preview on this page run in your browser, and preview leads exist only in this tab's memory and disappear on reload. QRs you create as a guest are autosaved with their tool inputs in your browser's local storage on this device, so they are here when you return; that saving does not send them to us, you can delete any of them in My QRs, and clearing your browser data removes them. If you sign in, Clerk, our sign-in provider, processes your name and email and sets essential cookies to keep you signed in; QRs saved on this device are then shown under your account on this device and are not yet synced to other devices. One exception: Starter QR codes and copied links work through LeadPage's redirect service so their 7-day validity and same-poster renewal can work. When you download a poster or renew a QR, the destination you entered (for example your WhatsApp number, review link, menu or bio links) and its expiry date are sent to that service, and a renewal record for that QR is kept while the QR is in use and for a short period after its last expiry, then deleted. Anyone who scans the QR also reaches the redirect service, which sends them to your destination while the QR is valid. We set no advertising cookies. First-party analytics (visits, tool use and sign-up conversion, with an anonymous session id hashed on our server) run only if you choose Accept all in the cookie bar; otherwise nothing is sent (see Cookie Notice). When you tap a WhatsApp or Google link, you leave our site and that company's privacy policy applies.</p>
+      <h5>What we collect when you become a customer</h5>
+      <ul>
+        <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
+        <li><b>Lead data:</b> enquiries your customers submit on your page (name, phone number, interest, message). For lead data, you decide why it is collected and must have a lawful basis and your customers' consent to contact them; we process it to provide your inbox and follow-up tools.</li>
+        <li><b>Payment and subscription data:</b> Razorpay (India, INR) or PayPal (international, USD) processes your payment; we receive and store provider, transaction/order/subscription IDs, amount, currency, billing country, status and refund status so we can activate your plan, show history in your dashboard, prevent duplicate charges and handle refunds. We never receive or store card numbers, CVV or banking credentials.</li>
+        <li><b>Technical data:</b> basic logs needed for security and operation (such as IP address, device/browser type and timestamps) from our hosting provider.</li>
+      </ul>
+      <h5>Why we use it and who sees it</h5>
+      <p>We use personal data to provide and secure the service, activate plans, support you, prevent abuse, meet legal and tax duties, and, only with your consent, send product updates. We share data only with processors we need (hosting, payment, messaging/email providers) under contract, with WhatsApp/Google when you or your customer use their links, and where law requires or permits, including with authorities or affected platforms when investigating abuse, fraud or unlawful use. Abuse reports about a QR, and our audit records of disabling, suspending or restoring QRs and accounts, are kept as long as needed for safety, legal and dispute purposes. For lead data your customers submit, you are responsible for having a lawful basis and consent to contact them; do not use LeadPage to collect data you have no right to collect. We do not sell personal data.</p>
+      <h5>Retention, security and your rights</h5>
+      <p>We keep account and lead data while your account is active and for a reasonable period after for legal, tax and dispute purposes, then delete or anonymise it. We use reasonable technical and organisational safeguards, but no system is perfectly secure; tell us immediately if you suspect unauthorised access. You may request access to, correction, updating or deletion (erasure) of your personal data, withdraw consent where processing is based on consent, and complain first to our grievance officer, Shreyans Jaiswal, and to the Data Protection Board of India. Contact <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>; we will respond within the timelines required by law. Our service is for businesses and adults; do not submit children's data.</p>
+
+      <h4 id="legal-refunds">Cancellation &amp; Refunds</h4>
+      <p>This policy is operated by <b>Shreyans Jaiswal</b>. It is written to be fair both ways: you get your money back where work has not started or we have not delivered, and completed work and time already used are paid for.</p>
+      <ul>
+        <li><b>Founding deposit (₹500):</b> adjusted against your setup fee. Fully refundable any time before setup work starts.</li>
+        <li><b>Done-for-you setup (₹2,999 founding / ₹4,999 standard):</b> full refund if you cancel before we start. Once your page and posters are delivered, the setup fee is non-refundable because the work is complete. If we fail to deliver within 7 days of payment for reasons on our side, you may choose a full refund of the setup fee.</li>
+        <li><b>Pro (₹999/month or $19/month):</b> cancel anytime by emailing <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>. Cancellation stops the next renewal and access continues to the end of the paid period. Fees for a partial period are non-refundable, except for a duplicate or erroneous charge or where we failed to provide the service for that period, in which case we will refund the affected amount.</li>
+        <li><b>Duplicate or erroneous payments:</b> contact us within 7 days and a duplicate or erroneous charge will be refunded in full. Please contact us before raising a chargeback so we can fix it faster; raising a chargeback for a valid charge, or chargeback abuse, may lead us to suspend the service until the matter is resolved.</li>
+        <li><b>How refunds are paid:</b> to the original payment method through our payment provider, within 7–10 business days after we approve the refund; your bank may take a little longer to show it. To request one, email <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a> with your business name and payment ID. If we decline a refund, we will explain why.</li>
+        <li><b>Shipping:</b> LeadPage is a digital service. Posters are downloadable files you print yourself; nothing is physically shipped, so there are no shipping charges.</li>
+      </ul>
+
+      <h4 id="legal-cookies">Cookie Notice</h4>
+      <p>We use <b>no advertising or cross-site tracking cookies</b>, and the tools need none to work. No non-essential cookies or analytics run before you choose. <b>Accept all</b> turns on our own first-party analytics only: page visits, which tools are opened and whether sign-up completes, tied to an anonymous random session id stored on your device and hashed on our server (no IP address, user agent, name or business data; kept up to 12 months), <b>Reject</b> keeps them off, and <b>Only essential</b> allows only cookies needed for the site to work and to remember this choice. Your choice is remembered on your device for 180 days, in a first-party cookie mirrored in your browser's local storage, so the banner does not keep reappearing as you move between pages. It records only that one choice, nothing about you or your business. Essential local storage keeps your guest QRs and tool inputs on this device so My QRs works and remembers your light or dark mode choice, and if you sign in, Clerk sets essential cookies to keep you signed in (see the Privacy Notice); deleting a QR in My QRs removes it. You can change your cookie choice any time with &ldquo;Cookie choices&rdquo; in the footer. Choosing Reject or Only essential, or changing your choice later, keeps analytics off and deletes nothing you created; you can also clear the session id by clearing site data. You can also block or delete cookies in your browser settings; the generators will still work, and the banner may then show again.</p>
+
+      <h4 id="legal-contact">Contact</h4>
+      <p>LeadPage Tools, built and operated by <b>Shreyans Jaiswal</b>.<br>
+      <p><b>Contact form:</b> if you send us a message through the contact form, the details you provide (name, email, subject, category and message) are used only to respond to your message. They are stored in our support inbox and may be emailed to our support address through our email provider. We keep them while needed for support, legal or dispute purposes, and we never sell them.</p>
+      Support: <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a><br>
+      Grievance officer: <b>Shreyans Jaiswal</b>, <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>. We aim to acknowledge support and grievance messages within 2 business days.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="legalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  /* ---------- Legal pages + cookie consent ---------- */
+  var legalLastFocused = null;
+  function openLegal(section){
+    legalLastFocused = document.activeElement;
+    $("legalBack").classList.add("open");
+    var target = section ? $("legal-" + section) : null;
+    var box = $("legalBack").querySelector(".modal");
+    box.scrollTop = 0;
+    if (target && section !== "terms"){
+      box.scrollTop = Math.max(0,
+        target.getBoundingClientRect().top - box.getBoundingClientRect().top - 24);
+    }
+    try { $("legalClose").focus({ preventScroll:true }); } catch(e){ $("legalClose").focus(); }
+  }
+  function closeLegal(){
+    if (!$("legalBack").classList.contains("open")) return;
+    $("legalBack").classList.remove("open");
+    if (legalLastFocused && legalLastFocused.focus) legalLastFocused.focus();
+  }
+  document.addEventListener("click", function(e){
+    var opener = e.target.closest("[data-legal]");
+    if (opener){ openLegal(opener.getAttribute("data-legal")); return; }
+    var jump = e.target.closest("[data-legal-jump]");
+    if (jump){
+      var t = $(jump.getAttribute("data-legal-jump"));
+      var box = $("legalBack").querySelector(".modal");
+      if (t) box.scrollTop = Math.max(0, box.scrollTop +
+        t.getBoundingClientRect().top - box.getBoundingClientRect().top - 24);
+    }
+  });
+  $("legalClose").addEventListener("click", closeLegal);
+  $("legalBack").addEventListener("click", function(e){ if (e.target === this) closeLegal(); });
+  document.addEventListener("keydown", function(e){
+    if (!$("legalBack").classList.contains("open")) return;
+    if (e.key === "Escape"){ closeLegal(); return; }
+    if (e.key !== "Tab") return;
+    var f = Array.prototype.filter.call(
+      $("legalBack").querySelectorAll("button, a[href]"),
+      function(el){ return !el.disabled; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+  /* The choice is remembered on this device (a first-party cookie,
+     mirrored in local storage) so the bar stays away across pages,
+     reloads and back navigation. Either store alone is enough,
+     which covers browsers that block one of them; if both are
+     unavailable the bar simply shows again next visit. */
+  var COOKIE_KEY = "leadpage_cookie_choice";
+  var cookieChoice = "";
+  var COOKIE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
+  function validChoice(v){
+    return v === "accepted" || v === "rejected" || v === "essential";
+  }
+  function readCookieChoice(){
+    try {
+      var m = document.cookie.match(
+        new RegExp("(?:^|; )" + COOKIE_KEY + "=(accepted|rejected|essential)"));
+      if (m) return m[1];
+    } catch(e){}
+    try {
+      var v = window.localStorage.getItem(COOKIE_KEY) || "";
+      var parts = v.split("|");
+      if (validChoice(parts[0])){
+        /* mirrored copy also expires after 180 days; older
+           values without a timestamp are still honoured once */
+        if (!parts[1] || (Date.now() - (+parts[1])) < COOKIE_MAX_AGE_MS)
+          return parts[0];
+        window.localStorage.removeItem(COOKIE_KEY);
+      }
+    } catch(e){}
+    return "";
+  }
+  function storeCookieChoice(choice){
+    try {
+      document.cookie = COOKIE_KEY + "=" + choice +
+        "; Max-Age=" + (180 * 24 * 60 * 60) + "; Path=/; SameSite=Lax" +
+        (window.location.protocol === "https:" ? "; Secure" : "");
+    } catch(e){}
+    try { window.localStorage.setItem(COOKIE_KEY, choice + "|" + Date.now()); } catch(e){}
+  }
+  function syncCookieOffset(){
+    var bar = $("cookieBar");
+    if (bar.classList.contains("show")){
+      document.documentElement.style.setProperty(
+        "--cookie-offset", bar.offsetHeight + "px");
+    } else {
+      document.documentElement.style.removeProperty("--cookie-offset");
+    }
+  }
+  function syncCookieBar(){
+    cookieChoice = readCookieChoice();
+    $("cookieBar").classList.toggle("show", !cookieChoice);
+    syncCookieOffset();
+  }
+  function setCookieChoice(choice){
+    cookieChoice = choice;
+    storeCookieChoice(choice);
+    $("cookieBar").classList.remove("show");
+    syncCookieOffset();
+    if (choice === "accepted") track("page_view");
+    toast(choice === "accepted"
+      ? "Thanks. Cookie choice saved for 180 days"
+      : choice === "essential"
+        ? "Understood. Only essential cookies will be used"
+        : "Understood. Non-essential cookies stay off");
+  }
+  $("cookieAccept").addEventListener("click", function(){ setCookieChoice("accepted"); });
+  $("cookieReject").addEventListener("click", function(){ setCookieChoice("rejected"); });
+  $("cookieEssential").addEventListener("click", function(){ setCookieChoice("essential"); });
+  $("cookieChoices").addEventListener("click", function(){
+    /* the bar is fixed at the bottom, so it is visible from the
+       footer without scrolling the page */
+    $("cookieBar").classList.add("show");
+    syncCookieOffset();
+    $("cookieAccept").focus({ preventScroll: true });
+  });
+  window.addEventListener("resize", syncCookieOffset);
+  /* back/forward restores and other tabs pick up the stored choice */
+  window.addEventListener("pageshow", syncCookieBar);
+  window.addEventListener("storage", function(e){
+    if (!e || e.key === COOKIE_KEY || e.key === null) syncCookieBar();
+  });
+  syncCookieBar();
+
+  /* Consent-gated first-party analytics (17 Dec): NOTHING is
+     sent and no session id is created until the visitor picks
+     "Accept all". Then only page/tool/signup events with an
+     anonymous random session id (hashed server-side; no IP,
+     user agent, name or business data). Reject / Only
+     essential / no choice = analytics stays off. */
+  var analyticsSession = "";
+  function analyticsOn(){ return cookieChoice === "accepted"; }
+  function track(type, tool){
+    if (!analyticsOn()) return;
+    try {
+      if (!analyticsSession){
+        analyticsSession = window.localStorage.getItem("leadpage-analytics-session") || "";
+        if (!/^[A-Za-z0-9_-]{16,64}$/.test(analyticsSession)){
+          analyticsSession = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID().replace(/-/g, "")
+            : String(Date.now()) + Math.random().toString(36).slice(2, 18);
+          window.localStorage.setItem("leadpage-analytics-session", analyticsSession);
+        }
+      }
+      var payload = JSON.stringify({ type: type, tool: tool || null,
+        path: "/about",
+        sessionId: analyticsSession, consent: true });
+      if (navigator.sendBeacon)
+        navigator.sendBeacon("/api/analytics",
+          new Blob([payload], { type: "application/json" }));
+      else fetch("/api/analytics", { method: "POST", keepalive: true,
+        headers: { "content-type": "application/json" }, body: payload })
+        .catch(function(){});
+    } catch(e){}
+  }
+  window.__leadpageTrack = track;
+  if (analyticsOn()) track("page_view");
+  document.addEventListener("click", function(e){
+    var card = e.target.closest && e.target.closest(".flash-card[data-tool]");
+    if (card) track("tool_click", card.getAttribute("data-tool"));
+    var su = e.target.closest &&
+      e.target.closest("#signInBtn, .js-signin, #googleSignIn");
+    if (su && !currentUser) track("signup_click");
+  });
+  /* ---------- Contact form ----------
+     Posts to /api/contact on the live site. Guarded so it
+     does nothing on a page without the form. A failed send
+     (including this preview, which has no backend) keeps
+     the typed text and offers the support email instead;
+     success is only claimed on a 2xx response. */
+  (function(){
+    var form = $("contactForm");
+    if (!form) return;
+    var CATEGORIES = [
+      "Technical Issue / Bug Report",
+      "QR Code Issues",
+      "Payment & Subscription Issues",
+      "Account & Login Issues",
+      "Feature Request",
+      "General Enquiry",
+      "Other"
+    ];
+    var fields = {
+      name: { el: $("contactName"), err: $("contactNameError"),
+        check: function(v){
+          return (v.length >= 2 && v.length <= 80) ? "" :
+            "Please enter your full name (2-80 characters).";
+        } },
+      email: { el: $("contactEmail"), err: $("contactEmailError"),
+        check: function(v){
+          return (v.length <= 254 &&
+            /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) ? "" :
+            "Please enter a valid email address.";
+        } },
+      subject: { el: $("contactSubject"), err: $("contactSubjectError"),
+        check: function(v){
+          return (v.length >= 3 && v.length <= 120) ? "" :
+            "Please enter a subject (3-120 characters).";
+        } },
+      category: { el: $("contactCategory"), err: $("contactCategoryError"),
+        check: function(v){
+          return CATEGORIES.indexOf(v) !== -1 ? "" :
+            "Please select a category.";
+        } },
+      message: { el: $("contactMessage"), err: $("contactMessageError"),
+        check: function(v){
+          if (v.length > 4000)
+            return "Please keep your message to 4,000 characters or fewer.";
+          return v.length >= 10 ? "" :
+            "Please enter a message of at least 10 characters.";
+        } }
+    };
+    var order = ["name", "email", "subject", "category", "message"];
+    var status = $("contactStatus");
+    var submit = $("contactSubmit");
+    var sending = false;
+    function newKey(){
+      try {
+        if (window.crypto && window.crypto.randomUUID)
+          return window.crypto.randomUUID();
+      } catch(e){}
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,
+        function(c){
+          var r = Math.random() * 16 | 0;
+          var v = c === "x" ? r : (r & 0x3 | 0x8);
+          return v.toString(16);
+        });
+    }
+    /* one key per form load, so a retried send is not stored
+       twice; a fresh key after each successful send */
+    var idempotencyKey = newKey();
+    function value(key){ return fields[key].el.value.trim(); }
+    function showError(key, msg){
+      fields[key].err.textContent = msg;
+      fields[key].err.hidden = false;
+      fields[key].el.setAttribute("aria-invalid", "true");
+    }
+    function clearError(key){
+      fields[key].err.textContent = "";
+      fields[key].err.hidden = true;
+      fields[key].el.removeAttribute("aria-invalid");
+    }
+    function validate(key){
+      var msg = fields[key].check(value(key));
+      if (msg) showError(key, msg); else clearError(key);
+      return !msg;
+    }
+    /* an error clears as soon as the field is fixed */
+    order.forEach(function(key){
+      var recheck = function(){
+        if (!fields[key].err.hidden) validate(key);
+      };
+      fields[key].el.addEventListener("input", recheck);
+      fields[key].el.addEventListener("change", recheck);
+    });
+    function setStatus(kind, html){
+      status.className = "contact-status" + (kind ? " is-" + kind : "");
+      status.innerHTML = html || "";
+    }
+    function setSending(on){
+      sending = on;
+      Array.prototype.forEach.call(
+        form.querySelectorAll("input, select, textarea, button"),
+        function(el){ el.disabled = on; });
+      form.setAttribute("aria-busy", on ? "true" : "false");
+      submit.setAttribute("aria-busy", on ? "true" : "false");
+      submit.innerHTML = on
+        ? '<span class="contact-spinner" aria-hidden="true"></span>Sending…'
+        : "Send Message";
+    }
+    function fail(statusCode, data){
+      setSending(false);
+      var serverErrors = data &&
+        (data.errors || data.fieldErrors || data.fields);
+      var firstBad = null;
+      if (serverErrors && typeof serverErrors === "object"){
+        order.forEach(function(key){
+          var msg = serverErrors[key];
+          if (Array.isArray(msg)) msg = msg[0];
+          if (typeof msg === "string" && msg){
+            showError(key, msg);
+            if (!firstBad) firstBad = key;
+          }
+        });
+      }
+      if (statusCode === 429){
+        setStatus("error",
+          "Too many messages sent. Please wait a few minutes and try again.");
+      } else {
+        setStatus("error",
+          'Your message could not be sent. Please try again, or email us directly at <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a>.');
+      }
+      if (firstBad) fields[firstBad].el.focus();
+    }
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (sending) return;
+      setStatus("", "");
+      var firstBad = null;
+      order.forEach(function(key){
+        if (!validate(key) && !firstBad) firstBad = key;
+      });
+      if (firstBad){ fields[firstBad].el.focus(); return; }
+      var payload = {
+        name: value("name"),
+        email: value("email"),
+        subject: value("subject"),
+        category: value("category"),
+        message: value("message"),
+        website: $("contactWebsite").value,
+        idempotencyKey: idempotencyKey,
+        source: "/about#contact"
+      };
+      setSending(true);
+      if (!window.fetch){ fail(0, null); return; }
+      window.fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function(res){
+        return res.text().then(function(text){
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch(err){}
+          if (!res.ok){ fail(res.status, data); return; }
+          setSending(false);
+          form.reset();
+          order.forEach(clearError);
+          idempotencyKey = newKey();
+          var ref = data && (data.id || data.referenceId);
+          setStatus("success",
+            "Message received. Thank you — we aim to acknowledge support and grievance messages within 2 business days." +
+            (ref ? " Reference: " +
+              String(ref).replace(/[<>&"']/g, "") : ""));
+        });
+      }).catch(function(){ fail(0, null); });
+    });
+  })();
+  /* Clerk sign-in + floating-bar auth state: same logic as the
+     main page (Business tools signed-out / View demo signed-in,
+     Sign in pill becoming the avatar that opens the dashboard,
+     Start now to the demo signed-out and the tools signed-in).
+     Saved-QR claiming lives on the home/tools pages, so those
+     hooks are no-ops here. */
+  var CLERK_PUBLISHABLE_KEY = "pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ";
+  var currentUser = null;
+  var clerkLoadPromise = null;
+  var clerkListenerBound = false;
+  var authToastShownFor = null;
+  /* Fresh sign-in only: set when the visitor actually opens
+     Clerk's sign-in from this page, so completing it lands on
+     the dashboard. A restored session on page load never sets
+     it, so returning visitors are not bounced off the page
+     they opened. Mirrored in sessionStorage because Google
+     sign-in leaves the page and comes back; cleared the first
+     time it is used. Nothing here trusts the URL, storage or
+     any client-side role flag for access — who the visitor is
+     comes only from Clerk's session, and saved QRs below are
+     shown only to their owner (or while still unclaimed). */
+  var awaitingFreshSignIn = false;
+  var FRESH_SIGNIN_KEY = "leadpage_fresh_signin";
+  function markFreshSignIn(){
+    awaitingFreshSignIn = true;
+    try {
+      window.sessionStorage.setItem(FRESH_SIGNIN_KEY, String(Date.now()));
+    } catch(e){}
+  }
+  function freshSignInPending(){
+    if (awaitingFreshSignIn) return true;
+    try {
+      /* the stored mark only bridges Google's leave-and-return,
+         so it expires quickly: an abandoned sign-in must not
+         redirect a session restored much later in this tab */
+      var at = parseInt(
+        window.sessionStorage.getItem(FRESH_SIGNIN_KEY), 10);
+      return !!at && (Date.now() - at) < 10 * 60 * 1000;
+    } catch(e){ return false; }
+  }
+  function clearFreshSignIn(){
+    awaitingFreshSignIn = false;
+    try { window.sessionStorage.removeItem(FRESH_SIGNIN_KEY); }
+    catch(e){}
+  }
+  function renderSaved(){}
+  function claimGuestQrs(){}
+  function applyPendingRestore(){}
+  function syncToolLinks(forceSignedIn){
+    var signedIn = forceSignedIn === true ? true : !!currentUser;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".flash-card[data-tool]"), function(el){
+        var tool = el.getAttribute("data-tool");
+        el.setAttribute("href", signedIn ? "#" + tool : "#demo-" + tool);
+        el.setAttribute("aria-label", signedIn
+          ? el.getAttribute("data-open-label")
+          : el.getAttribute("data-demo-label"));
+        var label = el.querySelector(".open-label");
+        if (label) label.textContent = signedIn ? "Open" : "See demo";
+      });
+    var start = $("startNow");
+    if (start) start.setAttribute("href", signedIn ? "/tools.html" : "/#demo");
+    /* Home links into the tools ("See the enquiry inbox",
+       "See all six QR tools") follow the same rule. */
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-auth-href-in]"), function(el){
+        el.setAttribute("href", signedIn
+          ? el.getAttribute("data-auth-href-in")
+          : el.getAttribute("data-auth-href-out"));
+      });
+  }
+  function syncAuthUI(){
+    /* Clerk has answered: drop the pre-paint skeleton reserve
+       and remember the confirmed state so the next load paints
+       the right bar immediately (no signed-out flash). */
+    document.documentElement.classList.add("auth-resolved");
+    document.documentElement.classList.remove("auth-hint-signed-in");
+    try {
+      window.localStorage.setItem("leadpage-auth-hint",
+        currentUser ? "1" : "0");
+      if (currentUser)
+        window.localStorage.setItem("leadpage-auth-initial",
+          (clerkName(currentUser).trim().charAt(0) || "").toUpperCase());
+      else window.localStorage.removeItem("leadpage-auth-initial");
+    } catch(e){}
+    var btn = $("signInBtn");
+    /* Business tools in the floating bar is signed-out only
+       (it opens the demo page). Signed-in there is no Business
+       tools link — View demo below is the demo entry. */
+    var navDemo = $("navDemo");
+    if (navDemo) navDemo.hidden = !!currentUser;
+    /* Signed-in home stays signed-in (logo, cards);
+       View demo is the separate, explicit way to preview the
+       signed-out demo without signing out. The demo then shows
+       the way back to the real tools / dashboard, and its
+       sign-in copy swaps so it never reads as logged out. */
+    var navViewDemo = $("navViewDemo");
+    if (navViewDemo) navViewDemo.hidden = !currentUser;
+    var footerViewDemo = $("footerViewDemo");
+    if (footerViewDemo) footerViewDemo.hidden = !currentUser;
+    var demoBackBar = $("demoBackBar");
+    if (demoBackBar) demoBackBar.hidden = !currentUser;
+    var demoCtaTools = $("demoCtaTools");
+    if (demoCtaTools) demoCtaTools.hidden = !currentUser;
+    var demoLead = $("demoLead");
+    if (demoLead) demoLead.textContent = currentUser
+      ? "Watch how it works, then try the ready-made demo QRs below. Your own tools are unchanged."
+      : "Watch how it works, then try the ready-made demo QRs below. Sign in to make your own.";
+    var demoCtaTitle = $("demoCtaTitle");
+    if (demoCtaTitle) demoCtaTitle.textContent = currentUser
+      ? "Your tools are ready" : "Ready to make yours?";
+    var demoCtaText = $("demoCtaText");
+    if (demoCtaText) demoCtaText.textContent = currentUser
+      ? "These examples stay locked. Make and edit your own QRs in Business tools."
+      : "Sign in to edit these details for your business and create your own QRs.";
+    syncToolLinks();
+    /* My QRs lives in the dashboard only: no floating-bar
+       button and no home section (removed 18 Dec). */
+    if (currentUser){
+      /* Photo avatar only in the floating bar, never the name.
+         Clicking it opens the dashboard directly (openSignIn). */
+      btn.classList.add("is-avatar");
+      btn.title = "Dashboard";
+      btn.setAttribute("aria-label",
+        "Open dashboard for " + clerkName(currentUser));
+      btn.textContent = "";
+      var photo = currentUser.imageUrl || currentUser.profileImageUrl;
+      var initial = document.createElement("span");
+      initial.className = "avatar-initial";
+      initial.setAttribute("aria-hidden", "true");
+      initial.textContent =
+        (clerkName(currentUser).trim().charAt(0) || "?").toUpperCase();
+      if (photo){
+        var img = document.createElement("img");
+        img.src = photo;
+        img.alt = "";
+        img.addEventListener("error", function(){
+          if (img.parentNode) img.parentNode.replaceChild(initial, img);
+        });
+        btn.appendChild(img);
+      } else btn.appendChild(initial);
+    } else {
+      btn.classList.remove("is-avatar");
+      btn.textContent = "Sign in";
+      btn.removeAttribute("title");
+      btn.removeAttribute("aria-label");
+    }
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".js-signin"), function(el){
+        if (!el.dataset.label) el.dataset.label = el.textContent;
+        el.textContent = currentUser
+          ? "Open dashboard"
+          : el.dataset.label;
+      });
+    renderSaved();
+  }
+  function setCurrentUser(user, announce){
+    var prevId = currentUser && currentUser.id;
+    currentUser = user || null;
+    if (currentUser){
+      claimGuestQrs();
+      applyPendingRestore();
+    }
+    syncAuthUI();
+    /* Just signed in from this page: straight to the dashboard.
+       Session restore on load never marked a fresh sign-in, so
+       it cannot trigger this, and the mark is cleared before
+       leaving so the dashboard (or a later visit) cannot loop
+       back through here. */
+    if (currentUser && prevId !== currentUser.id &&
+        freshSignInPending()){
+      clearFreshSignIn();
+      track("signup_completed");
+      authToastShownFor = currentUser.id;
+      closeSignIn();
+      openDashboard();
+      return;
+    }
+    /* Tell the router Clerk's confirmed state: it opens a
+       pending tool for a restored signed-in session and
+       moves a confirmed signed-out visitor off the six
+       tools onto the demo. After the fresh-sign-in return
+       above, so completing sign-in goes straight to the
+       dashboard without flashing the tools first. */
+    if (window.__leadpageSetAuth)
+      window.__leadpageSetAuth(!!currentUser);
+    if (currentUser && announce && prevId !== currentUser.id &&
+        authToastShownFor !== currentUser.id){
+      authToastShownFor = currentUser.id;
+      toast("Signed in as " + clerkName(currentUser));
+      closeSignIn();
+    }
+    if (!currentUser) authToastShownFor = null;
+  }
+  /* Clerk appearance follows the site theme. In both modes the
+     Google button is white with a visible border and dark text,
+     so it never renders dark-on-dark. */
+  function clerkAppearance(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var c = dark ? {
+      bg:"#26211a", text:"#f2ecdf", sub:"#c4baa8", input:"#171410",
+      border:"rgba(242,236,223,.3)", cardBorder:"rgba(242,236,223,.24)",
+      divider:"rgba(242,236,223,.18)", link:"#9cc8ff",
+      danger:"#ffab99", success:"#6fe3a0",
+      shadow:"0 28px 70px rgba(0,0,0,.55)"
+    } : {
+      bg:"#ffffff", text:"#12233d", sub:"#465b76", input:"#ffffff",
+      border:"#c3d0e0", cardBorder:"#d9e2ee", divider:"#e2e8f0",
+      link:"#1f6feb", danger:"#b42318", success:"#067647",
+      shadow:"0 28px 70px rgba(18,35,61,.28)"
+    };
+    return {
+      variables: {
+        colorPrimary: "#1f6feb",
+        colorPrimaryForeground: "#ffffff",
+        colorBackground: c.bg,
+        colorForeground: c.text,
+        colorMutedForeground: c.sub,
+        colorInput: c.input,
+        colorInputForeground: c.text,
+        colorNeutral: c.text,
+        colorBorder: c.border,
+        colorRing: "#1f6feb",
+        colorDanger: c.danger,
+        colorSuccess: c.success,
+        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+        fontSize: "1rem",
+        borderRadius: "0.75rem",
+        spacing: "1rem"
+      },
+      elements: {
+        card: {
+          backgroundColor: c.bg,
+          border: "1px solid " + c.cardBorder,
+          borderRadius: "20px",
+          boxShadow: c.shadow
+        },
+        headerTitle: { color: c.text, fontWeight: "800", fontSize: "1.5rem" },
+        headerSubtitle: { color: c.sub },
+        socialButtonsBlockButton: {
+          backgroundColor: "#ffffff",
+          border: "1px solid #c3d0e0",
+          borderRadius: "12px",
+          color: "#12233d",
+          minHeight: "50px",
+          boxShadow: "0 1px 3px rgba(18,35,61,.12)"
+        },
+        socialButtonsBlockButtonText: { color: "#12233d", fontWeight: "600" },
+        dividerLine: { backgroundColor: c.divider },
+        dividerText: { color: c.sub },
+        formFieldLabel: { color: c.text, fontWeight: "600" },
+        formFieldInput: {
+          backgroundColor: c.input,
+          border: "1px solid " + c.border,
+          borderRadius: "12px",
+          color: c.text,
+          minHeight: "50px"
+        },
+        formButtonPrimary: {
+          backgroundColor: "#1f6feb",
+          borderRadius: "12px",
+          color: "#ffffff",
+          fontWeight: "700",
+          minHeight: "50px",
+          textTransform: "none"
+        },
+        footerActionText: { color: c.sub },
+        footerActionLink: { color: c.link, fontWeight: "700" },
+        formResendCodeLink: { color: c.link, fontWeight: "600" },
+        identityPreviewText: { color: c.text },
+        modalCloseButton: { color: c.sub }
+      }
+    };
+  }
+  function ensureClerk(){
+    if (clerkLoadPromise) return clerkLoadPromise;
+    clerkLoadPromise = new Promise(function(resolve, reject){
+      var settled = false;
+      var deadline = setTimeout(function(){
+        if (settled) return;
+        settled = true;
+        clerkLoadPromise = null;
+        reject(new Error("Clerk sign-in timed out"));
+      }, 15000);
+      function done(fn, arg){
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        fn(arg);
+      }
+      function finish(){
+        if (!clerkListenerBound && window.Clerk.addListener){
+          clerkListenerBound = true;
+          window.Clerk.addListener(function(emission){
+            setCurrentUser(emission && emission.user, true);
+          });
+        }
+        setCurrentUser(window.Clerk.user || null, true);
+        done(resolve, window.Clerk);
+      }
+      (function wait(){
+        if (settled) return;
+        /* Core 3: wait for both the clerk-js v6 bundle and the
+           @clerk/ui bundle, then hand the UI constructor to
+           Clerk.load() as the current JavaScript quickstart does.
+           Loading without ui is what left sign-in unavailable. */
+        if (window.Clerk && typeof window.Clerk.load === "function" &&
+            window.__internal_ClerkUICtor){
+          if (window.Clerk.loaded || window.Clerk.status === "ready"){
+            finish();
+            return;
+          }
+          window.Clerk.load({
+            ui: { ClerkUI: window.__internal_ClerkUICtor },
+            appearance: clerkAppearance()
+          })
+          .then(finish)
+          .catch(function(err){
+            clerkLoadPromise = null;
+            done(reject, err);
+          });
+        } else setTimeout(wait, 150);
+      })();
+    });
+    return clerkLoadPromise;
+  }
+  var signInReturnFocus = null;
+  var signInOpening = false;
+  /* Signed in: straight to the dashboard, no intermediate
+     Account modal (sign out lives in the dashboard). Signed
+     out: Clerk's sign-in modal directly (Google + email).
+     The LeadPage modal below is only a fallback if Clerk
+     fails to load, so retry stays available; closing it
+     leaves the visitor on the signed-out demo/home — the
+     six real tools stay signed-in only. */
+  function openDashboard(){
+    window.location.assign("/dashboard.html");
+  }
+  function openSignInFallback(){
+    signInReturnFocus = document.activeElement;
+    $("signInBack").classList.add("open");
+    $("googleSignIn").focus();
+  }
+  function closeSignIn(){
+    $("signInBack").classList.remove("open");
+    if (signInReturnFocus && signInReturnFocus.focus)
+      signInReturnFocus.focus({ preventScroll:true });
+  }
+  function openClerkSignIn(btn){
+    if (signInOpening) return;
+    signInOpening = true;
+    var label = btn ? btn.textContent : "";
+    var note = $("signInNote");
+    if (btn){
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      btn.textContent = "Opening…";
+    }
+    if ($("signInBack").classList.contains("open")){
+      note.hidden = false;
+      note.textContent = "Opening sign-in…";
+    }
+    function restore(){
+      signInOpening = false;
+      if (btn){
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+        if (!currentUser) btn.textContent = label;
+      }
+    }
+    ensureClerk().then(function(clerk){
+      restore();
+      note.hidden = true;
+      if (clerk.user){
+        setCurrentUser(clerk.user, false);
+        openDashboard();
+        return;
+      }
+      closeSignIn();
+      /* Mark this as a fresh sign-in before Clerk takes over:
+         email-code completion is caught by the listener in
+         setCurrentUser, and forceRedirectUrl covers Google's
+         leave-and-return flow (sign-up from the same modal
+         lands on the dashboard too). The destination is fixed
+         here — never read from the URL — so a crafted link
+         cannot send a fresh sign-in anywhere else. */
+      markFreshSignIn();
+      clerk.openSignIn({
+        appearance: clerkAppearance(),
+        forceRedirectUrl: "/dashboard.html",
+        signUpForceRedirectUrl: "/dashboard.html"
+      });
+    }).catch(function(){
+      restore();
+      if (!$("signInBack").classList.contains("open"))
+        openSignInFallback();
+      note.hidden = false;
+      note.textContent = "Sign-in couldn't load. Check your connection " +
+        "and try again, or keep browsing the demo — your QRs stay " +
+        "saved on this device.";
+      $("googleSignIn").focus();
+    });
+  }
+  function openSignIn(){
+    if (currentUser) openDashboard();
+    else openClerkSignIn(this && this.nodeType ? this : $("signInBtn"));
+  }
+  $("signInBtn").addEventListener("click", openSignIn);
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".js-signin"), function(el){
+      el.addEventListener("click", openSignIn);
+    });
+  $("signInClose").addEventListener("click", closeSignIn);
+  $("signInBack").addEventListener("click", function(e){
+    if (e.target === this) closeSignIn();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && $("signInBack").classList.contains("open"))
+      closeSignIn();
+  });
+  $("googleSignIn").addEventListener("click", function(){
+    openClerkSignIn(this);
+  });
+  /* Returning signed-in visitor: load Clerk straight away so the
+     header shows the account. Guests skip it until they tap. */
+  function hasClerkHint(){
+    try {
+      var saved = window.localStorage.getItem("leadpage-auth-hint");
+      if (saved === "1" || saved === "0") return saved === "1";
+    } catch(e){}
+    try {
+      if (/[?&]__clerk/.test(window.location.search)) return true;
+      if (/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie)) return true;
+    } catch(e){}
+    return false;
+  }
+  if (hasClerkHint()){
+    syncToolLinks(true);
+    ensureClerk().catch(function(){});
+  }
+})();
+</script>
+<script>
+/* Theme toggle: flips light/dark, remembers the choice on this
+   device, and follows the system until a choice is saved. The
+   initial theme is set in the head, before first paint. */
+(function(){
+  "use strict";
+  var btn = document.getElementById("themeToggle");
+  if (!btn) return;
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function current(){
+    return document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark" : "light";
+  }
+  function sync(){
+    var dark = current() === "dark";
+    var label = dark ? "Switch to light mode" : "Switch to dark mode";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.title = label;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", dark ? "#14110d" : "#f4f7fb");
+  }
+  btn.addEventListener("click", function(){
+    var next = current() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { window.localStorage.setItem("leadpage-theme", next); } catch(e){}
+    sync();
+  });
+  function onSystem(e){
+    var stored = null;
+    try { stored = window.localStorage.getItem("leadpage-theme"); } catch(err){}
+    if (stored !== "light" && stored !== "dark"){
+      document.documentElement.setAttribute(
+        "data-theme", e.matches ? "dark" : "light");
+      sync();
+    }
+  }
+  if (mq.addEventListener) mq.addEventListener("change", onSystem);
+  else if (mq.addListener) mq.addListener(onSystem);
+  sync();
+})();
+</script>
+</body>
+</html>

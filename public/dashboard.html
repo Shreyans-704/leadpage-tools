@@ -137,7 +137,7 @@ footer a{color:var(--muted)}
 <a href="/dashboard.html" class="on" aria-current="page">Dashboard</a>
 <a href="/tools.html">Tools</a>
 <a href="/#pricing">Pricing</a>
-<a href="/contact">Contact</a>
+<a href="/about#contact">Contact</a>
 <a href="/admin.html" id="adminNav" hidden>Admin</a>
 </nav>
 <div class="spacer"></div>
@@ -218,7 +218,7 @@ footer a{color:var(--muted)}
 
 <footer><div class="wrap">
 <span>LeadPage Tools · Operated by Shreyans Jaiswal · © 2026 LeadPage Tools. All rights reserved.</span>
-<span><a href="/">Home</a> · <a href="/tools.html">Business tools</a> · <a href="/#pricing">Pricing</a> · <a href="/contact">Contact Us</a></span>
+<span><a href="/">Home</a> · <a href="/tools.html">Business tools</a> · <a href="/#pricing">Pricing</a> · <a href="/about#contact">Contact Us</a></span>
 </div></footer>
 
 <dialog id="confirmDlg" aria-labelledby="confirmTitle">
@@ -560,14 +560,14 @@ async function loadSubscription(){
    <div class="row" style="margin:14px 0">
     <a class="btn small" href="/#pricing">${d.effective&&d.effective.isPro?"Extend / upgrade":"Upgrade to Pro"}</a>
     ${sub&&sub.subscriptionStatus==="active"?'<button class="btn small danger" id="cancelSubBtn">Manage Subscription → Cancel</button>':""}
-    <a class="btn small ghost" href="/contact">Contact support</a>
+    <a class="btn small ghost" href="/about#contact">Contact support</a>
    </div>
    <h3 style="margin:8px 0">Payment history</h3>
    ${rows||'<p class="sub">No payments yet.</p>'}`;
   const btn=$("cancelSubBtn");
   if(btn)btn.onclick=()=>{$("cancelErr").hidden=true;$("cancelDlg").showModal()};
  }catch(e){
-  area.innerHTML=`<p class="sub">Subscription details unavailable. <a href="/contact">Contact support</a>.</p>`;
+  area.innerHTML=`<p class="sub">Subscription details unavailable. <a href="/about#contact">Contact support</a>.</p>`;
  }
 }
 $("cancelNo").onclick=()=>$("cancelDlg").close();
