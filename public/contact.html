@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f4f7fb" />
+<script>(function(){var t=null;try{t=localStorage.getItem("leadpage-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#14110d":"#f4f7fb")})();</script>
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<title>LeadPage Tools | Contact Us</title>
+<meta name="description" content="Contact LeadPage Tools support for technical, payment, subscription, account and QR code help." />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="Shreyans Jaiswal" />
+<link rel="canonical" href="https://leadpage-tools.vercel.app/contact" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="LeadPage Tools" />
+<meta property="og:title" content="LeadPage Tools | Contact Us" />
+<meta property="og:description" content="Have a question, need assistance, or experiencing an issue with LeadPage? Send us a message." />
+<meta property="og:url" content="https://leadpage-tools.vercel.app/contact" />
+<meta property="og:image" content="https://leadpage-tools.vercel.app/og-image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#14110d;--card:#1d1913;--ink:#f2ecdf;--muted:#c4baa8;--faint:#aa9f8c;--line:rgba(242,236,223,.19);--blue:#3b8bff;--cream:#f5f1e8;--danger:#ff8a7a}
+html[data-theme="light"]{--bg:#f4f7fb;--card:#fff;--ink:#17233a;--muted:#4b5b73;--faint:#64748f;--line:rgba(23,35,58,.14);--cream:#17233a;--danger:#b3261e;color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+a{color:inherit}header{position:sticky;top:14px;z-index:50;padding:0 16px}
+.nav{max-width:fit-content;margin:0 auto;display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:18px;padding:8px 10px;backdrop-filter:blur(14px)}
+html[data-theme="light"] .nav{background:rgba(255,255,255,.92);box-shadow:0 14px 36px rgba(18,35,61,.14)}
+html[data-theme="dark"] .nav{background:rgba(28,24,18,.88)}
+.nav a{text-decoration:none;font-size:.93rem;font-weight:500;color:var(--muted);padding:9px 13px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.nav a:hover{color:var(--ink)}.nav .brand{color:var(--ink);font-size:1.22rem;font-weight:700;gap:9px}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center}.brand-mark svg{width:15px;height:15px}
+.nav .cta{background:var(--cream);color:#fff;font-weight:600;border-radius:999px;padding:9px 18px}
+html[data-theme="dark"] .nav .cta{color:#171410}
+.theme-toggle{width:44px;height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+@media(max-width:900px){.nav{width:100%;justify-content:space-between}.nav a:not(.brand):not(.cta){display:none}}
+main{max-width:1040px;margin:0 auto;padding:56px 24px 72px}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,4vw,40px)}
+h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1.12;margin:0 0 12px}
+p{color:var(--muted)}.biz{margin-top:24px;display:grid;gap:10px}
+.biz div{border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.biz b{color:var(--ink)}
+.field{margin-bottom:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical}.err{color:var(--danger);font-size:.9rem;margin:6px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button[type=submit]{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:14px 28px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+button[type=submit]:disabled{opacity:.6;cursor:wait}
+.status{margin:0 0 14px;color:var(--muted)}
+footer{max-width:1040px;margin:0 auto;padding:0 24px 48px;color:var(--faint);display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}
+@media(max-width:820px){footer{grid-template-columns:1fr 1fr}}
+footer h4{margin:0 0 8px;color:var(--muted);text-transform:uppercase;font-size:.8rem;letter-spacing:.08em}
+footer nav{display:flex;flex-direction:column;gap:6px}footer a{text-decoration:none;color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(59,139,255,.6);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a href="/tools.html">Business tools</a><a href="/#pricing">Pricing</a>
+<a class="brand" href="/" aria-label="LeadPage Tools home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg></span>LeadPage</a>
+<a href="/#faq">Questions</a><a href="/#about">About</a><a href="/contact" aria-current="page">Contact</a>
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button>
+<a class="cta" href="/#pricing">Start now →</a>
+</div></header>
+<main>
+<div class="grid">
+  <section class="card" aria-labelledby="contactTitle">
+    <h1 id="contactTitle">Get in Touch</h1>
+    <p>Have a question, need assistance, or experiencing an issue with LeadPage? Send us a message, and we'll get back to you as soon as possible.</p>
+    <div class="biz">
+      <div><b>Brand:</b> LeadPage Tools</div>
+      <div><b>Operated By:</b> Shreyans Jaiswal</div>
+      <div><b>Support Email:</b> <a href="mailto:shreyansjaiswalgskills704@gmail.com">shreyansjaiswalgskills704@gmail.com</a></div>
+      <div><b>Support Response Time:</b> Within 2 business days</div>
+      <div><b>Grievance Officer:</b> Shreyans Jaiswal</div>
+    </div>
+  </section>
+  <section class="card">
+    <form id="contactForm" novalidate>
+      <div class="row">
+        <div class="field"><label for="contactName">Full Name *</label>
+          <input id="contactName" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="contactNameError">
+          <p class="err" id="contactNameError" hidden></p></div>
+        <div class="field"><label for="contactEmail">Email *</label>
+          <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contactEmailError">
+          <p class="err" id="contactEmailError" hidden></p></div>
+      </div>
+      <div class="field"><label for="contactSubject">Subject *</label>
+        <input id="contactSubject" name="subject" type="text" maxlength="120" required aria-describedby="contactSubjectError">
+        <p class="err" id="contactSubjectError" hidden></p></div>
+      <div class="field"><label for="contactCategory">Issue Category *</label>
+        <select id="contactCategory" name="category" required aria-describedby="contactCategoryError">
+          <option value="" disabled selected>Select a category</option>
+          <option>Technical Issue / Bug Report</option>
+          <option>Payment &amp; Subscription Issues</option>
+          <option>Account &amp; Login Issues</option>
+          <option>QR Code Issues</option>
+          <option>Feature Request</option>
+          <option>General Enquiry</option>
+          <option>Other</option>
+        </select>
+        <p class="err" id="contactCategoryError" hidden></p></div>
+      <div class="field"><label for="contactMessage">Message *</label>
+        <textarea id="contactMessage" name="message" rows="6" maxlength="4000" required aria-describedby="contactMessageError"></textarea>
+        <p class="err" id="contactMessageError" hidden></p></div>
+      <div class="hp" aria-hidden="true"><input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
+      <button type="submit" id="contactSubmit">Send Message</button>
+    </form>
+  </section>
+</div>
+</main>
+<footer>
+  <div><b>LeadPage Tools</b><br>Operated by Shreyans Jaiswal<br><br>© 2026 LeadPage Tools. All rights reserved.</div>
+  <nav aria-label="Product"><h4>Product</h4><a href="/#tools">Features</a><a href="/#pricing">Pricing</a><a href="/tools.html">QR Tools</a><a href="/dashboard.html">Dashboard</a></nav>
+  <nav aria-label="Company"><h4>Company</h4><a href="/#about">About Us</a><a href="/contact">Contact Us</a><a href="/#faq">FAQ</a></nav>
+  <nav aria-label="Legal"><h4>Legal</h4><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/terms.html#refunds">Refund &amp; Cancellation</a><a href="/privacy.html#cookies">Cookie Policy</a></nav>
+  <nav aria-label="Support"><h4>Support</h4><a href="/contact">Contact Support</a><a href="mailto:shreyansjaiswalgskills704@gmail.com">Support Email</a><a href="/contact">Grievance Redressal</a></nav>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  $("themeToggle").addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("leadpage-theme", next); } catch(e){}
+  });
+  var busy = false;
+  var idem = "contact-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
+  function fieldError(id, msg){
+    var el = $(id + "Error"), input = $(id);
+    el.textContent = msg || ""; el.hidden = !msg;
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+    return !msg;
+  }
+  $("contactForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy) return;
+    var name = $("contactName").value.trim(), email = $("contactEmail").value.trim(),
+        subject = $("contactSubject").value.trim(), category = $("contactCategory").value,
+        message = $("contactMessage").value.trim();
+    var ok = true, first = null;
+    function check(id, valid, msg){ if (!fieldError(id, valid ? "" : msg)){ ok = false; if (!first) first = $(id); } }
+    check("contactName", name.length >= 2, "Please enter your full name.");
+    check("contactEmail", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), "Please enter a valid email address.");
+    check("contactSubject", subject.length >= 3, "Please add a subject.");
+    check("contactCategory", !!category, "Please select a category.");
+    check("contactMessage", message.length >= 10, "Please write at least 10 characters.");
+    if (!ok){ if (first) first.focus(); return; }
+    busy = true;
+    $("contactSubmit").disabled = true;
+    $("contactSubmit").textContent = "Sending…";
+    $("contactStatus").textContent = "";
+    fetch("/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": idem },
+      body: JSON.stringify({ name: name, email: email, subject: subject,
+        category: category, message: message,
+        website: $("contactWebsite").value, source: "/contact" })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { status: r.status, j: j }; });
+    }).then(function(out){
+      if (out.status === 201 || out.status === 200){
+        $("contactStatus").textContent = "Message received. Reference: " + (out.j.referenceId || "") +
+          ". We aim to respond within 2 business days.";
+        $("contactForm").reset();
+        idem = "contact-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
+      } else if (out.status === 429){
+        $("contactStatus").textContent = "Too many messages just now. Please wait a few minutes, or email shreyansjaiswalgskills704@gmail.com.";
+      } else {
+        $("contactStatus").textContent = "Your message could not be sent. Your text is still here — please try again, or email shreyansjaiswalgskills704@gmail.com.";
+      }
+    }).catch(function(){
+      $("contactStatus").textContent = "Network error. Your text is still here — please try again, or email shreyansjaiswalgskills704@gmail.com.";
+    }).finally(function(){
+      busy = false;
+      $("contactSubmit").disabled = false;
+      $("contactSubmit").textContent = "Send Message";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -137,7 +137,7 @@ footer a{color:var(--muted)}
 <a href="/dashboard.html" class="on" aria-current="page">Dashboard</a>
 <a href="/tools.html">Tools</a>
 <a href="/#pricing">Pricing</a>
-<a href="/#contact">Contact</a>
+<a href="/contact">Contact</a>
 <a href="/admin.html" id="adminNav" hidden>Admin</a>
 </nav>
 <div class="spacer"></div>
@@ -190,6 +190,13 @@ footer a{color:var(--muted)}
 </section>
 </div>
 
+<div class="section-head" id="subscription">
+<div><h2 style="font-size:1.35rem">Subscription</h2>
+<p class="sub">Your plan, billing and payment history. Manage Subscription → Cancel stops renewals; access continues until the end of the paid period.</p></div>
+</div>
+<section class="card" aria-labelledby="subscription"><div id="subArea">
+<div class="skel" style="height:54px"></div></div></section>
+
 <div class="section-head" id="my-qrs">
 <div><h2 style="font-size:1.35rem">My QRs</h2>
 <p class="sub">Saved to your account, available on every device you sign in on.</p></div>
@@ -210,8 +217,8 @@ footer a{color:var(--muted)}
 </main>
 
 <footer><div class="wrap">
-<span>Built by Shreyans Jaiswal</span>
-<span><a href="/">Home</a> · <a href="/tools.html">Business tools</a> · <a href="/#pricing">Pricing</a> · <a href="/#contact">Contact Us</a></span>
+<span>LeadPage Tools · Operated by Shreyans Jaiswal · © 2026 LeadPage Tools. All rights reserved.</span>
+<span><a href="/">Home</a> · <a href="/tools.html">Business tools</a> · <a href="/#pricing">Pricing</a> · <a href="/contact">Contact Us</a></span>
 </div></footer>
 
 <dialog id="confirmDlg" aria-labelledby="confirmTitle">
@@ -220,6 +227,16 @@ footer a{color:var(--muted)}
 <div class="row" style="margin-top:18px;justify-content:flex-end">
 <button class="btn ghost" id="confirmNo">Cancel</button>
 <button class="btn danger" id="confirmYes">Delete</button>
+</div></dialog>
+<dialog id="cancelDlg" aria-labelledby="cancelTitle">
+<h2 id="cancelTitle">Cancel subscription?</h2>
+<p class="sub">Future renewals stop and you will not be charged again. Pro access continues until the end of your paid period, then your account returns to Starter. Cancellation itself does not refund the current period — see the Refund &amp; Cancellation policy, or contact support if something went wrong.</p>
+<label for="cancelReason">Reason (optional)
+<input id="cancelReason" maxlength="300" placeholder="e.g. Too expensive right now"></label>
+<p class="err" id="cancelErr" hidden></p>
+<div class="row" style="margin-top:18px;justify-content:flex-end">
+<button class="btn ghost" id="cancelNo">Keep subscription</button>
+<button class="btn danger" id="cancelYes">Cancel subscription</button>
 </div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -487,6 +504,7 @@ async function signOut(){$("adminNav").hidden=true;try{await window.Clerk.signOu
 $("authBtn").onclick=()=>{if(window.Clerk?.user)signOut();else window.Clerk?.openSignIn()};
 
 function guestView(){
+ const sa=$("subArea"); if(sa)sa.innerHTML='<p class="sub">Sign in to see your plan and payment history.</p>';
  $("adminNav").hidden=true;
  $("greeting").textContent="Your dashboard";
  $("heroSub").textContent="Sign in to sync QR codes across devices and manage your plan.";
@@ -502,6 +520,71 @@ function guestView(){
  $("guestSignIn2").onclick=()=>window.Clerk?.openSignIn();
 }
 
+/* ---- Subscription: plan, history, cancel, PayPal return ---- */
+const money=(minor,cur)=>cur==="INR"?"₹"+(minor/100).toLocaleString("en-IN"):"$"+(minor/100).toFixed(2);
+async function loadSubscription(){
+ const area=$("subArea"); if(!area) return;
+ try{
+  // PayPal return: capture/verify server-side, never trust redirect alone.
+  const params=new URLSearchParams(location.search);
+  let pending=null; try{pending=JSON.parse(sessionStorage.getItem("leadpage_pending_payment")||"null")}catch(e){}
+  if(params.get("payment")==="cancelled"){
+   notice("<b>Checkout cancelled.</b> Nothing was charged.");
+   sessionStorage.removeItem("leadpage_pending_payment");
+  } else if(pending&&pending.provider==="paypal"){
+   try{
+    if(pending.subscriptionId)
+     await api("/api/payments/paypal/subscription/verify",{method:"POST",body:JSON.stringify({subscriptionId:pending.subscriptionId})});
+    else if(pending.orderId||params.get("token"))
+     await api("/api/payments/paypal/capture",{method:"POST",body:JSON.stringify({orderId:pending.orderId||params.get("token")})});
+    sessionStorage.removeItem("leadpage_pending_payment");
+    notice("<b>Payment confirmed.</b> Your plan below is up to date.");
+   }catch(e){
+    notice("<b>Payment verification is pending.</b> Do not pay again — refresh in a minute or contact support.",true);
+   }
+  }
+  const d=await api("/api/me/subscription");
+  const sub=(d.subscriptions||[]).find(x=>x.subscriptionStatus==="active")||(d.subscriptions||[])[0];
+  const rows=(d.transactions||[]).map(t=>`<div class="meta" style="border-top:1px solid var(--line);padding:10px 0">
+   <span><b>${esc(t.product)}</b> · ${money(t.amountMinor,t.currency)} · ${esc(t.status)}${t.refundStatus?" · refund: "+esc(t.refundStatus):""}</span>
+   <span>${esc(t.provider)} · ${fmtDate(t.paidAt||t.createdAt)} · Transaction ${esc(t.providerPaymentId||t.id)}${t.providerOrderId?" · Order "+esc(t.providerOrderId):""}</span>
+   <span>Receipt: keep the provider confirmation email; transaction ID above is your reference for support.</span></div>`).join("");
+  area.innerHTML=`
+   <div class="meta">
+    <span>Current plan: <b>${d.effective&&d.effective.isPro?"Pro":"Starter"}</b>${sub?" · Status: "+esc(sub.subscriptionStatus):""}</span>
+    ${sub?`<span>Billing: ${sub.autoRenewal?"Monthly, auto-renews until cancelled":"One-time / no automatic renewal"}${sub.nextBillingDate?" · Next billing: "+fmtDate(sub.nextBillingDate):""}</span>
+    <span>Started: ${fmtDate(sub.startDate)} · Access until: ${fmtDate(sub.expiryDate)}${sub.cancelAtPeriodEnd?" · Cancellation scheduled — no further charges":""}</span>
+    <span>Provider: ${esc(sub.paymentProvider||"—")} ${sub.amountMinor?"· "+money(sub.amountMinor,sub.currency||"INR"):""}</span>`:
+    "<span>No paid subscription yet. Starter QRs stay valid 7 days.</span>"}
+   </div>
+   <div class="row" style="margin:14px 0">
+    <a class="btn small" href="/#pricing">${d.effective&&d.effective.isPro?"Extend / upgrade":"Upgrade to Pro"}</a>
+    ${sub&&sub.subscriptionStatus==="active"?'<button class="btn small danger" id="cancelSubBtn">Manage Subscription → Cancel</button>':""}
+    <a class="btn small ghost" href="/contact">Contact support</a>
+   </div>
+   <h3 style="margin:8px 0">Payment history</h3>
+   ${rows||'<p class="sub">No payments yet.</p>'}`;
+  const btn=$("cancelSubBtn");
+  if(btn)btn.onclick=()=>{$("cancelErr").hidden=true;$("cancelDlg").showModal()};
+ }catch(e){
+  area.innerHTML=`<p class="sub">Subscription details unavailable. <a href="/contact">Contact support</a>.</p>`;
+ }
+}
+$("cancelNo").onclick=()=>$("cancelDlg").close();
+$("cancelYes").onclick=async()=>{
+ const btn=$("cancelYes"); btn.disabled=true; btn.textContent="Cancelling…";
+ try{
+  const d=await api("/api/me/subscription/cancel",{method:"POST",
+   body:JSON.stringify({reason:$("cancelReason").value.trim()})});
+  $("cancelDlg").close();
+  notice(`<b>Subscription cancelled.</b> ${esc(d.message||"")} Access until ${fmtDate(d.accessUntil)}.`);
+  loadSubscription();
+ }catch(e){
+  const el=$("cancelErr"); el.hidden=false;
+  el.textContent="Cancellation did not go through, so nothing changed. Please try again or contact support.";
+ }finally{btn.disabled=false;btn.textContent="Cancel subscription"}
+};
+
 async function load(){
  if(!window.Clerk?.user){$("authBtn").textContent="Sign in";guestView();return}
  $("authBtn").textContent="Sign out";
@@ -513,6 +596,7 @@ async function load(){
    }catch(e){/* claim is best-effort; account load continues */}}
   const d=await api("/api/me");me=d.user;notice("");
   renderAccount(me);
+  loadSubscription();
   const q=await api("/api/me/qrs");allQrs=q.qrs||[];renderQrs();
   try{const dash=await api("/api/me/dashboard");const c=dash.counts||{};
    const el=document.createElement("p");el.className="hint";el.id="dashCounts";

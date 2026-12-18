@@ -341,3 +341,51 @@ CREATE INDEX IF NOT EXISTS idx_support_status_created ON support_messages(status
 CREATE INDEX IF NOT EXISTS idx_support_email_status_created ON support_messages(email_status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_support_created ON support_messages(created_at DESC);
 ALTER TABLE support_messages ENABLE ROW LEVEL SECURITY;
+
+-- ===== Payments: Razorpay (India/INR) + PayPal (international/USD) =====
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS next_billing_date TIMESTAMPTZ;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS provider_subscription_id TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_country TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS currency TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS amount_minor BIGINT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS product TEXT;
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  provider TEXT NOT NULL CHECK (provider IN ('razorpay','paypal')),
+  product TEXT NOT NULL CHECK (product IN ('pro_monthly','setup','founding_setup')),
+  amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL CHECK (currency IN ('INR','USD')),
+  status TEXT NOT NULL DEFAULT 'created'
+    CHECK (status IN ('created','pending','paid','failed','refunded','cancelled')),
+  billing_country TEXT NOT NULL,
+  provider_order_id TEXT, provider_payment_id TEXT,
+  provider_customer_id TEXT, provider_subscription_id TEXT,
+  refund_status TEXT, refund_id TEXT, refund_amount_minor BIGINT,
+  failure_reason TEXT, idempotency_key TEXT, checkout JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at TIMESTAMPTZ, refunded_at TIMESTAMPTZ);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_user_idem
+  ON payment_transactions(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_payments_user_created ON payment_transactions(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payments_provider_order ON payment_transactions(provider, provider_order_id);
+CREATE INDEX IF NOT EXISTS idx_payments_provider_payment ON payment_transactions(provider, provider_payment_id);
+ALTER TABLE payment_transactions ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS email_notifications (
+  id TEXT PRIMARY KEY, dedupe_key TEXT NOT NULL UNIQUE,
+  recipient TEXT NOT NULL, subject TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','sent','failed','not_configured')),
+  provider TEXT, error TEXT, attempts INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), sent_at TIMESTAMPTZ);
+ALTER TABLE email_notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE support_messages DROP CONSTRAINT IF EXISTS support_messages_category_check;
+ALTER TABLE support_messages ADD CONSTRAINT support_messages_category_check
+  CHECK (category IN ('Technical Issue / Bug Report','Payment & Subscription Issues',
+    'Account & Login Issues','QR Code Issues','QR Code Not Working',
+    'Feature Request','General Enquiry','Other'));

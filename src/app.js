@@ -8,6 +8,7 @@ import { createClerkAuth } from './auth.js';
 import { createUserService } from './users.js';
 import { createRestaurantService } from './restaurant.js';
 import { createSupportMailer, validateSupportSubmission } from './support.js';
+import { createPaymentService } from './payments.js';
 
 export const PLAN_PAGE_LIMIT = { free: 1, pro: 3 };
 const LEAD_STATUSES = new Set(['new', 'contacted', 'converted', 'lost']);
@@ -27,7 +28,7 @@ const SECURITY_HEADERS = {
 // the captcha, img.clerk.com serves avatars. Keep in sync with the
 // CSP meta tag in public/*.html.
 const CLERK_FAPI = 'https://finer-lemming-6773.clerk.accounts.dev';
-const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' ${CLERK_FAPI} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI}`;
+const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' ${CLERK_FAPI} https://challenges.cloudflare.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com https://api.razorpay.com https://lumberjack.razorpay.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI}`;
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 export function createApp(config = {}) {
@@ -50,7 +51,6 @@ export function createApp(config = {}) {
     return req.socket.remoteAddress || 'unknown';
   };
   const allowManualUpgrade = config.allowManualUpgrade ?? (process.env.ALLOW_MANUAL_UPGRADE === 'true');
-  const razorpayWebhookSecret = config.razorpayWebhookSecret ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
   const clerkAuth = createClerkAuth(config.clerk || {});
   const userApiLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 300 });
 
@@ -99,6 +99,10 @@ export function createApp(config = {}) {
   const supportMailer = createSupportMailer(config.supportEmail || {});
   const contactLimiter = new RateLimiter(config.contactRateLimit || { windowMs: 10 * 60 * 1000, max: 5 });
   const userService = createUserService({ store, auth: clerkAuth, config, fail, sendJson, readJson, clientIp, limiter: userApiLimiter, supportMailer });
+  const paymentLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 60 });
+  const paymentService = createPaymentService({ store, userService,
+    mailer: supportMailer, config: config.payments || config,
+    fail, sendJson, readJson, readBody, clientIp });
   const orderLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
   const restaurantService = createRestaurantService({ store, userService, fail, sendJson, readJson, clientIp, limiter: userApiLimiter, orderLimiter });
   function ownerToken(req) {
@@ -450,6 +454,14 @@ export function createApp(config = {}) {
     }
     if (path === '/api/contact' && method === 'POST') return handleContact(req, res);
     if (path === '/api/qr/report' && method === 'POST') return handleQrReport(req, res);
+    if (path.startsWith('/api/payments') || path.startsWith('/api/webhooks/razorpay') ||
+        path.startsWith('/api/webhooks/paypal') || path === '/api/me/subscription' ||
+        path === '/api/me/subscription/cancel' || path === '/api/admin/payments' ||
+        /^\/api\/admin\/payments\/[^/]+\/refund$/.test(path)) {
+      if (!paymentLimiter.allow('payments:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+      if (await paymentService.handle(req, res, url)) return;
+      return fail(res, 404, 'not_found');
+    }
     if (path.startsWith('/api/me') || path.startsWith('/api/admin')) {
       return userService.handle(req, res, url);
     }
@@ -732,47 +744,6 @@ export function createApp(config = {}) {
       }
     }
 
-    // Razorpay webhook: HMAC-SHA256 over the RAW body, timing-safe compare,
-    // idempotent by payment id. Upgrades the page named in notes.slug.
-    if (path === '/api/webhooks/razorpay' && method === 'POST') {
-      if (!razorpayWebhookSecret) return fail(res, 503, 'webhook_not_configured');
-      const raw = await readBody(req);
-      const signature = req.headers['x-razorpay-signature'] || '';
-      const expected = createHmac('sha256', razorpayWebhookSecret).update(raw).digest('hex');
-      const a = Buffer.from(String(signature)); const b = Buffer.from(expected);
-      if (a.length !== b.length || !timingSafeEqual(a, b)) return fail(res, 400, 'invalid_signature');
-      let payload;
-      try { payload = JSON.parse(raw.toString('utf8')); } catch { return fail(res, 400, 'invalid_json'); }
-      const payment = payload?.payload?.payment?.entity;
-      const link = payload?.payload?.payment_link?.entity;
-      const subscription = payload?.payload?.subscription?.entity;
-      const paidEvents = new Set(['payment.captured', 'payment_link.paid', 'subscription.charged']);
-      let upgraded = null;
-      if (paidEvents.has(payload.event)) {
-        // Server-side price verification: a signed webhook for the wrong
-        // amount/currency/status must never upgrade a plan. Amounts are
-        // paise: Pro monthly, founding setup, setup, Pro annual.
-        const expectedAmounts = new Set(config.expectedPaymentAmountsPaise ||
-          [99900, 399800, 499900, 999900]);
-        const amount = payment?.amount ?? link?.amount_paid ?? link?.amount;
-        const currency = payment?.currency ?? link?.currency ?? 'INR';
-        const status = payment?.status ?? link?.status;
-        if (!expectedAmounts.has(amount) || currency !== 'INR' ||
-            (status && !['captured', 'paid', 'active'].includes(status))) {
-          return fail(res, 400, 'payment_amount_or_status_invalid');
-        }
-        const idemKey = payment?.id || link?.id || subscription?.id;
-        if (idemKey && await store.hasProcessedPayment(idemKey)) {
-          return sendJson(res, 200, { ok: true, duplicate: true });
-        }
-        const slug = payment?.notes?.slug || link?.notes?.slug || subscription?.notes?.slug;
-        const page = slug ? await store.getPage(slug) : null;
-        if (page) { await store.updatePagePlan(slug, 'pro'); upgraded = slug; }
-        if (idemKey) await store.markPaymentProcessed(idemKey);
-      }
-      return sendJson(res, 200, { ok: true, upgraded });
-    }
-
     return fail(res, 404, 'not_found');
   }
 
@@ -782,14 +753,34 @@ export function createApp(config = {}) {
     try { pathname = decodeURIComponent(url.pathname); }
     catch { res.writeHead(400, SECURITY_HEADERS); return res.end('Bad request'); }
     if (pathname === '/') pathname = '/index.html';
+    const cleanRoutes = { '/contact': '/contact.html', '/terms': '/terms.html',
+      '/privacy': '/privacy.html', '/refund': '/terms.html#refunds',
+      '/dashboard': '/dashboard.html', '/dashboard/subscription': '/dashboard.html' };
+    if (cleanRoutes[pathname]) pathname = cleanRoutes[pathname].split('#')[0];
+    const baseUrl = String(process.env.APP_BASE_URL || 'https://leadpage-tools.vercel.app').replace(/\/+$/, '');
+    if (pathname === '/sitemap.xml' || pathname === '/robots.txt') {
+      const body = pathname === '/robots.txt'
+        ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.html\nDisallow: /dashboard.html\nSitemap: ' + baseUrl + '/sitemap.xml\n'
+        : '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          ['/', '/contact', '/tools.html', '/terms.html', '/privacy.html']
+            .map(u => '  <url><loc>' + baseUrl + u + '</loc></url>').join('\n') + '\n</urlset>\n';
+      res.writeHead(200, { ...SECURITY_HEADERS,
+        'content-type': pathname.endsWith('.xml') ? MIME['.xml'] : MIME['.txt'],
+        'cache-control': 'public, max-age=3600' });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    }
     const root = resolve(publicDir);
     const filePath = resolve(root, '.' + pathname);
     if (filePath !== root && !filePath.startsWith(root + sep)) {
       res.writeHead(403, SECURITY_HEADERS); return res.end('Forbidden');
     }
     try {
-      const data = await readFile(filePath);
+      let data = await readFile(filePath);
       const ext = extname(filePath);
+      if (ext === '.html' && baseUrl !== 'https://leadpage-tools.vercel.app') {
+        data = Buffer.from(data.toString('utf8')
+          .split('https://leadpage-tools.vercel.app').join(baseUrl), 'utf8');
+      }
       res.writeHead(200, {
         ...SECURITY_HEADERS,
         'content-type': MIME[ext] || 'application/octet-stream',

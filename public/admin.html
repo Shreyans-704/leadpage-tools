@@ -244,6 +244,7 @@ const TABS=[
  ["users","Users","☺","Every registered account. Click a user to manage them."],
  ["access","Access & Permissions","⚿","Grant or revoke Pro and individual features."],
  ["subs","Subscriptions","▤","Paid subscriptions vs admin-granted access."],
+ ["payments","Payments","₹","Razorpay and PayPal transactions and refunds."],
  ["analytics","Analytics","◔","Consent-gated visits, tool use and signup conversion."],
  ["reports","Abuse Reports","⚑","QR reports, blocked QRs and takedowns."],
  ["support","Support","✉","Customer messages from the contact form."],
@@ -517,6 +518,22 @@ async function show(next){
      await api("/api/admin/qr/unblock",{method:"POST",body:JSON.stringify(
       {key:b.dataset.unblock,tool:b.dataset.tool})});
      toast("QR re-enabled.");show("reports")});
+  }
+  else if(tab==="payments"){
+   const d=await api("/api/admin/payments");
+   const txns=d.transactions||[];
+   const money=t=>(t.currency==="INR"?"₹":"$")+(t.amountMinor/100).toLocaleString("en-IN");
+   v.innerHTML=`<div class="card"><h2>Payments</h2>
+   <p class="hint">${txns.length} transaction(s). India bills via Razorpay (INR); international via PayPal (USD). Refunds go to the original payment method.</p>
+   ${txns.length?txns.map(t=>`<div class="grant"><div><b>${esc(t.productName||t.product)}</b> · ${money(t)} ${esc(t.currency)}
+     <span>${esc(t.provider)} · ${esc(t.status)}${t.refundStatus?" · refund "+esc(t.refundStatus):""} · ${esc(t.billingCountry||"")} · ${fmtWhen(t.paidAt||t.createdAt)} · txn ${esc(t.providerPaymentId||t.id)}</span></div>
+     ${t.status==="paid"?`<button class="btn ghost small" data-refund="${esc(t.id)}">Refund</button>`:""}</div>`).join("")
+   :'<p style="color:var(--muted)">No payments yet. Checkout shows an honest not-configured message until Razorpay/PayPal keys are added on the server.</p>'}</div>`;
+   v.querySelectorAll("[data-refund]").forEach(b=>b.onclick=()=>dialog({
+     title:"Refund this payment?",text:"The full amount returns to the original payment method and paid Pro access ends.",
+     yes:"Refund",danger:true},
+    async()=>{await api("/api/admin/payments/"+encodeURIComponent(b.dataset.refund)+"/refund",
+      {method:"POST",body:"{}"});toast("Refund processed.");show("payments")}));
   }
   else if(tab==="support"){
    const d=await api("/api/admin/support");

@@ -2663,6 +2663,13 @@ document.documentElement.style.visibility="hidden";</script>
   @media(prefers-reduced-motion:reduce){
     .poster .poster-float-bg svg{animation:none;transform:rotate(var(--r,0deg))}
   }
+
+  footer .footer-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;align-items:start}
+  footer nav{flex-direction:column;align-items:flex-start}
+  footer nav h4{margin:0 0 8px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
+  @media (max-width:900px){footer .footer-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){footer .footer-grid{grid-template-columns:1fr}}
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
@@ -2695,7 +2702,7 @@ document.documentElement.style.visibility="hidden";</script>
     <a href="/#pricing">Pricing</a>
     <a href="/#faq">Questions</a>
     <a href="/#about">About</a>
-    <a href="/#contact">Contact</a>
+    <a href="/contact">Contact</a>
     <!-- signed-in only: preview the signed-out demo without
          signing out; the logo/home stays the signed-in home -->
     <a href="/#demo" id="navViewDemo" hidden>View demo</a>
@@ -3168,7 +3175,7 @@ Table booking | Included</textarea>
 </main>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap footer-grid">
     <div>
       <div class="f-brand">
         <span class="brand-mark" aria-hidden="true">
@@ -3176,44 +3183,75 @@ Table booking | Included</textarea>
         </span>
         LeadPage Tools
       </div>
+      <div class="f-tag">Operated by Shreyans Jaiswal</div>
       <div class="f-tag">Built by Shreyans Jaiswal</div>
     </div>
-    <nav aria-label="Footer">
+    <nav aria-label="Product"><h4>Product</h4>
+      <a href="/#tools">Features</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/tools.html">QR Tools</a>
+      <a href="/dashboard.html">Dashboard</a>
       <a href="/tools.html#whatsapp">WhatsApp QR generator</a>
       <a href="/tools.html#review">Google review QR</a>
       <a href="/tools.html#menu">Smart menu &amp; ordering QR</a>
       <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
       <a href="/tools.html#offer">Offer booking QR</a>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
-      <a href="/#pricing">Pricing</a>
-      <a href="/#about">About</a>
-      <!-- signed-in only, and the way into the demo on phones
-           where the floating bar has no room for it -->
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
-      <a href="/#contact">Contact Us</a>
+    </nav>
+    <nav aria-label="Company"><h4>Company</h4>
+      <a href="/#about">About Us</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <nav aria-label="Legal"><h4>Legal</h4>
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
-      <button type="button" data-legal="refunds">Refunds</button>
-      <button type="button" data-legal="cookies">Cookies</button>
-      <a href="mailto:shreyansjaiswalgskills704@gmail.com">Support</a>
+      <button type="button" data-legal="refunds">Refund &amp; Cancellation</button>
+      <button type="button" data-legal="cookies">Cookie Policy</button>
       <button type="button" id="cookieChoices">Cookie choices</button>
     </nav>
+    <nav aria-label="Support"><h4>Support</h4>
+      <a href="/contact">Contact Support</a>
+      <a href="mailto:shreyansjaiswalgskills704@gmail.com">Support Email</a>
+      <button type="button" data-legal="contact">Grievance Redressal</button>
+    </nav>
   </div>
+  <div class="wrap f-copy">&copy; 2026 LeadPage Tools. All rights reserved.</div>
 </footer>
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
-    <h3 id="modalTitle">Get Pro</h3>
+    <h3 id="modalTitle">Checkout</h3>
     <p id="modalBody"></p>
     <div class="script-box" id="modalMsg" style="margin:18px 0"></div>
+    <div class="contact-field">
+      <label for="checkoutCountry">Billing country</label>
+      <select id="checkoutCountry">
+        <option value="IN">India — Razorpay (INR)</option>
+        <option value="US">United States — PayPal (USD)</option>
+        <option value="GB">United Kingdom — PayPal (USD)</option>
+        <option value="DE">Germany — PayPal (USD)</option>
+        <option value="FR">France — PayPal (USD)</option>
+        <option value="AE">UAE — PayPal (USD)</option>
+        <option value="SG">Singapore — PayPal (USD)</option>
+        <option value="AU">Australia — PayPal (USD)</option>
+        <option value="CA">Canada — PayPal (USD)</option>
+        <option value="QA">Qatar — PayPal (USD)</option>
+        <option value="OTHER">Other country — PayPal (USD)</option>
+      </select>
+    </div>
+    <p class="hint" id="checkoutSummary" role="status"></p>
     <label class="agree-row" for="modalAgree">
       <input type="checkbox" id="modalAgree">
-      <span>I agree to the <button type="button" class="linklike" data-legal="terms">Terms of Service</button> and <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>, including the <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds policy</button>. I understand no payment is taken today and a slot is confirmed only when we reply.</span>
+      <span>I agree to the <button type="button" class="linklike" data-legal="terms">Terms of Service</button> and <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>, including the <button type="button" class="linklike" data-legal="refunds">Cancellation &amp; Refunds policy</button>. I understand my plan activates only after the payment provider confirms payment to LeadPage.</span>
     </label>
+    <p class="signin-note" id="checkoutError" role="alert" hidden></p>
     <div class="actions">
-      <button type="button" class="btn btn-primary" id="modalCopy">Copy message</button>
+      <button type="button" class="btn btn-primary" id="modalCopy" disabled>Continue to secure checkout</button>
       <button type="button" class="btn btn-ghost" id="modalClose">Close</button>
     </div>
+    <p class="hint">Payments by Razorpay (India, INR) or PayPal (international, USD). LeadPage never sees or stores your card details. Need help? <a href="/contact">Contact support</a>.</p>
   </div>
 </div>
 
@@ -3234,7 +3272,7 @@ Table booking | Included</textarea>
 <div class="modal-back" id="legalBack" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal legal-modal">
     <h3 id="legalTitle">Terms, Privacy &amp; Policies</h3>
-    <p class="legal-updated">Last updated: 17 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
+    <p class="legal-updated">Last updated: 18 December 2026. These policies apply to LeadPage Tools and its generators, enquiry pages, lead inbox and paid plans.</p>
     <div class="legal-nav">
       <button type="button" data-legal-jump="legal-terms">Terms</button>
       <button type="button" data-legal-jump="legal-privacy">Privacy</button>
@@ -3267,8 +3305,8 @@ Table booking | Included</textarea>
       <ul>
         <li><b>Starter QR codes and copied links stay valid for 7 days from creation, and this expiry is shown on the tool before you download or print a poster.</b> After that they stop opening your destination until you revisit LeadPage and renew them with the same details; renewing keeps the same printed poster working. Pro QR codes are permanent while your Pro plan is active. Please check the expiry before printing. We are not responsible for scans missed while a Starter QR was expired and awaiting renewal, but renewing restores the same poster without reprinting.</li>
         <li>Starter tools may carry &ldquo;Made with LeadPage&rdquo; branding. Paid plans, prices and included features are those shown at checkout or in our written confirmation. Prices exclude GST/taxes where applicable, shown before you pay.</li>
-        <li>Payments are processed by our payment provider (for example Razorpay). We never store your full card details. A reservation message on this site is not a payment or a confirmed booking; your slot or plan starts only when we confirm and, for paid plans, payment succeeds.</li>
-        <li>Subscriptions renew each billing period until cancelled. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
+        <li>Payments for billing in India are processed by <b>Razorpay</b> in INR (UPI, cards, netbanking and other methods Razorpay enables). Payments for billing outside India are processed by <b>PayPal</b> in USD. Your billing country decides the provider and currency, and the currency shown at checkout is the currency charged. We never see or store your card number, CVV or banking credentials; the provider handles them under its own terms. Your plan activates only after the provider confirms payment to us server-side, never from a browser redirect alone.</li>
+        <li>Where recurring billing is offered at checkout, subscriptions renew each billing period until cancelled; you can cancel from Dashboard &rarr; Subscription, cancellation stops future renewals and access continues until the end of the paid period. Where checkout says one-time, it buys one month of Pro with no automatic renewal. Pro is ₹999/month in India and $19/month internationally; done-for-you setup is ₹4,999 one-time in India and $149 internationally; the founding setup offer, while shown, is ₹2,999 in India / $99 internationally with the first month of Pro included. Taxes are extra where applicable, and the final payable amount shown at checkout is the amount charged for that purchase. If a renewal payment fails, we may retry or pause Pro at the end of the paid period until payment succeeds. Price changes apply from your next renewal, never mid-cycle, with reasonable notice.</li>
       </ul>
       <h5>7. Availability and changes</h5>
       <p>We work to keep the service available but do not promise uninterrupted operation without errors. WhatsApp, Google, hosting and payment providers can change or fail outside our control. We may improve, change or discontinue features; if we discontinue a paid feature you rely on, we will give reasonable notice and a fair remedy under the Refunds policy.</p>
@@ -3289,7 +3327,7 @@ Table booking | Included</textarea>
       <ul>
         <li><b>Account and business data:</b> your name, email, phone/WhatsApp number, business name, address area, menu, prices and offers.</li>
         <li><b>Lead data:</b> enquiries your customers submit on your page (name, phone number, interest, message). For lead data, you decide why it is collected and must have a lawful basis and your customers' consent to contact them; we process it to provide your inbox and follow-up tools.</li>
-        <li><b>Payment data:</b> handled by our payment provider; we receive payment status and references, not full card numbers.</li>
+        <li><b>Payment and subscription data:</b> Razorpay (India, INR) or PayPal (international, USD) processes your payment; we receive and store provider, transaction/order/subscription IDs, amount, currency, billing country, status and refund status so we can activate your plan, show history in your dashboard, prevent duplicate charges and handle refunds. We never receive or store card numbers, CVV or banking credentials.</li>
         <li><b>Technical data:</b> basic logs needed for security and operation (such as IP address, device/browser type and timestamps) from our hosting provider.</li>
       </ul>
       <h5>Why we use it and who sees it</h5>
@@ -5272,7 +5310,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!form) return;
     var CATEGORIES = [
       "Technical Issue / Bug Report",
-      "QR Code Not Working",
+      "QR Code Issues",
       "Payment & Subscription Issues",
       "Account & Login Issues",
       "Feature Request",

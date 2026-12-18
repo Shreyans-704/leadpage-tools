@@ -16,7 +16,7 @@ const VALID = {
   name: 'Asha Rao',
   email: 'asha@example.com',
   subject: 'QR not opening',
-  category: 'QR Code Not Working',
+  category: 'QR Code Issues',
   message: 'Hello team,\n\nMy printed QR stopped opening today. Please help.',
   source: '/tools.html'
 };
@@ -47,8 +47,8 @@ async function start(extra = {}) {
 
 test('support validation: categories exact, sanitization, source allowlist', () => {
   assert.deepEqual(SUPPORT_CATEGORIES, [
-    'Technical Issue / Bug Report', 'QR Code Not Working',
-    'Payment & Subscription Issues', 'Account & Login Issues',
+    'Technical Issue / Bug Report', 'Payment & Subscription Issues',
+    'Account & Login Issues', 'QR Code Issues',
     'Feature Request', 'General Enquiry', 'Other']);
   const ok = validateSupportSubmission({
     ...VALID,
@@ -185,11 +185,11 @@ test('contact with fake provider: exact subject/body/Reply-To, email sent', asyn
     assert.equal(email.to, 'shreyansjaiswalgskills704@gmail.com');
     assert.equal(email.from, 'LeadPage Support <support@example.com>');
     assert.equal(email.replyTo, 'asha@example.com');
-    assert.equal(email.subject, '[LeadPage Support] \u2013 QR Code Not Working');
+    assert.equal(email.subject, '[LeadPage Support] \u2013 QR Code Issues');
     for (const line of [
       'Customer Name: Asha Rao',
       'Customer Email: asha@example.com',
-      'Issue Category: QR Code Not Working',
+      'Issue Category: QR Code Issues',
       'Subject: QR not opening',
       'Message:',
       'My printed QR stopped opening today. Please help.',
@@ -235,7 +235,7 @@ test('Resend provider via injected fetch: request shape + failure status', async
     assert.equal(payload.from, 'support@example.com');
     assert.deepEqual(payload.to, ['shreyansjaiswalgskills704@gmail.com']);
     assert.equal(payload.reply_to, 'asha@example.com');
-    assert.equal(payload.subject, '[LeadPage Support] \u2013 QR Code Not Working');
+    assert.equal(payload.subject, '[LeadPage Support] \u2013 QR Code Issues');
 
     failNext = true;
     const r2 = await contact({ ...VALID, subject: 'Second issue',
@@ -328,7 +328,7 @@ test('admin support: status patch, filters, validation, 404', async () => {
     list = await call('/api/admin/support?q=rohit', 'tok-super');
     assert.equal(list.body.messages.length, 1);
     list = await call('/api/admin/support?category=' +
-      encodeURIComponent('QR Code Not Working'), 'tok-super');
+      encodeURIComponent('QR Code Issues'), 'tok-super');
     assert.equal(list.body.messages.length, 1);
     assert.equal((await call('/api/admin/support?status=bogus', 'tok-super')).status, 400);
 
@@ -431,7 +431,7 @@ test('SMTP delivery: AUTH LOGIN, headers, dot-stuffing helper', async () => {
     const subjectLine = received.find(l => l.startsWith('Subject: '));
     const decoded = Buffer.from(
       subjectLine.match(/=\?UTF-8\?B\?(.+)\?=/)[1], 'base64').toString('utf8');
-    assert.equal(decoded, '[LeadPage Support] \u2013 QR Code Not Working');
+    assert.equal(decoded, '[LeadPage Support] \u2013 QR Code Issues');
     const bodyB64 = received.slice(received.indexOf('') + 1)
       .filter(l => /^[A-Za-z0-9+/=]+$/.test(l)).join('');
     const body = Buffer.from(bodyB64, 'base64').toString('utf8');

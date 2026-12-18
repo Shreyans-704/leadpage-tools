@@ -327,8 +327,8 @@ CREATE TABLE IF NOT EXISTS support_messages (
   email TEXT NOT NULL CHECK (char_length(email) <= 254),
   subject TEXT NOT NULL CHECK (char_length(subject) BETWEEN 3 AND 120),
   category TEXT NOT NULL CHECK (category IN (
-    'Technical Issue / Bug Report','QR Code Not Working',
-    'Payment & Subscription Issues','Account & Login Issues',
+    'Technical Issue / Bug Report','Payment & Subscription Issues',
+    'Account & Login Issues','QR Code Issues','QR Code Not Working',
     'Feature Request','General Enquiry','Other')),
   message TEXT NOT NULL CHECK (char_length(message) BETWEEN 10 AND 4000),
   source TEXT NOT NULL DEFAULT 'https://leadpage-tools.vercel.app/',
@@ -346,6 +346,54 @@ CREATE INDEX IF NOT EXISTS idx_support_status_created ON support_messages(status
 CREATE INDEX IF NOT EXISTS idx_support_email_status_created ON support_messages(email_status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_support_created ON support_messages(created_at DESC);
 ALTER TABLE support_messages ENABLE ROW LEVEL SECURITY;
+
+-- ===== Payments: Razorpay (India/INR) + PayPal (international/USD) =====
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS next_billing_date TIMESTAMPTZ;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS provider_subscription_id TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_country TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS currency TEXT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS amount_minor BIGINT;
+ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS product TEXT;
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
+  provider TEXT NOT NULL CHECK (provider IN ('razorpay','paypal')),
+  product TEXT NOT NULL CHECK (product IN ('pro_monthly','setup','founding_setup')),
+  amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
+  currency TEXT NOT NULL CHECK (currency IN ('INR','USD')),
+  status TEXT NOT NULL DEFAULT 'created'
+    CHECK (status IN ('created','pending','paid','failed','refunded','cancelled')),
+  billing_country TEXT NOT NULL,
+  provider_order_id TEXT, provider_payment_id TEXT,
+  provider_customer_id TEXT, provider_subscription_id TEXT,
+  refund_status TEXT, refund_id TEXT, refund_amount_minor BIGINT,
+  failure_reason TEXT, idempotency_key TEXT, checkout JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at TIMESTAMPTZ, refunded_at TIMESTAMPTZ);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_user_idem
+  ON payment_transactions(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_payments_user_created ON payment_transactions(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payments_provider_order ON payment_transactions(provider, provider_order_id);
+CREATE INDEX IF NOT EXISTS idx_payments_provider_payment ON payment_transactions(provider, provider_payment_id);
+ALTER TABLE payment_transactions ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS email_notifications (
+  id TEXT PRIMARY KEY, dedupe_key TEXT NOT NULL UNIQUE,
+  recipient TEXT NOT NULL, subject TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','sent','failed','not_configured')),
+  provider TEXT, error TEXT, attempts INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), sent_at TIMESTAMPTZ);
+ALTER TABLE email_notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE support_messages DROP CONSTRAINT IF EXISTS support_messages_category_check;
+ALTER TABLE support_messages ADD CONSTRAINT support_messages_category_check
+  CHECK (category IN ('Technical Issue / Bug Report','Payment & Subscription Issues',
+    'Account & Login Issues','QR Code Issues','QR Code Not Working',
+    'Feature Request','General Enquiry','Other'));
 `;
 
 const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -422,6 +470,32 @@ const rOrderItemRow=r=>r&&({id:r.id,orderId:r.order_id,menuItemId:r.menu_item_id
  quantity:r.quantity,unitPrice:+r.unit_price,totalPrice:+r.total_price,specialInstructions:r.special_instructions});
 const rStaffRow=r=>r&&({id:r.id,menuId:r.menu_id,businessId:r.business_id,userId:r.user_id,email:r.email,
  role:r.role,isActive:Boolean(r.is_active),createdAt:iso(r.created_at),updatedAt:iso(r.updated_at)});
+
+const subRow = r => r && ({ id:r.id, userId:r.user_id, planName:r.plan_name,
+  subscriptionStatus:r.subscription_status, startDate:iso(r.start_date),
+  expiryDate:iso(r.expiry_date), nextBillingDate:iso(r.next_billing_date),
+  paymentProvider:r.payment_provider, paymentReference:r.payment_reference,
+  providerSubscriptionId:r.provider_subscription_id || null,
+  autoRenewal:Boolean(r.auto_renewal), cancelAtPeriodEnd:Boolean(r.cancel_at_period_end),
+  cancellationReason:r.cancellation_reason || null, cancelledAt:iso(r.cancelled_at),
+  billingCountry:r.billing_country || null, currency:r.currency || null,
+  amountMinor:r.amount_minor==null?null:Number(r.amount_minor), product:r.product || null,
+  source:r.source, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
+const payRow = r => r && ({ id:r.id, userId:r.user_id, provider:r.provider,
+  product:r.product, amountMinor:Number(r.amount_minor), currency:r.currency,
+  status:r.status, billingCountry:r.billing_country,
+  providerOrderId:r.provider_order_id, providerPaymentId:r.provider_payment_id,
+  providerCustomerId:r.provider_customer_id,
+  providerSubscriptionId:r.provider_subscription_id,
+  refundStatus:r.refund_status, refundId:r.refund_id,
+  refundAmountMinor:r.refund_amount_minor==null?null:Number(r.refund_amount_minor),
+  failureReason:r.failure_reason, idempotencyKey:r.idempotency_key,
+  checkout:r.checkout || null, createdAt:iso(r.created_at),
+  updatedAt:iso(r.updated_at), paidAt:iso(r.paid_at), refundedAt:iso(r.refunded_at) });
+const emailRow = r => r && ({ id:r.id, dedupeKey:r.dedupe_key, recipient:r.recipient,
+  subject:r.subject, status:r.status, provider:r.provider, error:r.error,
+  attempts:Number(r.attempts)||0, createdAt:iso(r.created_at),
+  updatedAt:iso(r.updated_at), sentAt:iso(r.sent_at) });
 
 export class PostgresStore {
   constructor(connectionString, { pool } = {}) {
@@ -590,7 +664,7 @@ export class PostgresStore {
     await this.q(`INSERT INTO user_permissions (id,user_id,feature_name,access_granted,granted_by,access_type,start_date,expiry_date,created_at,updated_at)
       VALUES ($1,$2,$3,true,$4,$5,$6,$7,$6,$6) ON CONFLICT (id) DO NOTHING`,
       [g.id,g.userId,g.feature,g.grantedBy||null,g.source||'manual',g.createdAt,g.expiresAt||null]).catch(()=>{});
-    if (g.feature==='pro') await this.q(`INSERT INTO subscriptions (id,user_id,plan_name,subscription_status,start_date,expiry_date,source,created_at,updated_at)
+    if (g.feature==='pro' && g.source!=='paid') await this.q(`INSERT INTO subscriptions (id,user_id,plan_name,subscription_status,start_date,expiry_date,source,created_at,updated_at)
       VALUES ($1,$2,'pro','active',$3,$4,$5,$3,$3)`,
       [randomUUID(),g.userId,g.createdAt,g.expiresAt||null,g.source||'manual']).catch(()=>{});
     return grantRow(rows[0]);
@@ -692,9 +766,7 @@ export class PostgresStore {
     "SELECT 1 FROM bookings WHERE offer_id=$1 AND booking_date=$2 AND booking_time=$3 AND booking_status IN ('pending','confirmed')",[offerId,date,time]);
     return rows.length>0; }
   async subscriptionsForUser(userId){ const {rows}=await this.q('SELECT * FROM subscriptions WHERE user_id=$1 ORDER BY created_at DESC',[userId]);
-    return rows.map(r=>({id:r.id,userId:r.user_id,planName:r.plan_name,subscriptionStatus:r.subscription_status,
-      startDate:iso(r.start_date),expiryDate:iso(r.expiry_date),paymentProvider:r.payment_provider,
-      paymentReference:r.payment_reference,autoRenewal:Boolean(r.auto_renewal),source:r.source,createdAt:iso(r.created_at)})); }
+    return rows.map(subRow); }
   async addQrScan(s){ await this.q('INSERT INTO qr_scans (id,qr_id,business_id,qr_key,tool,scanned_at,device_type,referrer,country) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
     [s.id||randomUUID(),s.qrId||null,s.businessId||null,s.qrKey||null,s.tool||null,s.scannedAt,s.deviceType||null,s.referrer||null,s.country||null]); return s; }
   async qrScansForUser(userId){ const {rows}=await this.q(
@@ -859,6 +931,98 @@ export class PostgresStore {
   async restaurantStaffForEmail(email){const {rows}=await this.q(
     'SELECT * FROM restaurant_staff WHERE lower(email)=lower($1) AND is_active',[email]);return rows.map(rStaffRow);}
   async deleteRestaurantStaff(id){const r=await this.q('DELETE FROM restaurant_staff WHERE id=$1',[id]);return r.rowCount>0;}
+
+  // ---- payments + transactional email ----
+  async addPaymentTransaction(t){
+    const {rows}=await this.q(`INSERT INTO payment_transactions
+      (id,user_id,provider,product,amount_minor,currency,status,billing_country,
+       provider_order_id,provider_payment_id,provider_customer_id,provider_subscription_id,
+       refund_status,refund_id,refund_amount_minor,failure_reason,idempotency_key,checkout,
+       created_at,updated_at,paid_at,refunded_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+      ON CONFLICT (user_id,idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+      RETURNING *`,
+      [t.id,t.userId,t.provider,t.product,t.amountMinor,t.currency,t.status||'created',
+       t.billingCountry,t.providerOrderId||null,t.providerPaymentId||null,
+       t.providerCustomerId||null,t.providerSubscriptionId||null,t.refundStatus||null,
+       t.refundId||null,t.refundAmountMinor||null,t.failureReason||null,
+       t.idempotencyKey||null,t.checkout?JSON.stringify(t.checkout):null,
+       t.createdAt,t.updatedAt||t.createdAt,t.paidAt||null,t.refundedAt||null]);
+    if(rows[0]) return payRow(rows[0]);
+    return this.getPaymentByIdempotencyKey(t.userId,t.idempotencyKey); }
+  async getPaymentTransaction(id){ const {rows}=await this.q('SELECT * FROM payment_transactions WHERE id=$1',[id]); return payRow(rows[0])||null; }
+  async getPaymentByIdempotencyKey(userId,key){ if(!key) return null;
+    const {rows}=await this.q('SELECT * FROM payment_transactions WHERE user_id=$1 AND idempotency_key=$2',[userId,key]); return payRow(rows[0])||null; }
+  async getPaymentByProviderOrder(provider,orderId){ if(!orderId) return null;
+    const {rows}=await this.q('SELECT * FROM payment_transactions WHERE provider=$1 AND (provider_order_id=$2 OR provider_subscription_id=$2) ORDER BY created_at DESC LIMIT 1',[provider,orderId]); return payRow(rows[0])||null; }
+  async getPaymentByProviderPayment(provider,paymentId){ if(!paymentId) return null;
+    const {rows}=await this.q('SELECT * FROM payment_transactions WHERE provider=$1 AND provider_payment_id=$2 ORDER BY created_at DESC LIMIT 1',[provider,paymentId]); return payRow(rows[0])||null; }
+  async updatePaymentTransaction(id,patch){ const cur=await this.getPaymentTransaction(id); if(!cur) return null;
+    const t={...cur,...patch};
+    const {rows}=await this.q(`UPDATE payment_transactions SET status=$2,provider_order_id=$3,
+      provider_payment_id=$4,provider_customer_id=$5,provider_subscription_id=$6,refund_status=$7,
+      refund_id=$8,refund_amount_minor=$9,failure_reason=$10,checkout=$11,paid_at=$12,
+      refunded_at=$13,updated_at=$14 WHERE id=$1 RETURNING *`,
+      [id,t.status,t.providerOrderId||null,t.providerPaymentId||null,t.providerCustomerId||null,
+       t.providerSubscriptionId||null,t.refundStatus||null,t.refundId||null,
+       t.refundAmountMinor||null,t.failureReason||null,
+       t.checkout?JSON.stringify(t.checkout):null,t.paidAt||null,t.refundedAt||null,
+       patch.updatedAt||new Date().toISOString()]);
+    return payRow(rows[0])||null; }
+  async paymentTransactionsForUser(userId){ const {rows}=await this.q('SELECT * FROM payment_transactions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 200',[userId]); return rows.map(payRow); }
+  async listPaymentTransactions(){ const {rows}=await this.q('SELECT * FROM payment_transactions ORDER BY created_at DESC LIMIT 500'); return rows.map(payRow); }
+  async upsertSubscription(rec){
+    const {rows}=await this.q(`INSERT INTO subscriptions
+      (id,user_id,plan_name,subscription_status,start_date,expiry_date,payment_provider,
+       payment_reference,auto_renewal,source,created_at,updated_at,next_billing_date,
+       provider_subscription_id,cancel_at_period_end,cancellation_reason,cancelled_at,
+       billing_country,currency,amount_minor,product)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+      ON CONFLICT (id) DO UPDATE SET subscription_status=EXCLUDED.subscription_status,
+        expiry_date=EXCLUDED.expiry_date,payment_provider=EXCLUDED.payment_provider,
+        payment_reference=EXCLUDED.payment_reference,auto_renewal=EXCLUDED.auto_renewal,
+        next_billing_date=EXCLUDED.next_billing_date,
+        provider_subscription_id=EXCLUDED.provider_subscription_id,
+        cancel_at_period_end=EXCLUDED.cancel_at_period_end,
+        cancellation_reason=EXCLUDED.cancellation_reason,cancelled_at=EXCLUDED.cancelled_at,
+        billing_country=EXCLUDED.billing_country,currency=EXCLUDED.currency,
+        amount_minor=EXCLUDED.amount_minor,product=EXCLUDED.product,updated_at=EXCLUDED.updated_at
+      RETURNING *`,
+      [rec.id,rec.userId,rec.planName||'pro',rec.subscriptionStatus||'active',
+       rec.startDate,rec.expiryDate||null,rec.paymentProvider||null,
+       rec.paymentReference||null,Boolean(rec.autoRenewal),rec.source||'paid',
+       rec.createdAt,rec.updatedAt||rec.createdAt,rec.nextBillingDate||null,
+       rec.providerSubscriptionId||null,Boolean(rec.cancelAtPeriodEnd),
+       rec.cancellationReason||null,rec.cancelledAt||null,rec.billingCountry||null,
+       rec.currency||null,rec.amountMinor||null,rec.product||null]);
+    return subRow(rows[0]); }
+  async updateSubscription(id,patch){
+    const {rows:cur}=await this.q('SELECT * FROM subscriptions WHERE id=$1',[id]);
+    if(!cur[0]) return null;
+    return this.upsertSubscription({...subRow(cur[0]),...patch,id}); }
+  async getSubscriptionByProviderRef(provider,ref){ if(!ref) return null;
+    const {rows}=await this.q('SELECT * FROM subscriptions WHERE payment_provider=$1 AND (provider_subscription_id=$2 OR payment_reference=$2) ORDER BY created_at DESC LIMIT 1',[provider,ref]);
+    return subRow(rows[0])||null; }
+  async addEmailNotification(rec){
+    const {rows}=await this.q(`INSERT INTO email_notifications
+      (id,dedupe_key,recipient,subject,status,provider,error,attempts,created_at,updated_at,sent_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      ON CONFLICT (dedupe_key) DO NOTHING RETURNING *`,
+      [rec.id,rec.dedupeKey,rec.recipient,rec.subject,rec.status||'pending',
+       rec.provider||null,rec.error||null,rec.attempts||0,rec.createdAt,
+       rec.updatedAt||rec.createdAt,rec.sentAt||null]);
+    if(rows[0]) return emailRow(rows[0]);
+    return this.getEmailNotificationByKey(rec.dedupeKey); }
+  async getEmailNotificationByKey(key){ const {rows}=await this.q('SELECT * FROM email_notifications WHERE dedupe_key=$1',[key]); return emailRow(rows[0])||null; }
+  async updateEmailNotification(id,patch){
+    const {rows:cur}=await this.q('SELECT * FROM email_notifications WHERE id=$1',[id]);
+    if(!cur[0]) return null; const r={...emailRow(cur[0]),...patch};
+    const {rows}=await this.q(`UPDATE email_notifications SET status=$2,provider=$3,error=$4,
+      attempts=$5,sent_at=$6,updated_at=$7 WHERE id=$1 RETURNING *`,
+      [id,r.status,r.provider||null,r.error||null,r.attempts||0,r.sentAt||null,
+       patch.updatedAt||new Date().toISOString()]);
+    return emailRow(rows[0])||null; }
+
   async counts(){ const {rows}=await this.q(`SELECT
     (SELECT count(*) FROM businesses WHERE deleted_at IS NULL) businesses,
     (SELECT count(*) FROM qr_codes) qr_codes, (SELECT count(*) FROM enquiries) enquiries,

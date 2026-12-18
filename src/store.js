@@ -30,6 +30,8 @@ export class MemoryStore {
     this.analyticsEvents = [];     // consent-gated first-party analytics (hashed session)
     this.qrBlocks = new Map();     // stable QR key -> admin block record
     this.supportMessages = [];     // Contact Us / customer support inbox
+    this.paymentTransactions = []; // Razorpay/PayPal transactions
+    this.emailNotifications = [];  // transactional email dedupe log
     // Restaurant ordering
     this.restaurantMenus=[]; this.menuCategories=[]; this.menuItems=[];
     this.restaurantTables=[]; this.restaurantOrders=[]; this.restaurantOrderItems=[];
@@ -91,7 +93,7 @@ export class MemoryStore {
     this.userPermissions.push({ id:g.id, userId:g.userId, featureName:g.feature, accessGranted:true,
       grantedBy:g.grantedBy||null, accessType:g.source||'manual', startDate:g.createdAt,
       expiryDate:g.expiresAt||null, revokedAt:null, createdAt:g.createdAt, updatedAt:g.createdAt });
-    if(g.feature==='pro') this.subscriptions.push({ id:newUuid(), userId:g.userId, planName:'pro',
+    if(g.feature==='pro' && g.source!=='paid') this.subscriptions.push({ id:newUuid(), userId:g.userId, planName:'pro',
       subscriptionStatus:'active', startDate:g.createdAt, expiryDate:g.expiresAt||null,
       paymentProvider:null, paymentReference:null, autoRenewal:false,
       source:g.source||'manual', createdAt:g.createdAt, updatedAt:g.createdAt });
@@ -195,6 +197,23 @@ export class MemoryStore {
     if (m) Object.assign(m, patch, { updatedAt: patch.updatedAt || new Date().toISOString() });
     return m; }
 
+
+  // ---- payments (Razorpay/PayPal) + transactional email log ----
+  addPaymentTransaction(rec){ if(rec.idempotencyKey){const e=this.paymentTransactions.find(t=>t.userId===rec.userId&&t.idempotencyKey===rec.idempotencyKey); if(e) return e;} this.paymentTransactions.push(rec); return rec; }
+  getPaymentTransaction(id){ return this.paymentTransactions.find(t=>t.id===id)||null; }
+  getPaymentByIdempotencyKey(userId,key){ return this.paymentTransactions.find(t=>t.userId===userId&&t.idempotencyKey===key)||null; }
+  getPaymentByProviderOrder(provider,orderId){ return this.paymentTransactions.find(t=>t.provider===provider&&(t.providerOrderId===orderId||t.providerSubscriptionId===orderId))||null; }
+  getPaymentByProviderPayment(provider,paymentId){ if(!paymentId) return null; return this.paymentTransactions.find(t=>t.provider===provider&&t.providerPaymentId===paymentId)||null; }
+  updatePaymentTransaction(id,patch){ const t=this.getPaymentTransaction(id); if(t) Object.assign(t,patch); return t; }
+  paymentTransactionsForUser(userId){ return this.paymentTransactions.filter(t=>t.userId===userId).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
+  listPaymentTransactions(){ return [...this.paymentTransactions].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
+  upsertSubscription(rec){ const i=this.subscriptions.findIndex(x=>x.id===rec.id); if(i>=0) this.subscriptions[i]={...this.subscriptions[i],...rec}; else this.subscriptions.push(rec); return this.subscriptions.find(x=>x.id===rec.id); }
+  updateSubscription(id,patch){ const s=this.subscriptions.find(x=>x.id===id); if(s) Object.assign(s,patch); return s||null; }
+  getSubscriptionByProviderRef(provider,ref){ return this.subscriptions.find(s=>s.paymentProvider===provider&&(s.providerSubscriptionId===ref||s.paymentReference===ref))||null; }
+  addEmailNotification(rec){ const e=this.emailNotifications.find(x=>x.dedupeKey===rec.dedupeKey); if(e) return e; this.emailNotifications.push(rec); return rec; }
+  getEmailNotificationByKey(key){ return this.emailNotifications.find(x=>x.dedupeKey===key)||null; }
+  updateEmailNotification(id,patch){ const r=this.emailNotifications.find(x=>x.id===id); if(r) Object.assign(r,patch); return r||null; }
+
   // ---- restaurant ordering ----
   upsertRestaurantMenu(m){const i=this.restaurantMenus.findIndex(x=>x.id===m.id);
     if(i>=0)this.restaurantMenus[i]={...this.restaurantMenus[i],...m};else this.restaurantMenus.push(m);
@@ -277,6 +296,8 @@ export class FileStore extends MemoryStore {
       this.analyticsEvents = data.analyticsEvents || [];
       this.qrBlocks = new Map(data.qrBlocks || []);
       this.supportMessages = data.supportMessages || [];
+      this.paymentTransactions = data.paymentTransactions || [];
+      this.emailNotifications = data.emailNotifications || [];
     } else {
       this.persist();
     }
@@ -297,7 +318,8 @@ export class FileStore extends MemoryStore {
       restaurantTables:this.restaurantTables,restaurantOrders:this.restaurantOrders,
       restaurantOrderItems:this.restaurantOrderItems,restaurantStaff:this.restaurantStaff,orderSeq:this.orderSeq,
       qrReports:this.qrReports,qrBlocks:[...this.qrBlocks.entries()],analyticsEvents:this.analyticsEvents,
-      supportMessages:this.supportMessages
+      supportMessages:this.supportMessages,paymentTransactions:this.paymentTransactions,
+      emailNotifications:this.emailNotifications
     };
     const tmp = this.filePath + '.tmp';
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
@@ -349,6 +371,12 @@ export class FileStore extends MemoryStore {
   removeQrBlock(k){const x=super.removeQrBlock(k);this.persist();return x;}
   addSupportMessage(r){const x=super.addSupportMessage(r);this.persist();return x;}
   updateSupportMessage(id,p){const x=super.updateSupportMessage(id,p);this.persist();return x;}
+  addPaymentTransaction(r){const x=super.addPaymentTransaction(r);this.persist();return x;}
+  updatePaymentTransaction(id,p){const x=super.updatePaymentTransaction(id,p);this.persist();return x;}
+  upsertSubscription(r){const x=super.upsertSubscription(r);this.persist();return x;}
+  updateSubscription(id,p){const x=super.updateSubscription(id,p);this.persist();return x;}
+  addEmailNotification(r){const x=super.addEmailNotification(r);this.persist();return x;}
+  updateEmailNotification(id,p){const x=super.updateEmailNotification(id,p);this.persist();return x;}
 }
 
 export function newId(prefix) {

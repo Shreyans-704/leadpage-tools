@@ -494,8 +494,12 @@ offers + 5 demos, kill/pivot instead of adding features.
    Next: Clerk production instance, custom domain, webhook/secret env.
 4. Wire generators/pages to Clerk-owned accounts (dashboard enquiries,
    hosted enquiry pages, lead alerts).
-5. Dodo Payments checkout for Pro; analytics + Search Console.
+5. Configure Razorpay (India/INR) + PayPal (international/USD) keys and Resend email — checkout code is ready, see docs/PAYMENT_GATEWAY_READINESS.md. Search Console.
 6. Custom domains, multi-location, team roles — only after paying users ask.
+
+## Payments
+
+Razorpay for billing in India (INR), PayPal for international billing (USD), routed by billing-country selection. Code is ready and fake-provider tested; live checkout stays honestly not-configured until merchant keys are set in server env. Full checklist: [docs/PAYMENT_GATEWAY_READINESS.md](docs/PAYMENT_GATEWAY_READINESS.md). Contact: [/contact](https://leadpage-tools.vercel.app/contact).
 
 ## License
 

@@ -19,13 +19,15 @@ import { validateEmail } from './validate.js';
 
 export const SUPPORT_CATEGORIES = [
   'Technical Issue / Bug Report',
-  'QR Code Not Working',
   'Payment & Subscription Issues',
   'Account & Login Issues',
+  'QR Code Issues',
   'Feature Request',
   'General Enquiry',
   'Other'
 ];
+// Legacy category from the first contact form; accepted and normalised.
+export const LEGACY_SUPPORT_CATEGORIES = { 'QR Code Not Working': 'QR Code Issues' };
 export const SUPPORT_STATUSES = ['new', 'read', 'replied', 'closed'];
 export const SUPPORT_EMAIL_STATUSES = ['pending', 'sent', 'failed', 'not_configured'];
 export const DEFAULT_SUPPORT_TO_EMAIL = 'shreyansjaiswalgskills704@gmail.com';
@@ -71,7 +73,7 @@ export function sanitizeSourcePage(raw) {
   const s = raw.trim();
   if (!s || s.length > 500 || /[\u0000-\u001F\u007F\s]/.test(s)) return DEFAULT_SUPPORT_SOURCE;
   const pageNames = {
-    home: '/', index: '/', landing: '/', contact: '/#contact', support: '/#contact',
+    home: '/', index: '/', landing: '/', contact: '/contact', support: '/contact',
     tools: '/tools.html', dashboard: '/dashboard.html'
   };
   if (pageNames[s.toLowerCase()]) return SITE_ORIGIN + pageNames[s.toLowerCase()];
@@ -129,7 +131,8 @@ export function validateSupportSubmission(body) {
     else if (subject.length < 3 || subject.length > 120) errors.subject = 'subject_length_3_120';
   }
 
-  const category = typeof b.category === 'string' ? b.category.trim() : '';
+  const rawCategory = typeof b.category === 'string' ? b.category.trim() : '';
+  const category = LEGACY_SUPPORT_CATEGORIES[rawCategory] || rawCategory;
   if (!category) errors.category = 'category_required';
   else if (!SUPPORT_CATEGORIES.includes(category)) errors.category = 'category_invalid';
 
@@ -443,16 +446,10 @@ export function createSupportMailer(options = {}, env = process.env) {
   else if (from && (resendApiKey || typeof opts.fetchImpl === 'function')) provider = 'resend';
   else if (from && smtp.host && Number(smtp.port) > 0 && smtp.user && smtp.pass) provider = 'smtp';
 
-  return {
-    configured: provider !== null,
-    provider,
-    to,
-    from: from?.header || null,
-    async send(record) {
+  async function deliver(email, record) {
       if (!provider) {
         return { configured: false, provider: null, status: 'not_configured', error: null };
       }
-      const email = buildSupportEmail(record, { to, from: from?.header || to });
       try {
         let result;
         if (provider === 'custom') {
@@ -478,6 +475,30 @@ export function createSupportMailer(options = {}, env = process.env) {
         return { configured: true, provider, status: 'failed',
           error: sanitizeErrorCode(err?.code) };
       }
+  }
+  return {
+    configured: provider !== null,
+    provider,
+    to,
+    from: from?.header || null,
+    async send(record) {
+      if (!provider) {
+        return { configured: false, provider: null, status: 'not_configured', error: null };
+      }
+      return deliver(buildSupportEmail(record, { to, from: from?.header || to }), record);
+    },
+    // Generic transactional email (payments/subscriptions/account).
+    async sendMessage({ to: recipient, subject, text, replyTo }) {
+      if (!provider) {
+        return { configured: false, provider: null, status: 'not_configured', error: null };
+      }
+      const check = validateEmail(String(recipient || '').trim());
+      if (!check.ok || hasHeaderInjection(subject)) {
+        return { configured: true, provider, status: 'failed', error: 'email_invalid' };
+      }
+      return deliver({ to: check.email, from: from?.header || to,
+        replyTo: replyTo || to, subject: cleanSingleLine(subject) || 'LeadPage Tools',
+        text: String(text || '') }, null);
     }
   };
 }

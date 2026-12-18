@@ -220,3 +220,15 @@ for verification evidence, cancelled claims, and open decisions.
   records validated (LeadPage /q link + destination allowlist, expiry and
   size caps) before render/copy/restore; tampered-record negative tests
   added. Tests 50/50.
+
+- 18 Dec 2026: payment-gateway readiness (phases 1-7). Dedicated /contact
+  page, 4-section footer, checkout modal with billing-country routing
+  (India Razorpay INR / international PayPal USD only), central payment
+  service with transaction/subscription records, signature + webhook
+  verification, dashboard subscription + cancel, admin payments + refund,
+  transactional email dedupe, legal processor consistency, APP_BASE_URL
+  domain prep. No live payments: keys/merchant approval/email provider
+  still owner configuration; checkout returns honest not-configured.
+  Founding price mismatch (site Rs2,999 incl. first month vs scripts
+  Rs3,998) flagged, not silently changed. Tests 112/112 (fake providers,
+  not sandbox). Detail: docs/PAYMENT_GATEWAY_READINESS.md.
