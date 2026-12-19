@@ -447,6 +447,8 @@ function posterCanvas(q,text){
    ctx.fill();ctx.drawImage(qrCanvas,qx,qy,qrSize,qrSize);
    ctx.fillStyle=st[2];ctx.font="600 36px 'Plus Jakarta Sans',sans-serif";
    ctx.globalAlpha=.9;ctx.fillText("Scan or tap the QR",W/2,qy+qrSize+pad+74,W-260);
+   if(!(typeof me!=="undefined"&&me?.isPro)){ctx.font="500 27px 'Plus Jakarta Sans',sans-serif";
+    ctx.globalAlpha=.75;ctx.fillText("Made with LeadPage Tools",W/2,H-92);ctx.globalAlpha=1}
    ctx.restore();
    return cv;
   }finally{holder.remove()}

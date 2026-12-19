@@ -507,3 +507,52 @@ test('postgres schema carries payment tables, RLS and category check', () => {
     assert.ok(store.includes(s), 'store: ' + s);
   }
 });
+
+test('pipeline states: starter -> pro -> cancelled until date -> starter', async () => {
+  const a = await start();
+  try {
+    // new user, no subscription: Starter
+    let me = (await a.call('/api/me', 'tok-user')).body.user;
+    assert.equal(me.isPro, false);
+    assert.equal(me.subscriptionCancelled, false);
+    // buys Pro (one-time month, no recurring plan configured)
+    const co = await a.checkout('tok-user', { product: 'pro_monthly', billingCountry: 'IN' });
+    const orderId = co.body.checkout.orderId;
+    const sig = createHmac('sha256', RZ_SECRET)
+      .update(orderId + '|pay_1').digest('hex');
+    const v = await a.call('/api/payments/razorpay/verify', 'tok-user',
+      { method: 'POST', body: JSON.stringify({ razorpay_order_id: orderId,
+        razorpay_payment_id: 'pay_1', razorpay_signature: sig }) });
+    assert.equal(v.status, 200, JSON.stringify(v.body));
+    me = (await a.call('/api/me', 'tok-user')).body.user;
+    assert.equal(me.isPro, true);
+    assert.equal(me.subscriptionCancelled, false);
+    // cancels: Pro (cancelled) until access date, then Starter
+    const c = await a.call('/api/me/subscription/cancel', 'tok-user',
+      { method: 'POST', body: JSON.stringify({}) });
+    assert.equal(c.status, 200, JSON.stringify(c.body));
+    me = (await a.call('/api/me', 'tok-user')).body.user;
+    assert.equal(me.isPro, true);
+    assert.equal(me.subscriptionCancelled, true);
+    assert.ok(Date.parse(me.accessUntil) > Date.now());
+    assert.equal(me.planAfterAccessEnds, 'starter');
+    // expired: period passes -> Starter
+    const user = await a.store.getUser('user_1');
+    user.paidProUntil = new Date(Date.now() - 86400000).toISOString();
+    await a.store.upsertUser(user);
+    const sub = a.store.subscriptions.find(s => s.userId === 'user_1');
+    sub.expiryDate = user.paidProUntil;
+    me = (await a.call('/api/me', 'tok-user')).body.user;
+    assert.equal(me.isPro, false);
+    assert.equal(me.subscriptionCancelled, true);
+    assert.ok(Date.parse(me.accessUntil) < Date.now());
+    // dashboard + tools branding markers: Starter shows, Pro hides
+    const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
+    assert.ok(dash.includes('Pro (cancelled)'));
+    assert.ok(dash.includes('Made with LeadPage Tools'));
+    assert.ok(!dash.includes('Enquiry inbox & follow-up'));
+    const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
+    assert.equal((tools.match(/class="madewith"/g) || []).length, 6);
+    assert.ok(tools.includes('if (!window.__lpPro)'));
+  } finally { a.server.close(); }
+});

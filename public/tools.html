@@ -2765,6 +2765,7 @@ document.documentElement.style.visibility="hidden";</script>
           <div class="qr-box" id="waQr" role="img" aria-label="QR code linking to WhatsApp chat"></div>
           <div class="expiry-pill">Valid 7 days only</div>
           <div class="p-foot" id="waPosterFoot">wa.me/919999999999</div>
+          <div class="madewith">Made with LeadPage Tools</div>
         </div>
         <p class="validity-note" id="waValidity"><b>Valid 7 days only.</b> Then locked until Pro.</p>
         <div class="actions" style="justify-content:center">
@@ -2804,6 +2805,7 @@ document.documentElement.style.visibility="hidden";</script>
           <div class="qr-box" id="rvQr" role="img" aria-label="QR code linking to Google review page"></div>
           <div class="expiry-pill">Valid 7 days only</div>
           <div class="p-foot">Scan or tap the QR · Thank you!</div>
+          <div class="madewith">Made with LeadPage Tools</div>
         </div>
         <p class="validity-note" id="rvValidity"><b>Valid 7 days only.</b> Then locked until Pro.</p>
         <div class="actions" style="justify-content:center">
@@ -4243,6 +4245,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     ctx.globalAlpha = .9;
     wrapText(ctx, opts.footer, W/2, qy + qrSize + pad + 74, W - 260, 50);
+    if (!window.__lpPro){ /* Starter branding; Pro removes it */
+      ctx.font = "500 27px 'Plus Jakarta Sans', sans-serif";
+      ctx.globalAlpha = .75;
+      ctx.fillText("Made with LeadPage Tools", W/2, H - 92);
+      ctx.globalAlpha = 1;
+    }
     ctx.restore(); ctx.restore();
     try { downloadURI(cv.toDataURL("image/png"), opts.name);
       toast(opts.validUntil
