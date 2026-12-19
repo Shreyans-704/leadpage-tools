@@ -5772,8 +5772,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } catch(e){}
     return false;
   }
-  if (hasClerkHint()){
-    syncToolLinks(true);
+  if (true){ /* always confirm Clerk session: hint can be stale/missing (e.g. from dashboard) */
+    if (hasClerkHint()) syncToolLinks(true);
     ensureClerk().catch(function(){
       /* Clerk failed/timed out: never leave the squeezed
          skeleton circle stuck — show a proper Sign in pill.
