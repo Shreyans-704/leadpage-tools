@@ -420,6 +420,7 @@ html[data-theme="dark"]{color-scheme:dark;--muted:#c4baa8;--faint:#aa9f8c;--line
     border-radius:50%;display:grid;place-items:center;
     background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
 html.auth-hint-signed-in:not(.auth-resolved) #navDemo{display:none!important}
+  html.auth-hint-signed-in:not(.auth-resolved) #startNow{display:none!important}
 html.auth-hint-signed-in:not(.auth-resolved) #navViewDemo,html.auth-hint-signed-in:not(.auth-resolved) #footerViewDemo{display:inline-flex!important}
 html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{
     width:44px;height:44px;min-height:44px;padding:2px;flex:none;
@@ -1147,7 +1148,7 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
         if (label) label.textContent = signedIn ? "Open" : "See demo";
       });
     var start = $("startNow");
-    if (start) start.setAttribute("href", signedIn ? "/tools.html" : "/#demo");
+    if (start){ start.hidden = signedIn; start.setAttribute("href", signedIn ? "/tools.html" : "/#demo"); }
     /* Home links into the tools ("See the enquiry inbox",
        "See all six QR tools") follow the same rule. */
     Array.prototype.forEach.call(

@@ -71,7 +71,8 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(59,139,255,.6);outli
 <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1z"/></svg>
 <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>
 </button>
-<a class="cta" href="/tools.html">Start now &rarr;</a>
+<button type="button" class="theme-toggle" id="signInBtn" aria-label="Sign in" title="Sign in" style="width:auto;padding:0 14px;border-radius:999px;font:inherit;font-weight:600">Sign in</button>
+<a class="cta" id="startNow" href="/#demo">Start now &rarr;</a>
 </div></header>
 <main><article class="card">
 <h1>Privacy Policy</h1>
@@ -114,5 +115,25 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(59,139,255,.6);outli
 </article></main>
 <footer><span>LeadPage Tools · Built by Shreyans Jaiswal</span><nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/tools.html">Business tools</a><a href="/#pricing">Pricing</a><a href="/about#contact">Contact Us</a><a href="mailto:shreyansjaiswalgskills704@gmail.com">Support</a></nav></footer>
 <script>(function(){var b=document.getElementById("themeToggle");function sync(){var d=document.documentElement.getAttribute("data-theme")==="dark";b.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");b.setAttribute("aria-pressed",d)}sync();b.addEventListener("click",function(){var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("leadpage-theme",n)}catch(e){}sync()})})();</script>
+<script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+<script>(function(){var btn=document.getElementById("signInBtn"),start=document.getElementById("startNow");
+function sync(){var u=window.Clerk&&window.Clerk.user;
+ if(start)start.hidden=!!u;
+ if(u){btn.textContent="";btn.title="Dashboard";btn.setAttribute("aria-label","Open dashboard");
+  btn.style.width="44px";btn.style.padding="0";btn.style.overflow="hidden";
+  var img=document.createElement("img");img.alt="";img.src=u.imageUrl||"";
+  img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:999px;display:block";
+  img.onerror=function(){btn.textContent=(u.firstName||"U").charAt(0).toUpperCase()};
+  btn.appendChild(img);
+ }else{btn.textContent="Sign in";btn.style.width="auto";btn.style.padding="0 14px"}}
+btn.addEventListener("click",function(){
+ if(window.Clerk&&window.Clerk.user)location.href="/dashboard.html";
+ else if(window.Clerk&&window.Clerk.openSignIn)window.Clerk.openSignIn({forceRedirectUrl:"/dashboard.html"});
+});
+(function wait(n){if(window.Clerk&&window.Clerk.load&&window.__internal_ClerkUICtor){
+ window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}).then(function(){
+  if(window.Clerk.addListener)window.Clerk.addListener(sync);sync()}).catch(sync);
+ }else if(n<100)setTimeout(function(){wait(n+1)},150)})(0);})();</script>
 </body>
 </html>
