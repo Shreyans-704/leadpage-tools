@@ -58,7 +58,7 @@ function fakeFetch(state) {
 
 async function start(payments = {}, supportEmail) {
   const state = { seq: 0, calls: [], cancelFails: false, ppWebhookOk: true,
-    rzPayment: { id: 'pay_1', amount: 99900, currency: 'INR', status: 'captured', customer_id: 'cust_1' },
+    rzPayment: { id: 'pay_1', amount: 49900, currency: 'INR', status: 'captured', customer_id: 'cust_1' },
     ppCapture: null, ppSubscription: null };
   const { server, store } = createApp({
     superAdminClerkUserId: 'user_super',
@@ -100,10 +100,10 @@ test('routing: India Razorpay INR, international PayPal USD only', () => {
   }
   assert.equal(routeForCountry('India'), null);
   assert.equal(routeForCountry(''), null);
-  assert.equal(priceFor('pro_monthly', 'IN').amountMinor, 99900);
+  assert.equal(priceFor('pro_monthly', 'IN').amountMinor, 49900);
   assert.equal(priceFor('pro_monthly', 'GB').amountMinor, 1900);
-  assert.equal(priceFor('setup', 'IN').amountMinor, 499900);
-  assert.equal(priceFor('founding_setup', 'IN').amountMinor, 299900);
+  assert.equal(priceFor('setup', 'IN').amountMinor, 150000);
+  assert.equal(priceFor('founding_setup', 'IN').amountMinor, 99900);
   assert.equal(priceFor('nope', 'IN'), null);
 });
 
@@ -266,14 +266,14 @@ test('paypal order capture verifies amount/custom id; wrong amount fails', async
 test('setup does not grant Pro; founding grants one month', async () => {
   const a = await start();
   try {
-    a.state.rzPayment = { id: 'pay_s', amount: 499900, currency: 'INR', status: 'captured' };
+    a.state.rzPayment = { id: 'pay_s', amount: 150000, currency: 'INR', status: 'captured' };
     let co = await a.checkout('tok-user', { product: 'setup', billingCountry: 'IN' });
     let orderId = co.body.checkout.orderId;
     await a.call('/api/payments/razorpay/verify', 'tok-user', { method: 'POST',
       body: JSON.stringify({ razorpay_order_id: orderId, razorpay_payment_id: 'pay_s',
         razorpay_signature: rzSig(orderId, 'pay_s') }) });
     assert.equal((await a.call('/api/me', 'tok-user')).body.user.isPro, false);
-    a.state.rzPayment = { id: 'pay_f', amount: 299900, currency: 'INR', status: 'captured' };
+    a.state.rzPayment = { id: 'pay_f', amount: 99900, currency: 'INR', status: 'captured' };
     co = await a.checkout('tok-user', { product: 'founding_setup', billingCountry: 'IN' });
     orderId = co.body.checkout.orderId;
     await a.call('/api/payments/razorpay/verify', 'tok-user', { method: 'POST',
@@ -289,7 +289,7 @@ test('cancel: one-time access till period end; provider failure is honest', asyn
     const co = await a.checkout('tok-user', { product: 'pro_monthly', billingCountry: 'IN' });
     assert.equal(co.body.checkout.recurring, true);
     const subId = co.body.checkout.subscriptionId;
-    a.state.rzPayment = { id: 'pay_sub', amount: 99900, currency: 'INR', status: 'captured' };
+    a.state.rzPayment = { id: 'pay_sub', amount: 49900, currency: 'INR', status: 'captured' };
     const sig = createHmac('sha256', RZ_SECRET).update('pay_sub|' + subId).digest('hex');
     const r = await a.call('/api/payments/razorpay/verify', 'tok-user', { method: 'POST',
       body: JSON.stringify({ razorpay_payment_id: 'pay_sub',
@@ -331,7 +331,7 @@ test('razorpay webhook: signature, duplicate, refund revokes', async () => {
     const txnId = co.body.transaction.id;
     const payload = JSON.stringify({ event: 'payment.captured', created_at: 1766000000,
       payload: { payment: { entity: { id: 'pay_wh', order_id: co.body.checkout.orderId,
-        amount: 99900, currency: 'INR', status: 'captured',
+        amount: 49900, currency: 'INR', status: 'captured',
         notes: { transactionId: txnId } } } } });
     const post = (body, sig) => fetch(a.base + '/api/webhooks/razorpay', { method: 'POST',
       headers: { 'content-type': 'application/json', 'x-razorpay-signature': sig,
@@ -344,8 +344,8 @@ test('razorpay webhook: signature, duplicate, refund revokes', async () => {
     assert.equal(dup.duplicate, true);
     // refund webhook revokes paid Pro
     const refund = JSON.stringify({ event: 'refund.processed', created_at: 1766000100,
-      payload: { refund: { entity: { id: 'rfnd_wh', payment_id: 'pay_wh', amount: 99900 } },
-        payment: { entity: { id: 'pay_wh', amount: 99900, currency: 'INR',
+      payload: { refund: { entity: { id: 'rfnd_wh', payment_id: 'pay_wh', amount: 49900 } },
+        payment: { entity: { id: 'pay_wh', amount: 49900, currency: 'INR',
           notes: { transactionId: txnId } } } } });
     const rsig = createHmac('sha256', RZ_WEBHOOK).update(refund).digest('hex');
     const rr = await fetch(a.base + '/api/webhooks/razorpay', { method: 'POST',
@@ -444,7 +444,7 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
       'Refund &amp; Cancellation', 'Cookie Policy', 'Grievance Redressal',
       '2026 LeadPage Tools. All rights reserved.', 'Billing country',
       'Razorpay (India, INR)', 'PayPal (international, USD)',
-      '₹999', '$19', '₹4,999', '₹2,999 + first month of Pro included',
+      '₹499', '$19', '₹1,500', '₹999 + first month of Pro included',
       'href="/about#contact"', 'href="/about">About</a>'])
       assert.ok(home.text.includes(s), s);
     assert.ok(!home.text.includes('No payment today'));
@@ -471,7 +471,7 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
     assert.ok(!dash.text.includes('Receipt: keep the provider'), 'no receipt clutter');
     assert.ok(!dash.text.includes('Transaction ${esc(t.providerPaymentId'), 'no transaction IDs in history');
     const terms = await get('/terms.html');
-    for (const s of ['Razorpay', 'PayPal', '₹999/month', '$19/month',
+    for (const s of ['Razorpay', 'PayPal', '₹499/month', '$19/month',
       '7–10 business days', 'Operated by <b>Shreyans Jaiswal</b>'])
       assert.ok(terms.text.includes(s), s);
     const privacy = await get('/privacy.html');

@@ -4,13 +4,12 @@ Brand: LeadPage Tools. Operated by Shreyans Jaiswal. Support/grievance:
 shreyansjaiswalgskills704@gmail.com. No business phone, address, GSTIN, CIN or
 registered-company claim is published, because none has been owner-approved.
 
-## Pricing (unchanged)
+## Pricing
 - Starter ₹0/$0, QR valid 7 days.
-- Pro ₹999/month (India) / $19/month (international).
-- Done-for-you setup ₹4,999 one-time / $149 one-time.
-- Founding setup ₹2,999 / $99 one-time, first month of Pro included (live-site
-  wording preserved). OWNER DECISION NEEDED: older scripts/README said
-  ₹2,999 + ₹999 = ₹3,998. The site was not silently changed.
+- Pro ₹499/month (India) / $19/month (international).
+- Done-for-you setup ₹1,500 one-time / $149 one-time.
+- Founding setup ₹999 / $99 one-time, first month of Pro included (live-site
+  wording preserved; older scripts quoting ₹3,998 are outdated).
 - Taxes extra where applicable; final payable amount shown at checkout is the
   amount charged. GST/tax treatment is not invented — owner to confirm.
 - International is USD only. GBP/EUR prices were not invented.
@@ -66,7 +65,7 @@ never used for domestic Indian payments.
   `RAZORPAY_WEBHOOK_SECRET`, optional `RAZORPAY_PRO_PLAN_ID`.
   Webhook URL `{APP_BASE_URL}/api/webhooks/razorpay`; enable payment.captured,
   payment.failed, order.paid, refund.processed/created, subscription.*
-  events. Create a monthly Plan (₹999) in Razorpay for recurring Pro.
+  events. Create a monthly Plan (₹499) in Razorpay for recurring Pro; if a ₹999 plan ID was already configured, recreate it at ₹499 and update RAZORPAY_PRO_PLAN_ID.
 - PayPal: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`,
   `PAYPAL_MODE=sandbox|live`, optional `PAYPAL_PRO_PLAN_ID`.
   Webhook URL `{APP_BASE_URL}/api/webhooks/paypal`; enable
@@ -82,7 +81,7 @@ never used for domestic Indian payments.
 - Merchant approval/KYC for Razorpay and PayPal (incl. PayPal international
   acceptance). Code does not claim approval; checkout returns an honest
   not-configured message until keys exist.
-- Founding price decision: ₹2,999 incl. first month (site) vs ₹3,998 (scripts).
+- Founding price: ₹999 incl. first month (scripts quoting ₹3,998 are outdated).
 - Business legal structure, tax/GST treatment and invoicing.
 - Business phone/address only if owner approves public display.
 - GBP/EUR pricing if wanted; annual pricing if wanted; founding deposit ₹500

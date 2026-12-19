@@ -183,9 +183,10 @@ under `/tools/*.html`. See screenshot 4 above for the tools page.
 | Plan | Price | Includes |
 |---|---|---|
 | Starter | ₹0 | All generators, unlimited uses · QR valid 7 days, renewable with same poster · 1 enquiry page · LeadPage branding |
-| Pro (India) | ₹999/month | Permanent QR codes · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
+| Pro (India) | ₹499/month | Permanent QR codes · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
 | Pro (global) | $19/month | Same as Pro India |
-| Founding setup | ₹2,999 + ₹999 first month = **₹3,998** | Done-for-you setup for the first founding businesses |
+| Done-for-you setup | ₹1,500 one-time | Page, menu, offers, posters + training |
+| Founding setup | ₹999, first month of Pro included | Done-for-you setup for the first founding businesses |
 
 7-day validity is enforced **server-side**: every Starter QR and copied link
 points at `GET /q?t=<token>` (destination + issued/expiry + stable key of
@@ -198,7 +199,7 @@ keeps the same printed poster working across restarts. Token expiry itself
 is stateless and always enforced server-side.
 
 > Payments are **not connected yet**. Planned route: Razorpay Payment Link
-> for the ₹3,998 founding offer first, then Razorpay Subscriptions (UPI
+> for the ₹999 founding offer (first month of Pro included) first, then Razorpay Subscriptions (UPI
 > AutoPay + cards) after validation deposits. The Razorpay webhook handler
 > (HMAC verification + idempotency) is built and tested; keys/KYC are not
 > configured.
@@ -339,7 +340,7 @@ See [`.env.example`](.env.example). Summary:
 | `CLERK_WEBHOOK_SECRET` | Clerk webhook signature verification | User sync webhook |
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
-| `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹3,998 founding Payment Link | Validation deposits |
+| `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹999 founding Payment Link (first month of Pro included) | Validation deposits |
 | `RESEND_API_KEY` + `SUPPORT_FROM_EMAIL` (`EMAIL_FROM` fallback) | Support email via Resend | Before support email sends |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` (+ `SUPPORT_FROM_EMAIL` or `SMTP_FROM_EMAIL`) | Support email via SMTP instead of Resend | Alternative to Resend |
 | `SUPPORT_TO_EMAIL` | Support notification inbox (default shreyansjaiswalgskills704@gmail.com) | Optional override |

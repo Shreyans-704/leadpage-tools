@@ -170,7 +170,7 @@ test('razorpay webhook: bad signature rejected, good upgrades, idempotent', asyn
   await req('POST', '/api/pages/test-cafe/upgrade', { plan: 'free' }, auth());
   const payload = JSON.stringify({
     event: 'payment.captured',
-    payload: { payment: { entity: { id: 'pay_test123', amount: 99900, currency: 'INR', status: 'captured', notes: { slug: 'test-cafe' } } } }
+    payload: { payment: { entity: { id: 'pay_test123', amount: 49900, currency: 'INR', status: 'captured', notes: { slug: 'test-cafe' } } } }
   });
   const bad = await fetch(base + '/api/webhooks/razorpay', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-razorpay-signature': 'deadbeef' }, body: payload
@@ -649,8 +649,8 @@ test('security: webhook wrong amount/currency/status never upgrades', async () =
   await req('POST', '/api/pages/test-cafe/upgrade', { plan: 'free' }, auth());
   for (const entity of [
     { id: 'pay_badamt', amount: 100, currency: 'INR', status: 'captured', notes: { slug: 'test-cafe' } },
-    { id: 'pay_badcur', amount: 99900, currency: 'USD', status: 'captured', notes: { slug: 'test-cafe' } },
-    { id: 'pay_badstatus', amount: 99900, currency: 'INR', status: 'failed', notes: { slug: 'test-cafe' } }
+    { id: 'pay_badcur', amount: 49900, currency: 'USD', status: 'captured', notes: { slug: 'test-cafe' } },
+    { id: 'pay_badstatus', amount: 49900, currency: 'INR', status: 'failed', notes: { slug: 'test-cafe' } }
   ]) {
     const payload = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity } } });
     const sig = createHmac('sha256', WEBHOOK_SECRET).update(payload).digest('hex');

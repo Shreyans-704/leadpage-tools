@@ -1,4 +1,6 @@
-# LeadPage Tools — honest status (18 Dec 2026)
+# LeadPage Tools — honest status (19 Dec 2026)
+
+**Pricing (19 Dec 2026):** Pro ₹499/month India / $19 global; done-for-you setup ₹1,500 India / $149 global; founding setup ₹999 India / $99 global, first month of Pro included. If a Razorpay recurring Plan ID was configured at ₹999/month, owner must recreate the Plan at ₹499/month and update `RAZORPAY_PRO_PLAN_ID` in Vercel.
 
 **Contact Us / customer support backend (18 Dec 2026, not yet deployed):**
 `POST /api/contact` validates (name/email/subject/category/message,
@@ -155,7 +157,7 @@ for verification evidence, cancelled claims, and open decisions.
 ## Needs Shreyans's accounts / decisions
 - Repo visibility (public/private) + license choice for `leadpage-tools`
 - Supabase project → set `DATABASE_URL` (transaction pooler) in Vercel env; adapter already wired
-- Razorpay account + KYC → keys, webhook secret, ₹3,998 founding link
+- Razorpay account + KYC → keys, webhook secret, ₹999 founding link (first month of Pro included)
 - Custom domain (optional; update canonical/OG/sitemap/robots) + trademark check
 - Email provider (Resend/Postmark) → API key + from-address
 - Legal details: legal name, address, support email/phone, grievance
@@ -229,8 +231,8 @@ for verification evidence, cancelled claims, and open decisions.
   transactional email dedupe, legal processor consistency, APP_BASE_URL
   domain prep. No live payments: keys/merchant approval/email provider
   still owner configuration; checkout returns honest not-configured.
-  Founding price mismatch (site Rs2,999 incl. first month vs scripts
-  Rs3,998) flagged, not silently changed. Tests 112/112 (fake providers,
+  Founding price Rs999 incl. first month (older scripts quoting
+  Rs3,998 are outdated). Tests 112/112 (fake providers,
   not sandbox). Detail: docs/PAYMENT_GATEWAY_READINESS.md.
 - 19 Dec 2026: Razorpay Standard Checkout audit against Razorpay's
   integration prompt — existing order/subscription creation, checkout.js

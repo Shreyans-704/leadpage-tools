@@ -13,15 +13,15 @@ import { qrStableKey } from './users.js';
 export const PRODUCTS = {
   pro_monthly: { id: 'pro_monthly', name: 'LeadPage Pro', kind: 'pro',
     billing: 'monthly', days: 30,
-    prices: { IN: { amountMinor: 99900, currency: 'INR', display: '₹999/month' },
+    prices: { IN: { amountMinor: 49900, currency: 'INR', display: '₹499/month' },
               INTL: { amountMinor: 1900, currency: 'USD', display: '$19/month' } } },
   setup: { id: 'setup', name: 'Done-for-you setup', kind: 'setup',
     billing: 'one_time', days: 0,
-    prices: { IN: { amountMinor: 499900, currency: 'INR', display: '₹4,999 one-time' },
+    prices: { IN: { amountMinor: 150000, currency: 'INR', display: '₹1,500 one-time' },
               INTL: { amountMinor: 14900, currency: 'USD', display: '$149 one-time' } } },
   founding_setup: { id: 'founding_setup', name: 'Founding done-for-you setup (first month of Pro included)',
     kind: 'setup', billing: 'one_time', days: 30,
-    prices: { IN: { amountMinor: 299900, currency: 'INR', display: '₹2,999 one-time, first month of Pro included' },
+    prices: { IN: { amountMinor: 99900, currency: 'INR', display: '₹999 one-time, first month of Pro included' },
               INTL: { amountMinor: 9900, currency: 'USD', display: '$99 one-time, first month of Pro included' } } }
 };
 export const SUPPORT_EMAIL = 'shreyansjaiswalgskills704@gmail.com';
@@ -716,7 +716,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
         }
       } else if (notes.slug) {
         // Legacy page upgrade via payment link notes.slug.
-        const expected = new Set([99900, 299900, 399800, 499900, 999900]);
+        const expected = new Set([49900, 99900, 150000]);
         if (!expected.has(amount) || currency !== 'INR') {
           return fail(res, 400, 'payment_amount_or_status_invalid');
         }
