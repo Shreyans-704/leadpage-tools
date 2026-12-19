@@ -4593,6 +4593,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function showCheckoutModal(product){
     checkoutProduct = product;
+    checkoutBusy = false; /* never reopen stuck on Opening… */
     lastFocused = document.activeElement;
     $("checkoutCountry").value = currency === "inr" ? "IN" : "US";
     $("modalAgree").checked = false;
@@ -4656,9 +4657,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }).catch(function(){}); }, 0);
   })();
   $("checkoutCountry").addEventListener("change", renderCheckout);
+  window.addEventListener("pageshow", function(){
+    checkoutBusy = false;
+    if ($("modalBack").classList.contains("open")) renderCheckout();
+  });
   $("modalAgree").addEventListener("change", renderCheckout);
   function closeModal(){
     if (!$("modalBack").classList.contains("open")) return;
+    checkoutBusy = false;
     $("modalBack").classList.remove("open");
     if (lastFocused && lastFocused.focus) lastFocused.focus();
   }
