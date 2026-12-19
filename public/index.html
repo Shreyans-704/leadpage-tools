@@ -4695,7 +4695,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         };
         if (c.orderId) opts.order_id = c.orderId;
         if (c.subscriptionId) opts.subscription_id = c.subscriptionId;
-        new window.Razorpay(opts).open();
+        var rzp = new window.Razorpay(opts);
+        rzp.on("payment.failed", function(resp){
+          var desc = resp && resp.error && resp.error.description;
+          checkoutFail("Payment failed" + (desc ? ": " + desc : "") +
+            ". Nothing was charged for this attempt — you can try again or use another payment method.");
+        });
+        rzp.open();
         checkoutBusy = false; renderCheckout();
       }).catch(function(){ checkoutFail("Razorpay checkout could not load. Nothing was charged."); });
     }).catch(function(){ checkoutFail("Checkout could not start. Nothing was charged. Please try again."); });

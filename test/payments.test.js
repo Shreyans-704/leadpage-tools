@@ -19,8 +19,10 @@ function fakeFetch(state) {
     const u = String(url); const method = opts.method || 'GET';
     let body = {}; try { body = opts.body ? JSON.parse(opts.body) : {}; } catch {}
     state.calls.push({ u, method, body });
-    if (u.includes('api.razorpay.com/v1/orders') && method === 'POST')
+    if (u.includes('api.razorpay.com/v1/orders') && method === 'POST') {
+      if (state.rzOrderStatus) return jsonRes({ error: {} }, state.rzOrderStatus);
       return jsonRes({ id: 'order_' + (++state.seq), amount: body.amount, currency: 'INR' });
+    }
     if (u.includes('api.razorpay.com/v1/subscriptions') && method === 'POST' && !u.includes('/cancel'))
       return jsonRes({ id: 'sub_rz_' + (++state.seq), status: 'created' });
     if (u.includes('/cancel') && u.includes('razorpay'))
@@ -29,7 +31,9 @@ function fakeFetch(state) {
     if (u.match(/razorpay\.com\/v1\/payments\/[^/]+\/refund/))
       return jsonRes({ id: 'rfnd_1', amount: body.amount, status: 'processed' });
     if (u.includes('api.razorpay.com/v1/payments/'))
-      return jsonRes(state.rzPayment);
+      return state.rzPaymentStatus
+        ? jsonRes({ error: {} }, state.rzPaymentStatus)
+        : jsonRes(state.rzPayment);
     if (u.includes('/v1/oauth2/token'))
       return jsonRes({ access_token: 'pp-token', expires_in: 3600 });
     if (u.includes('/v2/checkout/orders') && u.endsWith('/capture'))
@@ -181,6 +185,38 @@ test('razorpay one-time Pro: order, signature verify, activation, idempotent', a
       headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
       body: '{}' });
     assert.equal(r.status, 403);
+  } finally { a.server.close(); }
+});
+
+test('razorpay verify missing fields 400; provider auth failure 401, never paid', async () => {
+  const a = await start();
+  try {
+    const co = await a.checkout('tok-user', { product: 'pro_monthly', billingCountry: 'IN' });
+    const orderId = co.body.checkout.orderId;
+    for (const body of [{}, { razorpay_order_id: orderId },
+      { razorpay_order_id: orderId, razorpay_payment_id: 'pay_1' },
+      { razorpay_payment_id: 'pay_1', razorpay_signature: 'x' }]) {
+      const r = await a.call('/api/payments/razorpay/verify', 'tok-user',
+        { method: 'POST', body: JSON.stringify(body) });
+      assert.equal(r.status, 400, JSON.stringify(body));
+      assert.equal(r.body.error, 'payment_fields_required');
+    }
+    a.state.rzPaymentStatus = 401;
+    const r = await a.call('/api/payments/razorpay/verify', 'tok-user',
+      { method: 'POST', body: JSON.stringify({ razorpay_order_id: orderId,
+        razorpay_payment_id: 'pay_1', razorpay_signature: rzSig(orderId, 'pay_1') }) });
+    assert.equal(r.status, 401);
+    assert.equal(r.body.error, 'razorpay_auth_failed');
+    assert.equal((await a.call('/api/me', 'tok-user')).body.user.isPro, false);
+    // order creation: provider auth failure surfaces as 401, no checkout
+    a.state.rzOrderStatus = 401;
+    const co2 = await a.checkout('tok-user2', { product: 'setup', billingCountry: 'IN' });
+    assert.equal(co2.status, 401);
+    assert.equal(co2.body.error, 'razorpay_auth_failed');
+    assert.equal(co2.body.checkout, undefined);
+    // every INR product price clears Razorpay's 100-paise minimum
+    for (const id of ['pro_monthly', 'setup', 'founding_setup'])
+      assert.ok(priceFor(id, 'IN').amountMinor >= 100, id);
   } finally { a.server.close(); }
 });
 
@@ -406,6 +442,11 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
       assert.ok(home.text.includes(s), s);
     assert.ok(!home.text.includes('No payment today'));
     assert.ok(home.csp.includes('checkout.razorpay.com'));
+    for (const s of ['checkout.razorpay.com/v1/checkout.js', 'ondismiss',
+      'payment.failed', '/api/payments/razorpay/verify',
+      'Checkout closed. Nothing was charged.'])
+      assert.ok(home.text.includes(s), s);
+    assert.ok(!home.text.includes('RAZORPAY_KEY_SECRET'));
     const dash = await get('/dashboard/subscription');
     assert.equal(dash.status, 200);
     for (const s of ['id="subscription"', 'Payment history', 'Cancel subscription',

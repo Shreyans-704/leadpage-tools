@@ -232,3 +232,13 @@ for verification evidence, cancelled claims, and open decisions.
   Founding price mismatch (site Rs2,999 incl. first month vs scripts
   Rs3,998) flagged, not silently changed. Tests 112/112 (fake providers,
   not sandbox). Detail: docs/PAYMENT_GATEWAY_READINESS.md.
+- 19 Dec 2026: Razorpay Standard Checkout audit against Razorpay's
+  integration prompt — existing order/subscription creation, checkout.js
+  modal, HMAC signature verify and webhook kept (no duplicate code, no
+  SDK dependency; official REST API). Gaps fixed: frontend
+  `payment.failed` handler with provider description, explicit
+  100-paise minimum guard, missing verify fields (incl. signature) 400,
+  provider auth failure 401 vs other provider failure 502, order
+  amount/currency echo checked. Live config then reported Razorpay
+  configured in test mode (recurring plan not configured); no real or
+  sandbox payment run yet. Tests 117/117.

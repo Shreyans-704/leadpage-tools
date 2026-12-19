@@ -317,6 +317,13 @@ export function createPaymentService({ store, userService, mailer, config = {},
     if (body.acceptTerms !== true) return fail(res, 400, 'terms_agreement_required');
     const priced = priceFor(body.product, body.billingCountry);
     if (!priced) return fail(res, 400, 'product_or_billing_country_invalid');
+    // Razorpay Standard Checkout minimum is 100 paise. Prices are
+    // server-defined (never client-supplied); guard anyway so a future
+    // mis-priced product can never reach the provider below minimum.
+    if (priced.provider === 'razorpay' &&
+        (!Number.isInteger(priced.amountMinor) || priced.amountMinor < 100)) {
+      return fail(res, 400, 'amount_below_minimum');
+    }
     const recurringWanted = body.product === 'pro_monthly' && body.recurring !== false;
     const recurring = recurringWanted &&
       (priced.provider === 'razorpay' ? Boolean(rz.proPlanId) : Boolean(pp.proPlanId));
@@ -354,7 +361,10 @@ export function createPaymentService({ store, userService, mailer, config = {},
         const r = await razorpay('/subscriptions', 'POST', {
           plan_id: rz.proPlanId, total_count: 120, quantity: 1,
           customer_notify: 1, notes });
-        if (!r.ok || !r.data?.id) throw Object.assign(new Error('razorpay_subscription_failed'), { status: 502 });
+        if (!r.ok || !r.data?.id) throw Object.assign(
+          new Error(r.status === 401 || r.status === 403
+            ? 'razorpay_auth_failed' : 'razorpay_subscription_failed'),
+          { status: r.status === 401 || r.status === 403 ? 401 : 502 });
         const checkout = { provider: 'razorpay', recurring: true, keyId: rz.keyId,
           subscriptionId: r.data.id, amountMinor: txn.amountMinor, currency: 'INR',
           name: 'LeadPage Tools', description: priced.product.name,
@@ -367,7 +377,14 @@ export function createPaymentService({ store, userService, mailer, config = {},
       if (priced.provider === 'razorpay') {
         const r = await razorpay('/orders', 'POST', {
           amount: txn.amountMinor, currency: 'INR', receipt: txn.id, notes });
-        if (!r.ok || !r.data?.id) throw Object.assign(new Error('razorpay_order_failed'), { status: 502 });
+        if (!r.ok || !r.data?.id ||
+            (r.data.amount !== undefined && r.data.amount !== txn.amountMinor) ||
+            (r.data.currency !== undefined && r.data.currency !== 'INR')) {
+          throw Object.assign(
+            new Error(r.status === 401 || r.status === 403
+              ? 'razorpay_auth_failed' : 'razorpay_order_failed'),
+            { status: r.status === 401 || r.status === 403 ? 401 : 502 });
+        }
         const checkout = { provider: 'razorpay', recurring: false, keyId: rz.keyId,
           orderId: r.data.id, amountMinor: txn.amountMinor, currency: 'INR',
           name: 'LeadPage Tools', description: priced.product.name,
@@ -426,7 +443,9 @@ export function createPaymentService({ store, userService, mailer, config = {},
     const orderId = cleanText(body.razorpay_order_id, 80);
     const subscriptionId = cleanText(body.razorpay_subscription_id, 80);
     const signature = String(body.razorpay_signature || '');
-    if (!paymentId || (!orderId && !subscriptionId)) return fail(res, 400, 'payment_fields_required');
+    if (!paymentId || (!orderId && !subscriptionId) || !signature) {
+      return fail(res, 400, 'payment_fields_required');
+    }
     const expected = subscriptionId
       ? razorpaySubscriptionSignature(rz.keySecret, paymentId, subscriptionId)
       : razorpayCheckoutSignature(rz.keySecret, orderId, paymentId);
@@ -434,9 +453,16 @@ export function createPaymentService({ store, userService, mailer, config = {},
     let txn = await store.getPaymentByProviderOrder('razorpay', subscriptionId || orderId);
     if (!txn || txn.userId !== user.clerkUserId) return fail(res, 404, 'transaction_not_found');
     // Server-side fetch: amount/currency/status must match our record.
-    const r = await razorpay('/payments/' + encodeURIComponent(paymentId));
+    let r;
+    try { r = await razorpay('/payments/' + encodeURIComponent(paymentId)); }
+    catch { return fail(res, 502, 'razorpay_verify_failed'); }
     const p = r.data;
-    if (!r.ok || !p || p.amount !== txn.amountMinor || p.currency !== txn.currency ||
+    if (!r.ok) {
+      return fail(res, r.status === 401 || r.status === 403 ? 401 : 502,
+        r.status === 401 || r.status === 403
+          ? 'razorpay_auth_failed' : 'razorpay_verify_failed');
+    }
+    if (!p || p.amount !== txn.amountMinor || p.currency !== txn.currency ||
         !['captured', 'authorized'].includes(p.status)) {
       return fail(res, 400, 'payment_amount_or_status_invalid');
     }
