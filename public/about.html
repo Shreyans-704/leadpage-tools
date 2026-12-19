@@ -1437,10 +1437,10 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
         if (!clerkListenerBound && window.Clerk.addListener){
           clerkListenerBound = true;
           window.Clerk.addListener(function(emission){
-            setCurrentUser(emission && emission.user, true);
+            setCurrentUser(emission && emission.user, freshSignInPending()); /* restore is silent: username toast only on fresh sign-in, never on page switch */
           });
         }
-        setCurrentUser(window.Clerk.user || null, true);
+        setCurrentUser(window.Clerk.user || null, false); /* background session check: no sign-in/username UI */
         done(resolve, window.Clerk);
       }
       (function wait(){

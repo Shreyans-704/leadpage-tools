@@ -61,7 +61,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script defer src="/qrcode.js"></script>
-</head>
+<script>(function(){var h=null;try{var v=localStorage.getItem("leadpage-auth-hint");if(v==="1"||v==="0")h=v==="1"}catch(e){}if(h===null)h=/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);if(h)document.documentElement.classList.add("auth-hint-signed-in")})();</script><style>html.auth-hint-signed-in:not(.auth-resolved) #authBtn{visibility:hidden}</style></head>
 <body>
 <header><div class="nav">
   <a class="brand" href="/"><img src="/favicon.svg" alt="">LeadPage Tools</a>
@@ -97,6 +97,7 @@ const post=b=>({method:"POST",body:JSON.stringify(b)});
 const patch=b=>({method:"PATCH",body:JSON.stringify(b)});
 
 async function load(){
+ document.documentElement.classList.add("auth-resolved");try{localStorage.setItem("leadpage-auth-hint",window.Clerk?.user?"1":"0")}catch(e){}
   if(!window.Clerk?.user){
     $("authBtn").textContent="Sign in";
     $("app").innerHTML=`<h1>Restaurant menu &amp; orders</h1>

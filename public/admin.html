@@ -175,7 +175,7 @@ transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
-</head><body>
+<script>(function(){var h=null;try{var v=localStorage.getItem("leadpage-auth-hint");if(v==="1"||v==="0")h=v==="1"}catch(e){}if(h===null)h=/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);if(h)document.documentElement.classList.add("auth-hint-signed-in")})();</script><style>html.auth-hint-signed-in:not(.auth-resolved) #authBtn{visibility:hidden}</style></head><body>
 <div class="layout">
 <aside id="sidebar" aria-label="Admin navigation" hidden>
 <a class="brand" href="/"><img src="/favicon.svg" alt="">
@@ -791,6 +791,7 @@ $("authBtn").onclick=async()=>{
  else window.Clerk?.openSignIn()};
 
 async function boot(){
+ document.documentElement.classList.add("auth-resolved");try{localStorage.setItem("leadpage-auth-hint",window.Clerk?.user?"1":"0")}catch(e){}
  hideAdminNav();
  if(!window.Clerk?.user){
   $("authLbl").textContent="Sign in";
@@ -821,7 +822,7 @@ async function boot(){
  if(window.Clerk&&window.Clerk.load){
   window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}})
    .then(()=>{window.Clerk.addListener(boot);boot()})
-   .catch(()=>{$("view").innerHTML='<div class="empty"><h2>Sign-in could not load</h2><p>Check your connection and refresh.</p></div>'});
+   .catch(()=>{document.documentElement.classList.add("auth-resolved");$("view").innerHTML='<div class="empty"><h2>Sign-in could not load</h2><p>Check your connection and refresh.</p></div>'});
  }else if(n<100)setTimeout(()=>wait(n+1),150);
  else $("view").innerHTML='<div class="empty"><h2>Sign-in could not load</h2><p>Check your connection and refresh.</p></div>';
 })(0);

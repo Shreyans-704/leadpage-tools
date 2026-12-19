@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#f4f7fb" />
 <script>(function(){var t=null;try{t=localStorage.getItem("leadpage-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#14110d":"#f4f7fb")})();</script>
+<script>(function(){var h=null;try{var v=localStorage.getItem("leadpage-auth-hint");if(v==="1"||v==="0")h=v==="1"}catch(e){}if(h===null)h=/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);if(h)document.documentElement.classList.add("auth-hint-signed-in")})();</script>
 <meta name="referrer" content="no-referrer" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -60,6 +61,7 @@ p,li{color:var(--muted)}ul{padding-left:22px}.updated{color:var(--faint);margin:
 footer{max-width:860px;margin:0 auto;padding:0 24px 48px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer nav{display:flex;gap:16px;flex-wrap:wrap}footer a{text-decoration:none;color:var(--muted)}
 a:focus-visible,button:focus-visible{outline:3px solid rgba(59,139,255,.6);outline-offset:2px}
+html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{width:44px!important;padding:0!important;color:transparent!important;font-size:0!important}html.auth-hint-signed-in:not(.auth-resolved) #startNow{display:none!important}
 </style>
 </head>
 <body>
@@ -118,7 +120,7 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(59,139,255,.6);outli
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script>(function(){var btn=document.getElementById("signInBtn"),start=document.getElementById("startNow");
-function sync(){var u=window.Clerk&&window.Clerk.user;
+function sync(){var u=window.Clerk&&window.Clerk.user;document.documentElement.classList.add("auth-resolved");try{localStorage.setItem("leadpage-auth-hint",u?"1":"0")}catch(e){}
  if(start)start.hidden=!!u;
  if(u){btn.textContent="";btn.title="Dashboard";btn.setAttribute("aria-label","Open dashboard");
   btn.style.width="44px";btn.style.padding="0";btn.style.overflow="hidden";
