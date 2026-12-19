@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS pages (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_pages_owner ON pages (owner_token_hash);
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS owner_user_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_pages_owner_user ON pages (owner_user_id);
 CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,
   page_slug TEXT NOT NULL REFERENCES pages (slug) ON DELETE CASCADE,
@@ -400,7 +402,7 @@ const iso = v => (v == null ? null : v instanceof Date ? v.toISOString() : new D
 const pageRow = r => r && ({ slug: r.slug, type: r.type, businessName: r.business_name,
   whatsappPhone: r.whatsapp_phone, services: r.services || [], links: r.links || [],
   offer: r.offer || null, plan: r.plan, ownerTokenHash: r.owner_token_hash,
-  ownerEmail: r.owner_email || null, createdAt: iso(r.created_at) });
+  ownerEmail: r.owner_email || null, ownerUserId: r.owner_user_id || null, createdAt: iso(r.created_at) });
 const leadRow = r => r && ({ id: r.id, pageSlug: r.page_slug, name: r.name, phone: r.phone,
   service: r.service, message: r.message, status: r.status, createdAt: iso(r.created_at) });
 const userRow = r => r && ({ clerkUserId: r.clerk_user_id, email: r.email,
@@ -538,6 +540,14 @@ export class PostgresStore {
   async listPagesByOwner(hash) {
     const { rows } = await this.q('SELECT * FROM pages WHERE owner_token_hash=$1 ORDER BY created_at', [hash]);
     return rows.map(pageRow);
+  }
+  async pagesForUser(userId) {
+    const { rows } = await this.q('SELECT * FROM pages WHERE owner_user_id=$1 ORDER BY created_at', [userId]);
+    return rows.map(pageRow);
+  }
+  async setPageOwner(slug, userId) {
+    const { rows } = await this.q('UPDATE pages SET owner_user_id=$2, updated_at=now() WHERE slug=$1 RETURNING *', [slug, userId]);
+    return pageRow(rows[0]) || null;
   }
   async updatePagePlan(slug, plan) {
     const { rows } = await this.q(
@@ -774,9 +784,10 @@ export class PostgresStore {
   async qrScansForUser(userId){ const {rows}=await this.q(
     'SELECT s.* FROM qr_scans s JOIN qr_codes q ON q.id=s.qr_id WHERE q.user_id=$1 ORDER BY s.scanned_at DESC LIMIT 500',[userId]);
     return rows.map(r=>({id:r.id,qrId:r.qr_id,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
-  async qrScansForKeys(keys){ if(!keys?.length) return [];
+  async qrScansForKeys(keys, limit=500){ if(!keys?.length) return [];
     const {rows}=await this.q(
-    'SELECT * FROM qr_scans WHERE qr_key = ANY($1) ORDER BY scanned_at DESC LIMIT 500',[keys]);
+    'SELECT * FROM qr_scans WHERE qr_key = ANY($1) ORDER BY scanned_at DESC LIMIT $2',
+    [keys, Math.min(Math.max(Number(limit)||500,1),20000)]);
     return rows.map(r=>({id:r.id,qrId:r.qr_id,qrKey:r.qr_key,tool:r.tool,scannedAt:iso(r.scanned_at),deviceType:r.device_type,country:r.country})); }
   async addQrReport(r){ const {rows}=await this.q(
     `INSERT INTO qr_reports (id,qr_key,tool,reason,details,reporter_email,status,created_at)

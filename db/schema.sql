@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS pages (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_pages_owner ON pages (owner_token_hash);
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS owner_user_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_pages_owner_user ON pages (owner_user_id);
 CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,
   page_slug TEXT NOT NULL REFERENCES pages (slug) ON DELETE CASCADE,

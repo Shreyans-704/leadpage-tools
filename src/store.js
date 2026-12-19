@@ -43,6 +43,8 @@ export class MemoryStore {
   listPagesByOwner(ownerTokenHash) {
     return [...this.pages.values()].filter(p => p.ownerTokenHash === ownerTokenHash);
   }
+  pagesForUser(userId) { return [...this.pages.values()].filter(p => p.ownerUserId === userId); }
+  setPageOwner(slug, userId) { const p=this.pages.get(slug); if(p) p.ownerUserId=userId; return p||null; }
   addLead(lead) { this.leads.push(lead);
     this.enquiries.push({ id: newUuid(), userId: lead.userId||null, businessId: lead.businessId||null,
       qrId: lead.qrId||null, pageSlug: lead.pageSlug||null, customerName: lead.name,

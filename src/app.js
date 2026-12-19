@@ -583,7 +583,8 @@ export function createApp(config = {}) {
         if (duplicate) return fail(res, 409, 'duplicate_enquiry');
         // Stored as plain text; JSON encoding keeps markup inert. Never render as HTML.
         const lead = await store.addLead({
-          id: newId('lead'), pageSlug: slug, name, phone: phone.e164,
+          id: newId('lead'), pageSlug: slug, userId: page.ownerUserId || null,
+          name, phone: phone.e164,
           service, message, status: 'new', createdAt: new Date(now).toISOString()
         });
         return sendJson(res, 201, { ok: true, leadId: lead.id });
@@ -764,12 +765,13 @@ export function createApp(config = {}) {
     }
     const cleanRoutes = { '/about': '/about.html', '/terms': '/terms.html',
       '/privacy': '/privacy.html', '/refund': '/terms.html#refunds',
-      '/dashboard': '/dashboard.html', '/dashboard/subscription': '/dashboard.html' };
+      '/dashboard': '/dashboard.html', '/dashboard/subscription': '/dashboard.html',
+      '/dashboard/analytics': '/analytics.html', '/analytics': '/analytics.html' };
     if (cleanRoutes[pathname]) pathname = cleanRoutes[pathname].split('#')[0];
     const baseUrl = String(process.env.APP_BASE_URL || 'https://leadpage-tools.vercel.app').replace(/\/+$/, '');
     if (pathname === '/sitemap.xml' || pathname === '/robots.txt') {
       const body = pathname === '/robots.txt'
-        ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.html\nDisallow: /dashboard.html\nSitemap: ' + baseUrl + '/sitemap.xml\n'
+        ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.html\nDisallow: /dashboard.html\nDisallow: /analytics.html\nSitemap: ' + baseUrl + '/sitemap.xml\n'
         : '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           ['/', '/about', '/tools.html', '/terms.html', '/privacy.html']
             .map(u => '  <url><loc>' + baseUrl + u + '</loc></url>').join('\n') + '\n</urlset>\n';

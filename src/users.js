@@ -5,6 +5,8 @@ import { newId, newUuid } from './store.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cleanText, validateEmail } from './validate.js';
 import { SUPPORT_CATEGORIES, SUPPORT_STATUSES, SUPPORT_EMAIL_STATUSES } from './support.js';
+import { buildAnalytics } from './analytics.js';
+import { tokenMatches } from './store.js';
 
 export const ROLES = ['super_admin', 'admin', 'pro', 'free'];
 export const FEATURES = ['pro', 'permanent_qr', 'inbox', 'analytics', 'no_branding',
@@ -310,6 +312,89 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           qrs: savedQrs.length, orders: orderCount },
         businesses, enquiries: enquiries.slice(0,50), offers, bookings: bookings.slice(0,50),
         subscriptions }), true;
+    }
+    // ---- owner analytics + inbox (separate dashboard page) ----
+    // Scan analytics is the Pro feature sold in pricing ("QR scan count
+    // in dashboard"); Starter still sees QR status + their inbox, with
+    // scan numbers locked server-side (never sent, not just hidden).
+    if (path === '/api/me/analytics' && method === 'GET') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const days = [7, 30].includes(Number(url.searchParams.get('days')))
+        ? Number(url.searchParams.get('days')) : 30;
+      const eff = await effective(user);
+      const [savedQrs, enquiries, bookings, menus, pages] = await Promise.all([
+        store.savedQrsForUser(user.clerkUserId), store.enquiriesForUser(user.clerkUserId),
+        store.bookingsForUser(user.clerkUserId),
+        store.restaurantMenusForUser ? store.restaurantMenusForUser(user.clerkUserId) : [],
+        store.pagesForUser ? store.pagesForUser(user.clerkUserId) : []]);
+      // Leads from enquiry pages this account has claimed, merged with
+      // Clerk-linked enquiries and de-duplicated (same phone + time).
+      const seen = new Set(enquiries.map(e => e.customerPhone + '|' + e.createdAt));
+      const inbox = [...enquiries];
+      for (const page of pages) {
+        for (const l of await store.leadsForPage(page.slug)) {
+          const k = l.phone + '|' + l.createdAt;
+          if (seen.has(k)) continue; seen.add(k);
+          inbox.push({ id: l.id, pageSlug: l.pageSlug, customerName: l.name,
+            customerPhone: l.phone, customerEmail: null, service: l.service,
+            message: l.message, status: l.status, createdAt: l.createdAt });
+        }
+      }
+      inbox.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      let orders = [];
+      if (store.restaurantOrdersForMenu) {
+        for (const m of menus) orders.push(...(await store.restaurantOrdersForMenu(m.id))
+          .map(o => ({ ...o, restaurantName: m.restaurantName })));
+      }
+      const qrs = savedQrs.map(q => ({ ...q,
+        key: q.dest ? qrStableKey(q.tool === 'builder' ? 'enquiry' : q.tool, q.dest) : null }));
+      const keys = qrs.filter(q => q.key).map(q => q.key);
+      const scans = eff.isPro && store.qrScansForKeys
+        ? await store.qrScansForKeys(keys, 20000) : [];
+      const analytics = buildAnalytics({ days, isPro: eff.isPro, qrs,
+        scans, enquiries: inbox, bookings, orders });
+      if (!eff.isPro) {
+        // Starter: keep inbox/QR-status truth, lock every scan number.
+        analytics.kpis.scans = null; analytics.kpis.scansDeltaPct = null;
+        analytics.kpis.conversionPct = null; analytics.kpis.reviewScans = null;
+        analytics.kpis.reviewSharePct = null;
+        analytics.funnel[0].count = null; analytics.trend = [];
+        analytics.perTool = []; analytics.topQr = null; analytics.peak = null;
+        analytics.perQr = analytics.perQr.map(q => ({ ...q, scans: null }));
+        analytics.insights = analytics.insights.filter(i => !/scan/i.test(i));
+      }
+      const recent = [
+        ...inbox.slice(0, 30).map(e => ({ kind: 'enquiry', id: e.id,
+          name: e.customerName, phone: e.customerPhone, detail: e.service || e.message || '',
+          status: e.status || 'new', createdAt: e.createdAt })),
+        ...bookings.slice(0, 30).map(b => ({ kind: 'booking', id: b.id,
+          name: b.customerName, phone: b.customerPhone,
+          detail: (b.bookingDate || '') + ' ' + (b.bookingTime || ''),
+          status: b.bookingStatus, createdAt: b.createdAt })),
+        ...orders.filter(o => !o.isDemo).slice(0, 30).map(o => ({ kind: 'order', id: o.id,
+          name: o.customerName || ('Order #' + o.orderNumber), phone: o.customerPhone || '',
+          detail: (o.restaurantName || '') + ' · ₹' + Number(o.totalAmount || 0).toLocaleString('en-IN'),
+          status: o.status, createdAt: o.createdAt }))
+      ].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 30);
+      return sendJson(res, 200, { ok: true, plan: eff.isPro ? 'pro' : 'starter',
+        isPro: eff.isPro, analytics, inbox: recent,
+        waiting: inbox.filter(e => (e.status || 'new') === 'new').length }), true;
+    }
+    // Claim an enquiry page into this account by proving its owner token,
+    // so its leads land in this user's inbox from then on.
+    if (path === '/api/me/pages/claim' && method === 'POST') {
+      const user = await requireUser(req, res); if (!user) return true;
+      const body = await readJson(req);
+      const page = typeof body.slug === 'string' ? await store.getPage(body.slug) : null;
+      if (!page || !body.ownerToken || !tokenMatches(String(body.ownerToken), page.ownerTokenHash)) {
+        fail(res, 401, 'unauthorized'); return true;
+      }
+      if (page.ownerUserId && page.ownerUserId !== user.clerkUserId) {
+        fail(res, 409, 'page_already_claimed'); return true;
+      }
+      await store.setPageOwner(page.slug, user.clerkUserId);
+      await audit(user, 'page.claimed', user.clerkUserId, { slug: page.slug });
+      return sendJson(res, 200, { ok: true, slug: page.slug }), true;
     }
     if (path === '/api/me/businesses' && method === 'GET') {
       const user = await requireUser(req, res); if (!user) return true;
