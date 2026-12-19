@@ -355,10 +355,19 @@ function qrCountdown(q){
    aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i class="${cls}" style="width:${pct}%"></i></div>
   <div class="countdown">${label} · Created ${fmtDate(created)} → Expires ${fmtDate(exp)}</div>`}
 
+function qrSafeText(s){
+ const v=String(s==null?"":s).replace(/\u20B9/g,"Rs. ")
+  .replace(/[\u2014\u2013\u00B7\u2022]/g,"-")
+  .replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"')
+  .replace(/\u2026/g,"...");
+ try{return v.normalize("NFD").replace(/[\u0300-\u036F]/g,"")
+  .replace(/[^\x09\x0A\x20-\x7E]/g,"").replace(/[ \t]+/g," ")}
+ catch(e){return v.replace(/[^\x09\x0A\x20-\x7E]/g,"")}}
 function posterCanvas(q,text){
   const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;background:#fff;padding:24px";
   document.body.appendChild(holder);
-  {new QRCode(holder,{text,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
+  try{
+   new QRCode(holder,{text:qrSafeText(text),width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
    const qrCanvas=holder.querySelector("canvas");
    if(!qrCanvas)throw new Error("no image");
    // Same graphical stage poster as the demo/generators:
@@ -428,9 +437,8 @@ function posterCanvas(q,text){
    ctx.fillStyle=st[2];ctx.font="600 36px 'Plus Jakarta Sans',sans-serif";
    ctx.globalAlpha=.9;ctx.fillText("Scan or tap the QR",W/2,qy+qrSize+pad+74,W-260);
    ctx.restore();
-   }
-   holder.remove();
    return cv;
+  }finally{holder.remove()}
 }
 /* Deleted QRs must stay deleted: dashboard load claims local
    guest QRs into the account, so a server-only delete was
