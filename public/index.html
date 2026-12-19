@@ -4591,7 +4591,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("modalCopy").disabled = checkoutBusy || !$("modalAgree").checked;
     $("modalCopy").textContent = checkoutBusy ? "Opening secure checkout…" : "Continue to secure checkout";
   }
-  function openModal(product){
+  function showCheckoutModal(product){
     checkoutProduct = product;
     lastFocused = document.activeElement;
     $("checkoutCountry").value = currency === "inr" ? "IN" : "US";
@@ -4600,6 +4600,61 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("modalBack").classList.add("open");
     $("checkoutCountry").focus();
   }
+  /* Sign-in first: a signed-out pricing click opens Clerk
+     sign-in directly, never the payment modal. Wait for
+     Clerk to load (defer race, same as dashboard) before
+     deciding, so a signed-in user sees no sign-in flash
+     and a signed-out user sees no payment flash. After
+     sign-in, return here and resume the chosen plan. */
+  var checkoutGateBusy = false;
+  function openModal(product, btn){
+    if (checkoutGateBusy) return;
+    checkoutGateBusy = true;
+    var label = btn ? btn.textContent : "";
+    if (btn){ btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+    function restore(){
+      checkoutGateBusy = false;
+      if (btn){
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+        btn.textContent = label;
+      }
+    }
+    ensureClerk().then(function(clerk){
+      restore();
+      if (clerk.user){
+        setCurrentUser(clerk.user, false);
+        showCheckoutModal(product);
+        return;
+      }
+      toast("Sign in first so your payment activates on your account.");
+      markFreshSignIn();
+      var back = "/?checkout=" + encodeURIComponent(product) + "#pricing";
+      clerk.openSignIn({
+        appearance: clerkAppearance(),
+        forceRedirectUrl: back,
+        signUpForceRedirectUrl: back
+      });
+    }).catch(function(){
+      restore();
+      toast("Sign-in couldn't load. Check your connection and try again.");
+      if (typeof openSignInFallback === "function") openSignInFallback();
+    });
+  }
+  /* Resume checkout after sign-in redirect (?checkout=plan):
+     only for a valid plan and a real signed-in session. */
+  (function resumeCheckout(){
+    var m = /[?&]checkout=(pro_monthly|setup|founding_setup)(?:&|$)/.exec(window.location.search);
+    if (!m) return;
+    var product = m[1];
+    /* defer: Clerk state vars initialise later in this script */
+    setTimeout(function(){ ensureClerk().then(function(clerk){
+      if (!clerk.user) return;
+      setCurrentUser(clerk.user, false);
+      try { history.replaceState(null, "", "/#pricing"); } catch(e){}
+      showCheckoutModal(product);
+    }).catch(function(){}); }, 0);
+  })();
   $("checkoutCountry").addEventListener("change", renderCheckout);
   $("modalAgree").addEventListener("change", renderCheckout);
   function closeModal(){
@@ -4705,10 +4760,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       }
     }).catch(function(){ checkoutFail("Checkout could not start. Nothing was charged. Please try again."); });
   });
-  $("proCta").addEventListener("click", function(){ openModal("pro_monthly"); });
-  $("setupCta").addEventListener("click", function(){ openModal("setup"); });
+  $("proCta").addEventListener("click", function(){ openModal("pro_monthly", this); });
+  $("setupCta").addEventListener("click", function(){ openModal("setup", this); });
   var foundingBtn = $("foundingCta");
-  if (foundingBtn) foundingBtn.addEventListener("click", function(){ openModal("founding_setup"); });
+  if (foundingBtn) foundingBtn.addEventListener("click", function(){ openModal("founding_setup", this); });
 
   /* ---------- Legal pages + cookie consent ---------- */
   var legalLastFocused = null;
