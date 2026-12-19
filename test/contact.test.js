@@ -571,6 +571,7 @@ test('about page: About content plus contact form and business info', () => {
     'Problems it solves', 'Missed WhatsApp enquiries',
     'Bookings scattered everywhere', 'Stale menus',
     'Reviews forgotten', 'Bio with no next step',
+    'function clerkName(u)', 'function clerkEmail(u)',
     'How it works', 'The solution', 'The six tools', 'Who it is for',
     'Why is it called LeadPage?', 'Sign in.', 'Pick a tool.',
     'Enter your details.', 'Print or share.', 'Customer scans.',

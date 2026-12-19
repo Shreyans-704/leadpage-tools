@@ -1203,6 +1203,17 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
           : el.getAttribute("data-auth-href-out"));
       });
   }
+  function clerkEmail(u){
+    if (!u) return "";
+    if (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress)
+      return u.primaryEmailAddress.emailAddress;
+    if (u.emailAddresses && u.emailAddresses[0])
+      return u.emailAddresses[0].emailAddress || "";
+    return "";
+  }
+  function clerkName(u){
+    return (u && (u.fullName || u.firstName)) || clerkEmail(u) || "Account";
+  }
   function syncAuthUI(){
     /* Clerk has answered: drop the pre-paint skeleton reserve
        and remember the confirmed state so the next load paints

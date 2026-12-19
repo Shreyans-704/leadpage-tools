@@ -432,6 +432,25 @@ function posterCanvas(q,text){
    holder.remove();
    return cv;
 }
+/* Deleted QRs must stay deleted: dashboard load claims local
+   guest QRs into the account, so a server-only delete was
+   resurrected on refresh from localStorage. Delete removes the
+   local copy too and tombstones tool+link so no later claim or
+   sync (here or on tools/home) can re-upload it. Recreating the
+   tool clears the tombstone (saveTool on tools/home). */
+const DELETED_QRS_KEY="leadpage_deleted_qrs_v1";
+function deletedQrs(){try{const d=JSON.parse(localStorage.getItem(DELETED_QRS_KEY)||"[]");return Array.isArray(d)?d:[]}catch(e){return[]}}
+function isDeletedQr(r){return !!r&&deletedQrs().some(d=>d&&d.link&&d.link===r.link&&(d.tool===r.tool||d.tool===r.id))}
+function forgetLocalQr(q){
+ if(!q)return;
+ try{const saved=JSON.parse(localStorage.getItem("leadpage_saved_qrs_v1")||"{}");
+  Object.keys(saved).forEach(k=>{const r=saved[k];
+   if(r&&(r.link===q.link||k===q.tool||(q.tool==="enquiry"&&k==="builder")))delete saved[k]});
+  localStorage.setItem("leadpage_saved_qrs_v1",JSON.stringify(saved));}catch(e){}
+ try{const d=deletedQrs().filter(x=>!(x&&x.link===q.link));
+  d.push({tool:q.tool||q.id,link:q.link||"",at:Date.now()});
+  localStorage.setItem(DELETED_QRS_KEY,JSON.stringify(d.slice(-50)));}catch(e){}
+}
 function renderQrs(){
  const q=$("qrSearch").value.trim().toLowerCase(),f=$("qrFilter").value,sort=$("qrSort").value;
  let list=allQrs.filter(x=>(!f||x.tool===f||(f==="builder"&&x.tool==="enquiry"))&&
@@ -487,7 +506,7 @@ function renderQrs(){
   const q=allQrs.find(x=>x.id===b.dataset.del);
   confirmAction("Delete this QR?",`"${q?.biz||"This QR"}" will be removed from your account. Printed posters using its link will stop being managed here.`,
    async()=>{await api("/api/me/qrs/"+encodeURIComponent(b.dataset.del),{method:"DELETE"});
-    allQrs=allQrs.filter(x=>x.id!==b.dataset.del);renderQrs();toast("QR deleted from your account.")})});
+    forgetLocalQr(q);allQrs=allQrs.filter(x=>x.id!==b.dataset.del);renderQrs();toast("QR deleted from your account.")})});
 }
 ["qrSearch","qrFilter","qrSort"].forEach(id=>$(id).addEventListener("input",renderQrs));
 
@@ -601,7 +620,7 @@ async function load(){
  try{
   if(!claimed){claimed=true;
    try{const saved=JSON.parse(localStorage.getItem("leadpage_saved_qrs_v1")||"{}");
-    const qrs=Object.values(saved).filter(r=>r&&r.link);
+    const qrs=Object.values(saved).filter(r=>r&&r.link&&!isDeletedQr(r));
     if(qrs.length)await api("/api/me/qrs/claim",{method:"POST",body:JSON.stringify({qrs})});
    }catch(e){/* claim is best-effort; account load continues */}}
   const d=await api("/api/me");me=d.user;notice("");

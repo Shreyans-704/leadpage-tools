@@ -117,6 +117,11 @@ test('cloud QR sync isolation (IDOR) and guest claim idempotent', async () => {
     assert.equal(r.body.qrs.length, 0);
     r = await call('/api/me/qrs/' + encodeURIComponent('user_1:whatsapp'), 'tok-user2', { method: 'DELETE' });
     assert.equal(r.status, 404);
+    // Delete own QR: stays gone on re-read (refresh), no resurrection.
+    r = await call('/api/me/qrs/' + encodeURIComponent('user_1:whatsapp'), 'tok-user', { method: 'DELETE' });
+    assert.equal(r.status, 200);
+    r = await call('/api/me/qrs', 'tok-user');
+    assert.equal(r.body.qrs.length, 0);
     r = await call('/api/me/qrs', 'tok-user', { method: 'POST',
       body: JSON.stringify({ ...qr, dest: 'javascript:alert(1)' }) });
     assert.equal(r.status, 400);
@@ -308,6 +313,14 @@ test('Admin nav is hidden except for the verified super-admin email', () => {
   // No Admin link on home/tools at all.
   assert.ok(!home.includes('/admin.html'));
   assert.ok(!tools.includes('/admin.html'));
+  // Deleted QRs stay deleted: dashboard delete removes the local
+  // copy and tombstones it; claim/sync on every page skip tombstones.
+  for (const marker of ['leadpage_deleted_qrs_v1', 'forgetLocalQr(q)',
+    '!isDeletedQr(r)']) assert.ok(dash.includes(marker), 'dash delete: ' + marker);
+  for (const page of [home, tools])
+    for (const marker of ['leadpage_deleted_qrs_v1', 'tombstoneQr(rec)',
+      'isDeletedQr(rec)', 'clearTombstone(t.id)'])
+      assert.ok(page.includes(marker), 'delete tombstone: ' + marker);
 });
 
 test('Dashboard account card omits account detail rows', () => {

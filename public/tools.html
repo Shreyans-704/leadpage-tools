@@ -5600,6 +5600,30 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return (data && typeof data === "object") ? data : {};
     } catch(e){ return {}; }
   }
+  var DELETED_QRS_KEY = "leadpage_deleted_qrs_v1";
+  function deletedQrs(){
+    try { var d = JSON.parse(window.localStorage.getItem(DELETED_QRS_KEY) || "[]");
+      return Array.isArray(d) ? d : []; } catch(e){ return []; }
+  }
+  function isDeletedQr(rec){
+    return !!rec && deletedQrs().some(function(d){
+      return d && d.link && d.link === rec.link &&
+        (d.tool === rec.id || d.tool === rec.tool); });
+  }
+  function tombstoneQr(rec){
+    if (!rec) return;
+    try {
+      var d = deletedQrs().filter(function(x){ return !(x && x.link === rec.link); });
+      d.push({ tool:rec.id || rec.tool, link:rec.link || "", at:Date.now() });
+      window.localStorage.setItem(DELETED_QRS_KEY, JSON.stringify(d.slice(-50)));
+    } catch(e){}
+  }
+  function clearTombstone(toolId){
+    try {
+      window.localStorage.setItem(DELETED_QRS_KEY, JSON.stringify(
+        deletedQrs().filter(function(d){ return !d || d.tool !== toolId; })));
+    } catch(e){}
+  }
   var savedQrs = loadSaved();
   /* A saved QR belongs to the account that claimed it. It is
      listed, restored, copied or deleted only for that account;
@@ -5615,6 +5639,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      (the visitor may be someone else on a shared device);
      they wait here until Clerk confirms the owner. */
   var pendingRestore = {};
+  Object.keys(savedQrs).forEach(function(id){
+    if (isDeletedQr(savedQrs[id])) delete savedQrs[id];
+  });
   function persistSaved(){
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(savedQrs)); }
     catch(e){}
@@ -5682,6 +5709,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         ? rec.createdAt : now,
       updatedAt:now
     };
+    clearTombstone(t.id);
     persistSaved(); renderSaved();
     syncSavedQrToAccount(savedQrs[t.id]);
   }
@@ -5691,7 +5719,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      the device copy above is already saved either way. */
   var cloudSyncTimers = {};
   function syncSavedQrToAccount(rec){
-    if (!rec || !rec.link || !currentUser) return;
+    if (!rec || !rec.link || !currentUser || isDeletedQr(rec)) return;
     if (rec.owner && rec.owner !== currentUser.id) return;
     clearTimeout(cloudSyncTimers[rec.id]);
     cloudSyncTimers[rec.id] = setTimeout(function(){
@@ -5757,7 +5785,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var grid = $("savedGrid"), empty = $("savedEmpty");
     if (!grid || !empty) return;
     var recs = SAVE_TOOLS.map(function(t){ return savedQrs[t.id]; })
-      .filter(function(r){ return r && r.link && canAccessRecord(r); })
+      .filter(function(r){ return r && r.link && canAccessRecord(r) && !isDeletedQr(r); })
       .sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
     var count = $("myQrsCount");
     if (count){
@@ -5808,9 +5836,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       goHash("pricing");
     } else if (action === "delete"){
       clearTimeout(saveTimers[t.id]); delete saveDirty[t.id];
+      tombstoneQr(rec);
       delete savedQrs[t.id];
       persistSaved(); renderSaved();
-      toast("Deleted from My QRs on this device");
+      if (currentUser && window.Clerk && window.Clerk.session){
+        window.Clerk.session.getToken().then(function(token){
+          if (!token) return;
+          return fetch("/api/me/qrs/" +
+            encodeURIComponent(currentUser.id + ":" + t.id),
+            { method:"DELETE",
+              headers:{ authorization:"Bearer " + token } });
+        }).catch(function(){});
+      }
+      toast("Deleted from My QRs");
     }
   });
 
@@ -5835,6 +5873,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
     if (changed) persistSaved();
     Object.keys(savedQrs).forEach(function(id){
+      if (isDeletedQr(savedQrs[id])){ delete savedQrs[id]; persistSaved(); return; }
       syncSavedQrToAccount(savedQrs[id]);
     });
   }
