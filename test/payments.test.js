@@ -442,6 +442,14 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
       assert.ok(home.text.includes(s), s);
     assert.ok(!home.text.includes('No payment today'));
     assert.ok(home.csp.includes('checkout.razorpay.com'));
+    // Meta CSP is enforced in addition to the header: it must allow Razorpay too,
+    // and checkout.js loads via a static script tag (Razorpay Standard Checkout).
+    const metaCsp = (home.text.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
+    assert.ok(metaCsp.includes('script-src') && metaCsp.includes('https://checkout.razorpay.com'),
+      'meta CSP allows checkout.js');
+    assert.ok(home.text.includes('<script src="https://checkout.razorpay.com/v1/checkout.js"></script>'),
+      'static checkout.js tag');
+    assert.ok(!home.text.includes('loadRazorpay'), 'no dynamic Razorpay loader');
     for (const s of ['checkout.razorpay.com/v1/checkout.js', 'ondismiss',
       'payment.failed', '/api/payments/razorpay/verify',
       'Checkout closed. Nothing was charged.'])

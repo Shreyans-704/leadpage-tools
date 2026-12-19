@@ -49,7 +49,8 @@
 })();
 </script>
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; media-src 'self'; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com https://checkout.razorpay.com https://api.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com https://checkout.razorpay.com https://api.razorpay.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://img.clerk.com https://finer-lemming-6773.clerk.accounts.dev; media-src 'self'; connect-src 'self' https://finer-lemming-6773.clerk.accounts.dev https://clerk-telemetry.com https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com; object-src 'none'; frame-src https://finer-lemming-6773.clerk.accounts.dev https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://finer-lemming-6773.clerk.accounts.dev https://api.razorpay.com https://checkout.razorpay.com" />
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -4593,7 +4594,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("checkoutCountry").value = currency === "inr" ? "IN" : "US";
     $("modalAgree").checked = false;
     renderCheckout();
-    if (checkoutCountry() === "IN") loadRazorpay().catch(function(){});
     $("modalBack").classList.add("open");
     $("checkoutCountry").focus();
   }
@@ -4621,34 +4621,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function checkoutFail(msg){
     checkoutBusy = false; renderCheckout();
     var el = $("checkoutError"); el.textContent = msg; el.hidden = false;
-  }
-  var razorpayLoading = null;
-  function loadRazorpay(){
-    if (window.Razorpay) return Promise.resolve();
-    if (razorpayLoading) return razorpayLoading;
-    razorpayLoading = new Promise(function(resolve, reject){
-      var attempts = 0;
-      (function tryLoad(){
-        attempts++;
-        var sc = document.createElement("script");
-        sc.src = "https://checkout.razorpay.com/v1/checkout.js";
-        sc.async = true;
-        var timer = setTimeout(function(){ sc.onerror(); }, 15000);
-        sc.onload = function(){
-          clearTimeout(timer);
-          if (window.Razorpay) resolve();
-          else if (attempts < 2) tryLoad();
-          else { razorpayLoading = null; reject(new Error("razorpay_unavailable")); }
-        };
-        sc.onerror = function(){
-          clearTimeout(timer);
-          if (attempts < 2) setTimeout(tryLoad, 600);
-          else { razorpayLoading = null; reject(new Error("razorpay_load_failed")); }
-        };
-        document.head.appendChild(sc);
-      })();
-    });
-    return razorpayLoading;
   }
   $("modalCopy").addEventListener("click", function(){
     if (checkoutBusy) return;
@@ -4692,7 +4664,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         window.location.href = c.approveUrl;
         return;
       }
-      loadRazorpay().then(function(){
+      if (!window.Razorpay){
+        checkoutFail("Razorpay checkout could not load. Nothing was charged. Refresh the page and try again.");
+        return;
+      }
+      {
         var opts = {
           key: c.keyId, amount: c.amountMinor, currency: c.currency,
           name: "LeadPage Tools", description: c.description,
@@ -4723,7 +4699,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         });
         rzp.open();
         checkoutBusy = false; renderCheckout();
-      }).catch(function(){ checkoutFail("Razorpay checkout could not load. Nothing was charged. Check your connection, turn off ad-blocker/Brave Shields for this site, refresh and try again."); });
+      }
     }).catch(function(){ checkoutFail("Checkout could not start. Nothing was charged. Please try again."); });
   });
   $("proCta").addEventListener("click", function(){ openModal("pro_monthly"); });
