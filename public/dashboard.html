@@ -86,11 +86,11 @@ input[aria-invalid=true]{border-color:var(--red)}
 .toolbar input[type=search]{min-width:min(240px,100%)}
 .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .qr-card{display:flex;flex-direction:column;gap:10px}
-.qr-preview{background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:170px}
-.qr-preview canvas,.qr-preview img,.qr-preview svg{width:150px;height:150px}
+.qr-preview{border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:var(--card2)}
+.qr-preview canvas,.qr-preview img,.qr-preview svg{width:100%;height:100%;object-fit:cover;display:block}
 .qr-card h3{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
 .qr-preview{position:relative}
-.qr-preview.locked canvas,.qr-preview.locked img,.qr-preview.locked svg{filter:grayscale(1);opacity:.28}
+.qr-preview.locked canvas,.qr-preview.locked img,.qr-preview.locked svg{filter:grayscale(1);opacity:.35}
 .qr-lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
  font-weight:800;color:#b91c1c;padding:12px}
 .expiry-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
@@ -355,50 +355,10 @@ function qrCountdown(q){
    aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i class="${cls}" style="width:${pct}%"></i></div>
   <div class="countdown">${label} · Created ${fmtDate(created)} → Expires ${fmtDate(exp)}</div>`}
 
-function renderQrs(){
- const q=$("qrSearch").value.trim().toLowerCase(),f=$("qrFilter").value,sort=$("qrSort").value;
- let list=allQrs.filter(x=>(!f||x.tool===f||(f==="builder"&&x.tool==="enquiry"))&&
-  (!q||[x.biz,x.label,toolName(x.tool)].join(" ").toLowerCase().includes(q)));
- list.sort((a,b)=>sort==="name"?String(a.biz).localeCompare(String(b.biz))
-  :sort==="created"?Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)
-  :sort==="expiry"?(a.expiry||Infinity)-(b.expiry||Infinity)
-  :Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
- if(!allQrs.length){$("qrArea").innerHTML=`<div class="empty"><div class="big" aria-hidden="true">▦</div>
-  <h2>No QR codes yet</h2><p>Create your first poster in under a minute. It saves here automatically when you are signed in.</p>
-  <a class="btn" href="/tools.html">Create your first QR</a></div>`;return}
- if(!list.length){$("qrArea").innerHTML=`<div class="empty"><h2>No matches</h2>
-  <p>No saved QR matches that search. Try a different name or type.</p>
-  <button class="btn ghost" id="clearQrSearch">Clear search</button></div>`;
-  $("clearQrSearch").onclick=()=>{$("qrSearch").value="";$("qrFilter").value="";renderQrs()};return}
- $("qrArea").innerHTML='<div class="qr-grid">'+list.map(x=>{const[bd,note]=qrStatus(x);
-  const locked=qrLocked(x);return `
-  <article class="card qr-card">
-   <div class="qr-preview${locked?" locked":""}" data-qr="${esc(x.link||x.dest||"")}" role="img" aria-label="QR code for ${esc(x.biz||toolName(x.tool))}">${locked?'<span class="qr-lock">Expired<br>Locked until Pro</span>':""}</div>
-   <h3>${esc(x.biz||"Your business")}</h3>
-   <div>${bd} <span class="badge">${esc(toolName(x.tool))}</span></div>
-   ${qrCountdown(x)}
-   <div class="meta"><span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
-   <div class="row">
-    ${locked?'<a class="btn small" href="/#pricing">Upgrade to Pro</a>'
-     :`<a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>`}
-    <button class="btn ghost small" data-dl="${esc(x.id)}" ${locked?"disabled title='Expired — upgrade to Pro to download'":""}>Download</button>
-    <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link&&!locked?"":"disabled"}>Copy link</button>
-    <button class="btn danger small" data-del="${esc(x.id)}">Delete</button>
-   </div></article>`}).join("")+"</div>";
- document.querySelectorAll("[data-qr]").forEach(el=>{
-  const text=el.dataset.qr;
-  if(text&&typeof QRCode!=="undefined"){try{new QRCode(el,{text,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent="QR preview unavailable"}}
-  else el.textContent="No link saved yet"});
- document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
-  try{await navigator.clipboard.writeText(b.dataset.copy);toast("Link copied. Share it anywhere.")}
-  catch(e){toast("Copy failed. Open Edit and copy from the tool.")}});
- document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{
-  const q=allQrs.find(x=>x.id===b.dataset.dl),text=q&&(q.link||q.dest);
-  if(q&&qrLocked(q)){toast("Expired — upgrade to Pro to download again.");return}
-  if(!text||typeof QRCode==="undefined"){toast("Nothing to download for this QR yet.");return}
+function posterCanvas(q,text){
   const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;background:#fff;padding:24px";
   document.body.appendChild(holder);
-  try{new QRCode(holder,{text,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
+  {new QRCode(holder,{text,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
    const qrCanvas=holder.querySelector("canvas");
    if(!qrCanvas)throw new Error("no image");
    // Same graphical stage poster as the demo/generators:
@@ -468,12 +428,61 @@ function renderQrs(){
    ctx.fillStyle=st[2];ctx.font="600 36px 'Plus Jakarta Sans',sans-serif";
    ctx.globalAlpha=.9;ctx.fillText("Scan or tap the QR",W/2,qy+qrSize+pad+74,W-260);
    ctx.restore();
+   }
+   holder.remove();
+   return cv;
+}
+function renderQrs(){
+ const q=$("qrSearch").value.trim().toLowerCase(),f=$("qrFilter").value,sort=$("qrSort").value;
+ let list=allQrs.filter(x=>(!f||x.tool===f||(f==="builder"&&x.tool==="enquiry"))&&
+  (!q||[x.biz,x.label,toolName(x.tool)].join(" ").toLowerCase().includes(q)));
+ list.sort((a,b)=>sort==="name"?String(a.biz).localeCompare(String(b.biz))
+  :sort==="created"?Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)
+  :sort==="expiry"?(a.expiry||Infinity)-(b.expiry||Infinity)
+  :Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
+ if(!allQrs.length){$("qrArea").innerHTML=`<div class="empty"><div class="big" aria-hidden="true">▦</div>
+  <h2>No QR codes yet</h2><p>Create your first poster in under a minute. It saves here automatically when you are signed in.</p>
+  <a class="btn" href="/tools.html">Create your first QR</a></div>`;return}
+ if(!list.length){$("qrArea").innerHTML=`<div class="empty"><h2>No matches</h2>
+  <p>No saved QR matches that search. Try a different name or type.</p>
+  <button class="btn ghost" id="clearQrSearch">Clear search</button></div>`;
+  $("clearQrSearch").onclick=()=>{$("qrSearch").value="";$("qrFilter").value="";renderQrs()};return}
+ $("qrArea").innerHTML='<div class="qr-grid">'+list.map(x=>{const[bd,note]=qrStatus(x);
+  const locked=qrLocked(x);return `
+  <article class="card qr-card">
+   <div class="qr-preview${locked?" locked":""}" data-qr="${esc(x.link||x.dest||"")}" data-qrid="${esc(x.id)}" role="img" aria-label="QR code for ${esc(x.biz||toolName(x.tool))}">${locked?'<span class="qr-lock">Expired<br>Locked until Pro</span>':""}</div>
+   <h3>${esc(x.biz||"Your business")}</h3>
+   <div>${bd} <span class="badge">${esc(toolName(x.tool))}</span></div>
+   ${qrCountdown(x)}
+   <div class="meta"><span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
+   <div class="row">
+    ${locked?'<a class="btn small" href="/#pricing">Upgrade to Pro</a>'
+     :`<a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>`}
+    <button class="btn ghost small" data-dl="${esc(x.id)}" ${locked?"disabled title='Expired — upgrade to Pro to download'":""}>Download</button>
+    <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link&&!locked?"":"disabled"}>Copy link</button>
+    <button class="btn danger small" data-del="${esc(x.id)}">Delete</button>
+   </div></article>`}).join("")+"</div>";
+ document.querySelectorAll("[data-qr]").forEach(el=>{
+  const text=el.dataset.qr,q=allQrs.find(x=>x.id===el.dataset.qrid);
+  if(text&&q&&typeof QRCode!=="undefined"){try{
+    const img=document.createElement("img");
+    img.src=posterCanvas(q,text).toDataURL("image/png");
+    img.alt="";el.prepend(img);
+  }catch(e){el.textContent="QR preview unavailable"}}
+  else el.textContent="No link saved yet"});
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy);toast("Link copied. Share it anywhere.")}
+  catch(e){toast("Copy failed. Open Edit and copy from the tool.")}});
+ document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{
+  const q=allQrs.find(x=>x.id===b.dataset.dl),text=q&&(q.link||q.dest);
+  if(q&&qrLocked(q)){toast("Expired — upgrade to Pro to download again.");return}
+  if(!text||typeof QRCode==="undefined"){toast("Nothing to download for this QR yet.");return}
+  try{const cv=posterCanvas(q,text);
    const url=cv.toDataURL("image/png");
    const a=document.createElement("a");a.href=url;
    a.download=(q.biz||"leadpage").replace(/[^\w-]+/g,"-").toLowerCase()+"-qr.png";a.click();
    toast("QR downloaded as PNG.")}
-  catch(e){toast("Download failed in this browser.")}
-  holder.remove()});
+  catch(e){toast("Download failed in this browser.")}});
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
   const q=allQrs.find(x=>x.id===b.dataset.del);
   confirmAction("Delete this QR?",`"${q?.biz||"This QR"}" will be removed from your account. Printed posters using its link will stop being managed here.`,
