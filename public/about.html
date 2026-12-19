@@ -424,7 +424,7 @@ html.auth-hint-signed-in:not(.auth-resolved) #navViewDemo,html.auth-hint-signed-
 html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{
     width:44px;height:44px;min-height:44px;padding:2px;flex:none;
     border-radius:50%;justify-content:center;overflow:hidden;
-    color:transparent;font-size:0;background:var(--blue);
+    color:transparent!important;font-size:0!important;background:var(--blue);white-space:nowrap;
     animation:authSkeleton 1.1s ease-in-out infinite}
 html.auth-hint-signed-in:not(.auth-resolved) #signInBtn::after{
     content:var(--auth-initial,"");color:#fff;font-size:1rem;
@@ -1524,7 +1524,19 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
   }
   if (hasClerkHint()){
     syncToolLinks(true);
-    ensureClerk().catch(function(){});
+    ensureClerk().catch(function(){
+      /* Clerk failed/timed out: never leave the squeezed
+         skeleton circle stuck — show a proper Sign in pill.
+         Clicking it re-checks Clerk, so a signed-in user
+         still lands on the dashboard. */
+      document.documentElement.classList.add("auth-resolved");
+      document.documentElement.classList.remove("auth-hint-signed-in");
+      var btn = $("signInBtn");
+      if (btn && !currentUser){
+        btn.classList.remove("is-avatar");
+        btn.textContent = "Sign in";
+      }
+    });
   }
 })();
 </script>

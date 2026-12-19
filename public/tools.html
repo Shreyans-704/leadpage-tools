@@ -2250,7 +2250,7 @@ document.documentElement.style.visibility="hidden";</script>
   html.auth-hint-signed-in:not(.auth-resolved) #signInBtn{
     width:44px;height:44px;min-height:44px;padding:2px;flex:none;
     border-radius:50%;justify-content:center;overflow:hidden;
-    color:transparent;font-size:0;background:var(--blue);
+    color:transparent!important;font-size:0!important;background:var(--blue);white-space:nowrap;
     animation:authSkeleton 1.1s ease-in-out infinite}
   html.auth-hint-signed-in:not(.auth-resolved) #signInBtn::after{
     content:var(--auth-initial,"");color:#fff;font-size:1rem;

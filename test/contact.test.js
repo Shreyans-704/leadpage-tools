@@ -555,7 +555,9 @@ test('about page: Clerk, auth-hint no-flash, avatar and Start-now logic', () => 
     'cookieChoice === "accepted"', 'path: "/about"',
     'html[data-theme="dark"] .theme-toggle .icon-sun',
     '.nav button.signin.is-avatar',
-    'html.auth-hint-signed-in:not(.auth-resolved) #navDemo'
+    'html.auth-hint-signed-in:not(.auth-resolved) #navDemo',
+    'color:transparent!important;font-size:0!important',
+    'never leave the squeezed'
   ]) assert.ok(about.includes(marker), 'about auth missing: ' + marker);
 });
 
