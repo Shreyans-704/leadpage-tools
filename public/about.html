@@ -1388,7 +1388,26 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
           borderRadius: "12px",
           color: "#12233d",
           minHeight: "50px",
-          boxShadow: "0 1px 3px rgba(18,35,61,.12)"
+          boxShadow: "0 1px 3px rgba(18,35,61,.12)",
+          transition: "background-color .15s ease, border-color .15s ease, box-shadow .15s ease",
+          "&:hover": {
+            backgroundColor: "#eef4ff",
+            borderColor: "#7fb0f5",
+            color: "#12233d",
+            boxShadow: "0 2px 8px rgba(31,111,235,.18)"
+          },
+          "&:focus-visible": {
+            backgroundColor: "#eef4ff",
+            borderColor: "#1f6feb",
+            color: "#12233d",
+            outline: "2px solid #1f6feb",
+            outlineOffset: "2px"
+          },
+          "&:active": {
+            backgroundColor: "#dbeafe",
+            borderColor: "#1f6feb",
+            color: "#12233d"
+          }
         },
         socialButtonsBlockButtonText: { color: "#12233d", fontWeight: "600" },
         dividerLine: { backgroundColor: c.divider },
