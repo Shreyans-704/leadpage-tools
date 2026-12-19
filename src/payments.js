@@ -136,7 +136,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
       payment_failed: ['Your payment did not complete. No Pro access was activated from this attempt. You can retry from pricing, or contact support.'],
       refund_processed: ['Your refund has been processed by the payment provider. Bank/card timelines are controlled by your bank and the provider.'],
       subscription_activated: ['Your LeadPage Pro is now active.'],
-      subscription_cancelled: ['Your subscription is cancelled and will not renew. Pro access continues until the end of the paid period shown in your dashboard.'],
+      subscription_cancelled: ['Your subscription is cancelled and will not renew. Your account is now on the Starter plan.'],
       renewal_success: ['Your LeadPage Pro renewal payment was successful.'],
       renewal_failed: ['Your LeadPage Pro renewal payment failed. Please update your payment method with the provider or contact support.']
     }[kind] || [];
@@ -543,6 +543,29 @@ export function createPaymentService({ store, userService, mailer, config = {},
     return sendJson(res, 200, { ok: true, transaction: publicTxn(txn) });
   }
 
+  // Cancellation downgrades to Starter immediately: paid Pro ends now,
+  // paid grants are revoked, and saved QRs fall back to Starter validity
+  // (7 days from cancellation) instead of the Pro period end.
+  async function endPaidProNow(user) {
+    const ts = nowIso();
+    if (user.paidProUntil && Date.parse(user.paidProUntil) > now()) {
+      user.paidProUntil = ts; await store.upsertUser(user);
+    }
+    for (const g of await store.grantsForUser(user.clerkUserId)) {
+      if (g.source === 'paid' && !g.revokedAt) await store.revokeGrant(g.id);
+    }
+    try {
+      const expSec = Math.floor(now() / 1000) + 7 * 86400;
+      for (const q of await store.savedQrsForUser(user.clerkUserId)) {
+        if (!q.dest) continue;
+        const tool = q.tool === 'builder' ? 'enquiry' : q.tool;
+        await store.setQrRenewal({ key: qrStableKey(tool, q.dest), tool,
+          expiresAt: expSec, updatedAt: ts, force: true });
+      }
+    } catch { /* QR fallback must not fail a cancellation */ }
+    return ts;
+  }
+
   async function cancelSubscription(req, res, user) {
     if (!originOk(req)) return fail(res, 403, 'origin_not_allowed');
     const body = await readJson(req);
@@ -560,7 +583,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
           if (!razorpayConfigured) return fail(res, 503, 'payment_not_configured');
           const r = await razorpay('/subscriptions/' +
             encodeURIComponent(sub.providerSubscriptionId) + '/cancel', 'POST',
-            { cancel_at_cycle_end: 1 });
+            { cancel_at_cycle_end: 0 });
           if (!r.ok) return fail(res, 502, 'provider_cancel_failed');
         } else if (sub.paymentProvider === 'paypal') {
           if (!paypalConfigured) return fail(res, 503, 'payment_not_configured');
@@ -571,24 +594,25 @@ export function createPaymentService({ store, userService, mailer, config = {},
         }
       } catch { return fail(res, 502, 'provider_cancel_failed'); }
     }
+    const cancelledAt = await endPaidProNow(user);
     const updated = store.updateSubscription
       ? await store.updateSubscription(sub.id, { subscriptionStatus: 'cancelled',
-          autoRenewal: false, cancelAtPeriodEnd: true, cancelledAt: nowIso(),
+          autoRenewal: false, cancelAtPeriodEnd: false, cancelledAt,
+          expiryDate: cancelledAt,
           cancellationReason: reason, nextBillingDate: null, updatedAt: nowIso() })
       : Object.assign(sub, { subscriptionStatus: 'cancelled', autoRenewal: false,
-          cancelAtPeriodEnd: true, cancelledAt: nowIso(), cancellationReason: reason });
+          cancelAtPeriodEnd: false, cancelledAt, expiryDate: cancelledAt,
+          cancellationReason: reason });
     const txn = (await store.paymentTransactionsForUser(user.clerkUserId))
       .find(t => t.status === 'paid') || { id: sub.id, product: sub.product || 'pro_monthly',
         amountMinor: sub.amountMinor || 0, currency: sub.currency || 'INR',
         provider: sub.paymentProvider || 'manual', providerPaymentId: sub.providerSubscriptionId };
     await notifyPayment(user, txn, 'subscription_cancelled',
-      ['Pro access until: ' + (sub.expiryDate || 'end of paid period') +
-       '. After that your account returns to Starter. No further charges.']);
+      ['Plan: Starter', 'No further charges. Starter QR validity (7 days) and LeadPage branding now apply.']);
     await audit(user.clerkUserId, 'subscription.cancelled', sub.id, { reason });
     return sendJson(res, 200, { ok: true, subscription: publicSub(updated),
-      cancelled: true, accessUntil: sub.expiryDate,
-      planAfterAccessEnds: 'starter',
-      message: 'Cancelled. No further renewals will be charged. Pro access continues until the end of the paid period.' });
+      cancelled: true, plan: 'starter',
+      message: 'Cancelled. No further charges. Your account is now on Starter.' });
   }
 
   async function subscriptionView(req, res, user) {
@@ -602,8 +626,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
     const cancelled = paidSub?.subscriptionStatus === 'cancelled';
     return sendJson(res, 200, { ok: true,
       plan: eff.isPro ? 'pro' : 'starter', isPro: eff.isPro,
-      cancelled, accessUntil: cancelled ? paidSub.expiryDate : eff.proExpiresAt,
-      planAfterAccessEnds: cancelled ? 'starter' : null,
+      cancelled, accessUntil: eff.isPro ? eff.proExpiresAt : null,
       adminAccess: ['admin','super_admin'].includes(user.role),
       manualProAccess: eff.manualPro,
       paidActive: eff.paidActive, manualPro: eff.manualPro,
@@ -736,7 +759,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
       if (sub && store.updateSubscription) {
         await store.updateSubscription(sub.id, {
           subscriptionStatus: payload.event === 'subscription.halted' ? 'past_due' : 'cancelled',
-          autoRenewal: false, cancelAtPeriodEnd: true, cancelledAt: nowIso(),
+          autoRenewal: false, cancelAtPeriodEnd: false, cancelledAt: nowIso(),
           updatedAt: nowIso() });
       }
     }
@@ -818,7 +841,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
         await store.updateSubscription(sub.id, {
           subscriptionStatus: event.event_type.endsWith('SUSPENDED') ? 'past_due'
             : event.event_type.endsWith('EXPIRED') ? 'expired' : 'cancelled',
-          autoRenewal: false, cancelAtPeriodEnd: true, cancelledAt: nowIso(),
+          autoRenewal: false, cancelAtPeriodEnd: false, cancelledAt: nowIso(),
           updatedAt: nowIso() });
       }
     }

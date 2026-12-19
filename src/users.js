@@ -32,7 +32,18 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     !g.revokedAt && (!g.expiresAt || Date.parse(g.expiresAt) > Date.now()));
   async function effective(user) {
     const grants = await activeGrants(user.clerkUserId);
-    const paidActive = user.paidProUntil && Date.parse(user.paidProUntil) > Date.now();
+    // Only two plans: Starter or Pro. A cancelled paid subscription ends
+    // paid Pro immediately, even if an old paidProUntil date remains.
+    let latestPaidCancelled = false;
+    try {
+      const subs = store.subscriptionsForUser
+        ? await store.subscriptionsForUser(user.clerkUserId) : [];
+      const paid = [...subs].filter(s => s.source === 'paid')
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+      latestPaidCancelled = paid?.subscriptionStatus === 'cancelled';
+    } catch { /* fall back to paidProUntil */ }
+    const paidActive = !latestPaidCancelled && user.paidProUntil &&
+      Date.parse(user.paidProUntil) > Date.now();
     const manualPro = grants.some(g => g.feature === 'pro' && g.source === 'manual');
     const isPro = user.role === 'super_admin' || user.role === 'admin' || user.role === 'pro' || paidActive || manualPro;
     const features = new Set(grants.map(g => g.feature));
@@ -51,23 +62,9 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
   const publicUser = async user => {
     const e = await effective(user);
     const { superAdminVia, ...rest } = user; // internal designation source
-    // Latest paid subscription drives the cancelled state everywhere
-    // (dashboard header + Plan & access, not only the subscription tab).
-    let subscriptionCancelled = false, accessUntil = null;
-    try {
-      const subs = store.subscriptionsForUser
-        ? await store.subscriptionsForUser(user.clerkUserId) : [];
-      const paid = [...subs].filter(s => s.source === 'paid')
-        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
-      if (paid?.subscriptionStatus === 'cancelled') {
-        subscriptionCancelled = true;
-        accessUntil = paid.expiryDate || null;
-      }
-    } catch { /* plan display falls back to entitlement state */ }
-    return { ...rest, isPro: e.isPro, paidActive: e.paidActive, manualPro: e.manualPro,
+    return { ...rest, isPro: e.isPro, plan: e.isPro ? 'pro' : 'starter',
+      paidActive: e.paidActive, manualPro: e.manualPro,
       proExpiresAt: e.proExpiresAt, proLifetime: e.proLifetime,
-      subscriptionCancelled, accessUntil,
-      planAfterAccessEnds: subscriptionCancelled ? 'starter' : null,
       features: e.features, grants: e.grants };
   };
   async function audit(actor, action, targetId, detail = {}) {

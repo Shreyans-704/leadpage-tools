@@ -41,8 +41,8 @@ never used for domestic Indian payments.
 - Dashboard subscription section (`/dashboard.html#subscription`, alias
   `/dashboard/subscription`): plan, status, billing type, next billing,
   start/access-until, payment history with transaction IDs, cancel with
-  confirmation + optional reason, provider cancel for subscriptions, access
-  till period end, no further charges. PayPal return capture/verify handled.
+  confirmation + optional reason, provider cancel for subscriptions,
+  immediate downgrade to Starter, no further charges. PayPal return capture/verify handled.
 - Admin → Payments list + full refund action (admin-only APIs).
 - Transactional email via existing Resend/SMTP mailer with dedupe records:
   payment success/failed, refund, subscription activated/cancelled, renewal

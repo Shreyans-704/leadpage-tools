@@ -283,7 +283,7 @@ test('setup does not grant Pro; founding grants one month', async () => {
   } finally { a.server.close(); }
 });
 
-test('cancel: one-time access till period end; provider failure is honest', async () => {
+test('cancel: immediate Starter downgrade; provider failure is honest', async () => {
   const a = await start({ razorpayProPlanId: 'plan_rz_1' });
   try {
     const co = await a.checkout('tok-user', { product: 'pro_monthly', billingCountry: 'IN' });
@@ -307,22 +307,19 @@ test('cancel: one-time access till period end; provider failure is honest', asyn
     c = await a.call('/api/me/subscription/cancel', 'tok-user',
       { method: 'POST', body: JSON.stringify({ reason: 'Too expensive' }) });
     assert.equal(c.status, 200, JSON.stringify(c.body));
-    assert.ok(c.body.accessUntil);
+    assert.equal(c.body.plan, 'starter');
     view = await a.call('/api/me/subscription', 'tok-user');
     assert.equal(view.body.subscriptions[0].subscriptionStatus, 'cancelled');
     assert.equal(view.body.subscriptions[0].autoRenewal, false);
-    assert.equal(view.body.subscriptions[0].cancelAtPeriodEnd, true);
-    // still Pro until period end, clearly cancelled in the view
+    assert.equal(view.body.subscriptions[0].cancelAtPeriodEnd, false);
+    // only two plans: cancellation is Starter immediately everywhere
     const meAfter = (await a.call('/api/me', 'tok-user')).body.user;
-    assert.equal(meAfter.isPro, true);
-    // single source of truth: main dashboard header/Plan & access use /api/me
-    assert.equal(meAfter.subscriptionCancelled, true);
-    assert.equal(meAfter.accessUntil, view.body.accessUntil);
-    assert.equal(meAfter.planAfterAccessEnds, 'starter');
+    assert.equal(meAfter.isPro, false);
+    assert.equal(meAfter.plan, 'starter');
     assert.equal(view.body.cancelled, true);
-    assert.ok(view.body.accessUntil);
-    assert.equal(view.body.planAfterAccessEnds, 'starter');
-    // cancellation email recorded with access-until (dedupe log)
+    assert.equal(view.body.plan, 'starter');
+    assert.equal(view.body.accessUntil, null);
+    // cancellation email recorded (dedupe log)
     const emails = a.store.emailNotifications.filter(e =>
       e.subject.includes('cancelled'));
     assert.equal(emails.length, 1);
@@ -470,7 +467,7 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
     const dash = await get('/dashboard/subscription');
     assert.equal(dash.status, 200);
     for (const s of ['id="subscription"', 'Payment history', 'Cancel subscription',
-      'access continues until the end of the paid period'])
+      'moves to Starter immediately'])
       assert.ok(dash.text.includes(s), s);
     assert.ok(dash.text.includes('t.status==="paid"||t.status==="refunded"'), 'history shows completed only');
     assert.ok(!dash.text.includes('Receipt: keep the provider'), 'no receipt clutter');
@@ -508,13 +505,13 @@ test('postgres schema carries payment tables, RLS and category check', () => {
   }
 });
 
-test('pipeline states: starter -> pro -> cancelled until date -> starter', async () => {
+test('pipeline states: starter -> pro -> cancel -> starter', async () => {
   const a = await start();
   try {
     // new user, no subscription: Starter
     let me = (await a.call('/api/me', 'tok-user')).body.user;
     assert.equal(me.isPro, false);
-    assert.equal(me.subscriptionCancelled, false);
+    assert.equal(me.plan, 'starter');
     // buys Pro (one-time month, no recurring plan configured)
     const co = await a.checkout('tok-user', { product: 'pro_monthly', billingCountry: 'IN' });
     const orderId = co.body.checkout.orderId;
@@ -526,29 +523,21 @@ test('pipeline states: starter -> pro -> cancelled until date -> starter', async
     assert.equal(v.status, 200, JSON.stringify(v.body));
     me = (await a.call('/api/me', 'tok-user')).body.user;
     assert.equal(me.isPro, true);
-    assert.equal(me.subscriptionCancelled, false);
-    // cancels: Pro (cancelled) until access date, then Starter
+    assert.equal(me.plan, 'pro');
+    // cancels: Starter immediately, no third label
     const c = await a.call('/api/me/subscription/cancel', 'tok-user',
       { method: 'POST', body: JSON.stringify({}) });
     assert.equal(c.status, 200, JSON.stringify(c.body));
     me = (await a.call('/api/me', 'tok-user')).body.user;
-    assert.equal(me.isPro, true);
-    assert.equal(me.subscriptionCancelled, true);
-    assert.ok(Date.parse(me.accessUntil) > Date.now());
-    assert.equal(me.planAfterAccessEnds, 'starter');
-    // expired: period passes -> Starter
-    const user = await a.store.getUser('user_1');
-    user.paidProUntil = new Date(Date.now() - 86400000).toISOString();
-    await a.store.upsertUser(user);
-    const sub = a.store.subscriptions.find(s => s.userId === 'user_1');
-    sub.expiryDate = user.paidProUntil;
-    me = (await a.call('/api/me', 'tok-user')).body.user;
     assert.equal(me.isPro, false);
-    assert.equal(me.subscriptionCancelled, true);
-    assert.ok(Date.parse(me.accessUntil) < Date.now());
+    assert.equal(me.plan, 'starter');
+    const view = await a.call('/api/me/subscription', 'tok-user');
+    assert.equal(view.body.plan, 'starter');
+    assert.equal(view.body.cancelled, true);
     // dashboard + tools branding markers: Starter shows, Pro hides
     const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
-    assert.ok(dash.includes('Pro (cancelled)'));
+    assert.ok(!dash.includes('Pro (cancelled)'));
+    assert.ok(dash.includes('user.isPro?"Pro":"Starter"'));
     assert.ok(dash.includes('Made with LeadPage Tools'));
     assert.ok(!dash.includes('Enquiry inbox & follow-up'));
     const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');

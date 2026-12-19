@@ -619,8 +619,10 @@ export class PostgresStore {
     await this.q(
       `INSERT INTO qr_renewals (qr_key,tool,expires_at,updated_at) VALUES ($1,$2,$3,$4)
        ON CONFLICT (qr_key) DO UPDATE SET tool=EXCLUDED.tool,
-         expires_at=GREATEST(qr_renewals.expires_at, EXCLUDED.expires_at), updated_at=EXCLUDED.updated_at`,
-      [rec.key, rec.tool, rec.expiresAt, rec.updatedAt]);
+         expires_at=CASE WHEN $5 THEN EXCLUDED.expires_at
+           ELSE GREATEST(qr_renewals.expires_at, EXCLUDED.expires_at) END,
+         updated_at=EXCLUDED.updated_at`,
+      [rec.key, rec.tool, rec.expiresAt, rec.updatedAt, Boolean(rec.force)]);
     return this.getQrRenewal(rec.key);
   }
   async getUser(id) {

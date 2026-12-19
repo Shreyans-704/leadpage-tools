@@ -192,7 +192,7 @@ footer a{color:var(--muted)}
 
 <div class="section-head" id="subscription">
 <div><h2 style="font-size:1.35rem">Subscription</h2>
-<p class="sub">Your plan, billing and payment history. Manage Subscription → Cancel stops renewals; access continues until the end of the paid period.</p></div>
+<p class="sub">Your plan, billing and payment history. Manage Subscription → Cancel stops renewals and moves your account to Starter immediately.</p></div>
 </div>
 <section class="card" aria-labelledby="subscription"><div id="subArea">
 <div class="skel" style="height:54px"></div></div></section>
@@ -230,7 +230,7 @@ footer a{color:var(--muted)}
 </div></dialog>
 <dialog id="cancelDlg" aria-labelledby="cancelTitle">
 <h2 id="cancelTitle">Cancel subscription?</h2>
-<p class="sub">Future renewals stop and you will not be charged again. Pro access continues until the end of your paid period, then your account returns to Starter. Cancellation itself does not refund the current period — see the Refund &amp; Cancellation policy, or contact support if something went wrong.</p>
+<p class="sub">Future renewals stop, you will not be charged again, and your account moves to Starter immediately. Starter QR validity (7 days) and LeadPage branding apply from cancellation. Cancellation itself does not refund the current period — see the Refund &amp; Cancellation policy, or contact support if something went wrong.</p>
 <label for="cancelReason">Reason (optional)
 <input id="cancelReason" maxlength="300" placeholder="e.g. Too expensive right now"></label>
 <p class="err" id="cancelErr" hidden></p>
@@ -299,17 +299,10 @@ function renderAccount(user){
  const cu=window.Clerk?.user;
  const name=user.name||cu?.fullName||cu?.firstName||"";
  const email=user.email||cu?.primaryEmailAddress?.emailAddress||"";
- const cancelled=!!user.subscriptionCancelled;
- const accessUntil=user.accessUntil||user.proExpiresAt;
- const accessLive=accessUntil&&Date.parse(accessUntil)>Date.now();
- const planLabel=cancelled?(accessLive?"Pro (cancelled)":"Starter")
-  :(user.isPro?"Pro":"Starter");
+ const planLabel=user.isPro?"Pro":"Starter";
  $("greeting").innerHTML="Welcome"+(name?", "+esc(name.split(" ")[0]):"")+
   ` <span class="badge ${user.isPro?"pro":""}">${planLabel}</span>`;
- $("heroSub").textContent=cancelled
-  ?(accessLive?`Subscription cancelled. No further charges. Pro access until ${fmtDate(accessUntil)}, then Starter.`
-    :"Subscription cancelled. You are on Starter. QRs are valid 7 days only, then lock until Pro.")
-  :user.isPro
+ $("heroSub").textContent=user.isPro
   ?"Your Pro access is active. Permanent QRs while Pro is active, scan count and smart menu are on."
   :"You are on Starter. QRs are valid 7 days only, then lock until Pro.";
  $("account").innerHTML=`<div class="who">${avatarHtml({...user,name})}
@@ -319,11 +312,8 @@ function renderAccount(user){
   <button class="btn ghost small" id="signOut2">Sign out</button></div>`;
  $("acctSettings").onclick=()=>window.Clerk?.openUserProfile?.();
  $("signOut2").onclick=signOut;
- const expiry=cancelled&&accessUntil
-   ?(accessLive?"Pro access until "+fmtDate(accessUntil)+", then Starter":"Ended "+fmtDate(accessUntil))
-   :user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
- const source=cancelled?"Subscription cancelled · no further charges"
-   :user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
+ const expiry=user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
+ const source=user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
    ["admin","super_admin"].includes(user.role)?"Admin access":"";
  const feats=[["All six business tools",true],["Saved QRs across devices",true],
   ["Permanent QR while Pro is active",user.isPro],["QR scan count in dashboard",user.isPro],
@@ -600,16 +590,13 @@ async function loadSubscription(){
    .map(t=>`<div class="meta" style="border-top:1px solid var(--line);padding:10px 0">
    <span><b>${esc(planName[t.product]||t.product)}</b> · ${money(t.amountMinor,t.currency)} · ${fmtDate(t.paidAt||t.createdAt)} · ${t.status==="refunded"?"Refunded":t.refundStatus?"Partially refunded":"Paid"}</span></div>`).join("");
   const cancelled=d.cancelled||(sub&&sub.subscriptionStatus==="cancelled");
-  const accessUntil=d.accessUntil||(sub&&sub.expiryDate);
-  const accessLive=accessUntil&&Date.parse(accessUntil)>Date.now();
-  const planLabel=cancelled?(accessLive?"Pro (cancelled)":"Starter")
-    :(d.effective&&d.effective.isPro?"Pro":"Starter");
+  const planLabel=(d.effective&&d.effective.isPro)?"Pro":"Starter";
   area.innerHTML=`
-   ${cancelled?`<p class="sub" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><b>Subscription cancelled.</b> No further charges.${accessLive?` Pro access until <b>${fmtDate(accessUntil)}</b>, then Starter.`:" Your account is on Starter."}${d.adminAccess?" Admin access is separate and keeps Pro features on this account.":d.manualProAccess?" Admin-granted Pro is separate from this subscription.":""}</p>`:""}
+   ${cancelled?`<p class="sub" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><b>Subscription cancelled.</b> No further charges. Your account is on ${planLabel}.${d.adminAccess?" Admin access is separate and keeps Pro features on this account.":d.manualProAccess?" Admin-granted Pro is separate from this subscription.":""}</p>`:""}
    <div class="meta">
     <span>Current plan: <b>${planLabel}</b>${sub?" · Status: "+esc(sub.subscriptionStatus):""}</span>
     ${sub?`<span>Billing: ${sub.autoRenewal?"Monthly, auto-renews until cancelled":"One-time / no automatic renewal"}${sub.nextBillingDate?" · Next billing: "+fmtDate(sub.nextBillingDate):""}</span>
-    <span>Started: ${fmtDate(sub.startDate)} · Access until: ${fmtDate(sub.expiryDate)}${sub.cancelAtPeriodEnd?" · Cancellation scheduled — no further charges":""}</span>
+    <span>Started: ${fmtDate(sub.startDate)}${sub.subscriptionStatus==="cancelled"?" · Cancelled: "+fmtDate(sub.cancelledAt||sub.expiryDate):" · Access until: "+fmtDate(sub.expiryDate)}</span>
     <span>Provider: ${esc(sub.paymentProvider||"—")} ${sub.amountMinor?"· "+money(sub.amountMinor,sub.currency||"INR"):""}</span>`:
     "<span>No paid subscription yet. Starter QRs stay valid 7 days.</span>"}
    </div>
@@ -633,7 +620,7 @@ $("cancelYes").onclick=async()=>{
   const d=await api("/api/me/subscription/cancel",{method:"POST",
    body:JSON.stringify({reason:$("cancelReason").value.trim()})});
   $("cancelDlg").close();
-  notice(`<b>Subscription cancelled.</b> ${esc(d.message||"")} Access until ${fmtDate(d.accessUntil)}.`);
+  notice(`<b>Subscription cancelled.</b> ${esc(d.message||"")}`);
   load(); // refresh header + Plan & access cancelled state too
  }catch(e){
   const el=$("cancelErr"); el.hidden=false;
