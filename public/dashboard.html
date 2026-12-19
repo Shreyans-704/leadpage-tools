@@ -545,10 +545,11 @@ async function loadSubscription(){
   }
   const d=await api("/api/me/subscription");
   const sub=(d.subscriptions||[]).find(x=>x.subscriptionStatus==="active")||(d.subscriptions||[])[0];
-  const rows=(d.transactions||[]).map(t=>`<div class="meta" style="border-top:1px solid var(--line);padding:10px 0">
-   <span><b>${esc(t.product)}</b> · ${money(t.amountMinor,t.currency)} · ${esc(t.status)}${t.refundStatus?" · refund: "+esc(t.refundStatus):""}</span>
-   <span>${esc(t.provider)} · ${fmtDate(t.paidAt||t.createdAt)} · Transaction ${esc(t.providerPaymentId||t.id)}${t.providerOrderId?" · Order "+esc(t.providerOrderId):""}</span>
-   <span>Receipt: keep the provider confirmation email; transaction ID above is your reference for support.</span></div>`).join("");
+  const planName={pro_monthly:"LeadPage Pro",setup:"Done-for-you setup",founding_setup:"Founding setup"};
+  const rows=(d.transactions||[])
+   .filter(t=>t.status==="paid"||t.status==="refunded"||t.refundStatus)
+   .map(t=>`<div class="meta" style="border-top:1px solid var(--line);padding:10px 0">
+   <span><b>${esc(planName[t.product]||t.product)}</b> · ${money(t.amountMinor,t.currency)} · ${fmtDate(t.paidAt||t.createdAt)} · ${t.status==="refunded"?"Refunded":t.refundStatus?"Partially refunded":"Paid"}</span></div>`).join("");
   area.innerHTML=`
    <div class="meta">
     <span>Current plan: <b>${d.effective&&d.effective.isPro?"Pro":"Starter"}</b>${sub?" · Status: "+esc(sub.subscriptionStatus):""}</span>

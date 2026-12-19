@@ -460,6 +460,9 @@ test('about/contact page, footer, checkout and legal markers; no invented busine
     for (const s of ['id="subscription"', 'Payment history', 'Cancel subscription',
       'access continues until the end of the paid period'])
       assert.ok(dash.text.includes(s), s);
+    assert.ok(dash.text.includes('t.status==="paid"||t.status==="refunded"'), 'history shows completed only');
+    assert.ok(!dash.text.includes('Receipt: keep the provider'), 'no receipt clutter');
+    assert.ok(!dash.text.includes('Transaction ${esc(t.providerPaymentId'), 'no transaction IDs in history');
     const terms = await get('/terms.html');
     for (const s of ['Razorpay', 'PayPal', '₹999/month', '$19/month',
       '7–10 business days', 'Operated by <b>Shreyans Jaiswal</b>'])
