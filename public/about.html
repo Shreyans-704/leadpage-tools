@@ -448,6 +448,18 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
   .biz-info div{border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
   .biz-info b{color:var(--ink)}
   .biz-info a{color:var(--blue);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+  .about-box .about-sub{color:var(--muted);line-height:1.7;margin:14px 0 0}
+  .about-wide{grid-column:1/-1}
+  .about-wide h3{margin-top:6px}
+  .about-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .about-tool{border:1px solid var(--line);border-radius:16px;padding:18px}
+  .about-tool b{display:block;color:var(--ink);margin-bottom:6px}
+  .about-tool span{color:var(--muted);line-height:1.55;font-size:.95rem}
+  .about-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .about-plan{border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--muted);line-height:1.6}
+  .about-plan b{display:block;color:var(--ink);margin-bottom:6px}
+  @media(max-width:920px){.about-tools{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.about-tools,.about-cols{grid-template-columns:1fr}.about-tool,.about-plan{padding:15px}}
 
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
@@ -500,22 +512,55 @@ footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
       <div>
 <h1 id="aboutTitle">About LeadPage</h1>
         <p class="about-lead">One scan to chat, see the menu, book, review or enquire. No heavy software.</p>
+        <p class="about-sub">LeadPage Tools gives a small business six ready-to-use QR tools in one place. You make a poster or link in minutes, put it where customers already are, and every scan takes them straight to the next step: a WhatsApp chat, your menu, a booking, a Google review, your Instagram, or an enquiry form.</p>
         <h3>Problems it solves</h3>
         <ul class="about-problems">
-          <li><b>Missed WhatsApp enquiries</b></li>
-          <li><b>Bookings scattered everywhere</b></li>
-          <li><b>Stale menus &amp; QRs</b> — renew, same poster.</li>
-          <li><b>Reviews forgotten</b></li>
-          <li><b>Bio with no next step</b></li>
+          <li><b>Missed WhatsApp enquiries</b> — customers see your shop, poster or post, but typing your number and thinking of what to write is enough friction to lose them.</li>
+          <li><b>Bookings scattered everywhere</b> — table, trial and appointment requests arrive by call, DM and walk-in, with nothing in one list.</li>
+          <li><b>Stale menus &amp; QRs</b> — printed codes point to old prices or dead links, and reprinting is the only fix most tools offer.</li>
+          <li><b>Reviews forgotten</b> — happy customers mean to leave a Google review, then never search for your listing again.</li>
+          <li><b>Bio with no next step</b> — your Instagram gets attention, but followers have no clear way to order, book or enquire.</li>
+          <li><b>Offers nobody can claim</b> — a discount on a poster or story dies there if claiming it means calling and explaining.</li>
         </ul>
+        <h3>The solution</h3>
+        <p class="about-sub">One account, six tools, one dashboard. Each tool makes a designed QR poster and a shareable link for the same job, so the printed poster on your counter and the link in your bio do the same work. Enquiries and restaurant orders land in your dashboard instead of getting buried in chats, and your saved QRs stay in your account on every device you sign in on.</p>
       </div>
       <div>
         <h3 style="margin-top:0">How it works</h3>
         <ol class="about-steps">
-          <li><b>Pick a tool, add details.</b></li>
-          <li><b>Print or share.</b></li>
-          <li><b>Scan → enquiry in your inbox.</b></li>
+          <li><b>Sign in.</b> Continue with Google or an email sign-in link. Your QRs, enquiries and orders are saved to your account.</li>
+          <li><b>Pick a tool.</b> Choose the job first: WhatsApp chat, Google review, menu, Instagram, offer booking, or enquiry page.</li>
+          <li><b>Enter your details.</b> Only what that tool needs: business name, number, menu items, offer, or services. The poster preview updates as you type.</li>
+          <li><b>Print or share.</b> Download the finished poster for your counter, table or window, or copy the link for your Instagram bio, WhatsApp status or Google profile.</li>
+          <li><b>Customer scans.</b> One scan opens the right page with the message, menu or booking already prepared. No app to install on their side.</li>
+          <li><b>The lead lands with you.</b> WhatsApp chats arrive in WhatsApp, enquiries land in your LeadPage inbox, and smart-menu orders show in your restaurant dashboard.</li>
+          <li><b>Manage from the dashboard.</b> See saved QRs and their validity, read enquiries, follow orders, and edit or re-download any poster.</li>
+          <li><b>Starter 7 days, Pro permanent.</b> Starter QRs work for 7 days, then lock until you upgrade. Pro QRs never expire, so a printed poster keeps working without reprinting.</li>
         </ol>
+      </div>
+      <div class="about-wide">
+        <h3>The six tools</h3>
+        <div class="about-tools">
+          <div class="about-tool"><b>WhatsApp QR</b><span>Scan to open a WhatsApp chat with your number and a ready-written first message.</span></div>
+          <div class="about-tool"><b>Google Review QR</b><span>Scan to open your Google review page, while the good experience is still fresh.</span></div>
+          <div class="about-tool"><b>Menu / Price QR</b><span>Your menu and prices on the customer's phone, with optional table booking and a smart ordering menu for restaurants.</span></div>
+          <div class="about-tool"><b>Instagram QR</b><span>Scan to land directly on your Instagram profile and follow you.</span></div>
+          <div class="about-tool"><b>Offer Booking QR</b><span>Promote an offer with bookable time slots; claiming it opens a ready WhatsApp message.</span></div>
+          <div class="about-tool"><b>Enquiry Page + Inbox</b><span>A simple enquiry page for your services, with every enquiry collected in one inbox.</span></div>
+        </div>
+      </div>
+      <div class="about-wide">
+        <h3>Starter and Pro</h3>
+        <div class="about-cols">
+          <div class="about-plan"><b>Starter — valid 7 days</b>Make QRs, download posters and share links. Each Starter QR works for 7 days, then locks: it cannot be downloaded or edited until you upgrade. Treat it as a trial poster, not a permanent print.</div>
+          <div class="about-plan"><b>Pro — permanent</b>Pro QRs never expire and the same printed poster keeps working. Pro is ₹999/month in India and $19/month elsewhere, and you can cancel anytime from your dashboard.</div>
+        </div>
+      </div>
+      <div class="about-wide">
+        <h3>Who it is for</h3>
+        <p class="about-sub">Cafes and restaurants that take orders and table bookings, salons and clinics that live on appointments, gyms selling trials, bakeries and stores taking orders on chat, coaching institutes collecting admission enquiries, and creators who want one clear next step from their bio. If customers already find you in person or on Instagram, LeadPage turns that attention into a chat, booking, order or enquiry.</p>
+        <h3>Why is it called LeadPage?</h3>
+        <p class="about-sub">Because one scan opens one page where the customer chats, books, orders or enquires — and that lead lands with your business. A lead, on one page: LeadPage.</p>
       </div>
       <p class="about-contact">Need help? <a href="#contact">Contact us</a>.</p>
     </div>
