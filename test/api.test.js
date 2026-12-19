@@ -778,7 +778,8 @@ test('cafe table booking in menu tool synced from Space', async () => {
   assert.ok(home.includes('Indian Accent') && home.includes('/menu.html?slug=indian-accent-demo'), 'Indian Accent smart menu demo');
   assert.ok(!home.includes('Spice Route Kitchen'), 'old demo kitchen gone');
   assert.ok(tools.includes('Smart digital menu') && tools.includes('/restaurant.html'), 'real generator smart menu panel');
-  assert.ok(home.includes('hosted menu &amp; bio'), 'Pro copy');
+  assert.ok(home.includes('Smart menu &amp; ordering included'), 'Pro copy honest');
+  assert.ok(!home.includes('Follow-up queue'), 'undelivered follow-up queue claim gone');
   assert.ok(!home.includes('Full menu by scan, tap to order.'), 'old menu card copy gone');
   // tools markup: toggle, booking-times field, preview + poster reserve elements
   for (const s of ['Quick menu QR',

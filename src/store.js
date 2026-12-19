@@ -205,11 +205,13 @@ export class MemoryStore {
   getPaymentByProviderOrder(provider,orderId){ return this.paymentTransactions.find(t=>t.provider===provider&&(t.providerOrderId===orderId||t.providerSubscriptionId===orderId))||null; }
   getPaymentByProviderPayment(provider,paymentId){ if(!paymentId) return null; return this.paymentTransactions.find(t=>t.provider===provider&&t.providerPaymentId===paymentId)||null; }
   updatePaymentTransaction(id,patch){ const t=this.getPaymentTransaction(id); if(t) Object.assign(t,patch); return t; }
+  allPaymentTransactions(){ return [...this.paymentTransactions]; }
   paymentTransactionsForUser(userId){ return this.paymentTransactions.filter(t=>t.userId===userId).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
   listPaymentTransactions(){ return [...this.paymentTransactions].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
   upsertSubscription(rec){ const i=this.subscriptions.findIndex(x=>x.id===rec.id); if(i>=0) this.subscriptions[i]={...this.subscriptions[i],...rec}; else this.subscriptions.push(rec); return this.subscriptions.find(x=>x.id===rec.id); }
   updateSubscription(id,patch){ const s=this.subscriptions.find(x=>x.id===id); if(s) Object.assign(s,patch); return s||null; }
   getSubscriptionByProviderRef(provider,ref){ return this.subscriptions.find(s=>s.paymentProvider===provider&&(s.providerSubscriptionId===ref||s.paymentReference===ref))||null; }
+  listEmailNotifications(){ return [...this.emailNotifications].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,100); }
   addEmailNotification(rec){ const e=this.emailNotifications.find(x=>x.dedupeKey===rec.dedupeKey); if(e) return e; this.emailNotifications.push(rec); return rec; }
   getEmailNotificationByKey(key){ return this.emailNotifications.find(x=>x.dedupeKey===key)||null; }
   updateEmailNotification(id,patch){ const r=this.emailNotifications.find(x=>x.id===id); if(r) Object.assign(r,patch); return r||null; }

@@ -123,7 +123,7 @@
           "name": "Pro",
           "price": "999",
           "priceCurrency": "INR",
-          "description": "Permanent QR codes, follow-up queue and analytics, no branding. Billed monthly; global price $19/month."
+          "description": "Permanent QR codes while Pro is active, QR scan count, no branding. Billed monthly; global price $19/month."
         }
       ],
       "author": {
@@ -156,7 +156,7 @@
           "name": "What is included to start?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All six tools, 1 enquiry + 1 offer page. QR valid 7 days."
+            "text": "All six tools, Saved QRs in your dashboard. QR valid 7 days."
           }
         },
         {
@@ -3040,7 +3040,7 @@
         <ul>
           <li>All six tools</li>
 <li>QR + links valid 7 days — renew, same poster</li>
-          <li>1 enquiry + 1 offer page</li>
+          <li>Saved QRs in your dashboard</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
         </ul>
         <a class="btn btn-ghost" href="/tools.html#whatsapp" aria-label="Get started with the WhatsApp QR code generator">Get started</a>
@@ -3050,10 +3050,10 @@
         <div class="amount"><span data-inr="₹999" data-usd="$19">₹999</span><small>/month</small></div>
         <div class="hint">cancel anytime</div>
         <ul>
-          <li>Permanent QR — never renew</li>
-          <li>Follow-up queue + analytics</li>
+          <li>Permanent QR while Pro is active — never renew</li>
+          <li>QR scan count in dashboard</li>
           <li>No branding</li>
-          <li>3 offer pages + hosted menu &amp; bio</li>
+          <li>Smart menu &amp; ordering included</li>
         </ul>
         <button type="button" class="btn btn-primary" id="proCta">Get Pro</button>
       </div>
@@ -3084,7 +3084,7 @@
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
     <details><summary>What is included to start?</summary>
-      <p>All six tools, 1 enquiry + 1 offer page. QR valid 7 days.</p></details>
+      <p>All six tools, Saved QRs in your dashboard. QR valid 7 days.</p></details>
     <details><summary>How long does a Starter QR code work?</summary>
       <p>7 days. Expiry shows above Download.</p></details>
     <details><summary>What happens after 7 days? Do I reprint the poster?</summary>
@@ -4516,6 +4516,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function setValidity(id, rec){
     var el = $(id); if (!el) return;
+    if (window.__lpPro){ el.innerHTML = "<b>Permanent while Pro is active.</b>"; return; }
     el.innerHTML = rec
       ? "<b>Valid 7 days only — until " + fmtExpiry(rec.expiry) + ".</b> " +
         "After day 7 this QR stops working and cannot be edited or " +
@@ -4556,8 +4557,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var checkoutBusy = false;
   var PRODUCTS = {
     pro_monthly: { title:"Get LeadPage Pro",
-      inr:"LeadPage Pro — ₹999/month. Permanent QR, follow-up queue + analytics, no branding.",
-      usd:"LeadPage Pro — $19/month. Permanent QR, follow-up queue + analytics, no branding." },
+      inr:"LeadPage Pro — ₹999/month. Permanent QR while Pro is active, no branding.",
+      usd:"LeadPage Pro — $19/month. Permanent QR while Pro is active, no branding." },
     setup: { title:"Book done-for-you setup",
       inr:"Done-for-you setup — ₹4,999 one-time. Page, menu, offers, posters + 30-min training.",
       usd:"Done-for-you setup — $149 one-time. Page, menu, offers, posters + 30-min training." },
@@ -5530,6 +5531,26 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           : el.dataset.label;
       });
     renderSaved();
+    if (currentUser && window.Clerk && window.Clerk.session &&
+        !window.__lpProChecked){
+      window.__lpProChecked = true;
+      window.Clerk.session.getToken().then(function(t){
+        return fetch("/api/me", { cache:"no-store",
+          headers:{ authorization:"Bearer " + t } });
+      }).then(function(r){ return r.json(); }).then(function(d){
+        window.__lpPro = !!(d && d.user && d.user.isPro);
+        if (window.__lpPro){
+          Array.prototype.forEach.call(
+            document.querySelectorAll(".madewith"),
+            function(el){ el.style.display = "none"; });
+          ["waValidity","rvValidity","mnValidity","bioValidity",
+           "ofValidity","bValidity"].forEach(function(id){
+            var el = $(id);
+            if (el) el.innerHTML = "<b>Permanent while Pro is active.</b>";
+          });
+        }
+      }).catch(function(){});
+    }
   }
   function setCurrentUser(user, announce){
     var prevId = currentUser && currentUser.id;

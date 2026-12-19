@@ -8,6 +8,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { newId, newUuid } from './store.js';
 import { cleanText } from './validate.js';
+import { qrStableKey } from './users.js';
 
 export const PRODUCTS = {
   pro_monthly: { id: 'pro_monthly', name: 'LeadPage Pro', kind: 'pro',
@@ -119,7 +120,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
       'Support: ' + SUPPORT_EMAIL,
       'Operated by Shreyans Jaiswal.'].join('\n');
   }
-  async function notifyPayment(user, txn, kind) {
+  async function notifyPayment(user, txn, kind, extraLines = []) {
     if (!user?.email) return;
     const subjects = {
       payment_success: '[LeadPage] Payment successful',
@@ -141,7 +142,7 @@ export function createPaymentService({ store, userService, mailer, config = {},
     }[kind] || [];
     await notify({ key: kind + ':' + txn.id + ':' + (txn.providerPaymentId || ''),
       to: user.email, subject: subjects[kind] || '[LeadPage] Payment update',
-      text: emailBody(user, txn, lines) });
+      text: emailBody(user, txn, [...lines, ...extraLines]) });
   }
 
   async function activatePro(user, txn, { recurring = false, providerSubscriptionId = null,
@@ -181,7 +182,22 @@ export function createPaymentService({ store, userService, mailer, config = {},
     sub = store.upsertSubscription
       ? await store.upsertSubscription(subRec)
       : (store.subscriptions.push(subRec), subRec);
-    await notifyPayment(user, txn, renewal ? 'renewal_success' : 'subscription_activated');
+    // Pro permanence is server-enforced: extend every saved QR's renewal
+    // to the paid period end so printed posters keep working while Pro
+    // is active (token itself only carries 7 days).
+    try {
+      const expSec = Math.floor(Date.parse(expiry) / 1000);
+      for (const q of await store.savedQrsForUser(user.clerkUserId)) {
+        if (!q.dest) continue;
+        const tool = q.tool === 'builder' ? 'enquiry' : q.tool;
+        await store.setQrRenewal({ key: qrStableKey(tool, q.dest), tool,
+          expiresAt: expSec, updatedAt: nowIso() });
+      }
+    } catch { /* QR extension must not fail a verified payment */ }
+    await notifyPayment(user, txn, renewal ? 'renewal_success' : 'subscription_activated',
+      ['Plan: LeadPage Pro', 'Access until: ' + expiry,
+       recurring ? 'Next billing: ' + expiry + ' (auto-renews until cancelled)'
+         : 'Next billing: none — one-time 30-day purchase, no automatic renewal']);
     return sub;
   }
 
@@ -333,6 +349,14 @@ export function createPaymentService({ store, userService, mailer, config = {},
         provider: priced.provider, currency: priced.currency,
         amountMinor: priced.amountMinor, display: priced.display,
         message: 'Online payment is not configured yet. Contact support to arrange payment.' });
+    }
+    if (body.product === 'founding_setup' && store.paymentTransactionsForUser) {
+      // Founding offer is limited to the first 5 paid businesses.
+      const all = store.allPaymentTransactions
+        ? await store.allPaymentTransactions() : [];
+      const paidFounding = all.filter(t => t.product === 'founding_setup' &&
+        t.status === 'paid').length;
+      if (paidFounding >= 5) return fail(res, 409, 'founding_offer_closed');
     }
     // Idempotent checkout creation per user+key.
     const idem = typeof body.idempotencyKey === 'string' &&
@@ -557,10 +581,13 @@ export function createPaymentService({ store, userService, mailer, config = {},
       .find(t => t.status === 'paid') || { id: sub.id, product: sub.product || 'pro_monthly',
         amountMinor: sub.amountMinor || 0, currency: sub.currency || 'INR',
         provider: sub.paymentProvider || 'manual', providerPaymentId: sub.providerSubscriptionId };
-    await notifyPayment(user, txn, 'subscription_cancelled');
+    await notifyPayment(user, txn, 'subscription_cancelled',
+      ['Pro access until: ' + (sub.expiryDate || 'end of paid period') +
+       '. After that your account returns to Starter. No further charges.']);
     await audit(user.clerkUserId, 'subscription.cancelled', sub.id, { reason });
     return sendJson(res, 200, { ok: true, subscription: publicSub(updated),
-      accessUntil: sub.expiryDate,
+      cancelled: true, accessUntil: sub.expiryDate,
+      planAfterAccessEnds: 'starter',
       message: 'Cancelled. No further renewals will be charged. Pro access continues until the end of the paid period.' });
   }
 
@@ -571,8 +598,14 @@ export function createPaymentService({ store, userService, mailer, config = {},
       userService.effective(user)]);
     const sorted = [...subs].sort((a, b) =>
       String(b.createdAt).localeCompare(String(a.createdAt)));
+    const paidSub = sorted.find(s => s.source === 'paid') || null;
+    const cancelled = paidSub?.subscriptionStatus === 'cancelled';
     return sendJson(res, 200, { ok: true,
       plan: eff.isPro ? 'pro' : 'starter', isPro: eff.isPro,
+      cancelled, accessUntil: cancelled ? paidSub.expiryDate : eff.proExpiresAt,
+      planAfterAccessEnds: cancelled ? 'starter' : null,
+      adminAccess: ['admin','super_admin'].includes(user.role),
+      manualProAccess: eff.manualPro,
       paidActive: eff.paidActive, manualPro: eff.manualPro,
       proExpiresAt: eff.proExpiresAt, proLifetime: eff.proLifetime,
       effective: { isPro: eff.isPro, paidActive: eff.paidActive,
@@ -825,7 +858,14 @@ export function createPaymentService({ store, userService, mailer, config = {},
       const actor = await userService.requireAdmin(req, res); if (!actor) return true;
       const txns = store.listPaymentTransactions
         ? await store.listPaymentTransactions() : [];
-      return sendJson(res, 200, { ok: true, payments: txns.map(publicTxn), transactions: txns.map(publicTxn) }), true;
+      const emails = store.listEmailNotifications
+        ? await store.listEmailNotifications() : [];
+      return sendJson(res, 200, { ok: true, payments: txns.map(publicTxn),
+        transactions: txns.map(publicTxn),
+        emailNotifications: emails.map(e => ({ id: e.id, recipient: e.recipient,
+          subject: e.subject, status: e.status, provider: e.provider,
+          error: e.error, attempts: e.attempts, createdAt: e.createdAt,
+          sentAt: e.sentAt })) }), true;
     }
     const authed = {
       'POST /api/payments/checkout': createCheckout,

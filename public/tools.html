@@ -128,7 +128,7 @@ document.documentElement.style.visibility="hidden";</script>
           "name": "Pro",
           "price": "999",
           "priceCurrency": "INR",
-          "description": "Permanent QR codes, follow-up queue and analytics, no branding. Billed monthly; global price $19/month."
+          "description": "Permanent QR codes while Pro is active, QR scan count, no branding. Billed monthly; global price $19/month."
         }
       ],
       "author": {
@@ -4334,6 +4334,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   function setValidity(id, rec){
     var el = $(id); if (!el) return;
+    if (window.__lpPro){ el.innerHTML = "<b>Permanent while Pro is active.</b>"; return; }
     el.innerHTML = rec
       ? "<b>Valid 7 days only — until " + fmtExpiry(rec.expiry) + ".</b> " +
         "After day 7 this QR stops working and cannot be edited or " +
@@ -6003,6 +6004,26 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           : el.dataset.label;
       });
     renderSaved();
+    if (currentUser && window.Clerk && window.Clerk.session &&
+        !window.__lpProChecked){
+      window.__lpProChecked = true;
+      window.Clerk.session.getToken().then(function(t){
+        return fetch("/api/me", { cache:"no-store",
+          headers:{ authorization:"Bearer " + t } });
+      }).then(function(r){ return r.json(); }).then(function(d){
+        window.__lpPro = !!(d && d.user && d.user.isPro);
+        if (window.__lpPro){
+          Array.prototype.forEach.call(
+            document.querySelectorAll(".madewith"),
+            function(el){ el.style.display = "none"; });
+          ["waValidity","rvValidity","mnValidity","bioValidity",
+           "ofValidity","bValidity"].forEach(function(id){
+            var el = $(id);
+            if (el) el.innerHTML = "<b>Permanent while Pro is active.</b>";
+          });
+        }
+      }).catch(function(){});
+    }
   }
   function setCurrentUser(user, announce){
     var prevId = currentUser && currentUser.id;

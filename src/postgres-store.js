@@ -969,6 +969,7 @@ export class PostgresStore {
        t.checkout?JSON.stringify(t.checkout):null,t.paidAt||null,t.refundedAt||null,
        patch.updatedAt||new Date().toISOString()]);
     return payRow(rows[0])||null; }
+  async allPaymentTransactions(){ const {rows}=await this.q("SELECT * FROM payment_transactions WHERE product='founding_setup' AND status='paid' LIMIT 10"); return rows.map(payRow); }
   async paymentTransactionsForUser(userId){ const {rows}=await this.q('SELECT * FROM payment_transactions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 200',[userId]); return rows.map(payRow); }
   async listPaymentTransactions(){ const {rows}=await this.q('SELECT * FROM payment_transactions ORDER BY created_at DESC LIMIT 500'); return rows.map(payRow); }
   async upsertSubscription(rec){
@@ -1013,6 +1014,7 @@ export class PostgresStore {
        rec.updatedAt||rec.createdAt,rec.sentAt||null]);
     if(rows[0]) return emailRow(rows[0]);
     return this.getEmailNotificationByKey(rec.dedupeKey); }
+  async listEmailNotifications(){ const {rows}=await this.q('SELECT * FROM email_notifications ORDER BY created_at DESC LIMIT 100'); return rows.map(emailRow); }
   async getEmailNotificationByKey(key){ const {rows}=await this.q('SELECT * FROM email_notifications WHERE dedupe_key=$1',[key]); return emailRow(rows[0])||null; }
   async updateEmailNotification(id,patch){
     const {rows:cur}=await this.q('SELECT * FROM email_notifications WHERE id=$1',[id]);

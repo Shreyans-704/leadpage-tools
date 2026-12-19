@@ -312,8 +312,15 @@ test('cancel: one-time access till period end; provider failure is honest', asyn
     assert.equal(view.body.subscriptions[0].subscriptionStatus, 'cancelled');
     assert.equal(view.body.subscriptions[0].autoRenewal, false);
     assert.equal(view.body.subscriptions[0].cancelAtPeriodEnd, true);
-    // still Pro until period end
+    // still Pro until period end, clearly cancelled in the view
     assert.equal((await a.call('/api/me', 'tok-user')).body.user.isPro, true);
+    assert.equal(view.body.cancelled, true);
+    assert.ok(view.body.accessUntil);
+    assert.equal(view.body.planAfterAccessEnds, 'starter');
+    // cancellation email recorded with access-until (dedupe log)
+    const emails = a.store.emailNotifications.filter(e =>
+      e.subject.includes('cancelled'));
+    assert.equal(emails.length, 1);
   } finally { a.server.close(); }
 });
 

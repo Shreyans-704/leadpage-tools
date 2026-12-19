@@ -270,7 +270,7 @@ const toolName=id=>(TOOLS.find(t=>t[0]===id)||[])[1]||id;
 
 async function api(path,opts={}){
  const token=window.Clerk?.session?await window.Clerk.session.getToken():null;
- const r=await fetch(path,{...opts,headers:{"content-type":"application/json",
+ const r=await fetch(path,{cache:"no-store",...opts,headers:{"content-type":"application/json",
   ...(token?{authorization:"Bearer "+token}:{})}});
  const d=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error(friendly(d.error,r.status));e.code=d.error;e.status=r.status;throw e}
@@ -586,9 +586,15 @@ async function loadSubscription(){
    .filter(t=>t.status==="paid"||t.status==="refunded"||t.refundStatus)
    .map(t=>`<div class="meta" style="border-top:1px solid var(--line);padding:10px 0">
    <span><b>${esc(planName[t.product]||t.product)}</b> · ${money(t.amountMinor,t.currency)} · ${fmtDate(t.paidAt||t.createdAt)} · ${t.status==="refunded"?"Refunded":t.refundStatus?"Partially refunded":"Paid"}</span></div>`).join("");
+  const cancelled=d.cancelled||(sub&&sub.subscriptionStatus==="cancelled");
+  const accessUntil=d.accessUntil||(sub&&sub.expiryDate);
+  const accessLive=accessUntil&&Date.parse(accessUntil)>Date.now();
+  const planLabel=cancelled?(accessLive?"Pro (cancelled)":"Starter")
+    :(d.effective&&d.effective.isPro?"Pro":"Starter");
   area.innerHTML=`
+   ${cancelled?`<p class="sub" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><b>Subscription cancelled.</b> No further charges.${accessLive?` Pro access until <b>${fmtDate(accessUntil)}</b>, then Starter.`:" Your account is on Starter."}${d.adminAccess?" Admin access is separate and keeps Pro features on this account.":d.manualProAccess?" Admin-granted Pro is separate from this subscription.":""}</p>`:""}
    <div class="meta">
-    <span>Current plan: <b>${d.effective&&d.effective.isPro?"Pro":"Starter"}</b>${sub?" · Status: "+esc(sub.subscriptionStatus):""}</span>
+    <span>Current plan: <b>${planLabel}</b>${sub?" · Status: "+esc(sub.subscriptionStatus):""}</span>
     ${sub?`<span>Billing: ${sub.autoRenewal?"Monthly, auto-renews until cancelled":"One-time / no automatic renewal"}${sub.nextBillingDate?" · Next billing: "+fmtDate(sub.nextBillingDate):""}</span>
     <span>Started: ${fmtDate(sub.startDate)} · Access until: ${fmtDate(sub.expiryDate)}${sub.cancelAtPeriodEnd?" · Cancellation scheduled — no further charges":""}</span>
     <span>Provider: ${esc(sub.paymentProvider||"—")} ${sub.amountMinor?"· "+money(sub.amountMinor,sub.currency||"INR"):""}</span>`:

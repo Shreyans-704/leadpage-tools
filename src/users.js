@@ -237,6 +237,17 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
         }
         saved.push(await store.putSavedQr({ id, userId: user.clerkUserId, ...v,
           createdAt: existing?.createdAt || nowIso(), updatedAt: nowIso() }));
+        // Pro permanence: extend this QR server-side to Pro period end
+        // (lifetime/admin = far future) so the printed poster never
+        // expires while Pro is active.
+        const eff = await effective(user);
+        if (eff.isPro && v.dest && store.setQrRenewal) {
+          const tool = v.tool === 'builder' ? 'enquiry' : v.tool;
+          const expSec = eff.proExpiresAt
+            ? Math.floor(Date.parse(eff.proExpiresAt) / 1000) : 4102444800;
+          await store.setQrRenewal({ key: qrStableKey(tool, v.dest), tool,
+            expiresAt: expSec, updatedAt: nowIso() });
+        }
       }
       if (path.endsWith('/claim')) await audit(user, 'guest_qrs.claimed', user.clerkUserId, { count: saved.length });
       return sendJson(res, 200, { ok: true, qrs: saved, skipped }), true;

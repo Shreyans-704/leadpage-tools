@@ -528,7 +528,10 @@ async function show(next){
    ${txns.length?txns.map(t=>`<div class="grant"><div><b>${esc(t.productName||t.product)}</b> · ${money(t)} ${esc(t.currency)}
      <span>${esc(t.provider)} · ${esc(t.status)}${t.refundStatus?" · refund "+esc(t.refundStatus):""} · ${esc(t.billingCountry||"")} · ${fmtWhen(t.paidAt||t.createdAt)} · txn ${esc(t.providerPaymentId||t.id)}</span></div>
      ${t.status==="paid"?`<button class="btn ghost small" data-refund="${esc(t.id)}">Refund</button>`:""}</div>`).join("")
-   :'<p style="color:var(--muted)">No payments yet. Checkout shows an honest not-configured message until Razorpay/PayPal keys are added on the server.</p>'}</div>`;
+   :'<p style="color:var(--muted)">No payments yet. Checkout shows an honest not-configured message until Razorpay/PayPal keys are added on the server.</p>'}
+   <h3 style="margin:18px 0 6px">Payment emails</h3>
+   ${(d.emailNotifications||[]).length?(d.emailNotifications||[]).map(e=>`<div class="grant"><div><b>${esc(e.subject)}</b> · ${esc(e.status)}<span>${esc(e.recipient)} · ${fmtWhen(e.sentAt||e.createdAt)}${e.provider?" · "+esc(e.provider):""}${e.error?" · "+esc(e.error):""}</span></div></div>`).join(""):'<p style="color:var(--muted)">No payment emails recorded yet.</p>'}
+   </div>`;
    v.querySelectorAll("[data-refund]").forEach(b=>b.onclick=()=>dialog({
      title:"Refund this payment?",text:"The full amount returns to the original payment method and paid Pro access ends.",
      yes:"Refund",danger:true},
