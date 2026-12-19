@@ -26,7 +26,9 @@ const SECURITY_HEADERS = {
 // Clerk sign-in hosts: the frontend API host serves clerk-js@6 + @clerk/ui@1 (Core 3)
 // (from the pk_test key) serves session/auth calls, Cloudflare serves
 // the captcha, img.clerk.com serves avatars. Keep in sync with the
-// CSP meta tag in public/*.html.
+// CSP meta tag in public/*.html. Vercel Web Analytics
+// (/_vercel/insights/script.js + its same-origin view beacon)
+// is covered by script-src/connect-src 'self'.
 const CLERK_FAPI = 'https://finer-lemming-6773.clerk.accounts.dev';
 const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' ${CLERK_FAPI} https://challenges.cloudflare.com https://checkout.razorpay.com https://api.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com https://checkout.razorpay.com https://api.razorpay.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://img.clerk.com ${CLERK_FAPI}; connect-src 'self' ${CLERK_FAPI} https://clerk-telemetry.com https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com; object-src 'none'; frame-src ${CLERK_FAPI} https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self' ${CLERK_FAPI} https://api.razorpay.com https://checkout.razorpay.com`;
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";

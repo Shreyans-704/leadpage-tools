@@ -153,5 +153,7 @@ btn.addEventListener("click",function(){
  window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}).then(function(){
   if(window.Clerk.addListener)window.Clerk.addListener(sync);sync()}).catch(sync);
  }else if(n<100)setTimeout(function(){wait(n+1)},150)})(0);})();</script>
+<!-- Vercel Web Analytics: cookieless aggregate visit counts -->
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

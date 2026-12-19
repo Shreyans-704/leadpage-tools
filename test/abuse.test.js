@@ -196,9 +196,19 @@ test('Analytics: consent-gated, hashed session, admin funnel', async () => {
       const html = readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
       assert.ok(html.includes('cookieChoice === "accepted"'), f);
       assert.ok(html.includes('signup_completed'), f);
-      assert.ok(html.includes('First-party analytics'), f);
+      assert.ok(html.includes('first-party analytics'), f);
+      assert.ok(html.includes('/_vercel/insights/script.js'), f);
+      assert.ok(html.includes('Vercel Web Analytics'), f);
       assert.ok(!html.includes('no advertising or analytics cookies'), f);
     }
+    for (const f of ['about.html','privacy.html','terms.html','menu.html',
+        'tools/bio-link.html','tools/menu-qr.html','tools/offer-booking.html']) {
+      const html = readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+      assert.ok(html.includes('<script defer src="/_vercel/insights/script.js"></script>'), f);
+    }
+    const privacy = readFileSync(new URL('../public/privacy.html', import.meta.url), 'utf8');
+    assert.ok(privacy.includes('cookieless aggregate visit counter'));
+    assert.ok(privacy.includes('Vercel Web Analytics sets no cookies'));
     const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
     assert.ok(admin.includes('/api/admin/analytics'));
     assert.ok(admin.includes('"Analytics"'));

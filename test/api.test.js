@@ -895,7 +895,7 @@ test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () =
     assert.doesNotMatch(last, /top:0/);
     for (const s of ['id="cookieAccept">Accept all', 'id="cookieReject">Reject',
         'id="cookieEssential">Only essential', 'setCookieChoice("essential")',
-        'id="cookieChoices"', 'No ads or analytics before you choose.'])
+        'id="cookieChoices"', 'No ads. Cookieless visit counts only; detailed analytics only if you accept.'])
       assert.ok(html.includes(s), s);
     // terms/refunds name the builder/operator, balanced wording
     for (const s of ['Shreyans Jaiswal', 'Built by Shreyans Jaiswal',
