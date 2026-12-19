@@ -3044,7 +3044,7 @@
           <li>Saved QRs in your dashboard</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
         </ul>
-        <a class="btn btn-ghost" href="/tools.html#whatsapp" aria-label="Get started with the WhatsApp QR code generator">Get started</a>
+        <button type="button" class="btn btn-ghost" id="starterCta">Get started</button>
       </div>
       <div class="price-card featured">
         <h3>Pro</h3>
@@ -5879,6 +5879,26 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     else openClerkSignIn(this && this.nodeType ? this : $("signInBtn"));
   }
   $("signInBtn").addEventListener("click", openSignIn);
+  /* Starter Get started: sign-in/sign-up first, tools only
+     after. Signed-in goes straight to tools. */
+  var starterBtn = $("starterCta");
+  if (starterBtn) starterBtn.addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
+    ensureClerk().then(function(clerk){
+      btn.disabled = false; btn.removeAttribute("aria-busy");
+      if (clerk.user){ window.location.assign("/tools.html#whatsapp"); return; }
+      markFreshSignIn();
+      clerk.openSignUp({
+        appearance: clerkAppearance(),
+        forceRedirectUrl: "/tools.html#whatsapp",
+        signInForceRedirectUrl: "/tools.html#whatsapp"
+      });
+    }).catch(function(){
+      btn.disabled = false; btn.removeAttribute("aria-busy");
+      openSignInFallback();
+    });
+  });
   Array.prototype.forEach.call(
     document.querySelectorAll(".js-signin"), function(el){
       el.addEventListener("click", openSignIn);
