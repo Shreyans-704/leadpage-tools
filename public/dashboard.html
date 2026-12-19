@@ -299,10 +299,18 @@ function renderAccount(user){
  const cu=window.Clerk?.user;
  const name=user.name||cu?.fullName||cu?.firstName||"";
  const email=user.email||cu?.primaryEmailAddress?.emailAddress||"";
+ const cancelled=!!user.subscriptionCancelled;
+ const accessUntil=user.accessUntil||user.proExpiresAt;
+ const accessLive=accessUntil&&Date.parse(accessUntil)>Date.now();
+ const planLabel=cancelled?(accessLive?"Pro (cancelled)":"Starter")
+  :(user.isPro?"Pro":"Starter");
  $("greeting").innerHTML="Welcome"+(name?", "+esc(name.split(" ")[0]):"")+
-  ` <span class="badge ${user.isPro?"pro":""}">${user.isPro?"Pro":"Starter"}</span>`;
- $("heroSub").textContent=user.isPro
-  ?"Your Pro access is active. Permanent QRs, inbox and analytics are on."
+  ` <span class="badge ${user.isPro?"pro":""}">${planLabel}</span>`;
+ $("heroSub").textContent=cancelled
+  ?(accessLive?`Subscription cancelled. No further charges. Pro access until ${fmtDate(accessUntil)}, then Starter.`
+    :"Subscription cancelled. You are on Starter. QRs are valid 7 days only, then lock until Pro.")
+  :user.isPro
+  ?"Your Pro access is active. Permanent QRs while Pro is active, scan count and smart menu are on."
   :"You are on Starter. QRs are valid 7 days only, then lock until Pro.";
  $("account").innerHTML=`<div class="who">${avatarHtml({...user,name})}
   <span><b>${esc(name||"LeadPage user")}</b><span>${esc(email)}</span></span></div>
@@ -311,14 +319,17 @@ function renderAccount(user){
   <button class="btn ghost small" id="signOut2">Sign out</button></div>`;
  $("acctSettings").onclick=()=>window.Clerk?.openUserProfile?.();
  $("signOut2").onclick=signOut;
- const expiry=user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
- const source=user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
+ const expiry=cancelled&&accessUntil
+   ?(accessLive?"Pro access until "+fmtDate(accessUntil)+", then Starter":"Ended "+fmtDate(accessUntil))
+   :user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
+ const source=cancelled?"Subscription cancelled · no further charges"
+   :user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
    ["admin","super_admin"].includes(user.role)?"Admin access":"";
  const feats=[["All six business tools",true],["Saved QRs across devices",true],
-  ["Permanent QR codes",user.isPro],["Enquiry inbox & follow-up",user.isPro],
-  ["Analytics",user.isPro],["No LeadPage branding",user.isPro]];
+  ["Permanent QR while Pro is active",user.isPro],["QR scan count in dashboard",user.isPro],
+  ["Smart menu & ordering included",user.isPro],["No LeadPage branding",user.isPro]];
  $("plan").innerHTML=`<div class="who"><span class="avatar-fallback" aria-hidden="true">${user.isPro?"P":"S"}</span>
-  <span><b>${user.isPro?"Pro":"Starter"}</b><span>${esc([source,expiry].filter(Boolean).join(" · ")||
+  <span><b>${planLabel}</b><span>${esc([source,expiry].filter(Boolean).join(" · ")||
    (user.isPro?"Active":"QR valid 7 days, renew on same poster"))}</span></span></div>
   <ul class="feat">${feats.map(f=>`<li><span class="${f[1]?"yes":"no"}" aria-hidden="true">${f[1]?"✓":"—"}</span>
   <span class="${f[1]?"":"off"}">${f[0]}${f[1]?"":" (Pro)"}</span></li>`).join("")}</ul>
@@ -621,7 +632,7 @@ $("cancelYes").onclick=async()=>{
    body:JSON.stringify({reason:$("cancelReason").value.trim()})});
   $("cancelDlg").close();
   notice(`<b>Subscription cancelled.</b> ${esc(d.message||"")} Access until ${fmtDate(d.accessUntil)}.`);
-  loadSubscription();
+  load(); // refresh header + Plan & access cancelled state too
  }catch(e){
   const el=$("cancelErr"); el.hidden=false;
   el.textContent="Cancellation did not go through, so nothing changed. Please try again or contact support.";

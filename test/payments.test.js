@@ -313,7 +313,12 @@ test('cancel: one-time access till period end; provider failure is honest', asyn
     assert.equal(view.body.subscriptions[0].autoRenewal, false);
     assert.equal(view.body.subscriptions[0].cancelAtPeriodEnd, true);
     // still Pro until period end, clearly cancelled in the view
-    assert.equal((await a.call('/api/me', 'tok-user')).body.user.isPro, true);
+    const meAfter = (await a.call('/api/me', 'tok-user')).body.user;
+    assert.equal(meAfter.isPro, true);
+    // single source of truth: main dashboard header/Plan & access use /api/me
+    assert.equal(meAfter.subscriptionCancelled, true);
+    assert.equal(meAfter.accessUntil, view.body.accessUntil);
+    assert.equal(meAfter.planAfterAccessEnds, 'starter');
     assert.equal(view.body.cancelled, true);
     assert.ok(view.body.accessUntil);
     assert.equal(view.body.planAfterAccessEnds, 'starter');
