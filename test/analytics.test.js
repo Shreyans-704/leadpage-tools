@@ -160,6 +160,10 @@ test('analytics page: separate dashboard page, nav linked, no fake numbers', asy
   assert.match(page, /data-days="7"/);
   assert.match(page, /data-days="30"/);
   assert.match(dash, /href="\/analytics\.html">Analytics</);
+  // Clerk scripts are deferred: page must wait for Clerk (like dashboard),
+  // not check once and fall through to guest sign-in for signed-in users.
+  assert.match(page, /\(function wait\(n\)\{/);
+  assert.match(page, /setTimeout\(\(\)=>wait\(n\+1\),150\)/);
   const { server, base } = await start();
   try {
     for (const path of ['/analytics.html', '/dashboard/analytics', '/analytics']) {
@@ -167,5 +171,41 @@ test('analytics page: separate dashboard page, nav linked, no fake numbers', asy
       assert.equal(r.status, 200, path);
       assert.match(await r.text(), /Analytics &amp; inbox/);
     }
+  } finally { server.close(); }
+});
+
+test('E2E chain: signed-in QR creation -> public scan -> owner analytics only', async () => {
+  const { server, store, call, base } = await start();
+  try {
+    await call('/api/me', 'tok-pro');
+    const user = await store.getUser('user_pro');
+    user.role = 'pro'; await store.upsertUser(user);
+    // Mint the same token the tools page mints (v/tool/dest/iat/exp/key).
+    const dest = 'https://wa.me/919876543210';
+    const iat = Math.floor(Date.now() / 1000);
+    const payload = { v: 1, tool: 'whatsapp', d: dest, i: iat, e: iat + 7 * 86400,
+      k: qrStableKey('whatsapp', dest) };
+    const token = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    const link = 'https://leadpage-tools.vercel.app/q?t=' + token;
+    // 1) Signed-in creation saves QR under the Clerk owner.
+    const saved = await call('/api/me/qrs', 'tok-pro', { method: 'POST',
+      body: JSON.stringify({ id: 'whatsapp', label: 'WhatsApp QR', biz: 'E2E Cafe',
+        link, dest, expiry: payload.e, fields: {} }) });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.qrs[0].userId, 'user_pro');
+    // 2) Customer scans the printed QR (public, no auth).
+    const scan = await fetch(base + '/q?t=' + token, { redirect: 'manual' });
+    assert.equal(scan.status, 302);
+    assert.equal(scan.headers.get('location'), dest);
+    // 3) Owner analytics reflects exactly that scan.
+    const mine = await call('/api/me/analytics?days=7', 'tok-pro');
+    assert.equal(mine.body.analytics.kpis.scans, 1);
+    assert.equal(mine.body.analytics.perQr[0].scans, 1);
+    assert.equal(mine.body.analytics.perTool[0].tool, 'whatsapp');
+    // 4) Another signed-in user sees none of it.
+    await call('/api/me', 'tok-other');
+    const other = await call('/api/me/analytics?days=7', 'tok-other');
+    assert.equal(other.body.analytics.kpis.totalQrs, 0);
+    assert.equal(other.body.inbox.length, 0);
   } finally { server.close(); }
 });
