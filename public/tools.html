@@ -6567,6 +6567,86 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       t.update();
     });
   }
+  var editHandoffUsed = false;
+  function normalizeCloudRecord(raw){
+    if (!raw || typeof raw !== "object") return null;
+    var toolId = raw.tool === "enquiry" ? "builder" : (raw.tool || raw.id);
+    var t = saveToolById(toolId);
+    if (!t) return null;
+    var fields = {};
+    if (raw.fields && typeof raw.fields === "object")
+      t.fields.forEach(function(id){
+        if (typeof raw.fields[id] === "string")
+          fields[id] = raw.fields[id].slice(0, 4000);
+      });
+    var rec = { id:t.id, label:typeof raw.label==="string"?raw.label:t.label,
+      biz:typeof raw.biz==="string"?raw.biz:"Your business", fields:fields,
+      booking:!!raw.booking, link:typeof raw.link==="string"?raw.link:"",
+      dest:typeof raw.dest==="string"?raw.dest:"",
+      expiry:typeof raw.expiry==="number"?raw.expiry:0,
+      owner:currentUser ? currentUser.id : undefined,
+      createdAt:Date.parse(raw.createdAt)||Date.now(),
+      updatedAt:Date.parse(raw.updatedAt)||Date.now() };
+    if (isDeletedQr(rec)) return null;
+    /* fields may restore even if link token invalid; token seeding
+       inside applyRecord still requires validSavedRecord */
+    if (rec.link && !validSavedRecord(t, rec)) rec.link = "";
+    return rec;
+  }
+  function restoreEditRecord(raw){
+    var rec = normalizeCloudRecord(raw);
+    if (!rec) return false;
+    var t = saveToolById(rec.id);
+    var existing = savedQrs[t.id];
+    if (existing && existing.owner && currentUser &&
+        existing.owner !== currentUser.id) return false;
+    savedQrs[t.id] = rec;
+    delete pendingRestore[t.id];
+    persistSaved();
+    applyRecord(t, rec);
+    t.update();
+    renderSaved();
+    return true;
+  }
+  function consumeEditHandoff(){
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem("leadpage_edit_qr_v1");
+      if (raw) window.sessionStorage.removeItem("leadpage_edit_qr_v1");
+    } catch(e){}
+    if (!raw || raw.length > 262144) return false;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || Date.now() - (data.at||0) > 10*60*1000) return false;
+      editHandoffUsed = restoreEditRecord(data.record);
+      return editHandoffUsed;
+    } catch(e){ return false; }
+  }
+  var cloudRestoreDoneFor = null;
+  function restoreFromAccount(){
+    if (!currentUser || editHandoffUsed ||
+        cloudRestoreDoneFor === currentUser.id) return;
+    var hash = (location.hash||"").replace(/^#\/?/,"");
+    var t = saveToolById(hash);
+    if (!t) return;
+    var local = savedQrs[t.id];
+    var hasFields = local && local.fields &&
+      Object.keys(local.fields).some(function(k){ return local.fields[k]; });
+    if (local && hasFields && (!local.owner || local.owner===currentUser.id)) return;
+    cloudRestoreDoneFor = currentUser.id;
+    var sess = window.Clerk && window.Clerk.session;
+    if (!sess || !sess.getToken) return;
+    sess.getToken().then(function(token){
+      if (!token) return null;
+      return fetch("/api/me/qrs", { headers:{ authorization:"Bearer "+token } });
+    }).then(function(r){ return r && r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !Array.isArray(d.qrs)) return;
+      var match = d.qrs.filter(function(q){
+        return (q.tool==="enquiry"?"builder":q.tool) === t.id; })[0];
+      if (match) restoreEditRecord(match);
+    }).catch(function(){});
+  }
   /* Flashcards + Start now follow sign-in state: signed-out /
      first-time visitors land on the demo (a card scrolls to that
      tool's sample row), signed-in visitors open the real tool.
@@ -6706,6 +6786,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (currentUser){
       claimGuestQrs();
       applyPendingRestore();
+      restoreFromAccount();
     }
     syncAuthUI();
     /* Signed out while on the tools page: leave immediately. */
@@ -7094,10 +7175,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
      first render. Claimed ones wait for Clerk to confirm the
      owner (applyPendingRestore), so opening this page — with
      any link — never prefills another account's details. */
+  consumeEditHandoff();
   SAVE_TOOLS.forEach(function(t){
     var rec = savedQrs[t.id];
     if (!rec) return;
-    if (rec.owner) pendingRestore[t.id] = true;
+    if (rec.owner && !currentUser) pendingRestore[t.id] = true;
     else applyRecord(t, rec);
   });
   renderSaved();

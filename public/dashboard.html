@@ -573,7 +573,7 @@ function renderQrs(){
    <div class="meta"><span>Updated ${fmtDate(x.updatedAt)}</span>${note?`<span>${esc(note)}</span>`:""}</div>
    <div class="row">
     ${locked?'<a class="btn small" href="/#pricing">Upgrade to Pro</a>'
-     :`<a class="btn ghost small" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>`}
+     :`<a class="btn ghost small" data-edit="${esc(x.id)}" href="/tools.html#${esc(x.tool==="enquiry"?"builder":x.tool)}">Edit</a>`}
     <button class="btn ghost small" data-dl="${esc(x.id)}" ${locked?"disabled title='Expired — upgrade to Pro to download'":""}>Download</button>
     <button class="btn ghost small" data-copy="${esc(x.link||"")}" ${x.link&&!locked?"":"disabled"}>Copy link</button>
     <button class="btn danger small" data-del="${esc(x.id)}">Delete</button>
@@ -586,6 +586,9 @@ function renderQrs(){
     img.alt="";el.prepend(img);
   }catch(e){el.textContent="QR preview unavailable"}}
   else el.textContent="No link saved yet"});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+  const q=allQrs.find(x=>x.id===b.dataset.edit); if(!q)return;
+  try{sessionStorage.setItem("leadpage_edit_qr_v1",JSON.stringify({at:Date.now(),record:q}))}catch(e){}});
  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
   try{await navigator.clipboard.writeText(b.dataset.copy);toast("Link copied. Share it anywhere.")}
   catch(e){toast("Copy failed. Open Edit and copy from the tool.")}});
