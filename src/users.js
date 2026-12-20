@@ -159,7 +159,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
     // (incl. Google review hosts); menu destinations are plain
     // text that may contain an allowlisted order link inside.
     if (tool !== 'menu' && /^[a-z][a-z0-9+.-]*:/i.test(dest) &&
-        !/^https:\/\/(wa\.me|www\.instagram\.com|instagram\.com|g\.page|goo\.gl|maps\.app\.goo\.gl|([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx))\//.test(dest)) return null;
+        !/^https:\/\/(wa\.me|www\.instagram\.com|instagram\.com|www\.linkedin\.com|linkedin\.com|g\.page|goo\.gl|maps\.app\.goo\.gl|([a-z0-9-]+\.)?google\.(com|in|co\.in|co\.uk|com\.au|ca|de|fr|ae|com\.sg|co\.jp|com\.br|es|it|nl|ch|be|at|co\.nz|co\.za|com\.mx))\//.test(dest)) return null;
     const fields = {};
     if (body.fields && typeof body.fields === 'object') {
       for (const [k, v] of Object.entries(body.fields).slice(0, 30)) {
