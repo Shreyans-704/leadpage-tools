@@ -14,7 +14,7 @@ on Vercel since 16 Dec 2026, with Clerk sign-in and Supabase Postgres
 connected in production (`/api/health` → `PostgresStore`, `db:"ok"`,
 verified 17 Dec 2026).
 
-![LeadPage Tools — one platform, seven powerful tools](docs/screenshots/demo-video-70.jpg)
+![LeadPage Tools — home page with all seven business QR tools](docs/screenshots/home-hero-seven-tools.png)
 
 > **Status: live, pre-revenue (20 Dec 2026).** No paying customers or
 > revenue are confirmed yet; the product is in validation. Sign-in (Clerk),
@@ -116,57 +116,84 @@ verified 17 Dec 2026).
 
 ## Screenshots
 
-In product-flow order: demo video first, then the main page, the full main
-page, the signed-in tools page, then the mobile views. Page screenshots
-below predate the 17 Dec demo/auth redesign and are being recaptured; the
-video frames are from the current 75-second demo.
+Captured 20 Dec 2026, in product-flow order: home page, pricing and FAQ,
+then the signed-out demo video and the seven ready-made demo QR stages.
+Demo stages use clearly labelled sample businesses/data — they are demos,
+not real customers.
 
-### 1. Demo video — tools, one platform
+### Home page
 
-Frames from the autoplay demo video on the signed-out demo page.
+**Home — hero and all seven business QR tools**
 
-![Demo video frame — tool cards](docs/screenshots/demo-video-12.jpg)
+![Home — hero and all seven business QR tools](docs/screenshots/home-hero-seven-tools.png)
 
-![Demo video frame — LeadPage Tools brand reveal](docs/screenshots/demo-video-70.jpg)
+**Scan to follow-up — knows your business**
 
-### 2. Main page — hero and business-tool flashcards
+![Scan to follow-up — knows your business](docs/screenshots/home-scan-to-follow-up-business.png)
 
-The clean main website. Tool flashcards sit right under the headline (screenshots predate the seventh, LinkedIn, card).
-Signed-out, tapping a card opens that tool's demo stage; signed-in, it
-opens the real tool.
+**Scan to follow-up — share it everywhere**
 
-![LeadPage Tools main page — hero and business-tool flashcards](docs/screenshots/home.png)
+![Scan to follow-up — share it everywhere](docs/screenshots/home-scan-to-follow-up-share.png)
 
-### 3. Full main page — motion and comparison sections
+**Every enquiry, one inbox (sample data)**
 
-The complete main page: flashcards, then the animated product story
-(steps accordion with live visual panel, three-enquiries timeline, channels
-flowing into LeadPage), pricing, and Questions & answers.
+![Every enquiry, one inbox (sample data)](docs/screenshots/home-every-enquiry-inbox.png)
 
-![LeadPage Tools full main page — flashcards, motion and comparison sections, pricing and questions](docs/screenshots/home-full.png)
+**Where customers already are — seven tools, one LeadPage**
 
-### 4. Business tools page — all seven generators (signed-in)
+![Where customers already are — seven tools, one LeadPage](docs/screenshots/home-where-customers-are.png)
 
-Where signed-in users land: WhatsApp QR, Google review QR, menu/price QR,
-Instagram bio link, offer booking, enquiry page + lead inbox, and the LinkedIn business card.
+**LeadPage versus your current workflow**
 
-![LeadPage Tools business tools page — all seven generators](docs/screenshots/tools.png)
+![LeadPage versus your current workflow](docs/screenshots/home-versus-workflow.png)
 
-### 5. Mobile main page — compact tool cards
+### Pricing & FAQ
 
-On phones the hero and the compact tool cards fit about one screen;
-tapping a card opens that tool's demo (signed-out) or the real tool (signed-in).
+**Pricing — India (₹)**
 
-![LeadPage Tools mobile main page — hero and compact tool cards](docs/screenshots/home-mobile.png)
+![Pricing — India (₹)](docs/screenshots/pricing-india.png)
 
-### 6. Mobile tools page — sticky switcher, one tool at a time
+**Pricing — Global ($)**
 
-On phones the tool nav becomes a sticky switcher pinned under the header
-(WhatsApp / Reviews / Menu / Bio link / Offer / Inbox); only the selected
-tool shows, so switching tools never means scrolling past the others.
-Desktop keeps every tool on the page.
+![Pricing — Global ($)](docs/screenshots/pricing-global.png)
 
-![LeadPage Tools mobile tools page — sticky switcher with Menu tool open](docs/screenshots/tools-mobile.png)
+**QR code questions & answers**
+
+![QR code questions & answers](docs/screenshots/home-faq.png)
+
+### Demo video & demo QRs (sample data)
+
+**Business tools demo video**
+
+![Business tools demo video](docs/screenshots/demo-video.png)
+
+**Demo 01 — WhatsApp link + QR (sample café)**
+
+![Demo 01 — WhatsApp link + QR (sample café)](docs/screenshots/demo-whatsapp-qr.png)
+
+**Demo 02 — Google review QR (sample salon)**
+
+![Demo 02 — Google review QR (sample salon)](docs/screenshots/demo-google-review-qr.png)
+
+**Demo 03 — Smart menu & ordering QR (demo menu)**
+
+![Demo 03 — Smart menu & ordering QR (demo menu)](docs/screenshots/demo-smart-menu-qr.png)
+
+**Demo 04 — Instagram bio link (sample profile)**
+
+![Demo 04 — Instagram bio link (sample profile)](docs/screenshots/demo-instagram-bio-link.png)
+
+**Demo 05 — Offer booking page (sample gym)**
+
+![Demo 05 — Offer booking page (sample gym)](docs/screenshots/demo-offer-booking.png)
+
+**Demo 06 — Enquiry page + inbox (sample hospital)**
+
+![Demo 06 — Enquiry page + inbox (sample hospital)](docs/screenshots/demo-enquiry-inbox.png)
+
+**Demo 07 — LinkedIn QR business card (sample person)**
+
+![Demo 07 — LinkedIn QR business card (sample person)](docs/screenshots/demo-linkedin-business-card.png)
 
 ---
 
@@ -564,9 +591,4 @@ Built by [Shreyans Jaiswal](https://github.com/Shreyans-704).
 
 ---
 
-*Demo video frames extracted 17 December 2026 from
-`public/leadpage-demo.mp4`. Page screenshots captured 16 December 2026
-(network-isolated sandbox, so Google Fonts fell back in the captures; the
-live site loads Plus Jakarta Sans) and predate the 17 Dec demo/auth
-redesign — recapture pending. Full-page capture:
-[`docs/screenshots/home-full.png`](docs/screenshots/home-full.png).*
+*Screenshots captured 20 December 2026 from the live site. Demo QR stages show labelled sample businesses/data, not real customers.*
