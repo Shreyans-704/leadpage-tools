@@ -2777,6 +2777,39 @@ document.documentElement.style.visibility="hidden";</script>
   footer .f-copy{padding:18px 0 28px;color:var(--faint);font-size:.9rem}
   @media (max-width:900px){footer .footer-grid{grid-template-columns:1fr 1fr}}
   @media (max-width:520px){footer .footer-grid{grid-template-columns:1fr}}
+
+  /* LinkedIn layout: scoped override after generic generator grids.
+     Generic #pageTools rules (3-col, poster-col span) conflicted with
+     LinkedIn grid areas and overlapped preview over controls. */
+  #pageTools #linkedin .builder-grid{display:grid;gap:24px;align-items:start;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    grid-template-areas:"url poster" "controls poster" "controls phone"}
+  #pageTools #linkedin .li-url-card{grid-area:url;min-width:0}
+  #pageTools #linkedin .li-controls{grid-area:controls;min-width:0;overflow:hidden}
+  #pageTools #linkedin .poster-col{grid-area:poster;grid-column:auto;min-width:0;
+    width:100%;position:sticky;top:96px}
+  #pageTools #linkedin .phone{grid-area:phone;grid-column:auto;min-width:0;
+    width:min(322px,100%);margin-inline:auto}
+  #pageTools #linkedin .poster{width:min(440px,100%);margin-inline:auto}
+  #pageTools #linkedin .poster-col .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  #pageTools #linkedin .poster-col .validity-note{margin-inline:auto}
+  @media(max-width:1023px){
+    #pageTools #linkedin .builder-grid{grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"url" "poster" "controls" "phone"}
+    #pageTools #linkedin .poster-col{position:static}
+    #pageTools #linkedin .poster-col .btn{min-height:48px}
+  }
+  @media(max-width:700px){
+    #pageTools #linkedin .builder-grid{display:flex;flex-direction:column;align-items:stretch;width:100%}
+    #pageTools #linkedin .builder-grid>*{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+    #pageTools #linkedin .li-url-card{order:1}
+    #pageTools #linkedin .poster-col{order:2;position:static}
+    #pageTools #linkedin .li-controls{order:3}
+    #pageTools #linkedin .phone{order:4;width:min(322px,100%)}
+    #pageTools #linkedin .poster{width:min(420px,100%)}
+    #pageTools #linkedin .poster-col .actions{flex-direction:column}
+    #pageTools #linkedin .poster-col .btn{width:100%;text-align:center}
+  }
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
