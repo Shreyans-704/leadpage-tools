@@ -159,7 +159,7 @@ footer a{color:var(--muted)}
 .nav-backdrop{display:none}
 @media(max-width:767px){
  header{padding:10px 10px 0}
- .nav{flex-wrap:nowrap;gap:6px;padding:8px;min-width:0}
+ .nav{flex-wrap:nowrap;gap:6px;padding:8px;min-width:0;backdrop-filter:none;-webkit-backdrop-filter:none}
  .nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
   border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:1.15rem;line-height:1}
  .brand{padding:2px;gap:6px;min-width:0}
@@ -170,16 +170,16 @@ footer a{color:var(--muted)}
  #navUser{display:flex;flex:none}
  #navUser .avatar,#navUser .avatar-fallback{width:34px;height:34px}
  #authBtn{flex:none;white-space:nowrap;padding:8px 12px;min-height:40px;font-size:.9rem}
- .nav nav{position:fixed;top:0;left:0;bottom:0;z-index:120;width:min(300px,84vw);margin:0;
+ .nav nav{position:fixed;top:0;left:0;bottom:0;z-index:1001;width:min(300px,84vw);margin:0;
   display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto;
   background:var(--card);border-right:1px solid var(--line);box-shadow:var(--shadow);
-  padding:76px 16px 24px;transform:translateX(-105%);visibility:hidden;
+  padding:64px 16px 24px;color:var(--ink);transform:translateX(-105%);visibility:hidden;
   transition:transform .28s ease,visibility 0s linear .28s}
  body.nav-open .nav nav{transform:translateX(0);visibility:visible;transition:transform .28s ease}
- .nav nav a{flex:none;width:100%;padding:13px 16px;font-size:1rem;min-height:48px;white-space:nowrap;border-radius:12px}
+ .nav nav a{flex:none;width:100%;color:var(--ink);display:flex;align-items:center;padding:13px 16px;font-size:1rem;min-height:48px;white-space:nowrap;border-radius:12px}
  .nav-close{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:16px;right:16px;
   width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:1.1rem}
- .nav-backdrop{display:block;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);
+ .nav-backdrop{display:block;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);
   opacity:0;pointer-events:none;transition:opacity .28s ease}
  body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
  body.nav-open{overflow:hidden}
