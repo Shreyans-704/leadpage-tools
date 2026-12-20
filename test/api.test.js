@@ -886,6 +886,12 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   assert.ok(liSection.includes('id="liName" value=""'), 'empty name field');
   assert.ok(liSection.includes('id="liHeadline" value=""'), 'empty headline field');
   assert.ok(tools.includes('liSlugName(info.slug)'), 'slug name fallback');
+  // visual customisation pickers
+  for (const id of ['liTemplates','liPalettes','liPatterns','liFonts'])
+    assert.ok(liSection.includes('id="' + id + '"'), id + ' picker');
+  for (const label of ['Templates','Colours','Backgrounds','Typography','Profile details'])
+    assert.ok(liSection.includes(label), label + ' group');
+  assert.ok(tools.includes('Professional Blue') && tools.includes('liSyncPickers'), 'palettes wired');
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
   // 6 tool copy buttons (trimmed label, aria-label names the link)
   assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 7);

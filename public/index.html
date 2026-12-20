@@ -486,6 +486,54 @@
   .poster[data-font=condensed] .p-biz,.poster[data-font=condensed] b{font-family:'Arial Narrow',Arial,sans-serif!important;letter-spacing:.01em}
   .poster[data-font=mono] .p-biz,.poster[data-font=mono] b{font-family:ui-monospace,Menlo,Consolas,monospace!important}
   .li-poster .qr-box{background:#fff}
+
+  /* LinkedIn visual customisation */
+  #linkedin .builder-grid{grid-template-columns:minmax(0,1fr) 292px 440px;
+    grid-template-areas:"url phone poster" "controls phone poster"}
+  .li-url-card{grid-area:url}.li-controls{grid-area:controls}
+  #linkedin .phone{grid-area:phone}#linkedin .poster-col{grid-area:poster;position:sticky;top:96px}
+  .li-group{margin-top:22px}.li-group>h3{font-size:.95rem;margin:0 0 10px}
+  .li-hidden-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .li-templates{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .li-template{flex:0 0 128px;scroll-snap-align:start;border:2px solid transparent;border-radius:16px;
+    padding:14px 12px;min-height:92px;text-align:left;cursor:pointer;position:relative;font:inherit}
+  .li-template b{display:block;font-size:.82rem;line-height:1.2;text-transform:uppercase;word-break:break-word}
+  .li-template small{display:block;margin-top:18px;font-size:.68rem;opacity:.85}
+  .li-template[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+  .li-template[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;
+    width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.75rem}
+  .li-palettes,.li-patterns{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .li-palette{flex:0 0 auto;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:14px;padding:8px;cursor:pointer;font:inherit;font-size:.72rem;max-width:92px}
+  .li-palette i{display:block;width:64px;height:36px;border-radius:9px;margin-bottom:6px}
+  .li-palette[aria-pressed=true],.li-pattern[aria-pressed=true],.li-font-chip[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+  .li-pattern{flex:0 0 64px;height:64px;border:2px solid var(--line);border-radius:14px;cursor:pointer;
+    background:var(--card2);color:var(--muted);font:inherit;font-size:.65rem;position:relative;overflow:hidden}
+  .li-pattern span{position:absolute;left:0;right:0;bottom:4px}
+  .li-pattern[data-pattern=grid]{background-image:linear-gradient(rgba(127,127,127,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.35) 1px,transparent 1px);background-size:14px 14px}
+  .li-pattern[data-pattern=rings]{background-image:repeating-radial-gradient(circle at 85% 10%,transparent 0 10px,rgba(127,127,127,.45) 11px 13px)}
+  .li-pattern[data-pattern=waves]{background-image:radial-gradient(ellipse 80% 55% at 100% 0%,rgba(127,127,127,.45) 0 55%,transparent 56%),radial-gradient(ellipse 70% 50% at 0% 100%,rgba(127,127,127,.4) 0 50%,transparent 51%)}
+  .li-pattern[data-pattern=dots]{background-image:radial-gradient(rgba(127,127,127,.55) 2px,transparent 2.5px);background-size:14px 14px}
+  .li-fonts{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .li-font-chip{flex:0 0 auto;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;max-width:180px}
+  .li-font-chip b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li-font-chip small{color:var(--muted);font-size:.7rem}
+  .li-custom{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .li-custom label{display:flex;align-items:center;gap:8px;margin:0;font-size:.85rem}
+  .li-custom input[type=color]{width:44px;height:36px;padding:2px;cursor:pointer;border-radius:10px}
+  .poster[data-font=elegant] .p-biz,.poster[data-font=elegant] b{font-family:Georgia,serif!important;font-style:italic}
+  .poster[data-font=bold] .p-biz,.poster[data-font=bold] b{font-weight:900!important;letter-spacing:-.02em}
+  @media(max-width:1180px){
+    #linkedin .builder-grid{grid-template-columns:minmax(0,1fr) minmax(0,380px);
+      grid-template-areas:"url poster" "controls poster" "controls phone"}
+    #linkedin .poster-col{grid-column:auto}
+  }
+  @media(max-width:700px){
+    #linkedin .builder-grid{display:flex;flex-direction:column}
+    .li-url-card{order:1}#linkedin .poster-col{order:2;position:static}
+    .li-controls{order:3}#linkedin .phone{order:4;margin:0 auto}
+  }
   /* LinkedIn wide flash card (Space screenshot layout) */
   .flash-card.li-wide{grid-column:1/-1;display:block;padding:22px;border-radius:22px}
   .li-wide-top{display:flex;align-items:center;gap:18px}

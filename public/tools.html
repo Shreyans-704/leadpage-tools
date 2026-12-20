@@ -441,6 +441,54 @@ document.documentElement.style.visibility="hidden";</script>
   .poster[data-font=condensed] .p-biz,.poster[data-font=condensed] b{font-family:'Arial Narrow',Arial,sans-serif!important;letter-spacing:.01em}
   .poster[data-font=mono] .p-biz,.poster[data-font=mono] b{font-family:ui-monospace,Menlo,Consolas,monospace!important}
   .li-poster .qr-box{background:#fff}
+
+  /* LinkedIn visual customisation */
+  #linkedin .builder-grid{grid-template-columns:minmax(0,1fr) 292px 440px;
+    grid-template-areas:"url phone poster" "controls phone poster"}
+  .li-url-card{grid-area:url}.li-controls{grid-area:controls}
+  #linkedin .phone{grid-area:phone}#linkedin .poster-col{grid-area:poster;position:sticky;top:96px}
+  .li-group{margin-top:22px}.li-group>h3{font-size:.95rem;margin:0 0 10px}
+  .li-hidden-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .li-templates{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .li-template{flex:0 0 128px;scroll-snap-align:start;border:2px solid transparent;border-radius:16px;
+    padding:14px 12px;min-height:92px;text-align:left;cursor:pointer;position:relative;font:inherit}
+  .li-template b{display:block;font-size:.82rem;line-height:1.2;text-transform:uppercase;word-break:break-word}
+  .li-template small{display:block;margin-top:18px;font-size:.68rem;opacity:.85}
+  .li-template[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+  .li-template[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;
+    width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.75rem}
+  .li-palettes,.li-patterns{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .li-palette{flex:0 0 auto;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:14px;padding:8px;cursor:pointer;font:inherit;font-size:.72rem;max-width:92px}
+  .li-palette i{display:block;width:64px;height:36px;border-radius:9px;margin-bottom:6px}
+  .li-palette[aria-pressed=true],.li-pattern[aria-pressed=true],.li-font-chip[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+  .li-pattern{flex:0 0 64px;height:64px;border:2px solid var(--line);border-radius:14px;cursor:pointer;
+    background:var(--card2);color:var(--muted);font:inherit;font-size:.65rem;position:relative;overflow:hidden}
+  .li-pattern span{position:absolute;left:0;right:0;bottom:4px}
+  .li-pattern[data-pattern=grid]{background-image:linear-gradient(rgba(127,127,127,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.35) 1px,transparent 1px);background-size:14px 14px}
+  .li-pattern[data-pattern=rings]{background-image:repeating-radial-gradient(circle at 85% 10%,transparent 0 10px,rgba(127,127,127,.45) 11px 13px)}
+  .li-pattern[data-pattern=waves]{background-image:radial-gradient(ellipse 80% 55% at 100% 0%,rgba(127,127,127,.45) 0 55%,transparent 56%),radial-gradient(ellipse 70% 50% at 0% 100%,rgba(127,127,127,.4) 0 50%,transparent 51%)}
+  .li-pattern[data-pattern=dots]{background-image:radial-gradient(rgba(127,127,127,.55) 2px,transparent 2.5px);background-size:14px 14px}
+  .li-fonts{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .li-font-chip{flex:0 0 auto;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;max-width:180px}
+  .li-font-chip b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li-font-chip small{color:var(--muted);font-size:.7rem}
+  .li-custom{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .li-custom label{display:flex;align-items:center;gap:8px;margin:0;font-size:.85rem}
+  .li-custom input[type=color]{width:44px;height:36px;padding:2px;cursor:pointer;border-radius:10px}
+  .poster[data-font=elegant] .p-biz,.poster[data-font=elegant] b{font-family:Georgia,serif!important;font-style:italic}
+  .poster[data-font=bold] .p-biz,.poster[data-font=bold] b{font-weight:900!important;letter-spacing:-.02em}
+  @media(max-width:1180px){
+    #linkedin .builder-grid{grid-template-columns:minmax(0,1fr) minmax(0,380px);
+      grid-template-areas:"url poster" "controls poster" "controls phone"}
+    #linkedin .poster-col{grid-column:auto}
+  }
+  @media(max-width:700px){
+    #linkedin .builder-grid{display:flex;flex-direction:column}
+    .li-url-card{order:1}#linkedin .poster-col{order:2;position:static}
+    .li-controls{order:3}#linkedin .phone{order:4;margin:0 auto}
+  }
   /* LinkedIn wide flash card (Space screenshot layout) */
   .flash-card.li-wide{grid-column:1/-1;display:block;padding:22px;border-radius:22px}
   .li-wide-top{display:flex;align-items:center;gap:18px}
@@ -3225,11 +3273,31 @@ Table booking | Included</textarea>
       <p>Scan → your LinkedIn profile.</p>
     </div>
     <div class="builder-grid">
-      <div class="card">
+      <div class="card li-url-card">
         <label for="liProfile">LinkedIn profile URL</label>
         <input type="url" id="liProfile" value="" placeholder="https://www.linkedin.com/in/your-name" maxlength="140" autocomplete="off" spellcheck="false" aria-describedby="liErr liFetchStatus">
         <button type="button" class="btn btn-primary" id="liGenerate" style="width:100%;margin-top:12px">Generate My Business Card</button>
         <p class="phone-note" id="liFetchStatus" role="status"></p>
+      </div>
+      <div class="card li-controls">
+        <div class="li-group" style="margin-top:0"><h3>Templates</h3>
+          <div class="li-templates" id="liTemplates" role="group" aria-label="Card templates"></div>
+        </div>
+        <div class="li-group"><h3>Colours</h3>
+          <div class="li-palettes" id="liPalettes" role="group" aria-label="Colour palettes"></div>
+          <div class="li-custom">
+            <label>Background <input type="color" id="liBg" value="#ffffff"></label>
+            <label>Text <input type="color" id="liFg" value="#171410"></label>
+            <button type="button" class="btn btn-ghost" id="liPresetColours">Use preset colours</button>
+          </div>
+        </div>
+        <div class="li-group"><h3>Backgrounds &amp; textures</h3>
+          <div class="li-patterns" id="liPatterns" role="group" aria-label="Patterns"></div>
+        </div>
+        <div class="li-group"><h3>Typography</h3>
+          <div class="li-fonts" id="liFonts" role="group" aria-label="Fonts"></div>
+        </div>
+        <div class="li-group"><h3>Profile details</h3>
         <label for="liName">Your name</label>
         <input type="text" id="liName" value="" maxlength="40" autocomplete="name" placeholder="Your full name">
         <label for="liHeadline">Headline</label>
@@ -3243,30 +3311,21 @@ Table booking | Included</textarea>
         <label for="liPhoto">Profile photo (optional, stays on your device)</label>
         <input type="file" id="liPhoto" accept="image/*">
         <button type="button" class="btn btn-ghost" id="liPhotoRemove" style="display:none;margin-top:8px">Remove photo</button>
-        <label for="liDesign">Card design</label>
-        <select id="liDesign">
-          <option value="white">White</option>
-          <option value="green">Deep Green</option>
-          <option value="pink">Pink Wave</option>
-          <option value="purple">Purple Grid</option>
-          <option value="blue">Blue Wave</option>
-          <option value="peach">Peach Rings</option>
-        </select>
-        <div class="li-custom">
-          <label>Background <input type="color" id="liBg" value="#ffffff"></label>
-          <label>Text <input type="color" id="liFg" value="#171410"></label>
         </div>
-        <button type="button" class="btn btn-ghost" id="liPresetColours" style="margin-top:8px">Use preset colours</button>
-        <label for="liPattern">Pattern</label>
-        <select id="liPattern">
+        <select id="liDesign" class="li-hidden-select" aria-hidden="true" tabindex="-1">
+          <option value="white">White</option><option value="green">Deep Green</option>
+          <option value="pink">Pink Wave</option><option value="purple">Purple Grid</option>
+          <option value="blue">Blue Wave</option><option value="peach">Peach Rings</option>
+        </select>
+        <select id="liPattern" class="li-hidden-select" aria-hidden="true" tabindex="-1">
           <option value="preset">Preset pattern</option><option value="none">None</option>
           <option value="grid">Grid</option><option value="rings">Rings</option>
           <option value="waves">Waves</option><option value="dots">Dots</option>
         </select>
-        <label for="liFont">Font style</label>
-        <select id="liFont">
-          <option value="default">Default</option><option value="serif">Serif</option>
-          <option value="condensed">Condensed</option><option value="mono">Mono</option>
+        <select id="liFont" class="li-hidden-select" aria-hidden="true" tabindex="-1">
+          <option value="default">Modern Sans</option><option value="serif">Classic Serif</option>
+          <option value="elegant">Elegant</option><option value="bold">Bold Professional</option>
+          <option value="condensed">Condensed</option><option value="mono">Minimal</option>
         </select>
         <p class="err" id="liErr" role="alert"></p>
         <div class="link-out">
@@ -5146,6 +5205,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   }
   var liPhotoData = "", liPhotoFetched = false, liCustomColours = false;
   var LI_FONTS = { default:"'Plus Jakarta Sans',sans-serif", serif:"Georgia,serif",
+    elegant:"Georgia,serif", bold:"'Plus Jakarta Sans',sans-serif",
     condensed:"'Arial Narrow',Arial,sans-serif", mono:"ui-monospace,Menlo,Consolas,monospace" };
   function liRole(){
     var d = cleanText($("liDesignation").value, 60), c = cleanText($("liCompany").value, 60);
@@ -5154,6 +5214,81 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function liColours(){
     var d = LI_DESIGNS[$("liDesign").value] || LI_DESIGNS.white;
     return liCustomColours ? { bg:$("liBg").value, fg:$("liFg").value } : d;
+  }
+
+  var LI_PALETTES = [
+    ["Professional Blue","#0b4fd6","#ffffff"],["Midnight","#111827","#f5f1e8"],
+    ["Emerald","#06402e","#f5efdc"],["Royal Purple","#6d0f4d","#ffffff"],
+    ["Minimal White","#ffffff","#171410"],["Ocean","#0369a1","#e0f2fe"],
+    ["Sunset","#c2410c","#fff7ed"],["Rose","#f6c9dc","#831843"],
+    ["Charcoal","#374151","#f9fafb"]];
+  var LI_FONT_OPTS = [["default","Modern Sans",""], ["serif","Classic Serif","font-family:Georgia,serif"],
+    ["elegant","Elegant","font-family:Georgia,serif;font-style:italic"],
+    ["bold","Bold Professional","font-weight:900"],
+    ["condensed","Condensed","font-family:'Arial Narrow',Arial,sans-serif"],
+    ["mono","Minimal","font-family:ui-monospace,Menlo,monospace"]];
+  function liBuildPickers(){
+    var t = $("liTemplates"); if (!t || t.children.length) return;
+    Object.keys(LI_DESIGNS).forEach(function(k){
+      var d = LI_DESIGNS[k], b = document.createElement("button");
+      b.type = "button"; b.className = "li-template"; b.dataset.design = k;
+      b.style.background = d.gradient ? "linear-gradient(135deg,"+d.gradient[0][1]+","+d.bg+")" : d.bg;
+      b.style.color = d.fg;
+      b.innerHTML = "<b class=\"li-template-name\">Your Name</b><small>"+k+"</small>";
+      b.setAttribute("aria-label", "Use " + k + " template");
+      b.addEventListener("click", function(){
+        $("liDesign").value = k; liCustomColours = false;
+        $("liBg").value = d.bg; $("liFg").value = d.fg; updateLinkedIn();
+      });
+      t.appendChild(b);
+    });
+    LI_PALETTES.forEach(function(pal){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "li-palette"; b.dataset.bg = pal[1]; b.dataset.fg = pal[2];
+      b.innerHTML = "<i style=\"background:linear-gradient(135deg,"+pal[1]+" 55%,"+pal[2]+" 55%)\"></i>"+pal[0];
+      b.setAttribute("aria-label", "Use " + pal[0] + " palette");
+      b.addEventListener("click", function(){
+        $("liBg").value = pal[1]; $("liFg").value = pal[2];
+        liCustomColours = true; updateLinkedIn();
+      });
+      $("liPalettes").appendChild(b);
+    });
+    [["preset","Preset"],["none","None"],["grid","Grid"],["rings","Rings"],["waves","Waves"],["dots","Dots"]]
+    .forEach(function(pat){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "li-pattern"; b.dataset.pattern = pat[0];
+      b.innerHTML = "<span>"+pat[1]+"</span>";
+      b.setAttribute("aria-label", "Use " + pat[1] + " pattern");
+      b.addEventListener("click", function(){ $("liPattern").value = pat[0]; updateLinkedIn(); });
+      $("liPatterns").appendChild(b);
+    });
+    LI_FONT_OPTS.forEach(function(f){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "li-font-chip"; b.dataset.font = f[0];
+      b.innerHTML = "<b class=\"li-font-name\" style=\""+f[2]+"\">Your Name</b><small>"+f[1]+"</small>";
+      b.setAttribute("aria-label", "Use " + f[1] + " font");
+      b.addEventListener("click", function(){ $("liFont").value = f[0]; updateLinkedIn(); });
+      $("liFonts").appendChild(b);
+    });
+  }
+  function liSyncPickers(name){
+    liBuildPickers();
+    Array.prototype.forEach.call(document.querySelectorAll(".li-template"), function(b){
+      b.setAttribute("aria-pressed", b.dataset.design === $("liDesign").value ? "true" : "false");
+      var n = b.querySelector(".li-template-name"); if (n) n.textContent = name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".li-palette"), function(b){
+      b.setAttribute("aria-pressed", liCustomColours &&
+        b.dataset.bg === $("liBg").value.toLowerCase() &&
+        b.dataset.fg === $("liFg").value.toLowerCase() ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".li-pattern"), function(b){
+      b.setAttribute("aria-pressed", b.dataset.pattern === $("liPattern").value ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".li-font-chip"), function(b){
+      b.setAttribute("aria-pressed", b.dataset.font === $("liFont").value ? "true" : "false");
+      var n = b.querySelector(".li-font-name"); if (n) n.textContent = name;
+    });
   }
   function updateLinkedIn(){
     var name = cleanText($("liName").value, 40) || "Your Name";
@@ -5213,6 +5348,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     $("liErr").textContent = info.reason;
     $("liErr").style.display = info.reason ? "block" : "none";
+    liSyncPickers(name);
   }
   ["liName","liHeadline","liDesignation","liCompany","liLocation","liProfile"].forEach(function(id){
     $(id).addEventListener("input", updateLinkedIn);
