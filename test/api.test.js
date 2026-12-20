@@ -878,6 +878,14 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   // tools router must treat #linkedin as a tool id
   assert.ok(tools.includes('builder:1, linkedin:1'), 'linkedin in TOOL_IDS');
   assert.ok(tools.includes('href="#linkedin"'), 'switcher links generator');
+  // creation flow must not leak demo person; demo stays on home only
+  const liSection = tools.slice(tools.indexOf('id="linkedin"'),
+    tools.indexOf('</section>', tools.indexOf('id="linkedin"')));
+  assert.equal(liSection.includes('Aarav Mehta'), false, 'no demo name in generator');
+  assert.equal(liSection.includes('Brew Corner'), false, 'no demo company in generator');
+  assert.ok(liSection.includes('id="liName" value=""'), 'empty name field');
+  assert.ok(liSection.includes('id="liHeadline" value=""'), 'empty headline field');
+  assert.ok(tools.includes('liSlugName(info.slug)'), 'slug name fallback');
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
   // 6 tool copy buttons (trimmed label, aria-label names the link)
   assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 7);
@@ -920,7 +928,7 @@ test('linkedin profile fetch: validation, og parse, graceful block', async () =>
         'liCompany','liBg','liFg','liPattern','liFont','liPresetColours'])
       assert.ok(tools.includes(`id="${id}"`), id);
     assert.ok(tools.includes('Generate My Business Card'));
-    assert.ok(tools.includes('LinkedIn restricted access, fill details manually'));
+    assert.ok(tools.includes('LinkedIn restricted automatic fetching, so fill your details manually'));
   } finally { srv.close(); }
 });
 

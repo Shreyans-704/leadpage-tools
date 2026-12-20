@@ -3231,15 +3231,15 @@ Table booking | Included</textarea>
         <button type="button" class="btn btn-primary" id="liGenerate" style="width:100%;margin-top:12px">Generate My Business Card</button>
         <p class="phone-note" id="liFetchStatus" role="status"></p>
         <label for="liName">Your name</label>
-        <input type="text" id="liName" value="Aarav Mehta" maxlength="40" autocomplete="name">
+        <input type="text" id="liName" value="" maxlength="40" autocomplete="name" placeholder="Your full name">
         <label for="liHeadline">Headline</label>
-        <input type="text" id="liHeadline" value="Café Owner @ Brew Corner | Mumbai" maxlength="90">
+        <input type="text" id="liHeadline" value="" maxlength="90" placeholder="Your professional headline">
         <label for="liDesignation">Designation (optional)</label>
-        <input type="text" id="liDesignation" value="" maxlength="60" placeholder="Owner">
+        <input type="text" id="liDesignation" value="" maxlength="60" placeholder="Your designation">
         <label for="liCompany">Company (optional)</label>
-        <input type="text" id="liCompany" value="" maxlength="60" placeholder="Brew Corner">
+        <input type="text" id="liCompany" value="" maxlength="60" placeholder="Your company">
         <label for="liLocation">Location (optional)</label>
-        <input type="text" id="liLocation" value="Mumbai" maxlength="40">
+        <input type="text" id="liLocation" value="" maxlength="40" placeholder="Your city">
         <label for="liPhoto">Profile photo (optional, stays on your device)</label>
         <input type="file" id="liPhoto" accept="image/*">
         <button type="button" class="btn btn-ghost" id="liPhotoRemove" style="display:none;margin-top:8px">Remove photo</button>
@@ -3277,15 +3277,15 @@ Table booking | Included</textarea>
       <div class="phone" style="margin:0 auto">
         <div class="phone-screen">
           <div class="phone-head">
-            <div class="biz" id="liPName">Aarav Mehta</div>
-            <div class="tag" id="liPHeadline">Café Owner @ Brew Corner | Mumbai</div>
+            <div class="biz" id="liPName">Your Name</div>
+            <div class="tag" id="liPHeadline"></div>
           </div>
           <div class="phone-body">
             <div class="poster li-poster li-phone-card" id="liPhoneCard" data-design="white">
-              <div class="li-avatar" id="liPAvatar" aria-hidden="true"><span>AM</span><img id="liPPhoto" alt="" style="display:none"></div>
-              <b id="liPCardName">AARAV MEHTA</b>
-              <p class="p-sub" id="liPCardHeadline" style="margin:8px 0 4px">Café Owner @ Brew Corner | Mumbai</p>
-              <p class="p-sub" id="liPRole" style="margin:0"></p><p class="p-sub" id="liPLocation" style="margin:0">Mumbai</p>
+              <div class="li-avatar" id="liPAvatar" aria-hidden="true"><span>YN</span><img id="liPPhoto" alt="" style="display:none"></div>
+              <b id="liPCardName">YOUR NAME</b>
+              <p class="p-sub" id="liPCardHeadline" style="margin:8px 0 4px"></p>
+              <p class="p-sub" id="liPRole" style="margin:0;display:none"></p><p class="p-sub" id="liPLocation" style="margin:0;display:none"></p>
             </div>
             <div class="link-stack" id="liPButtons"></div>
           </div>
@@ -3294,10 +3294,10 @@ Table booking | Included</textarea>
       </div>
       <div class="inbox-col poster-col">
         <div class="poster li-poster" id="liPoster" data-design="white" data-motif="linkedin">
-          <div class="li-avatar" id="liAvatar" aria-hidden="true"><span>AM</span><img id="liPhotoImg" alt="" style="display:none"></div>
-          <div class="p-biz" id="liPosterName">AARAV MEHTA</div>
-          <h3 id="liPosterHeadline">Café Owner @ Brew Corner | Mumbai</h3>
-          <p class="p-sub" id="liPosterRole"></p><p class="p-sub" id="liPosterLocation">Mumbai</p>
+          <div class="li-avatar" id="liAvatar" aria-hidden="true"><span>YN</span><img id="liPhotoImg" alt="" style="display:none"></div>
+          <div class="p-biz" id="liPosterName">YOUR NAME</div>
+          <h3 id="liPosterHeadline">Scan to connect on LinkedIn</h3>
+          <p class="p-sub" id="liPosterRole" style="display:none"></p><p class="p-sub" id="liPosterLocation" style="display:none"></p>
           <div class="qr-box" id="liQr" role="img" aria-label="QR code linking to the LinkedIn profile"></div>
           <div class="expiry-pill">Valid 7 days only</div>
           <div class="p-foot" id="liPosterFoot">linkedin.com/in/your-name</div>
@@ -5144,7 +5144,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     return { dest:"https://www.linkedin.com/" + kind + "/" + slug + "/",
              kind:kind, slug:slug, valid:true, empty:false, reason:"" };
   }
-  var liPhotoData = "", liCustomColours = false;
+  var liPhotoData = "", liPhotoFetched = false, liCustomColours = false;
   var LI_FONTS = { default:"'Plus Jakarta Sans',sans-serif", serif:"Georgia,serif",
     condensed:"'Arial Narrow',Arial,sans-serif", mono:"ui-monospace,Menlo,Consolas,monospace" };
   function liRole(){
@@ -5238,12 +5238,22 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     if (!/^image\//.test(f.type) || f.size > 5 * 1024 * 1024){
       toast("Choose an image under 5 MB"); this.value = ""; return; }
     var reader = new FileReader();
-    reader.onload = function(){ liPhotoData = String(reader.result || ""); updateLinkedIn(); };
+    reader.onload = function(){ liPhotoData = String(reader.result || ""); liPhotoFetched = false; updateLinkedIn(); };
     reader.readAsDataURL(f); /* client-side only, never uploaded */
   });
   $("liPhotoRemove").addEventListener("click", function(){
-    liPhotoData = ""; $("liPhoto").value = ""; updateLinkedIn();
+    liPhotoData = ""; liPhotoFetched = false; $("liPhoto").value = ""; updateLinkedIn();
   });
+  function liSlugName(slug){
+    var parts = String(slug || "").toLowerCase().split("-").filter(Boolean);
+    while (parts.length && (/^\d+$/.test(parts[parts.length - 1]) ||
+        (/^[a-z0-9]{6,}$/.test(parts[parts.length - 1]) &&
+         /\d/.test(parts[parts.length - 1])))) parts.pop();
+    parts = parts.filter(function(w){ return !/^\d+$/.test(w); });
+    if (!parts.length) return "";
+    return parts.map(function(w){
+      return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+  }
   $("liGenerate").addEventListener("click", function(){
     var info = linkedinInfo($("liProfile").value);
     var status = $("liFetchStatus");
@@ -5251,6 +5261,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       status.textContent = "Paste a valid LinkedIn profile URL first, like linkedin.com/in/your-name.";
       updateLinkedIn(); return;
     }
+    /* Clear stale/demo profile data first: a new URL must never
+       show the previous person's details while fetching. */
+    ["liName","liHeadline","liDesignation","liCompany","liLocation"]
+      .forEach(function(id){ $(id).value = ""; });
+    if (liPhotoFetched){ liPhotoData = ""; liPhotoFetched = false; }
     $("liProfile").value = info.dest;
     updateLinkedIn(); /* QR generates immediately, fetch only fills details */
     status.textContent = "Checking your public profile…";
@@ -5262,15 +5277,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           if (d.name) $("liName").value = d.name;
           if (d.headline) $("liHeadline").value = d.headline;
           if (d.location) $("liLocation").value = d.location;
-          if (d.image && !liPhotoData){ liPhotoData = d.image; }
+          if (d.image && !liPhotoData){ liPhotoData = d.image; liPhotoFetched = true; }
           status.textContent = "Details filled from public profile — edit anything below.";
         } else {
-          status.textContent = "LinkedIn restricted access, fill details manually. Your QR is ready below.";
+          $("liName").value = liSlugName(info.slug);
+          status.textContent = "LinkedIn restricted automatic fetching, so fill your details manually below. Your QR is ready.";
         }
         updateLinkedIn();
       })
       .catch(function(){
-        status.textContent = "LinkedIn restricted access, fill details manually. Your QR is ready below.";
+        $("liName").value = liSlugName(info.slug);
+        status.textContent = "LinkedIn restricted automatic fetching, so fill your details manually below. Your QR is ready.";
+        updateLinkedIn();
       })
       .finally(function(){ btn.disabled = false; });
   });
@@ -6092,6 +6110,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   function applyRecord(t, rec){
     if (!rec) return;
     var fields = rec.fields || {};
+    if (t.id === "linkedin"){
+      /* Old demo defaults must never restore into creation flow */
+      if (fields.liName === "Aarav Mehta") fields.liName = "";
+      if (fields.liHeadline === "Café Owner @ Brew Corner | Mumbai") fields.liHeadline = "";
+      if (fields.liLocation === "Mumbai" && !fields.liName) fields.liLocation = "";
+    }
     t.fields.forEach(function(id){
       var el = $(id);
       if (!el || typeof fields[id] !== "string") return;
