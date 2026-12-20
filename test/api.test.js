@@ -874,6 +874,10 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   for (const d of ['White','Deep Green','Pink Wave','Purple Grid','Blue Wave','Peach Rings'])
     assert.ok(tools.includes(d), d);
   assert.ok(home.includes('id="demo-linkedin"'));
+  // dashboard Create QR > LinkedIn must route to generator, not demo:
+  // tools router must treat #linkedin as a tool id
+  assert.ok(tools.includes('builder:1, linkedin:1'), 'linkedin in TOOL_IDS');
+  assert.ok(tools.includes('href="#linkedin"'), 'switcher links generator');
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
   // 6 tool copy buttons (trimmed label, aria-label names the link)
   assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 7);
