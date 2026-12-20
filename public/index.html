@@ -530,9 +530,16 @@
     #linkedin .poster-col{grid-column:auto}
   }
   @media(max-width:700px){
-    #linkedin .builder-grid{display:flex;flex-direction:column}
+    #linkedin .builder-grid{display:flex;flex-direction:column;align-items:stretch;width:100%}
+    #linkedin .builder-grid>*{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
     .li-url-card{order:1}#linkedin .poster-col{order:2;position:static}
-    .li-controls{order:3}#linkedin .phone{order:4;margin:0 auto}
+    .li-controls{order:3;overflow:hidden}#linkedin .phone{order:4;margin:0 auto;width:min(322px,100%)}
+    #linkedin .poster{width:min(420px,100%);margin-inline:auto}
+    #linkedin input,#linkedin select,#linkedin textarea{max-width:100%;box-sizing:border-box}
+    .li-templates,.li-palettes,.li-patterns,.li-fonts{max-width:100%;min-width:0;scrollbar-width:none}
+    .li-templates::-webkit-scrollbar,.li-palettes::-webkit-scrollbar,
+    .li-patterns::-webkit-scrollbar,.li-fonts::-webkit-scrollbar{display:none}
+    #linkedin .poster-col .btn,#linkedin .poster-col button{min-height:48px;width:100%;margin-top:10px;box-sizing:border-box;text-align:center}
   }
   /* LinkedIn wide flash card (Space screenshot layout) */
   .flash-card.li-wide{grid-column:1/-1;display:block;padding:22px;border-radius:22px}
