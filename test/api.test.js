@@ -887,6 +887,39 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
     assert.equal(/\bfree\b/i.test(html), false, 'no visible free wording');
 });
 
+test('linkedin profile fetch: validation, og parse, graceful block', async () => {
+  const html = '<meta property="og:title" content="Aarav Mehta - Cafe Owner at Brew Corner | LinkedIn">' +
+    '<meta property="og:image" content="https://media.licdn.com/dms/image/photo.jpg">' +
+    '<meta property="og:description" content="View profile">';
+  let mode = 'ok';
+  const app = createApp({ publicDir: join(process.cwd(), 'public'),
+    linkedinFetch: async () => mode === 'ok'
+      ? new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })
+      : new Response('blocked', { status: 403 }) });
+  const srv = app.server;
+  await new Promise(r => srv.listen(0, r));
+  const b = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    for (const bad of ['https://evil.example/in/x/', 'https://www.linkedin.com/feed/',
+        'https://www.linkedin.com/in/x/?a=1', 'http://www.linkedin.com/in/x/', 'not-a-url'])
+      assert.equal((await fetch(b + '/api/linkedin/profile?url=' + encodeURIComponent(bad))).status, 400, bad);
+    const ok = await (await fetch(b + '/api/linkedin/profile?url=' +
+      encodeURIComponent('https://www.linkedin.com/in/aarav-mehta/'))).json();
+    assert.equal(ok.ok, true); assert.equal(ok.name, 'Aarav Mehta');
+    assert.match(ok.headline, /Cafe Owner/); assert.match(ok.image, /licdn\.com/);
+    mode = 'blocked';
+    const blocked = await (await fetch(b + '/api/linkedin/profile?url=' +
+      encodeURIComponent('https://www.linkedin.com/in/aarav-mehta/'))).json();
+    assert.deepEqual([blocked.ok, blocked.reason], [false, 'restricted']);
+    const tools = await (await fetch(b + '/tools.html')).text();
+    for (const id of ['liGenerate','liPhoto','liPhotoRemove','liDlPdf','liDesignation',
+        'liCompany','liBg','liFg','liPattern','liFont','liPresetColours'])
+      assert.ok(tools.includes(`id="${id}"`), id);
+    assert.ok(tools.includes('Generate My Business Card'));
+    assert.ok(tools.includes('LinkedIn restricted access, fill details manually'));
+  } finally { srv.close(); }
+});
+
 test('bottom cookie, terms, dividers, My QRs, sign-in, About synced', async () => {
   const homeRes = await fetch(base + '/');
   const home = await homeRes.text();

@@ -472,6 +472,20 @@
   .li-phone-card{border-radius:16px;padding:20px;margin:4px 0 12px}
   .li-phone-card .li-avatar{width:52px;height:52px;font-size:1.05rem;margin-bottom:10px}
   .li-phone-card b{text-transform:uppercase;font-size:1.25rem;line-height:1.15;display:block}
+  .li-avatar{overflow:hidden;position:relative}
+  .li-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .li-custom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .li-custom label{margin:0}
+  .li-custom input[type=color]{width:100%;height:44px;padding:4px;cursor:pointer}
+  .poster[data-pattern=none]{background-image:none!important}
+  .poster[data-pattern=grid]{background-image:linear-gradient(rgba(127,127,127,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.25) 1px,transparent 1px)!important;background-size:30px 30px!important}
+  .poster[data-pattern=rings]{background-image:repeating-radial-gradient(circle at 88% 8%,transparent 0 24px,rgba(127,127,127,.3) 25px 27px)!important}
+  .poster[data-pattern=waves]{background-image:radial-gradient(ellipse 75% 45% at 100% 0%,rgba(127,127,127,.35) 0 55%,transparent 56%),radial-gradient(ellipse 65% 40% at 0% 100%,rgba(127,127,127,.3) 0 50%,transparent 51%)!important}
+  .poster[data-pattern=dots]{background-image:radial-gradient(rgba(127,127,127,.4) 2px,transparent 2.5px)!important;background-size:24px 24px!important}
+  .poster[data-font=serif] .p-biz,.poster[data-font=serif] b{font-family:Georgia,'Times New Roman',serif!important}
+  .poster[data-font=condensed] .p-biz,.poster[data-font=condensed] b{font-family:'Arial Narrow',Arial,sans-serif!important;letter-spacing:.01em}
+  .poster[data-font=mono] .p-biz,.poster[data-font=mono] b{font-family:ui-monospace,Menlo,Consolas,monospace!important}
+  .li-poster .qr-box{background:#fff}
   /* LinkedIn wide flash card (Space screenshot layout) */
   .flash-card.li-wide{grid-column:1/-1;display:block;padding:22px;border-radius:22px}
   .li-wide-top{display:flex;align-items:center;gap:18px}
@@ -490,9 +504,10 @@
   .li-mini.d-peach{background:repeating-radial-gradient(circle at 88% 8%,transparent 0 18px,rgba(190,90,40,.3) 19px 21px),#fde3c8;color:#6d28a8}
   @media(max-width:700px){
     .flash-card.li-wide{padding:16px}
+    .li-wide-top{gap:14px}
     .li-in{width:64px;height:64px;border-radius:18px;font-size:1.5rem}
-    .li-minis{grid-template-columns:repeat(3,1fr);gap:8px}
-    .li-mini{padding:12px 10px;font-size:.8rem;min-height:60px}
+    .li-minis{grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}
+    .li-mini{padding:8px 6px;font-size:.55rem;min-height:44px;border-radius:10px}
   }
 
   /* builder */

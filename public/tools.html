@@ -427,6 +427,20 @@ document.documentElement.style.visibility="hidden";</script>
   .li-phone-card{border-radius:16px;padding:20px;margin:4px 0 12px}
   .li-phone-card .li-avatar{width:52px;height:52px;font-size:1.05rem;margin-bottom:10px}
   .li-phone-card b{text-transform:uppercase;font-size:1.25rem;line-height:1.15;display:block}
+  .li-avatar{overflow:hidden;position:relative}
+  .li-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .li-custom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .li-custom label{margin:0}
+  .li-custom input[type=color]{width:100%;height:44px;padding:4px;cursor:pointer}
+  .poster[data-pattern=none]{background-image:none!important}
+  .poster[data-pattern=grid]{background-image:linear-gradient(rgba(127,127,127,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.25) 1px,transparent 1px)!important;background-size:30px 30px!important}
+  .poster[data-pattern=rings]{background-image:repeating-radial-gradient(circle at 88% 8%,transparent 0 24px,rgba(127,127,127,.3) 25px 27px)!important}
+  .poster[data-pattern=waves]{background-image:radial-gradient(ellipse 75% 45% at 100% 0%,rgba(127,127,127,.35) 0 55%,transparent 56%),radial-gradient(ellipse 65% 40% at 0% 100%,rgba(127,127,127,.3) 0 50%,transparent 51%)!important}
+  .poster[data-pattern=dots]{background-image:radial-gradient(rgba(127,127,127,.4) 2px,transparent 2.5px)!important;background-size:24px 24px!important}
+  .poster[data-font=serif] .p-biz,.poster[data-font=serif] b{font-family:Georgia,'Times New Roman',serif!important}
+  .poster[data-font=condensed] .p-biz,.poster[data-font=condensed] b{font-family:'Arial Narrow',Arial,sans-serif!important;letter-spacing:.01em}
+  .poster[data-font=mono] .p-biz,.poster[data-font=mono] b{font-family:ui-monospace,Menlo,Consolas,monospace!important}
+  .li-poster .qr-box{background:#fff}
   /* LinkedIn wide flash card (Space screenshot layout) */
   .flash-card.li-wide{grid-column:1/-1;display:block;padding:22px;border-radius:22px}
   .li-wide-top{display:flex;align-items:center;gap:18px}
@@ -445,9 +459,10 @@ document.documentElement.style.visibility="hidden";</script>
   .li-mini.d-peach{background:repeating-radial-gradient(circle at 88% 8%,transparent 0 18px,rgba(190,90,40,.3) 19px 21px),#fde3c8;color:#6d28a8}
   @media(max-width:700px){
     .flash-card.li-wide{padding:16px}
+    .li-wide-top{gap:14px}
     .li-in{width:64px;height:64px;border-radius:18px;font-size:1.5rem}
-    .li-minis{grid-template-columns:repeat(3,1fr);gap:8px}
-    .li-mini{padding:12px 10px;font-size:.8rem;min-height:60px}
+    .li-minis{grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}
+    .li-mini{padding:8px 6px;font-size:.55rem;min-height:44px;border-radius:10px}
   }
 
   /* builder */
@@ -3210,14 +3225,23 @@ Table booking | Included</textarea>
     </div>
     <div class="builder-grid">
       <div class="card">
+        <label for="liProfile">LinkedIn profile URL</label>
+        <input type="url" id="liProfile" value="" placeholder="https://www.linkedin.com/in/your-name" maxlength="140" autocomplete="off" spellcheck="false" aria-describedby="liErr liFetchStatus">
+        <button type="button" class="btn btn-primary" id="liGenerate" style="width:100%;margin-top:12px">Generate My Business Card</button>
+        <p class="phone-note" id="liFetchStatus" role="status"></p>
         <label for="liName">Your name</label>
         <input type="text" id="liName" value="Aarav Mehta" maxlength="40" autocomplete="name">
         <label for="liHeadline">Headline</label>
         <input type="text" id="liHeadline" value="Café Owner @ Brew Corner | Mumbai" maxlength="90">
-        <label for="liLocation">Location</label>
+        <label for="liDesignation">Designation (optional)</label>
+        <input type="text" id="liDesignation" value="" maxlength="60" placeholder="Owner">
+        <label for="liCompany">Company (optional)</label>
+        <input type="text" id="liCompany" value="" maxlength="60" placeholder="Brew Corner">
+        <label for="liLocation">Location (optional)</label>
         <input type="text" id="liLocation" value="Mumbai" maxlength="40">
-        <label for="liProfile">LinkedIn profile URL or slug</label>
-        <input type="text" id="liProfile" value="" placeholder="linkedin.com/in/your-name" maxlength="140" autocomplete="off" spellcheck="false" aria-describedby="liErr">
+        <label for="liPhoto">Profile photo (optional, stays on your device)</label>
+        <input type="file" id="liPhoto" accept="image/*">
+        <button type="button" class="btn btn-ghost" id="liPhotoRemove" style="display:none;margin-top:8px">Remove photo</button>
         <label for="liDesign">Card design</label>
         <select id="liDesign">
           <option value="white">White</option>
@@ -3226,6 +3250,22 @@ Table booking | Included</textarea>
           <option value="purple">Purple Grid</option>
           <option value="blue">Blue Wave</option>
           <option value="peach">Peach Rings</option>
+        </select>
+        <div class="li-custom">
+          <label>Background <input type="color" id="liBg" value="#ffffff"></label>
+          <label>Text <input type="color" id="liFg" value="#171410"></label>
+        </div>
+        <button type="button" class="btn btn-ghost" id="liPresetColours" style="margin-top:8px">Use preset colours</button>
+        <label for="liPattern">Pattern</label>
+        <select id="liPattern">
+          <option value="preset">Preset pattern</option><option value="none">None</option>
+          <option value="grid">Grid</option><option value="rings">Rings</option>
+          <option value="waves">Waves</option><option value="dots">Dots</option>
+        </select>
+        <label for="liFont">Font style</label>
+        <select id="liFont">
+          <option value="default">Default</option><option value="serif">Serif</option>
+          <option value="condensed">Condensed</option><option value="mono">Mono</option>
         </select>
         <p class="err" id="liErr" role="alert"></p>
         <div class="link-out">
@@ -3241,10 +3281,10 @@ Table booking | Included</textarea>
           </div>
           <div class="phone-body">
             <div class="poster li-poster li-phone-card" id="liPhoneCard" data-design="white">
-              <div class="li-avatar" id="liPAvatar" aria-hidden="true">AM</div>
+              <div class="li-avatar" id="liPAvatar" aria-hidden="true"><span>AM</span><img id="liPPhoto" alt="" style="display:none"></div>
               <b id="liPCardName">AARAV MEHTA</b>
               <p class="p-sub" id="liPCardHeadline" style="margin:8px 0 4px">Café Owner @ Brew Corner | Mumbai</p>
-              <p class="p-sub" id="liPLocation" style="margin:0">Mumbai</p>
+              <p class="p-sub" id="liPRole" style="margin:0"></p><p class="p-sub" id="liPLocation" style="margin:0">Mumbai</p>
             </div>
             <div class="link-stack" id="liPButtons"></div>
           </div>
@@ -3253,10 +3293,10 @@ Table booking | Included</textarea>
       </div>
       <div class="inbox-col poster-col">
         <div class="poster li-poster" id="liPoster" data-design="white" data-motif="linkedin">
-          <div class="li-avatar" id="liAvatar" aria-hidden="true">AM</div>
+          <div class="li-avatar" id="liAvatar" aria-hidden="true"><span>AM</span><img id="liPhotoImg" alt="" style="display:none"></div>
           <div class="p-biz" id="liPosterName">AARAV MEHTA</div>
           <h3 id="liPosterHeadline">Café Owner @ Brew Corner | Mumbai</h3>
-          <p class="p-sub" id="liPosterLocation">Mumbai</p>
+          <p class="p-sub" id="liPosterRole"></p><p class="p-sub" id="liPosterLocation">Mumbai</p>
           <div class="qr-box" id="liQr" role="img" aria-label="QR code linking to the LinkedIn profile"></div>
           <div class="expiry-pill">Valid 7 days only</div>
           <div class="p-foot" id="liPosterFoot">linkedin.com/in/your-name</div>
@@ -3264,6 +3304,7 @@ Table booking | Included</textarea>
         <p class="validity-note" id="liValidity"><b>Valid 7 days only.</b> Then locked until Pro.</p>
         <div class="actions" style="justify-content:center">
           <button type="button" class="btn btn-primary" id="liDlPoster">Download poster (PNG)</button>
+          <button type="button" class="btn btn-ghost" id="liDlPdf">Download print PDF</button>
           <a class="btn btn-ghost" id="liRenew" href="/#pricing">Go permanent — Pro</a>
         </div>
       </div>
@@ -5100,24 +5141,56 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     return { dest:"https://www.linkedin.com/" + kind + "/" + slug + "/",
              kind:kind, slug:slug, valid:true, empty:false, reason:"" };
   }
+  var liPhotoData = "", liCustomColours = false;
+  var LI_FONTS = { default:"'Plus Jakarta Sans',sans-serif", serif:"Georgia,serif",
+    condensed:"'Arial Narrow',Arial,sans-serif", mono:"ui-monospace,Menlo,Consolas,monospace" };
+  function liRole(){
+    var d = cleanText($("liDesignation").value, 60), c = cleanText($("liCompany").value, 60);
+    return d && c ? d + " @ " + c : (d || c);
+  }
+  function liColours(){
+    var d = LI_DESIGNS[$("liDesign").value] || LI_DESIGNS.white;
+    return liCustomColours ? { bg:$("liBg").value, fg:$("liFg").value } : d;
+  }
   function updateLinkedIn(){
     var name = cleanText($("liName").value, 40) || "Your Name";
     var headline = cleanText($("liHeadline").value, 90);
     var location = cleanText($("liLocation").value, 40);
+    var role = liRole();
     var info = linkedinInfo($("liProfile").value);
     var design = LI_DESIGNS[$("liDesign").value] ? $("liDesign").value : "white";
+    var preset = LI_DESIGNS[design];
+    if ($("liBg").value.toLowerCase() !== preset.bg || $("liFg").value.toLowerCase() !== preset.fg)
+      liCustomColours = true;
     var initials = name.split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("") || "LP";
-    $("liPoster").setAttribute("data-design", design);
-    $("liPhoneCard").setAttribute("data-design", design);
-    $("liAvatar").textContent = initials; $("liPAvatar").textContent = initials;
+    [$("liPoster"), $("liPhoneCard")].forEach(function(el){
+      el.setAttribute("data-design", design);
+      el.setAttribute("data-pattern", $("liPattern").value);
+      el.setAttribute("data-font", $("liFont").value);
+      if (liCustomColours){ el.style.background = $("liBg").value; el.style.color = $("liFg").value;
+        el.style.setProperty("--poster-bg", $("liBg").value); el.style.setProperty("--poster-fg", $("liFg").value); }
+      else { el.style.background = ""; el.style.color = "";
+        el.style.removeProperty("--poster-bg"); el.style.removeProperty("--poster-fg"); }
+    });
+    $("liAvatar").querySelector("span").textContent = initials;
+    $("liPAvatar").querySelector("span").textContent = initials;
+    [$("liPhotoImg"), $("liPPhoto")].forEach(function(img){
+      if (liPhotoData){ img.crossOrigin = "anonymous"; img.src = liPhotoData; img.style.display = "block"; }
+      else { img.removeAttribute("src"); img.style.display = "none"; }
+    });
+    $("liPhotoRemove").style.display = liPhotoData ? "inline-flex" : "none";
     $("liPosterName").textContent = name.toUpperCase();
     $("liPCardName").textContent = name.toUpperCase();
     $("liPName").textContent = name;
     $("liPosterHeadline").textContent = headline || "Scan to connect on LinkedIn";
     $("liPCardHeadline").textContent = headline;
     $("liPHeadline").textContent = headline;
+    $("liPosterRole").textContent = role; $("liPosterRole").style.display = role ? "" : "none";
+    $("liPRole").textContent = role; $("liPRole").style.display = role ? "" : "none";
     $("liPosterLocation").textContent = location;
+    $("liPosterLocation").style.display = location ? "" : "none";
     $("liPLocation").textContent = location;
+    $("liPLocation").style.display = location ? "" : "none";
     $("liPosterFoot").textContent = info.valid
       ? "linkedin.com/" + info.kind + "/" + info.slug : "linkedin.com/in/your-name";
     $("liPButtons").innerHTML = info.valid
@@ -5138,22 +5211,180 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     $("liErr").textContent = info.reason;
     $("liErr").style.display = info.reason ? "block" : "none";
   }
-  ["liName","liHeadline","liLocation","liProfile"].forEach(function(id){
+  ["liName","liHeadline","liDesignation","liCompany","liLocation","liProfile"].forEach(function(id){
     $(id).addEventListener("input", updateLinkedIn);
   });
-  $("liDesign").addEventListener("change", updateLinkedIn);
-  $("liCopy").addEventListener("click", function(){ copyText(liState.link, "Link copied. It opens your LinkedIn profile"); });
-  $("liDlPoster").addEventListener("click", function(){
-    if (!liState.valid){ toast("Add your LinkedIn profile first, then download the poster"); return; }
-    registerRenewal("linkedin");
-    var info = linkedinInfo($("liProfile").value);
+  $("liDesign").addEventListener("change", function(){
+    liCustomColours = false;
+    var d = LI_DESIGNS[this.value] || LI_DESIGNS.white;
+    $("liBg").value = d.bg; $("liFg").value = d.fg;
+  });
+  ["liDesign","liPattern","liFont"].forEach(function(id){
+    $(id).addEventListener("change", updateLinkedIn);
+  });
+  ["liBg","liFg"].forEach(function(id){
+    $(id).addEventListener("input", function(){ liCustomColours = true; updateLinkedIn(); });
+  });
+  $("liPresetColours").addEventListener("click", function(){
+    liCustomColours = false;
     var d = LI_DESIGNS[$("liDesign").value] || LI_DESIGNS.white;
-    downloadPoster({ qrId:"liQr", biz:(cleanText($("liName").value, 40) || "Your Name").toUpperCase(),
-      title: cleanText($("liHeadline").value, 90) || "Scan to connect on LinkedIn",
-      sub: cleanText($("liLocation").value, 40) || "Scan to connect",
-      footer: info.valid ? "linkedin.com/" + info.kind + "/" + info.slug : "linkedin.com/in/your-name",
-      validUntil:fmtExpiry(qrTokens.linkedin.expiry),
-      bg:d.bg, fg:d.fg, gradient:d.gradient, motif:"linkedin", name:"linkedin-card-poster.png" });
+    $("liBg").value = d.bg; $("liFg").value = d.fg; updateLinkedIn();
+  });
+  $("liPhoto").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type) || f.size > 5 * 1024 * 1024){
+      toast("Choose an image under 5 MB"); this.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function(){ liPhotoData = String(reader.result || ""); updateLinkedIn(); };
+    reader.readAsDataURL(f); /* client-side only, never uploaded */
+  });
+  $("liPhotoRemove").addEventListener("click", function(){
+    liPhotoData = ""; $("liPhoto").value = ""; updateLinkedIn();
+  });
+  $("liGenerate").addEventListener("click", function(){
+    var info = linkedinInfo($("liProfile").value);
+    var status = $("liFetchStatus");
+    if (!info.valid){
+      status.textContent = "Paste a valid LinkedIn profile URL first, like linkedin.com/in/your-name.";
+      updateLinkedIn(); return;
+    }
+    $("liProfile").value = info.dest;
+    updateLinkedIn(); /* QR generates immediately, fetch only fills details */
+    status.textContent = "Checking your public profile…";
+    var btn = this; btn.disabled = true;
+    fetch("/api/linkedin/profile?url=" + encodeURIComponent(info.dest))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.ok){
+          if (d.name) $("liName").value = d.name;
+          if (d.headline) $("liHeadline").value = d.headline;
+          if (d.location) $("liLocation").value = d.location;
+          if (d.image && !liPhotoData){ liPhotoData = d.image; }
+          status.textContent = "Details filled from public profile — edit anything below.";
+        } else {
+          status.textContent = "LinkedIn restricted access, fill details manually. Your QR is ready below.";
+        }
+        updateLinkedIn();
+      })
+      .catch(function(){
+        status.textContent = "LinkedIn restricted access, fill details manually. Your QR is ready below.";
+      })
+      .finally(function(){ btn.disabled = false; });
+  });
+  $("liCopy").addEventListener("click", function(){ copyText(liState.link, "Link copied. It opens your LinkedIn profile"); });
+  function liCardCanvas(){
+    var qr = qrCanvas("liQr"); if (!qr) return null;
+    var W = 1654, H = 1071; /* 85x55mm at ~500dpi, print-ready ratio */
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var col = liColours(), font = LI_FONTS[$("liFont").value] || LI_FONTS.default;
+    if (!liCustomColours && col.gradient){
+      var g = ctx.createLinearGradient(0, 0, W, H);
+      col.gradient.forEach(function(st){ g.addColorStop(st[0], st[1]); });
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = col.bg;
+    ctx.fillRect(0, 0, W, H);
+    /* pattern */
+    ctx.save(); ctx.globalAlpha = .18; ctx.strokeStyle = col.fg; ctx.fillStyle = col.fg;
+    var pat = $("liPattern").value;
+    if (pat === "grid" || (pat === "preset" && $("liDesign").value === "purple")){
+      ctx.lineWidth = 2;
+      for (var x = 0; x < W; x += 90){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (var y = 0; y < H; y += 90){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    } else if (pat === "dots"){
+      for (var dx = 40; dx < W; dx += 80) for (var dy = 40; dy < H; dy += 80){
+        ctx.beginPath(); ctx.arc(dx, dy, 5, 0, 7); ctx.fill(); }
+    } else if (pat === "rings" || pat === "waves" ||
+        (pat === "preset" && ["green","peach","pink","blue"].indexOf($("liDesign").value) >= 0)){
+      ctx.lineWidth = 4;
+      for (var r = 120; r < 900; r += 110){
+        ctx.beginPath(); ctx.arc(W * .92, H * .05, r, 0, 7); ctx.stroke(); }
+    }
+    ctx.restore();
+    ctx.fillStyle = col.fg; ctx.textAlign = "left";
+    var name = (cleanText($("liName").value, 40) || "Your Name").toUpperCase();
+    var headline = cleanText($("liHeadline").value, 90);
+    var role = liRole(), location = cleanText($("liLocation").value, 40);
+    var info = linkedinInfo($("liProfile").value);
+    var tx = 110, ty = 300;
+    function drawText(){
+      ctx.font = "800 96px " + font;
+      ty = wrapText(ctx, name, tx, ty, 880, 104);
+      if (headline){ ctx.font = "600 46px " + font; ctx.globalAlpha = .92;
+        ty = wrapText(ctx, headline, tx, ty + 36, 880, 58); ctx.globalAlpha = 1; }
+      if (role){ ctx.font = "500 42px " + font; ty = wrapText(ctx, role, tx, ty + 28, 880, 54); }
+      if (location){ ctx.font = "500 42px " + font; ctx.globalAlpha = .85;
+        wrapText(ctx, location, tx, ty + 28, 880, 54); ctx.globalAlpha = 1; }
+      ctx.font = "600 40px " + font;
+      ctx.fillText(info.valid ? "linkedin.com/" + info.kind + "/" + info.slug : "", tx, H - 90);
+      if (!window.__lpPro){ ctx.font = "500 30px " + font; ctx.globalAlpha = .7;
+        ctx.fillText("Made with LeadPage Tools", tx, H - 40); ctx.globalAlpha = 1; }
+      /* QR on white box, always high contrast */
+      var qs = 460, qx = W - qs - 130, qy = (H - qs) / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(qx - 34, qy - 34, qs + 68, qs + 68, 36);
+      else ctx.rect(qx - 34, qy - 34, qs + 68, qs + 68);
+      ctx.fill(); ctx.drawImage(qr, qx, qy, qs, qs);
+    }
+    return { canvas: cv, draw: function(done){
+      if (liPhotoData){
+        var img = new Image();
+        img.onload = function(){
+          ctx.save(); ctx.beginPath(); ctx.arc(tx + 75, 175, 75, 0, 7); ctx.clip();
+          ctx.drawImage(img, tx, 100, 150, 150); ctx.restore();
+          drawText(); done(cv);
+        };
+        img.onerror = function(){ drawText(); done(cv); };
+        img.crossOrigin = "anonymous"; img.src = liPhotoData;
+      } else { drawText(); done(cv); }
+    } };
+  }
+  $("liDlPoster").addEventListener("click", function(){
+    if (!liState.valid){ toast("Add your LinkedIn profile first, then download the card"); return; }
+    registerRenewal("linkedin");
+    var card = liCardCanvas(); if (!card){ toast("Fix the highlighted field first"); return; }
+    card.draw(function(cv){
+      try { downloadURI(cv.toDataURL("image/png"), "linkedin-business-card.png");
+        toast("Card downloaded (PNG)"); }
+      catch(e){ toast("Download failed in this browser"); }
+    });
+  });
+  $("liDlPdf").addEventListener("click", function(){
+    if (!liState.valid){ toast("Add your LinkedIn profile first, then download the PDF"); return; }
+    registerRenewal("linkedin");
+    var card = liCardCanvas(); if (!card){ toast("Fix the highlighted field first"); return; }
+    card.draw(function(cv){
+      try {
+        var jpeg = atob(cv.toDataURL("image/jpeg", .92).split(",")[1]);
+        var bytes = new Uint8Array(jpeg.length);
+        for (var i = 0; i < jpeg.length; i++) bytes[i] = jpeg.charCodeAt(i);
+        /* minimal PDF: one 85x55mm page (241x156pt), card image full-bleed */
+        var head = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n" +
+          "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+          "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 241 156]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n" +
+          "4 0 obj<</Type/XObject/Subtype/Image/Width " + cv.width + "/Height " + cv.height +
+          "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + bytes.length + ">>stream\n";
+        var content = "q 241 0 0 156 0 0 cm /Im Do Q\n";
+        var mid = "\nendstream endobj\n5 0 obj<</Length " + content.length + ">>stream\n" + content + "endstream endobj\n";
+        var parts = [head, bytes, mid];
+        var offsets = [], pos = 0, xref = "xref\n0 6\n0000000000 65535 f \n";
+        /* compute offsets from head segments */
+        var seg = head.split(/(?=\d 0 obj)/);
+        seg.forEach(function(part, idx){
+          if (/^\d 0 obj/.test(part)) offsets.push(pos);
+          pos += part.length;
+        });
+        pos += bytes.length;
+        offsets.push(pos + "\nendstream endobj\n".length);
+        pos += mid.length;
+        offsets.forEach(function(o){ xref += String(o).padStart(10, "0") + " 00000 n \n"; });
+        var tail = xref + "trailer<</Size 6/Root 1 0 R>>\nstartxref\n" + pos + "\n%%EOF";
+        var blob = new Blob(parts.concat([tail]), { type: "application/pdf" });
+        downloadURI(URL.createObjectURL(blob), "linkedin-business-card.pdf");
+        toast("Print PDF downloaded (85 x 55 mm)");
+      } catch(e){ toast("Download failed in this browser"); }
+    });
   });
 
   /* ---------- Tool 5: Offer booking page ---------- */
@@ -5750,9 +5981,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       state:function(){ return bState; }, update:updateBuilder,
       act:["bCopy","bDlPoster"] },
     { id:"linkedin", token:"linkedin", label:"LinkedIn business card", biz:"liName",
-      fields:["liName","liHeadline","liLocation","liProfile","liDesign"],
+      fields:["liName","liHeadline","liDesignation","liCompany","liLocation","liProfile","liDesign","liBg","liFg","liPattern","liFont"],
       state:function(){ return liState; }, update:updateLinkedIn,
-      act:["liCopy","liDlPoster"] }
+      act:["liCopy","liDlPoster","liDlPdf"] }
   ];
 
   /* Security: saved records come from localStorage, which any script

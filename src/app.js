@@ -451,6 +451,77 @@ export function createApp(config = {}) {
     return sendJson(res, 201, { ok: true, id: record.id, referenceId: record.id, emailStatus });
   }
 
+
+  // LinkedIn public-profile best-effort fetch: og tags only, never fabricated.
+  // LinkedIn often blocks (999/login wall) — then ok:false and manual entry.
+  const linkedinLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 20 });
+  function linkedinProfileUrl(raw) {
+    if (typeof raw !== 'string' || !raw || raw.length > 300) return null;
+    let u; try { u = new URL(raw.trim()); } catch { return null; }
+    const h = u.hostname.toLowerCase();
+    if (u.protocol !== 'https:' || u.username || u.password || u.port ||
+        (h !== 'linkedin.com' && h !== 'www.linkedin.com') ||
+        !/^\/(in|company)\/[A-Za-z0-9][A-Za-z0-9-]{1,99}\/?$/.test(u.pathname) ||
+        u.search || u.hash) return null;
+    return 'https://www.linkedin.com' + u.pathname.replace(/\/?$/, '/');
+  }
+  const decodeEntities = s => String(s || '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+  function ogTag(html, prop) {
+    const re = new RegExp('<meta[^>]+(?:property|name)=["\']' + prop + '["\'][^>]*>', 'i');
+    const tag = html.match(re)?.[0] || '';
+    return decodeEntities(tag.match(/content=["']([^"']*)["']/i)?.[1] || '').trim();
+  }
+  async function handleLinkedinProfile(req, res, url) {
+    if (!linkedinLimiter.allow('linkedin:' + clientIp(req))) return fail(res, 429, 'rate_limited');
+    const target = linkedinProfileUrl(url.searchParams.get('url') || '');
+    if (!target) return fail(res, 400, 'linkedin_url_invalid');
+    const fetchImpl = config.linkedinFetch || fetch;
+    let current = target, html = '';
+    try {
+      for (let hop = 0; hop <= 3; hop++) {
+        const r = await fetchImpl(current, { redirect: 'manual',
+          signal: AbortSignal.timeout(6000),
+          headers: { 'user-agent': 'Mozilla/5.0 (compatible; LeadPageTools/1.0; +https://leadpage-tools.vercel.app)',
+            accept: 'text/html' } });
+        if ([301, 302, 303, 307, 308].includes(r.status)) {
+          const loc = r.headers.get('location') || '';
+          const next = linkedinProfileUrl(new URL(loc, current).href);
+          if (!next || hop === 3) return sendJson(res, 200, { ok: false, reason: 'restricted' });
+          current = next; continue;
+        }
+        if (!r.ok) return sendJson(res, 200, { ok: false, reason: 'restricted', status: r.status });
+        const reader = r.body?.getReader?.();
+        if (reader) {
+          const chunks = []; let size = 0;
+          for (;;) { const { done, value } = await reader.read(); if (done) break;
+            size += value.length; if (size > 512 * 1024) { await reader.cancel(); break; }
+            chunks.push(value); }
+          html = Buffer.concat(chunks).toString('utf8');
+        } else html = (await r.text()).slice(0, 512 * 1024);
+        break;
+      }
+    } catch { return sendJson(res, 200, { ok: false, reason: 'unreachable' }); }
+    if (/authwall|sign in to linkedin|join linkedin/i.test(html.slice(0, 20000)) && !ogTag(html, 'og:title'))
+      return sendJson(res, 200, { ok: false, reason: 'restricted' });
+    const title = ogTag(html, 'og:title').replace(/\s*[|]\s*LinkedIn\s*$/i, '').trim();
+    const desc = ogTag(html, 'og:description');
+    let image = ogTag(html, 'og:image');
+    try { const iu = new URL(image);
+      if (iu.protocol !== 'https:' || !/(^|\.)licdn\.com$|(^|\.)linkedin\.com$/.test(iu.hostname)) image = '';
+    } catch { image = ''; }
+    if (!title || /^linkedin$/i.test(title))
+      return sendJson(res, 200, { ok: false, reason: 'restricted' });
+    const dash = title.split(/\s+[-–—]\s+/);
+    const name = cleanText(dash[0], 60);
+    let headline = cleanText(dash.slice(1).join(' - '), 120);
+    if (!headline && desc && !/view .*profile on linkedin|join linkedin/i.test(desc))
+      headline = cleanText(desc, 120);
+    if (!name) return sendJson(res, 200, { ok: false, reason: 'restricted' });
+    return sendJson(res, 200, { ok: true, name, headline: headline || '', image, location: '', url: current });
+  }
+
   async function handleApi(req, res, url) {
     const path = url.pathname;
     const method = req.method;
@@ -459,6 +530,7 @@ export function createApp(config = {}) {
       return restaurantService.handle(req, res, url);
     }
     if (path === '/api/contact' && method === 'POST') return handleContact(req, res);
+    if (path === '/api/linkedin/profile' && method === 'GET') return handleLinkedinProfile(req, res, url);
     if (path === '/api/qr/report' && method === 'POST') return handleQrReport(req, res);
     if (path.startsWith('/api/payments') || path.startsWith('/api/webhooks/razorpay') ||
         path.startsWith('/api/webhooks/paypal') || path === '/api/me/subscription' ||
