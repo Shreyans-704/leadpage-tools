@@ -127,13 +127,49 @@ footer a{color:var(--muted)}
  .tools{grid-template-columns:1fr}.toolbar{width:100%}.toolbar input,.toolbar select{flex:1 1 140px}
  .quick .btn{flex:1}.card{padding:18px}main.wrap{padding-top:28px}header{padding:10px 10px 0}
 }
+
+/* mobile slide-out nav drawer */
+.nav-toggle{display:none}
+.nav-close{display:none}
+.nav-backdrop{display:none}
+@media(max-width:767px){
+ header{padding:10px 10px 0}
+ .nav{flex-wrap:nowrap;gap:6px;padding:8px;min-width:0}
+ .nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+  border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:1.15rem;line-height:1}
+ .brand{padding:2px;gap:6px;min-width:0}
+ .brand img{width:26px;height:26px}
+ .brand span{display:inline;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .spacer{flex:1;min-width:0}
+ .icon-btn{width:38px;height:38px;flex:none}
+ #navUser{display:flex;flex:none}
+ #navUser .avatar,#navUser .avatar-fallback{width:34px;height:34px}
+ #authBtn{flex:none;white-space:nowrap;padding:8px 12px;min-height:40px;font-size:.9rem}
+ .nav nav{position:fixed;top:0;left:0;bottom:0;z-index:120;width:min(300px,84vw);margin:0;
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto;
+  background:var(--card);border-right:1px solid var(--line);box-shadow:var(--shadow);
+  padding:76px 16px 24px;transform:translateX(-105%);visibility:hidden;
+  transition:transform .28s ease,visibility 0s linear .28s}
+ body.nav-open .nav nav{transform:translateX(0);visibility:visible;transition:transform .28s ease}
+ .nav nav a{flex:none;width:100%;padding:13px 16px;font-size:1rem;min-height:48px;white-space:nowrap;border-radius:12px}
+ .nav-close{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:16px;right:16px;
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:1.1rem}
+ .nav-backdrop{display:block;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .28s ease}
+ body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+ body.nav-open{overflow:hidden}
+}
+@media(max-width:380px){.brand span{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){.nav nav,.nav-backdrop{transition:none}}
 </style>
 <script defer crossorigin="anonymous" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZmluZXItbGVtbWluZy02NzczLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://finer-lemming-6773.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 <script>(function(){var h=null;try{var v=localStorage.getItem("leadpage-auth-hint");if(v==="1"||v==="0")h=v==="1"}catch(e){}if(h===null)h=/(?:^|;\s*)__client_uat=[1-9]/.test(document.cookie);if(h)document.documentElement.classList.add("auth-hint-signed-in")})();</script><style>html.auth-hint-signed-in:not(.auth-resolved) #authBtn{visibility:hidden}</style><style>/* responsive guard */html,body{overflow-x:clip}img,canvas,video,svg{max-width:100%}.nav{min-width:0}.nav nav{min-width:0;flex-wrap:wrap}@media(max-width:640px){.qr-grid{grid-template-columns:minmax(0,1fr)}}</style></head><body>
 <header><div class="nav">
+<button class="nav-toggle" id="navToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNav">&#9776;</button>
 <a class="brand" href="/"><img src="/favicon.svg" alt=""><span>LeadPage Tools</span></a>
-<nav aria-label="Dashboard">
+<nav aria-label="Dashboard" id="mainNav">
+<button class="nav-close" id="navClose" aria-label="Close navigation menu">&times;</button>
 <a href="/dashboard.html">My QRs</a>
 <a href="/analytics.html" class="on" aria-current="page">Analytics</a>
 <a href="/tools.html">Tools</a>
@@ -144,6 +180,29 @@ footer a{color:var(--muted)}
 <button class="icon-btn" id="themeBtn" aria-label="Switch colour theme">◐</button>
 <button class="btn small" id="authBtn">Sign in</button>
 </div></header>
+<div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+<script>(function(){
+var btn=document.getElementById("navToggle"),closeBtn=document.getElementById("navClose"),
+backdrop=document.getElementById("navBackdrop"),nav=document.getElementById("mainNav");
+if(!btn||!nav)return;
+function setOpen(open){
+ document.body.classList.toggle("nav-open",open);
+ btn.setAttribute("aria-expanded",open?"true":"false");
+ btn.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+ if(open&&closeBtn)closeBtn.focus();
+ else if(!open)btn.focus();
+}
+btn.addEventListener("click",function(){setOpen(!document.body.classList.contains("nav-open"))});
+if(closeBtn)closeBtn.addEventListener("click",function(){setOpen(false)});
+if(backdrop)backdrop.addEventListener("click",function(){setOpen(false)});
+nav.addEventListener("click",function(e){if(e.target.closest("a"))setOpen(false)});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&document.body.classList.contains("nav-open"))setOpen(false)});
+window.addEventListener("resize",function(){
+ if(window.innerWidth>767&&document.body.classList.contains("nav-open")){
+  document.body.classList.remove("nav-open");btn.setAttribute("aria-expanded","false")}});
+})();</script>
+
 
 <main class="wrap">
 <div class="hero">
