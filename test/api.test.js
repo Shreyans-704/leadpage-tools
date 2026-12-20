@@ -934,6 +934,10 @@ test('linkedin profile fetch: validation, og parse, graceful block', async () =>
         'liCompany','liBg','liFg','liPattern','liFont','liPresetColours'])
       assert.ok(tools.includes(`id="${id}"`), id);
     assert.ok(tools.includes('Generate My Business Card'));
+    // portrait export matching preview: 1080x1620, pill, centred
+    assert.ok(tools.includes('var W = 1080, H = 1620'), 'portrait export');
+    assert.ok(tools.includes('Valid 7 days only'), 'validity pill in export');
+    assert.ok(!tools.includes('1654'), 'no landscape export');
     assert.ok(tools.includes('LinkedIn restricted automatic fetching, so fill your details manually'));
   } finally { srv.close(); }
 });

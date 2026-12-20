@@ -5471,17 +5471,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   $("liCopy").addEventListener("click", function(){ copyText(liState.link, "Link copied. It opens your LinkedIn profile"); });
   function liCardCanvas(){
     var qr = qrCanvas("liQr"); if (!qr) return null;
-    var W = 1654, H = 1071; /* 85x55mm at ~500dpi, print-ready ratio */
+    /* Portrait export matching the on-screen preview 1:1:
+       centred column, badge, name, details, QR, pill, URL. */
+    var W = 1080, H = 1620;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
     var col = liColours(), font = LI_FONTS[$("liFont").value] || LI_FONTS.default;
+    /* 1. background */
     if (!liCustomColours && col.gradient){
       var g = ctx.createLinearGradient(0, 0, W, H);
       col.gradient.forEach(function(st){ g.addColorStop(st[0], st[1]); });
       ctx.fillStyle = g;
     } else ctx.fillStyle = col.bg;
     ctx.fillRect(0, 0, W, H);
-    /* pattern */
+    /* 2. pattern, strictly behind all text/badges/QR */
     ctx.save(); ctx.globalAlpha = .18; ctx.strokeStyle = col.fg; ctx.fillStyle = col.fg;
     var pat = $("liPattern").value;
     if (pat === "grid" || (pat === "preset" && $("liDesign").value === "purple")){
@@ -5494,47 +5497,81 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     } else if (pat === "rings" || pat === "waves" ||
         (pat === "preset" && ["green","peach","pink","blue"].indexOf($("liDesign").value) >= 0)){
       ctx.lineWidth = 4;
-      for (var r = 120; r < 900; r += 110){
+      for (var r = 120; r < 1100; r += 110){
         ctx.beginPath(); ctx.arc(W * .92, H * .05, r, 0, 7); ctx.stroke(); }
     }
     ctx.restore();
-    ctx.fillStyle = col.fg; ctx.textAlign = "left";
-    var name = (cleanText($("liName").value, 40) || "Your Name").toUpperCase();
-    var headline = cleanText($("liHeadline").value, 90);
+    /* 3. content, centred column like the preview */
+    var nameRaw = cleanText($("liName").value, 40) || "Your Name";
+    var name = nameRaw.toUpperCase();
+    var headline = cleanText($("liHeadline").value, 90) || "Scan to connect on LinkedIn";
     var role = liRole(), location = cleanText($("liLocation").value, 40);
     var info = linkedinInfo($("liProfile").value);
-    var tx = 110, ty = 300;
-    function drawText(){
-      ctx.font = "800 96px " + font;
-      ty = wrapText(ctx, name, tx, ty, 880, 104);
-      if (headline){ ctx.font = "600 46px " + font; ctx.globalAlpha = .92;
-        ty = wrapText(ctx, headline, tx, ty + 36, 880, 58); ctx.globalAlpha = 1; }
-      if (role){ ctx.font = "500 42px " + font; ty = wrapText(ctx, role, tx, ty + 28, 880, 54); }
-      if (location){ ctx.font = "500 42px " + font; ctx.globalAlpha = .85;
-        wrapText(ctx, location, tx, ty + 28, 880, 54); ctx.globalAlpha = 1; }
-      ctx.font = "600 40px " + font;
-      ctx.fillText(info.valid ? "linkedin.com/" + info.kind + "/" + info.slug : "", tx, H - 90);
-      if (!window.__lpPro){ ctx.font = "500 30px " + font; ctx.globalAlpha = .7;
-        ctx.fillText("Made with LeadPage Tools", tx, H - 40); ctx.globalAlpha = 1; }
-      /* QR on white box, always high contrast */
-      var qs = 460, qx = W - qs - 130, qy = (H - qs) / 2;
+    var initials = nameRaw.split(/\s+/).slice(0,2).map(function(w){
+      return w.charAt(0).toUpperCase(); }).join("") || "LP";
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    function drawContent(photoImg){
+      var cx = W / 2, y = 150;
+      /* initials / photo badge */
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, y + 80, 80, 0, 7);
+      ctx.fillStyle = col.fg; ctx.globalAlpha = .22; ctx.fill();
+      ctx.globalAlpha = 1; ctx.clip();
+      if (photoImg) ctx.drawImage(photoImg, cx - 80, y, 160, 160);
+      ctx.restore();
+      if (!photoImg){
+        ctx.fillStyle = col.fg; ctx.font = "800 56px " + font;
+        ctx.fillText(initials, cx, y + 100);
+      }
+      y += 240;
+      /* name, shrink to fit one line if possible, else wrap centred */
+      var nameSize = 84;
+      ctx.font = "800 " + nameSize + "px " + font;
+      while (nameSize > 44 && ctx.measureText(name).width > W - 160){
+        nameSize -= 4; ctx.font = "800 " + nameSize + "px " + font;
+      }
+      ctx.fillStyle = col.fg;
+      y = wrapText(ctx, name, cx, y + nameSize, W - 160, nameSize * 1.25);
+      ctx.font = "600 44px " + font; ctx.globalAlpha = .95;
+      y = wrapText(ctx, headline, cx, y + 30, W - 200, 56); ctx.globalAlpha = 1;
+      if (role){ ctx.font = "500 40px " + font;
+        y = wrapText(ctx, role, cx, y + 18, W - 200, 52); }
+      if (location){ ctx.font = "500 40px " + font; ctx.globalAlpha = .88;
+        y = wrapText(ctx, location, cx, y + 14, W - 200, 52); ctx.globalAlpha = 1; }
+      /* QR white box centred */
+      var qs = 440, qx = cx - qs / 2, qy = Math.max(y + 50, 830);
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(qx - 34, qy - 34, qs + 68, qs + 68, 36);
       else ctx.rect(qx - 34, qy - 34, qs + 68, qs + 68);
       ctx.fill(); ctx.drawImage(qr, qx, qy, qs, qs);
+      /* validity pill with dot, matching preview */
+      var pillText = window.__lpPro ? "Permanent while Pro is active" : "Valid 7 days only";
+      ctx.font = "600 36px " + font;
+      var pw = ctx.measureText(pillText).width + 92, ph = 64;
+      var px = cx - pw / 2, py = qy + qs + 70;
+      ctx.fillStyle = col.fg; ctx.globalAlpha = .18;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 32); else ctx.rect(px, py, pw, ph);
+      ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = "#f5a623";
+      ctx.beginPath(); ctx.arc(px + 38, py + ph / 2, 10, 0, 7); ctx.fill();
+      ctx.fillStyle = col.fg; ctx.textAlign = "left";
+      ctx.fillText(pillText, px + 62, py + 44);
+      ctx.textAlign = "center";
+      ctx.font = "500 36px " + font; ctx.globalAlpha = .9;
+      ctx.fillText(info.valid ? "linkedin.com/" + info.kind + "/" + info.slug : "", cx, py + ph + 64);
+      ctx.globalAlpha = 1;
+      if (!window.__lpPro){ ctx.font = "500 30px " + font; ctx.globalAlpha = .7;
+        ctx.fillText("Made with LeadPage Tools", cx, H - 48); ctx.globalAlpha = 1; }
     }
     return { canvas: cv, draw: function(done){
       if (liPhotoData){
         var img = new Image();
-        img.onload = function(){
-          ctx.save(); ctx.beginPath(); ctx.arc(tx + 75, 175, 75, 0, 7); ctx.clip();
-          ctx.drawImage(img, tx, 100, 150, 150); ctx.restore();
-          drawText(); done(cv);
-        };
-        img.onerror = function(){ drawText(); done(cv); };
+        img.onload = function(){ drawContent(img); done(cv); };
+        img.onerror = function(){ drawContent(null); done(cv); };
         img.crossOrigin = "anonymous"; img.src = liPhotoData;
-      } else { drawText(); done(cv); }
+      } else { drawContent(null); done(cv); }
     } };
   }
   $("liDlPoster").addEventListener("click", function(){
@@ -5556,13 +5593,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         var jpeg = atob(cv.toDataURL("image/jpeg", .92).split(",")[1]);
         var bytes = new Uint8Array(jpeg.length);
         for (var i = 0; i < jpeg.length; i++) bytes[i] = jpeg.charCodeAt(i);
-        /* minimal PDF: one 85x55mm page (241x156pt), card image full-bleed */
+        /* minimal PDF: one portrait 85x128mm page (241x363pt), card full-bleed */
         var head = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n" +
           "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
-          "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 241 156]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n" +
+          "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 241 363]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n" +
           "4 0 obj<</Type/XObject/Subtype/Image/Width " + cv.width + "/Height " + cv.height +
           "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + bytes.length + ">>stream\n";
-        var content = "q 241 0 0 156 0 0 cm /Im Do Q\n";
+        var content = "q 241 0 0 363 0 0 cm /Im Do Q\n";
         var mid = "\nendstream endobj\n5 0 obj<</Length " + content.length + ">>stream\n" + content + "endstream endobj\n";
         var parts = [head, bytes, mid];
         var offsets = [], pos = 0, xref = "xref\n0 6\n0000000000 65535 f \n";
@@ -5579,7 +5616,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         var tail = xref + "trailer<</Size 6/Root 1 0 R>>\nstartxref\n" + pos + "\n%%EOF";
         var blob = new Blob(parts.concat([tail]), { type: "application/pdf" });
         downloadURI(URL.createObjectURL(blob), "linkedin-business-card.pdf");
-        toast("Print PDF downloaded (85 x 55 mm)");
+        toast("Print PDF downloaded (85 x 128 mm)");
       } catch(e){ toast("Download failed in this browser"); }
     });
   });
