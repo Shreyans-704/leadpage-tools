@@ -341,7 +341,7 @@ function renderAccount(user){
  const expiry=user.proLifetime?"Lifetime access":user.proExpiresAt?"Until "+fmtDate(user.proExpiresAt):"";
  const source=user.manualPro?"Granted by admin":user.paidActive?"Paid subscription":
    ["admin","super_admin"].includes(user.role)?"Admin access":"";
- const feats=[["All six business tools",true],["Saved QRs across devices",true],
+ const feats=[["All seven business tools",true],["Saved QRs across devices",true],
   ["Permanent QR while Pro is active",user.isPro],["QR scan count in dashboard",user.isPro],
   ["Smart menu & ordering included",user.isPro],["No LeadPage branding",user.isPro]];
  $("plan").innerHTML=`<div class="who"><span class="avatar-fallback" aria-hidden="true">${user.isPro?"P":"S"}</span>

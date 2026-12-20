@@ -271,7 +271,7 @@ test('SEO tool pages served with meta', async () => {
   }
   const home = await (await fetch(base + '/')).text();
   // main page: tool flashcards only, no embedded generators
-  for (const a of ['whatsapp','review','builder','menu','bio','offer'])
+  for (const a of ['whatsapp','review','builder','menu','bio','offer','linkedin'])
     assert.ok(home.includes('href="#demo-' + a + '"'), 'signed-out demo route ' + a);
   assert.doesNotMatch(home, /id="waPhone"/);
   assert.doesNotMatch(home, /id="leadForm"/);
@@ -282,7 +282,7 @@ test('SEO tool pages served with meta', async () => {
   assert.ok(cardsAt < home.indexOf('id="howMotion"'), 'cards before motion');
   assert.ok(home.indexOf('id="convergeMotion"') < home.indexOf('id="pricing"'), 'motion before pricing');
   assert.ok(home.indexOf('id="pricing"') < home.indexOf('id="faq"'), 'pricing before faq');
-  assert.equal((home.match(/class="flash-card tool-/g) || []).length, 6);
+  assert.equal((home.match(/class="flash-card tool-/g) || []).length, 7);
   for (const s of ['Everything your customers need.', 'One scan away.',
     'WhatsApp, menu, reviews, offers &amp; enquiries — one QR.',
     'Pick one.', 'Chat, message ready.',
@@ -291,7 +291,7 @@ test('SEO tool pages served with meta', async () => {
     'Scan to follow-up.', 'Knows your business',
     'Share it everywhere', 'Customers reach you', 'Every lead in one list',
     'Every enquiry. One inbox.', 'Where customers are.',
-    'Start included. Pro is permanent.', 'Six tools.',
+    'Start included. Pro is permanent.', 'Seven tools.',
     'Do offer bookings go to the same inbox?', 'QR code questions &amp; answers',
     'One scan away.'])
     assert.ok(home.includes(s), s);
@@ -311,7 +311,7 @@ test('SEO tool pages served with meta', async () => {
   const toolsRes = await fetch(base + '/tools.html');
   assert.equal(toolsRes.status, 200);
   const tools = await toolsRes.text();
-  for (const a of ['whatsapp','review','builder','menu','bio','offer'])
+  for (const a of ['whatsapp','review','builder','menu','bio','offer','linkedin'])
     assert.match(tools, new RegExp('id="' + a + '"'), a);
   assert.match(tools, /canonical" href="https:\/\/leadpage-tools\.vercel\.app\/tools\.html"/);
   assert.match(tools, /og:title/);
@@ -460,7 +460,7 @@ test('trimmed tools, scroll-driven steps, boxed inbox synced from Space', async 
       'waDlPoster','rvDlPoster','mnDlPoster','bioDlPoster','ofDlPoster','bDlPoster',
       'waQr','rvQr','mnQr','bioQr','ofQr','bQr'])
     assert.ok(tools.includes(`id="${id}"`), id);
-  assert.equal((tools.match(/Download poster/g) || []).length, 6);
+  assert.equal((tools.match(/Download poster/g) || []).length, 7);
   // scroll-driven steps: sticky panel, scroll advances, reduced-motion static
   for (const s of ['#howMotion.scroll-driven{height:280vh',
       '#howMotion.scroll-driven .motion-how{position:sticky;top:96px}',
@@ -575,7 +575,7 @@ test('qr frontend: 7-day validity, renew buttons, no free/10-lead wording', asyn
   const tools = await (await fetch(base + '/tools.html')).text();
   assert.match(tools, /QR_VALID_DAYS = 7/);
   assert.match(tools, /Valid 7 days/);
-  assert.equal((tools.match(/Go permanent — Pro/g) || []).length, 6);
+  assert.equal((tools.match(/Go permanent — Pro/g) || []).length, 7);
   assert.match(tools, /leadpage-tools\.vercel\.app\/q/);
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /7 days/); assert.match(home, /permanent/);
@@ -720,7 +720,7 @@ test('mobile logo tool cards, less text synced from Space', async () => {
   for (const s of ['function syncToolLinks', '"#demo-" + tool', 'See demo',
       'href="#demo-builder" data-auth-href-in="#builder" data-auth-href-out="#demo-builder"',
       'href="#demo" data-auth-href-in="#tools" data-auth-href-out="#demo"',
-      'See the enquiry inbox', 'See all six QR tools'])
+      'See the enquiry inbox', 'See all seven QR tools'])
     assert.ok(home.includes(s), s);
   assert.ok(tools.includes('signedIn ? "/tools.html" : "/#demo"'),
     'tools Start now signed-out goes to home demo');
@@ -862,11 +862,23 @@ test('time dropdowns, instagram direct, copy share, renew to pricing synced', as
   assert.equal(res.headers.get('location'), ig);
   const evilBio = qrToken('bio', 'https://www.instagram.com.evil.example/sample/', nowSec());
   assert.equal((await fetch(base + '/q?t=' + evilBio)).status, 400);
+  // LinkedIn card: profile/company redirect, lookalike/query rejected
+  const li = 'https://www.linkedin.com/in/aarav-mehta/';
+  const liRes = await fetch(base + '/q?t=' + qrToken('linkedin', li, nowSec()), { redirect: 'manual' });
+  assert.equal(liRes.status, 302);
+  assert.equal(liRes.headers.get('location'), li);
+  for (const bad of ['https://www.linkedin.com.evil.example/in/aarav-mehta/',
+      'https://www.linkedin.com/in/aarav-mehta/?x=1',
+      'https://www.linkedin.com/feed/'])
+    assert.equal((await fetch(base + '/q?t=' + qrToken('linkedin', bad, nowSec()))).status, 400, bad);
+  for (const d of ['White','Deep Green','Pink Wave','Purple Grid','Blue Wave','Peach Rings'])
+    assert.ok(tools.includes(d), d);
+  assert.ok(home.includes('id="demo-linkedin"'));
   // copy buttons + renew-to-pricing everywhere, no instant renew handler
   // 6 tool copy buttons (trimmed label, aria-label names the link)
-  assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 6);
-  assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b)Renew" href="\/#pricing">Go permanent — Pro/g) || []).length, 6);
-  assert.equal((tools.match(/Valid 7 days only\.<\/b> Then locked until Pro\./g) || []).length, 6);
+  assert.equal((tools.match(/aria-label="Copy generated [^"]+ link">Copy</g) || []).length, 7);
+  assert.equal((tools.match(/id="(?:wa|rv|mn|bio|of|b|li)Renew" href="\/#pricing">Go permanent — Pro/g) || []).length, 7);
+  assert.equal((tools.match(/Valid 7 days only\.<\/b> Then locked until Pro\./g) || []).length, 7);
   assert.equal(tools.includes('function renewQR'), false, 'instant renew gone');
   assert.match(tools, /Valid 7 days/);
   const style = h => h.match(/<style>([\s\S]*?)<\/style>/)[1];

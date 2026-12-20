@@ -4,7 +4,7 @@
 // Nothing here invents history: empty input yields zeros/empty states.
 export const TOOL_LABELS = { whatsapp: 'WhatsApp', review: 'Google review',
   menu: 'Smart menu', bio: 'Instagram', offer: 'Offer booking',
-  enquiry: 'Enquiry page', builder: 'Enquiry page' };
+  enquiry: 'Enquiry page', builder: 'Enquiry page', linkedin: 'LinkedIn card' };
 
 const istDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata',
   year: 'numeric', month: '2-digit', day: '2-digit' });

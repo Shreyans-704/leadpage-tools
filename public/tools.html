@@ -106,7 +106,7 @@ document.documentElement.style.visibility="hidden";</script>
       "url": "https://leadpage-tools.vercel.app/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "description": "QR posters and pages for small businesses such as cafés, salons, clinics and coaching centres: WhatsApp chat QR, QR menu with table booking, Google review QR, Instagram QR and bio link, offer booking QR, and an enquiry page with a lead inbox.",
+      "description": "QR posters and pages for small businesses such as cafés, salons, clinics and coaching centres: WhatsApp chat QR, QR menu with table booking, Google review QR, Instagram QR and bio link, offer booking QR, an enquiry page with a lead inbox, and a LinkedIn QR business card.",
       "featureList": [
         "WhatsApp QR code generator with prefilled chat message",
         "Google review QR poster",
@@ -121,7 +121,7 @@ document.documentElement.style.visibility="hidden";</script>
           "name": "Starter",
           "price": "0",
           "priceCurrency": "INR",
-          "description": "All six tools; QR codes and links valid 7 days, renewable on the same poster."
+          "description": "All seven tools; QR codes and links valid 7 days, renewable on the same poster."
         },
         {
           "@type": "Offer",
@@ -413,6 +413,20 @@ document.documentElement.style.visibility="hidden";</script>
   .poster[data-theme=orange]{--poster-bg:#ff6b35;--poster-fg:#fff}
   .poster[data-theme=ink]{--poster-bg:#0b3d2e;--poster-fg:#fff}
   .poster[data-theme=white]{--poster-bg:#ffffff;--poster-fg:#171410}
+  /* LinkedIn business card designs (screenshot-matched options) */
+  .li-poster{text-align:left;overflow:hidden;position:relative}
+  .li-poster .p-biz{text-transform:uppercase;font-size:clamp(1.9rem,6vw,2.7rem)}
+  .li-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:1.3rem;background:rgba(127,127,127,.25);margin-bottom:16px}
+  .poster[data-design=white]{--poster-bg:#ffffff;--poster-fg:#171410}
+  .poster[data-design=green]{--poster-fg:#f5efdc;background:radial-gradient(circle at 85% 10%,rgba(245,239,220,.18) 0 70px,transparent 71px),#06402e}
+  .poster[data-design=pink]{--poster-fg:#06402e;background:radial-gradient(ellipse 70% 45% at 90% 0%,#9fd8c9 0 60%,transparent 61%),radial-gradient(ellipse 60% 40% at 0% 100%,#9fd8c9 0 55%,transparent 56%),#f6c9dc}
+  .poster[data-design=purple]{--poster-fg:#ffffff;background:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),#6d0f4d;background-size:34px 34px,34px 34px,auto}
+  .poster[data-design=blue]{--poster-fg:#ffffff;background:radial-gradient(ellipse 75% 50% at 100% 0%,#4f8ff7 0 55%,transparent 56%),radial-gradient(ellipse 65% 45% at 0% 100%,#4f8ff7 0 50%,transparent 51%),#0b4fd6}
+  .poster[data-design=peach]{--poster-fg:#7a3b12;background:repeating-radial-gradient(circle at 88% 8%,transparent 0 26px,rgba(190,90,40,.28) 27px 29px),#fde3c8}
+  .li-phone-card{border-radius:16px;padding:20px;margin:4px 0 12px}
+  .li-phone-card .li-avatar{width:52px;height:52px;font-size:1.05rem;margin-bottom:10px}
+  .li-phone-card b{text-transform:uppercase;font-size:1.25rem;line-height:1.15;display:block}
 
   /* builder */
   .builder-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:start}
@@ -3165,6 +3179,76 @@ Table booking | Included</textarea>
   </div>
 </section>
 
+<!-- TOOL 7: LINKEDIN BUSINESS CARD -->
+<section class="block" id="linkedin" data-tool="07">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>LinkedIn QR business card</h2>
+      <p>Scan → your LinkedIn profile.</p>
+    </div>
+    <div class="builder-grid">
+      <div class="card">
+        <label for="liName">Your name</label>
+        <input type="text" id="liName" value="Aarav Mehta" maxlength="40" autocomplete="name">
+        <label for="liHeadline">Headline</label>
+        <input type="text" id="liHeadline" value="Café Owner @ Brew Corner | Mumbai" maxlength="90">
+        <label for="liLocation">Location</label>
+        <input type="text" id="liLocation" value="Mumbai" maxlength="40">
+        <label for="liProfile">LinkedIn profile URL or slug</label>
+        <input type="text" id="liProfile" value="" placeholder="linkedin.com/in/your-name" maxlength="140" autocomplete="off" spellcheck="false" aria-describedby="liErr">
+        <label for="liDesign">Card design</label>
+        <select id="liDesign">
+          <option value="white">White</option>
+          <option value="green">Deep Green</option>
+          <option value="pink">Pink Wave</option>
+          <option value="purple">Purple Grid</option>
+          <option value="blue">Blue Wave</option>
+          <option value="peach">Peach Rings</option>
+        </select>
+        <p class="err" id="liErr" role="alert"></p>
+        <div class="link-out">
+          <input type="text" id="liLinkOut" readonly aria-label="Your LinkedIn card link" placeholder="Add your LinkedIn profile">
+          <button type="button" class="btn btn-primary" id="liCopy" aria-label="Copy generated LinkedIn card link">Copy</button>
+        </div>
+      </div>
+      <div class="phone" style="margin:0 auto">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <div class="biz" id="liPName">Aarav Mehta</div>
+            <div class="tag" id="liPHeadline">Café Owner @ Brew Corner | Mumbai</div>
+          </div>
+          <div class="phone-body">
+            <div class="poster li-poster li-phone-card" id="liPhoneCard" data-design="white">
+              <div class="li-avatar" id="liPAvatar" aria-hidden="true">AM</div>
+              <b id="liPCardName">AARAV MEHTA</b>
+              <p class="p-sub" id="liPCardHeadline" style="margin:8px 0 4px">Café Owner @ Brew Corner | Mumbai</p>
+              <p class="p-sub" id="liPLocation" style="margin:0">Mumbai</p>
+            </div>
+            <div class="link-stack" id="liPButtons"></div>
+          </div>
+          <div class="madewith">Made with LeadPage Tools</div>
+        </div>
+      </div>
+      <div class="inbox-col poster-col">
+        <div class="poster li-poster" id="liPoster" data-design="white" data-motif="linkedin">
+          <div class="li-avatar" id="liAvatar" aria-hidden="true">AM</div>
+          <div class="p-biz" id="liPosterName">AARAV MEHTA</div>
+          <h3 id="liPosterHeadline">Café Owner @ Brew Corner | Mumbai</h3>
+          <p class="p-sub" id="liPosterLocation">Mumbai</p>
+          <div class="qr-box" id="liQr" role="img" aria-label="QR code linking to the LinkedIn profile"></div>
+          <div class="expiry-pill">Valid 7 days only</div>
+          <div class="p-foot" id="liPosterFoot">linkedin.com/in/your-name</div>
+        </div>
+        <p class="validity-note" id="liValidity"><b>Valid 7 days only.</b> Then locked until Pro.</p>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-primary" id="liDlPoster">Download poster (PNG)</button>
+          <a class="btn btn-ghost" id="liRenew" href="/#pricing">Go permanent — Pro</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="wrap">
   <div class="tools-end">
     <h2>Ready?</h2>
@@ -3200,6 +3284,7 @@ Table booking | Included</textarea>
       <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
       <a href="/tools.html#offer">Offer booking QR</a>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
+      <a href="/tools.html#linkedin">LinkedIn QR business card</a>
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
     </nav>
     <nav aria-label="Company"><h4>Company</h4>
@@ -3382,7 +3467,7 @@ Table booking | Included</textarea>
   var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
   var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1, contact:1 };
   var DEMO_IDS = { demo:1, "demo-whatsapp":1, "demo-review":1,
-    "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1 };
+    "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1, "demo-linkedin":1 };
   /* Per-view titles/descriptions for search snippets and shares.
      The canonical URL stays the site root for every view: the tools
      are hash routes on one page, and search engines index the page,
@@ -4969,6 +5054,86 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       bg:THEMES.instagram.bg, fg:THEMES.instagram.fg, gradient:THEMES.instagram.gradient, motif:"camera", name:"bio-links-poster.png" });
   });
 
+
+  /* ---------- Tool 7: LinkedIn QR business card ---------- */
+  var liState = { link: "", valid: false };
+  var LI_DESIGNS = {
+    white:  { bg:"#ffffff", fg:"#171410" },
+    green:  { bg:"#06402e", fg:"#f5efdc" },
+    pink:   { bg:"#f6c9dc", fg:"#06402e", gradient:[[0,"#9fd8c9"],[.45,"#f6c9dc"],[1,"#f6c9dc"]] },
+    purple: { bg:"#6d0f4d", fg:"#ffffff" },
+    blue:   { bg:"#0b4fd6", fg:"#ffffff", gradient:[[0,"#4f8ff7"],[.5,"#0b4fd6"],[1,"#0b4fd6"]] },
+    peach:  { bg:"#fde3c8", fg:"#7a3b12" }
+  };
+  function linkedinInfo(raw){
+    var v = String(raw == null ? "" : raw).trim();
+    if (!v) return { dest:"", valid:false, empty:true, reason:"" };
+    var m = v.match(/^(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(in|company)\/([A-Za-z0-9][A-Za-z0-9-]{1,99})\/?$/i) ||
+            v.match(/^(in|company)\/([A-Za-z0-9][A-Za-z0-9-]{1,99})\/?$/i) ||
+            v.match(/^@?([A-Za-z0-9][A-Za-z0-9-]{1,99})$/);
+    if (!m) return { dest:"", valid:false, empty:false,
+      reason:"That LinkedIn profile does not look right. Paste linkedin.com/in/your-name or just your slug." };
+    var kind = m.length > 2 ? m[1].toLowerCase() : "in";
+    var slug = m.length > 2 ? m[2] : m[1];
+    return { dest:"https://www.linkedin.com/" + kind + "/" + slug + "/",
+             kind:kind, slug:slug, valid:true, empty:false, reason:"" };
+  }
+  function updateLinkedIn(){
+    var name = cleanText($("liName").value, 40) || "Your Name";
+    var headline = cleanText($("liHeadline").value, 90);
+    var location = cleanText($("liLocation").value, 40);
+    var info = linkedinInfo($("liProfile").value);
+    var design = LI_DESIGNS[$("liDesign").value] ? $("liDesign").value : "white";
+    var initials = name.split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("") || "LP";
+    $("liPoster").setAttribute("data-design", design);
+    $("liPhoneCard").setAttribute("data-design", design);
+    $("liAvatar").textContent = initials; $("liPAvatar").textContent = initials;
+    $("liPosterName").textContent = name.toUpperCase();
+    $("liPCardName").textContent = name.toUpperCase();
+    $("liPName").textContent = name;
+    $("liPosterHeadline").textContent = headline || "Scan to connect on LinkedIn";
+    $("liPCardHeadline").textContent = headline;
+    $("liPHeadline").textContent = headline;
+    $("liPosterLocation").textContent = location;
+    $("liPLocation").textContent = location;
+    $("liPosterFoot").textContent = info.valid
+      ? "linkedin.com/" + info.kind + "/" + info.slug : "linkedin.com/in/your-name";
+    $("liPButtons").innerHTML = info.valid
+      ? '<a class="link-btn" href="' + esc(info.dest) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span><b>Connect on LinkedIn</b><small>linkedin.com/' + esc(info.kind) + '/' + esc(info.slug) + '</small></span>' +
+        '<span class="arr" aria-hidden="true">&rarr;</span></a>'
+      : '<p class="phone-note">Add your LinkedIn profile to see your card.</p>';
+    if (info.valid){
+      var rec = qrLink("linkedin", info.dest);
+      liState.link = rec.url; $("liLinkOut").value = rec.url;
+      liState.valid = makeQR("liQr", rec.url);
+      setValidity("liValidity", rec);
+    } else {
+      liState.link = ""; liState.valid = false; $("liLinkOut").value = "";
+      qrPlaceholder("liQr", "Add your LinkedIn profile and your QR appears here.");
+      setValidity("liValidity", null);
+    }
+    $("liErr").textContent = info.reason;
+    $("liErr").style.display = info.reason ? "block" : "none";
+  }
+  ["liName","liHeadline","liLocation","liProfile"].forEach(function(id){
+    $(id).addEventListener("input", updateLinkedIn);
+  });
+  $("liDesign").addEventListener("change", updateLinkedIn);
+  $("liCopy").addEventListener("click", function(){ copyText(liState.link, "Link copied. It opens your LinkedIn profile"); });
+  $("liDlPoster").addEventListener("click", function(){
+    if (!liState.valid){ toast("Add your LinkedIn profile first, then download the poster"); return; }
+    registerRenewal("linkedin");
+    var info = linkedinInfo($("liProfile").value);
+    var d = LI_DESIGNS[$("liDesign").value] || LI_DESIGNS.white;
+    downloadPoster({ qrId:"liQr", biz:(cleanText($("liName").value, 40) || "Your Name").toUpperCase(),
+      title: cleanText($("liHeadline").value, 90) || "Scan to connect on LinkedIn",
+      sub: cleanText($("liLocation").value, 40) || "Scan to connect",
+      footer: info.valid ? "linkedin.com/" + info.kind + "/" + info.slug : "linkedin.com/in/your-name",
+      validUntil:fmtExpiry(qrTokens.linkedin.expiry),
+      bg:d.bg, fg:d.fg, gradient:d.gradient, motif:"linkedin", name:"linkedin-card-poster.png" });
+  });
+
   /* ---------- Tool 5: Offer booking page ---------- */
   var ofState = { valid: false, title: "", link: "" };
   function priceInfo(raw){
@@ -5561,7 +5726,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     { id:"builder", token:"enquiry", label:"Enquiry page QR", biz:"bBiz",
       fields:["bBiz","bServices","bPhone"],
       state:function(){ return bState; }, update:updateBuilder,
-      act:["bCopy","bDlPoster"] }
+      act:["bCopy","bDlPoster"] },
+    { id:"linkedin", token:"linkedin", label:"LinkedIn business card", biz:"liName",
+      fields:["liName","liHeadline","liLocation","liProfile","liDesign"],
+      state:function(){ return liState; }, update:updateLinkedIn,
+      act:["liCopy","liDlPoster"] }
   ];
 
   /* Security: saved records come from localStorage, which any script
@@ -5576,6 +5745,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var SAVED_DEST_RES = [
     /^https:\/\/wa\.me\/[0-9]{7,15}(\?text=[^\s]*)?$/,
     /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]{1,30}\/?$/,
+    /^https:\/\/(www\.)?linkedin\.com\/(in|company)\/[A-Za-z0-9][A-Za-z0-9-]{1,99}\/?$/,
     /^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.[a-z.]+\/maps|search\.google\.com\/local|www\.google\.com\/search)[^\s]*$/
   ];
   function validSavedDest(dest){
@@ -6398,9 +6568,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         qr:"demoBioQr",
         open:["demoBioOpen"] },
       { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
-      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] }
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] },
+      { tool:"linkedin", dest:"https://www.linkedin.com/company/linkedin/",
+        qr:"demoLiQr", open:["demoLiOpen"] }
     ];
     demos.forEach(function(d){
+      if (!$(d.qr)) return;
       var url = d.direct ? d.dest
         : qrLink(d.tool, d.dest, false, "demo-" + d.tool).url;
       makeQR(d.qr, url);
@@ -6433,7 +6606,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   renderSaved();
 
   /* init */
-  updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer();
+  updateWA(); updateRV(); updateMenu(); updateBio(); updateOffer(); updateLinkedIn();
   updateBuilder(); renderLeads(); renderDemoQrs();
 })();
 </script>

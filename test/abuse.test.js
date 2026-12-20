@@ -147,7 +147,7 @@ test('expiry lock: expired Starter QR cannot be edited/re-saved until Pro', asyn
 
 test('expiry UI: short label beside QR, dashboard countdown + lock', () => {
   const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
-  assert.equal((tools.match(/expiry-pill">Valid 7 days only</g) || []).length, 6);
+  assert.equal((tools.match(/expiry-pill">Valid 7 days only</g) || []).length, 7);
   const dash = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
   assert.match(dash, /Valid 7 days only/);
   assert.match(dash, /qrCountdown/);

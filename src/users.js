@@ -10,8 +10,8 @@ import { tokenMatches } from './store.js';
 
 export const ROLES = ['super_admin', 'admin', 'pro', 'free'];
 export const FEATURES = ['pro', 'permanent_qr', 'inbox', 'analytics', 'no_branding',
-  'tool_whatsapp', 'tool_review', 'tool_menu', 'tool_bio', 'tool_offer', 'tool_enquiry'];
-const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry', 'builder']);
+  'tool_whatsapp', 'tool_review', 'tool_menu', 'tool_bio', 'tool_offer', 'tool_enquiry', 'tool_linkedin'];
+const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry', 'builder', 'linkedin']);
 // Same stable-key hash the /q redirect uses (tool|destination).
 export function qrStableKey(tool, dest) {
   const str = tool + '|' + dest;

@@ -102,7 +102,7 @@
       "url": "https://leadpage-tools.vercel.app/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "description": "QR posters and pages for small businesses such as cafés, salons, clinics and coaching centres: WhatsApp chat QR, QR menu with table booking, Google review QR, Instagram QR and bio link, offer booking QR, and an enquiry page with a lead inbox.",
+      "description": "QR posters and pages for small businesses such as cafés, salons, clinics and coaching centres: WhatsApp chat QR, QR menu with table booking, Google review QR, Instagram QR and bio link, offer booking QR, an enquiry page with a lead inbox, and a LinkedIn QR business card.",
       "featureList": [
         "WhatsApp QR code generator with prefilled chat message",
         "Google review QR poster",
@@ -117,7 +117,7 @@
           "name": "Starter",
           "price": "0",
           "priceCurrency": "INR",
-          "description": "All six tools; QR codes and links valid 7 days, renewable on the same poster."
+          "description": "All seven tools; QR codes and links valid 7 days, renewable on the same poster."
         },
         {
           "@type": "Offer",
@@ -157,7 +157,7 @@
           "name": "What is included to start?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All six tools, Saved QRs in your dashboard. QR valid 7 days."
+            "text": "All seven tools, Saved QRs in your dashboard. QR valid 7 days."
           }
         },
         {
@@ -458,6 +458,20 @@
   .poster[data-theme=orange]{--poster-bg:#ff6b35;--poster-fg:#fff}
   .poster[data-theme=ink]{--poster-bg:#0b3d2e;--poster-fg:#fff}
   .poster[data-theme=white]{--poster-bg:#ffffff;--poster-fg:#171410}
+  /* LinkedIn business card designs (screenshot-matched options) */
+  .li-poster{text-align:left;overflow:hidden;position:relative}
+  .li-poster .p-biz{text-transform:uppercase;font-size:clamp(1.9rem,6vw,2.7rem)}
+  .li-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:1.3rem;background:rgba(127,127,127,.25);margin-bottom:16px}
+  .poster[data-design=white]{--poster-bg:#ffffff;--poster-fg:#171410}
+  .poster[data-design=green]{--poster-fg:#f5efdc;background:radial-gradient(circle at 85% 10%,rgba(245,239,220,.18) 0 70px,transparent 71px),#06402e}
+  .poster[data-design=pink]{--poster-fg:#06402e;background:radial-gradient(ellipse 70% 45% at 90% 0%,#9fd8c9 0 60%,transparent 61%),radial-gradient(ellipse 60% 40% at 0% 100%,#9fd8c9 0 55%,transparent 56%),#f6c9dc}
+  .poster[data-design=purple]{--poster-fg:#ffffff;background:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),#6d0f4d;background-size:34px 34px,34px 34px,auto}
+  .poster[data-design=blue]{--poster-fg:#ffffff;background:radial-gradient(ellipse 75% 50% at 100% 0%,#4f8ff7 0 55%,transparent 56%),radial-gradient(ellipse 65% 45% at 0% 100%,#4f8ff7 0 50%,transparent 51%),#0b4fd6}
+  .poster[data-design=peach]{--poster-fg:#7a3b12;background:repeating-radial-gradient(circle at 88% 8%,transparent 0 26px,rgba(190,90,40,.28) 27px 29px),#fde3c8}
+  .li-phone-card{border-radius:16px;padding:20px;margin:4px 0 12px}
+  .li-phone-card .li-avatar{width:52px;height:52px;font-size:1.05rem;margin-bottom:10px}
+  .li-phone-card b{text-transform:uppercase;font-size:1.25rem;line-height:1.15;display:block}
 
   /* builder */
   .builder-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:start}
@@ -2815,6 +2829,12 @@
       <span class="fc-desc">Every lead in one list.</span>
       <span class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i></span>
     </a>
+    <a class="flash-card tool-linkedin" href="#demo-linkedin" data-tool="linkedin" data-open-label="Open LinkedIn QR business card tool" data-demo-label="See the LinkedIn QR business card demo" aria-label="See the LinkedIn QR business card demo">
+      <span class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="ic-s" x="3" y="5" width="18" height="14" rx="2"/><circle class="ic-s" cx="8.5" cy="11" r="2"/><path class="ic-s" d="M5.5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 10h4M14.5 14h4"/></svg></span>
+      <b>LinkedIn QR business card</b>
+      <span class="fc-desc">Colourful card, scan to connect.</span>
+      <span class="open"><span class="open-label">See demo</span> <i aria-hidden="true">&rarr;</i></span>
+    </a>
   </div>
 </section>
 
@@ -2970,7 +2990,7 @@
     <div>
       <h2>Where customers are.</h2>
       <p class="m-lead">All connected to one page, one inbox.</p>
-      <a class="m-link" href="#demo" data-auth-href-in="#tools" data-auth-href-out="#demo">See all six QR tools <i aria-hidden="true">&rarr;</i></a>
+      <a class="m-link" href="#demo" data-auth-href-in="#tools" data-auth-href-out="#demo">See all seven QR tools <i aria-hidden="true">&rarr;</i></a>
     </div>
     <div class="m-panel dots cv-panel" aria-hidden="true">
       <div class="cv-icons">
@@ -2992,7 +3012,7 @@
       <div class="cv-core">
         <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".55"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>
       </div>
-      <p class="cv-caption">Six tools. <b>One LeadPage.</b></p>
+      <p class="cv-caption">Seven tools. <b>One LeadPage.</b></p>
     </div>
   </div>
 </section>
@@ -3039,7 +3059,7 @@
         <div class="amount" data-inr="₹0" data-usd="$0">₹0</div>
         <div class="hint">QR codes valid 7 days</div>
         <ul>
-          <li>All six tools</li>
+          <li>All seven tools</li>
 <li>QR + links valid 7 days — renew, same poster</li>
           <li>Saved QRs in your dashboard</li>
           <li>&ldquo;Made with LeadPage&rdquo; branding</li>
@@ -3085,7 +3105,7 @@
     <details><summary>Do customers need an app to scan the QR?</summary>
       <p>No. Any phone camera scans it.</p></details>
     <details><summary>What is included to start?</summary>
-      <p>All six tools, Saved QRs in your dashboard. QR valid 7 days.</p></details>
+      <p>All seven tools, Saved QRs in your dashboard. QR valid 7 days.</p></details>
     <details><summary>How long does a Starter QR code work?</summary>
       <p>7 days. Expiry shows above Download.</p></details>
     <details><summary>What happens after 7 days? Do I reprint the poster?</summary>
@@ -3345,6 +3365,35 @@ Custard Apple Cream</textarea>
         </div>
       </li>
 
+      <li class="demo-qr-card demo-cat-boutique" id="demo-linkedin" tabindex="-1">
+        <span class="demo-orb o1" aria-hidden="true"></span><span class="demo-orb o2" aria-hidden="true"></span>
+        <span class="demo-motif" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 10h4M14.5 14h4"/></svg></span>
+        <div class="demo-qr-head"><span class="dt-num">07</span>
+          <div><b>LinkedIn QR business card</b><span>Aarav Mehta — Café Owner @ Brew Corner. Six card designs: White, Deep Green, Pink Wave, Purple Grid, Blue Wave, Peach Rings.</span></div>
+          <span class="demo-badge">Demo</span></div>
+        <div class="demo-qr-body">
+          <fieldset class="demo-fields" disabled aria-label="LinkedIn business card demo details, read only">
+            <label>Your name</label>
+            <input type="text" value="Aarav Mehta" tabindex="-1">
+            <label>Headline</label>
+            <input type="text" value="Café Owner @ Brew Corner | Mumbai" tabindex="-1">
+            <label>Location</label>
+            <input type="text" value="Mumbai" tabindex="-1">
+            <label>Card design</label>
+            <input type="text" value="Purple Grid" tabindex="-1">
+          </fieldset>
+          <div class="poster demo-poster li-poster" data-design="purple">
+            <div class="li-avatar" aria-hidden="true">AM</div>
+            <div class="p-biz">AARAV MEHTA</div>
+            <h4>Café Owner @ Brew Corner | Mumbai</h4>
+            <p class="p-sub">Mumbai · Scan to connect on LinkedIn.</p>
+            <a class="demo-qr-link" id="demoLiOpen" href="https://www.linkedin.com/company/linkedin/" target="_blank" rel="noopener noreferrer" aria-label="Open the demo LinkedIn profile">
+              <span class="qr-box" id="demoLiQr" role="img" aria-label="Demo QR code linking to a LinkedIn profile"></span></a>
+            <div class="p-foot">Scan or tap the QR</div>
+          </div>
+        </div>
+      </li>
+
     </ul>
   </section>
 
@@ -3383,6 +3432,7 @@ Custard Apple Cream</textarea>
       <a href="/tools.html#bio">Instagram QR &amp; bio link</a>
       <a href="/tools.html#offer">Offer booking QR</a>
       <a href="/tools.html#builder">Enquiry page &amp; inbox</a>
+      <a href="/tools.html#linkedin">LinkedIn QR business card</a>
       <a href="/#demo" id="footerViewDemo" hidden>View demo</a>
     </nav>
     <nav aria-label="Company"><h4>Company</h4>
@@ -3562,10 +3612,10 @@ Custard Apple Cream</textarea>
    a flashcard always switches the page and scrolls to that tool. */
 (function(){
   "use strict";
-  var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1 };
+  var TOOL_IDS = { tools:1, whatsapp:1, review:1, menu:1, bio:1, offer:1, builder:1, linkedin:1 };
   var HOME_IDS = { top:1, flashcards:1, myqrs:1, pricing:1, faq:1, about:1, contact:1 };
   var DEMO_IDS = { demo:1, "demo-whatsapp":1, "demo-review":1,
-    "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1 };
+    "demo-menu":1, "demo-bio":1, "demo-offer":1, "demo-builder":1, "demo-linkedin":1 };
   /* Per-view titles/descriptions for search snippets and shares.
      The canonical URL stays the site root for every view: the tools
      are hash routes on one page, and search engines index the page,
@@ -5501,7 +5551,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var start = $("startNow");
     if (start){ start.hidden = signedIn; start.setAttribute("href", signedIn ? "#tools" : "#demo"); }
     /* Home links into the tools ("See the enquiry inbox",
-       "See all six QR tools") follow the same rule. */
+       "See all seven QR tools") follow the same rule. */
     Array.prototype.forEach.call(
       document.querySelectorAll("[data-auth-href-in]"), function(el){
         el.setAttribute("href", signedIn
@@ -5980,7 +6030,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         qr:"demoBioQr",
         open:["demoBioOpen"] },
       { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
-      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] }
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] },
+      { tool:"linkedin", dest:"https://www.linkedin.com/company/linkedin/",
+        qr:"demoLiQr", open:["demoLiOpen"] }
     ];
     demos.forEach(function(d){
       var url = d.direct ? d.dest

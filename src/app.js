@@ -152,7 +152,7 @@ export function createApp(config = {}) {
   // issued not in the future, k recomputed and compared, destination
   // allowlisted per tool. Forging a token gains nothing beyond what the
   // public generator already mints, and never a longer window.
-  const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry']);
+  const QR_TOOLS = new Set(['whatsapp', 'review', 'menu', 'bio', 'offer', 'enquiry', 'linkedin']);
   const QR_VALID_SEC = 7 * 86400;
   const qrRenewLimiter = new RateLimiter({ windowMs: 10 * 60 * 1000, max: 60 });
   // Abuse reports: tight per-IP limit so the report queue itself can't be spammed.
@@ -180,6 +180,10 @@ export function createApp(config = {}) {
     try { u = new URL(d); } catch { return false; }
     if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
     const h = u.hostname.toLowerCase();
+    if (tool === 'linkedin') {
+      return (h === 'linkedin.com' || h === 'www.linkedin.com') &&
+        /^\/(in|company)\/[A-Za-z0-9][A-Za-z0-9-]{1,99}\/?$/.test(u.pathname) && !u.search && !u.hash;
+    }
     if (tool === 'bio') {
       // Instagram tool: scan/copy link goes straight to the profile.
       return (h === 'instagram.com' || h === 'www.instagram.com') &&
@@ -289,7 +293,7 @@ export function createApp(config = {}) {
     const validUntil = Math.max(payload.e, renewal ? renewal.expiresAt : 0);
     if (now > validUntil) {
       const toolLabel = { whatsapp: 'WhatsApp', review: 'Google review', menu: 'Menu',
-        bio: 'Bio link', offer: 'Offer booking', enquiry: 'Enquiry' }[payload.tool];
+        bio: 'Bio link', offer: 'Offer booking', enquiry: 'Enquiry', linkedin: 'LinkedIn business card' }[payload.tool];
       return sendQrPage(res, 410, 'QR expired',
         '<h1>This ' + escHtml(toolLabel) + ' QR has expired</h1>' +
         '<p>Starter QR codes stay valid for 7 days. If this is your business, ' +
@@ -646,7 +650,7 @@ export function createApp(config = {}) {
       if (body.consent !== true) return fail(res, 403, 'consent_required');
       const TYPES = new Set(['page_view','tool_click','tool_view','signup_click','signup_completed']);
       if (!TYPES.has(body.type)) return fail(res, 400, 'event_type_invalid');
-      const TOOLS = new Set(['whatsapp','review','menu','bio','offer','builder','enquiry']);
+      const TOOLS = new Set(['whatsapp','review','menu','bio','offer','builder','enquiry','linkedin']);
       const tool = body.tool == null ? null : String(body.tool);
       if (tool !== null && !TOOLS.has(tool)) return fail(res, 400, 'tool_invalid');
       const pathOk = typeof body.path === 'string' &&

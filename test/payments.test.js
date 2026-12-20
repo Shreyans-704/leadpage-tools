@@ -541,7 +541,7 @@ test('pipeline states: starter -> pro -> cancel -> starter', async () => {
     assert.ok(dash.includes('Made with LeadPage Tools'));
     assert.ok(!dash.includes('Enquiry inbox & follow-up'));
     const tools = readFileSync(new URL('../public/tools.html', import.meta.url), 'utf8');
-    assert.equal((tools.match(/class="madewith"/g) || []).length, 6);
+    assert.equal((tools.match(/class="madewith"/g) || []).length, 7);
     assert.ok(tools.includes('if (!window.__lpPro)'));
   } finally { a.server.close(); }
 });
