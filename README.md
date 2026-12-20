@@ -3,7 +3,7 @@
 **Everything your customers need. One scan away.**
 
 QR posters and pages for WhatsApp chat, menus, Google reviews, offers,
-bookings and enquiries — all in one place, feeding one paid product: an
+bookings, enquiries and LinkedIn business cards — all in one place, feeding one paid product: an
 enquiry page + lead inbox. Every enquiry lands in one list the business
 can follow up, instead of getting lost in chat scroll.
 
@@ -14,17 +14,42 @@ on Vercel since 16 Dec 2026, with Clerk sign-in and Supabase Postgres
 connected in production (`/api/health` → `PostgresStore`, `db:"ok"`,
 verified 17 Dec 2026).
 
-![LeadPage Tools — one platform, six powerful tools](docs/screenshots/demo-video-70.jpg)
+![LeadPage Tools — one platform, seven powerful tools](docs/screenshots/demo-video-70.jpg)
 
-> **Status: live, pre-revenue.** There are no paying customers and no
-> revenue yet; the product is in validation. Sign-in (Clerk), the user
-> dashboard, the admin dashboard, and Supabase Postgres persistence are
-> live. Payments and a custom domain are not connected yet. See
+> **Status: live, pre-revenue (20 Dec 2026).** No paying customers or
+> revenue are confirmed yet; the product is in validation. Sign-in (Clerk),
+> the user dashboard, analytics, the admin dashboard, and Supabase Postgres
+> persistence are live. Razorpay (India/INR) and PayPal (international/USD)
+> are live with recurring billing configured; a custom domain is not
+> connected yet. See
 > [Honest status](#honest-status--limitations) and
 > [`STATUS.md`](STATUS.md) before quoting anything from this README.
 
-## ✨ Highlights (17 Dec 2026)
+## ✨ Highlights (20 Dec 2026)
 
+- **LinkedIn Business Card QR (tool 07).** Paste a LinkedIn profile/company
+  URL, generate the card, edit name/headline/designation/company/location,
+  upload a photo (client-side only), and customise with visual template
+  thumbnails, colour palettes (plus custom colours), patterns and fonts with
+  live preview. Download a portrait PNG or print PDF that matches the
+  preview. Generating/downloading saves the card to **My QRs** in the
+  dashboard, where Edit restores the saved details/design, and Download /
+  Copy link / Delete are available. Public-profile auto-fetch is attempted
+  where possible, but LinkedIn often restricts server fetches, so manual
+  entry is the honest fallback — details are never fabricated.
+- **Dashboard, My QRs and analytics.** Saved QRs appear in the dashboard
+  with Edit (restores saved fields/design), Download, Copy link and Delete.
+  On mobile the dashboard/analytics navigation is a hamburger slide-out
+  drawer (backdrop, close on item/backdrop/Escape, scroll lock) instead of
+  a horizontally scrolling tab row. The analytics page
+  ([`/analytics.html`](https://leadpage-tools.vercel.app/analytics.html))
+  shows real scan trends, per-tool/per-QR breakdowns and the enquiry inbox;
+  scan analytics are Pro-only server-side, with no fake numbers.
+- **Payments live (configured 19–20 Dec 2026).** Razorpay for India/INR and
+  PayPal for international/USD, both live with recurring Pro billing
+  configured, routed by billing country. Signed-out checkout opens sign-in
+  first and resumes after. No completed real-money customer payment is
+  confirmed yet.
 - **Smart digital menu & restaurant ordering.** The Menu / Price QR is now
   a real ordering system: owners manage categories/items (price, discount,
   veg/non-veg, bestseller, availability, prep time, reorder), tables and
@@ -45,10 +70,10 @@ verified 17 Dec 2026).
   never mix with real ones and nothing is sent to the real restaurant.
 
 - **Signed-out demo, signed-in tools — kept separate.** A first-time or
-  signed-out visitor who clicks **Business tools**, any of the six tool
-  flashcards, "See the enquiry inbox", "See all six QR tools" or Start now
+  signed-out visitor who clicks **Business tools**, any of the seven tool
+  flashcards, "See the enquiry inbox", "See all seven QR tools" or Start now
   lands on the **demo page**, not the real generators. After Clerk
-  sign-in the user goes straight to their **dashboard**, and the six real
+  sign-in the user goes straight to their **dashboard**, and the seven real
   tools open at [`/tools.html`](https://leadpage-tools.vercel.app/tools.html).
   Signed-in users keep a separate **View demo** link that opens the demo
   without signing out; clicking the LeadPage logo keeps the signed-in home.
@@ -65,7 +90,7 @@ verified 17 Dec 2026).
   texture, and a large gently floating tilted QR poster. No long-link rows;
   locked details sit in a small glass panel, and tapping/scanning the QR
   opens the demo destination. On mobile the big poster comes first.
-- **Clerk authentication.** Google + email magic link (no passwords stored
+- **Clerk authentication.** Email, Google and Facebook sign-in (no passwords stored
   here), avatar in the floating bar opens the dashboard directly, fresh
   sign-in redirects to `/dashboard.html`, and user records sync to the
   database on sign-in plus via an idempotent, signature-verified Clerk
@@ -96,21 +121,21 @@ page, the signed-in tools page, then the mobile views. Page screenshots
 below predate the 17 Dec demo/auth redesign and are being recaptured; the
 video frames are from the current 75-second demo.
 
-### 1. Demo video — six tools, one platform
+### 1. Demo video — tools, one platform
 
 Frames from the autoplay demo video on the signed-out demo page.
 
-![Demo video frame — six tool cards](docs/screenshots/demo-video-12.jpg)
+![Demo video frame — tool cards](docs/screenshots/demo-video-12.jpg)
 
 ![Demo video frame — LeadPage Tools brand reveal](docs/screenshots/demo-video-70.jpg)
 
 ### 2. Main page — hero and business-tool flashcards
 
-The clean main website. Six flashcards sit right under the headline.
+The clean main website. Tool flashcards sit right under the headline (screenshots predate the seventh, LinkedIn, card).
 Signed-out, tapping a card opens that tool's demo stage; signed-in, it
 opens the real tool.
 
-![LeadPage Tools main page — hero and six business-tool flashcards](docs/screenshots/home.png)
+![LeadPage Tools main page — hero and business-tool flashcards](docs/screenshots/home.png)
 
 ### 3. Full main page — motion and comparison sections
 
@@ -120,25 +145,25 @@ flowing into LeadPage), pricing, and Questions & answers.
 
 ![LeadPage Tools full main page — flashcards, motion and comparison sections, pricing and questions](docs/screenshots/home-full.png)
 
-### 4. Business tools page — all six generators (signed-in)
+### 4. Business tools page — all seven generators (signed-in)
 
 Where signed-in users land: WhatsApp QR, Google review QR, menu/price QR,
-Instagram bio link, offer booking, and the enquiry page + lead inbox.
+Instagram bio link, offer booking, enquiry page + lead inbox, and the LinkedIn business card.
 
-![LeadPage Tools business tools page — all six generators](docs/screenshots/tools.png)
+![LeadPage Tools business tools page — all seven generators](docs/screenshots/tools.png)
 
 ### 5. Mobile main page — compact tool cards
 
-On phones the hero and all six compact tool cards fit about one screen;
+On phones the hero and the compact tool cards fit about one screen;
 tapping a card opens that tool's demo (signed-out) or the real tool (signed-in).
 
-![LeadPage Tools mobile main page — hero and six compact tool cards](docs/screenshots/home-mobile.png)
+![LeadPage Tools mobile main page — hero and compact tool cards](docs/screenshots/home-mobile.png)
 
 ### 6. Mobile tools page — sticky switcher, one tool at a time
 
 On phones the tool nav becomes a sticky switcher pinned under the header
 (WhatsApp / Reviews / Menu / Bio link / Offer / Inbox); only the selected
-tool shows, so switching tools never means scrolling past the other five.
+tool shows, so switching tools never means scrolling past the others.
 Desktop keeps every tool on the page.
 
 ![LeadPage Tools mobile tools page — sticky switcher with Menu tool open](docs/screenshots/tools-mobile.png)
@@ -161,10 +186,10 @@ pricing ready.
    metered. Starter QR codes stay valid 7 days, then the owner revisits
    LeadPage to renew the same printed poster; Pro QR codes stay permanent.
 
-## The six business tools
+## The seven business tools
 
-All six live on `/tools.html`, anchor-linked from flashcards on the home
-page. Each one ends at the same place: the enquiry page + lead inbox.
+All seven live on `/tools.html`, anchor-linked from flashcards on the home
+page. Saved QRs land in the dashboard My QRs list for edit/download/delete.
 
 | # | Tool | What it does | Route |
 |---|---|---|---|
@@ -174,6 +199,7 @@ page. Each one ends at the same place: the enquiry page + lead inbox.
 | 4 | Menu / price-list QR | Menu page + QR poster, tap-to-order items, optional café table booking on WhatsApp | `/tools.html#menu` |
 | 5 | Instagram bio link | Business name + handle only; QR/copy link go straight to the Instagram profile | `/tools.html#bio` |
 | 6 | Offer / booking page | Offer with price, savings, slots and validity; claim on WhatsApp | `/tools.html#offer` |
+| 7 | LinkedIn business card QR | Profile/company URL, editable details + photo, visual designs/palettes/patterns/fonts, live preview, PNG + print PDF; saves to My QRs, Edit restores | `/tools.html#linkedin` |
 
 Standalone SEO pages also exist for menu QR, bio link, and offer booking
 under `/tools/*.html`. See screenshot 4 above for the tools page.
@@ -182,11 +208,11 @@ under `/tools/*.html`. See screenshot 4 above for the tools page.
 
 | Plan | Price | Includes |
 |---|---|---|
-| Starter | ₹0 | All generators, unlimited uses · QR valid 7 days, renewable with same poster · 1 enquiry page · LeadPage branding |
-| Pro (India) | ₹499/month | Permanent QR codes · lead inbox + status · WhatsApp follow-up queue · analytics · no branding · 3 pages |
+| Starter | ₹0 | All generators, unlimited uses · each QR valid 7 days per QR (not a quota), then locked until Pro · “Made with LeadPage Tools” branding on posters/downloads |
+| Pro (India) | ₹499/month | QR permanent while Pro is active · lead inbox + status · scan analytics · smart menu · no branding |
 | Pro (global) | $19/month | Same as Pro India |
-| Done-for-you setup | ₹1,500 one-time | Page, menu, offers, posters + training |
-| Founding setup | ₹999, first month of Pro included | Done-for-you setup for the first founding businesses |
+| Done-for-you setup | ₹1,500 / $149 one-time | Page, menu, offers, posters + training |
+| Founding setup | ₹999 / $99, first month of Pro included | Done-for-you setup, capped at 5 paid founding customers |
 
 7-day validity is enforced **server-side**: every Starter QR and copied link
 points at `GET /q?t=<token>` (destination + issued/expiry + stable key of
@@ -198,26 +224,32 @@ Renewal records persist in Supabase Postgres in production, so renewing
 keeps the same printed poster working across restarts. Token expiry itself
 is stateless and always enforced server-side.
 
-> Payments are **not connected yet**. Planned route: Razorpay Payment Link
-> for the ₹999 founding offer (first month of Pro included) first, then Razorpay Subscriptions (UPI
-> AutoPay + cards) after validation deposits. The Razorpay webhook handler
-> (HMAC verification + idempotency) is built and tested; keys/KYC are not
-> configured.
+> **Payments are live and recurring-configured (19–20 Dec 2026):**
+> Razorpay for India/INR and PayPal for international/USD ($19/month Pro
+> plan), routed by billing country. Cancellation returns the account to
+> Starter immediately (no “Pro (cancelled)” state). No completed
+> real-money customer payment is confirmed yet, and the Razorpay webhook
+> secret/events are still unconfigured (see limitations).
 
 ## Features
 
 - **Clean marketing home page** — LeadPage logo first in the floating bar,
-  six tool flashcards on the first screen, scroll-driven motion and
+  seven tool flashcards on the first screen, scroll-driven motion and
   comparison sections, pricing, Questions & answers, About, dark/light
   theme toggle, `prefers-reduced-motion` safe.
 - **Signed-out demo page** — autoplay-with-sound 75-second video plus six
   big redesigned read-only QR stages (category gradients, floating motifs,
   large tilted posters); every signed-out tool entry point routes here.
-- **Separate signed-in tools page** — all six generators with jump-to-tool
+- **Separate signed-in tools page** — all seven generators with jump-to-tool
   chips, same header/footer and design language; auth-guarded so signed-out
   direct URL visits fail closed to the demo with no tools flash.
-- **User dashboard** — saved QRs with previews/status, business profile,
-  plan/entitlements, tool shortcuts, real counts from the database.
+- **User dashboard** — My QRs with previews/status and Edit (restores saved
+  details/design) / Download / Copy link / Delete, business profile,
+  plan/entitlements, tool shortcuts, real counts from the database; mobile
+  hamburger slide-out navigation drawer.
+- **Analytics page** — `/analytics.html`: real scan trend (IST), funnel,
+  per-tool and per-QR breakdowns, insights from real data, enquiry inbox
+  with WhatsApp reply / Mark contacted. Scan analytics Pro-only server-side.
 - **Admin dashboard** — clean 4-card overview, recent activity, quick
   actions, platform status, user/role/permission/subscription management
   with audit logs; visible only to the Super Admin account.
@@ -236,7 +268,7 @@ is stateless and always enforced server-side.
   Cookie Notice, and Contact in a legal modal naming Shreyans Jaiswal as
   builder/operator; cookie consent bar fixed at the bottom with Accept all /
   Reject / Only essential. Support/grievance contact is email-only (see Security).
-- **Clerk sign-in + saved QRs** — Google + email magic link; fresh sign-in
+- **Clerk sign-in + saved QRs** — email, Google and Facebook; fresh sign-in
   lands on the dashboard; avatar opens the dashboard directly. Tool inputs
   autosave on-device and saved QRs sync to Supabase under the account for
   cross-device access. Saved records are validated against a
@@ -259,13 +291,16 @@ leadpage-tools/
 │   ├── users.js           users, RBAC, entitlements, audit, cloud QR sync
 │   ├── validate.js        phone / slug / text / email validation (strict, reject-first)
 │   ├── postgres-store.js  Supabase Postgres adapter (parameterized queries)
+│   ├── payments.js        Razorpay (India) + PayPal (international) checkout/webhooks
+│   ├── analytics.js       scan analytics + inbox queries
 │   ├── support.js         Contact Us validation + Resend/SMTP email delivery
 │   └── store.js           storage interface: MemoryStore + optional FileStore,
 │                          owner-token auth, rate limiter
 ├── public/
 │   ├── index.html         home + signed-out demo page (video, QR stages)
-│   ├── tools.html         all six business tools (signed-in, auth-guarded)
-│   ├── dashboard.html     user dashboard
+│   ├── tools.html         all seven business tools (signed-in, auth-guarded)
+│   ├── dashboard.html     user dashboard (My QRs, mobile drawer nav)
+│   ├── analytics.html     scan analytics + enquiry inbox
 │   ├── admin.html         admin dashboard (Super Admin only)
 │   ├── privacy.html / terms.html   standalone legal pages
 │   ├── leadpage-demo.mp4  75-second demo video (+ poster)
@@ -338,9 +373,9 @@ See [`.env.example`](.env.example). Summary:
 | `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_CLERK_USER_ID` | Super Admin designation | Admin access |
 | `CLERK_SECRET_KEY` | Clerk backend ops (email change, session revoke, deletion) | Admin user ops |
 | `CLERK_WEBHOOK_SECRET` | Clerk webhook signature verification | User sync webhook |
-| `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | Before taking payments |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API keys | Before taking payments |
-| `RAZORPAY_FOUNDING_PAYMENT_LINK` | ₹999 founding Payment Link (first month of Pro included) | Validation deposits |
+| `RAZORPAY_WEBHOOK_SECRET` | Webhook HMAC secret | **Still unconfigured** — set with webhook events |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay live API keys | India billing (configured) |
+| `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` / `PAYPAL_MODE=live` / `PAYPAL_WEBHOOK_ID` / `PAYPAL_PRO_PLAN_ID` | PayPal live app, webhook and $19/month Pro plan | International billing (configured) |
 | `RESEND_API_KEY` + `SUPPORT_FROM_EMAIL` (`EMAIL_FROM` fallback) | Support email via Resend | Before support email sends |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` (+ `SUPPORT_FROM_EMAIL` or `SMTP_FROM_EMAIL`) | Support email via SMTP instead of Resend | Alternative to Resend |
 | `SUPPORT_TO_EMAIL` | Support notification inbox (default shreyansjaiswalgskills704@gmail.com) | Optional override |
@@ -373,7 +408,9 @@ Only the SHA-256 hash of the token is stored; comparisons are timing-safe.
 | POST | `/api/auth/magic-link` | – | Stub; no email sent until provider configured |
 | GET | `/q?t=<token>` | – | Starter QR redirect: valid → destination (menu renders as page, bio redirects to Instagram), expired → renew page linking to /#pricing, invalid → 400 |
 | GET/POST | `/q/renew?t=<token>` | – | Extend same stable QR key +7 days, rate limited |
-| POST | `/api/webhooks/razorpay` | HMAC signature | Payment captured → page upgraded to Pro, idempotent by payment id |
+| POST | `/api/webhooks/razorpay` | HMAC signature | Payment/subscription events → plan update, idempotent (secret/events still unconfigured) |
+| POST | `/api/webhooks/paypal` | PayPal signature verification | Capture/subscription events → plan update, idempotent |
+| GET | `/api/linkedin/profile?url=` | Clerk JWT | Best-effort public LinkedIn profile fetch (allowlisted, rate-limited); often `restricted`, manual fallback |
 | GET | `/api/me` + `/api/me/dashboard` | Clerk JWT | Own profile, plan, counts, businesses/enquiries/offers/bookings |
 | GET/POST | `/api/me/qrs` | Clerk JWT | Cloud saved-QR sync (owner-isolated) |
 | POST | `/api/bookings` | – | Public booking (consent, honeypot, rate limit, slot uniqueness) |
@@ -398,8 +435,8 @@ magic-link token non-leakage, `FileStore` persistence across restart, and
 Contact Us/support: field validation + header-injection rejection,
 honeypot, rate limit, stored-with-`not_configured` honesty, fake-provider
 and Resend/SMTP delivery shape, failure + admin retry, idempotency,
-admin-only inbox/status, schema CHECKs/RLS. Suite: 99/99 passing
-(verified 18 Dec 2026, scratch copy with `npm ci`).
+admin-only inbox/status, schema CHECKs/RLS. Suite: 128/128 passing
+(verified 20 Dec 2026).
 
 ## Security
 
@@ -458,17 +495,27 @@ Known residual risks (honest list):
 ## Honest status / limitations
 
 **Works now (live, tested):** home + signed-out demo (autoplay video,
-redesigned QR stages), signed-in tools page with auth guard, six
-generators, Clerk sign-in → dashboard, admin dashboard with clean overview,
-Supabase Postgres persistence, REST API, validation, webhook verification.
+redesigned QR stages), signed-in tools page with auth guard, seven
+generators (incl. LinkedIn business card with designs/customisation,
+PNG/PDF, save-to-My-QRs and Edit restore), Clerk email/Google/Facebook
+sign-in → dashboard with My QRs edit/download/delete and mobile drawer
+navigation, analytics page, admin dashboard, Supabase Postgres
+persistence, REST API, validation, Razorpay + PayPal live/recurring
+checkout configuration. Search Console ownership verified 19 Dec 2026
+(sitemap submitted successfully).
 
 **Stubbed / not real yet:**
 
-- Payments — Dodo Payments is the chosen global route (Razorpay only for
-  rupee buyers); account/KYC/checkout not configured yet. No money taken.
-- Clerk still runs on a development instance; production instance, custom
-  domain, `CLERK_SECRET_KEY` in Vercel, and the Clerk webhook secret are
-  pending setup.
+- Pre-revenue: no paying customers and no completed real-money customer
+  payment are confirmed yet, despite live payment configuration.
+- Clerk still runs on a development instance, so Google sign-in can show
+  an `accounts.dev` host; production instance, custom domain and the Clerk
+  webhook secret (`CLERK_WEBHOOK_SECRET`) are pending setup. Google
+  branding re-verification was still showing the previous ownership issue
+  on retry (20 Dec 2026).
+- Razorpay webhook secret/events are still unconfigured. Purchase,
+  cancellation and contact emails are built and recorded honestly as
+  `not_configured`, but are **not sent** until Resend/SMTP is configured.
 - Support email delivery is not configured in production yet: the
   contact form stores every submission and the admin Support inbox
   lists them, but email sends only once Resend (`RESEND_API_KEY` +
@@ -477,10 +524,15 @@ Supabase Postgres persistence, REST API, validation, webhook verification.
   and can be retried from the inbox after configuration.
 - Storage buckets (logos/menu/offer images) not provisioned — no upload
   feature yet; image fields are URLs.
-- Page leads are not yet linked to a Clerk owner, so dashboard enquiries
-  populate fully only once generators/pages are wired to accounts.
-- No custom domain yet (live on leadpage-tools.vercel.app), Search Console
-  verification pending, no error monitoring.
+- Enquiry-page claim UI is missing: enquiry-page leads reach the account
+  inbox only after a claim via `POST /api/me/pages/claim`, which has no
+  user-facing claim flow yet.
+- LinkedIn profile auto-fetch is best-effort: LinkedIn often restricts
+  server fetches (login wall / blocked), so name/headline/photo may need
+  manual entry. The QR itself is still generated from the validated URL.
+- No custom domain yet (live on leadpage-tools.vercel.app); no error
+  monitoring. Facebook OAuth completion still needs an end-to-end tap
+  through a real Facebook account to confirm.
 
 **Validation gate before building further:** 20 qualified offers → 8+
 replies, 5+ sample acceptances, 3+ deposits. Below 3 deposits after 20
@@ -492,15 +544,15 @@ offers + 5 demos, kill/pivot instead of adding features.
    ~~Deploy to Vercel~~ — done 16 Dec 2026: https://leadpage-tools.vercel.app (Supabase Postgres connected 17 Dec 2026).
 2. Validation sprint with local businesses; collect founding deposits.
 3. ~~Supabase Postgres + Clerk + dashboards~~ — done 17 Dec 2026.
-   Next: Clerk production instance, custom domain, webhook/secret env.
+   Next: Clerk production instance + custom domain (removes accounts.dev), webhook secrets.
 4. Wire generators/pages to Clerk-owned accounts (dashboard enquiries,
    hosted enquiry pages, lead alerts).
-5. Configure Razorpay (India/INR) + PayPal (international/USD) keys and Resend email — checkout code is ready, see docs/PAYMENT_GATEWAY_READINESS.md. Search Console.
+5. ~~Configure Razorpay + PayPal~~ — live/recurring configured 19–20 Dec 2026. Next: Razorpay webhook secret/events, Clerk webhook secret, Resend email so purchase/cancel/contact emails actually send.
 6. Custom domains, multi-location, team roles — only after paying users ask.
 
 ## Payments
 
-Razorpay for billing in India (INR), PayPal for international billing (USD), routed by billing-country selection. Code is ready and fake-provider tested; live checkout stays honestly not-configured until merchant keys are set in server env. Full checklist: [docs/PAYMENT_GATEWAY_READINESS.md](docs/PAYMENT_GATEWAY_READINESS.md). Contact: [/about#contact](https://leadpage-tools.vercel.app/about#contact).
+Razorpay for billing in India (INR), PayPal for international billing (USD), routed by billing-country selection. Both are live with recurring Pro billing configured (19–20 Dec 2026): Pro ₹499/month India / $19/month global, setup ₹1,500 / $149, founding ₹999 / $99 with first month of Pro included. Starter QRs are valid 7 days per QR with LeadPage branding; Pro QRs are permanent while Pro is active with no branding. No completed real-money customer payment is confirmed yet, and the Razorpay webhook secret/events remain unconfigured. Full checklist: [docs/PAYMENT_GATEWAY_READINESS.md](docs/PAYMENT_GATEWAY_READINESS.md). Contact: [/about#contact](https://leadpage-tools.vercel.app/about#contact).
 
 ## License
 
