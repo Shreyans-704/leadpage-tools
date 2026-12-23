@@ -290,8 +290,9 @@ export function createApp(config = {}) {
           '<span>' + escHtml(s.n) + '</span>' +
           (s.p ? '<b>' + escHtml(s.p) + '</b>' : '') + '</div>').join('') + '</div>'
       : '';
-    const options = services.map(s =>
-      '<option value="' + escHtml(s.n) + '">' + escHtml(s.n) + '</option>').join('') +
+    const options = services
+      .filter(s => String(s.n).trim().toLowerCase() !== 'something else')
+      .map(s => '<option value="' + escHtml(s.n) + '">' + escHtml(s.n) + '</option>').join('') +
       '<option value="Something else">Something else</option>';
     const input = 'width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;' +
       'border:1px solid rgba(242,236,223,.22);background:#171410;color:#f2ecdf;font:inherit';

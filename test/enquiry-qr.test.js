@@ -76,6 +76,23 @@ test('enquiry QR scan opens customer form page, not WhatsApp redirect', async ()
   } finally { server.close(); }
 });
 
+test('customer form lists "Something else" exactly once', async () => {
+  const { server, base, call } = await start();
+  try {
+    await call('/api/me', 'tok-owner');
+    for (const sv of [
+      [{ n: 'Machine enquiry', p: '' }, { n: 'Something else', p: 'Included' }],
+      [{ n: 'Machine enquiry', p: '' }, { n: ' something ELSE ', p: '' }],
+      [{ n: 'Machine enquiry', p: '' }]
+    ]) {
+      const token = enquiryToken(DEST, nowSec(), { b: 'Demo Machinery Vadodara', sv });
+      const html = await (await fetch(base + '/q?t=' + token)).text();
+      const options = html.match(/<option value="Something else">Something else<\/option>/g) || [];
+      assert.equal(options.length, 1);
+    }
+  } finally { server.close(); }
+});
+
 test('enquiry submission persists to owner inbox and survives reload', async () => {
   const { server, base, call } = await start();
   try {

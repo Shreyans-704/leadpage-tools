@@ -4822,7 +4822,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return '<div class="svc"><span>' + esc(s.name) + '</span><span>' + esc(s.price) + "</span></div>";
     }).join("");
     var sel = $("lfService"), prev = sel.value;
-    sel.innerHTML = services.map(function(s){
+    sel.innerHTML = services.filter(function(s){
+      return s.name.trim().toLowerCase() !== "something else";
+    }).map(function(s){
       return '<option value="' + esc(s.name) + '">' + esc(s.name) + "</option>";
     }).join("") + '<option value="Something else">Something else</option>';
     var prevExists = Array.prototype.some.call(sel.options, function(o){ return o.value === prev; });
