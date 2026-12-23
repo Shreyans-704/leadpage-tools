@@ -49,9 +49,28 @@ export class MemoryStore {
     this.enquiries.push({ id: newUuid(), userId: lead.userId||null, businessId: lead.businessId||null,
       qrId: lead.qrId||null, pageSlug: lead.pageSlug||null, customerName: lead.name,
       customerEmail: lead.email||null, customerPhone: lead.phone, message: lead.message||null,
+      company: lead.company||null, city: lead.city||null, source: lead.source||'Enquiry page',
+      businessName: lead.businessName||null,
       service: lead.service||null, status: lead.status||'new', consent: true,
       createdAt: lead.createdAt, updatedAt: lead.createdAt });
     return lead; }
+  // QR enquiry leads live only in enquiries (leads.page_slug FKs to pages;
+  // a QR key is not a page slug). pageSlug carries 'qr:<stableKey>'.
+  addQrLead(lead) {
+    const rec = { id: newUuid(), userId: lead.userId||null, businessId: null,
+      qrId: lead.qrId||null, pageSlug: 'qr:' + lead.qrKey, customerName: lead.name,
+      customerEmail: null, customerPhone: lead.phone, message: lead.message||null,
+      company: lead.company||null, city: lead.city||null, source: lead.source||'Enquiry page',
+      businessName: lead.businessName||null,
+      service: lead.service||null, status: 'new', consent: true,
+      createdAt: lead.createdAt, updatedAt: lead.createdAt };
+    this.enquiries.push(rec); return rec; }
+  leadsForQrKey(key) { return this.enquiries.filter(e => e.pageSlug === 'qr:' + key); }
+  savedQrByDest(tool, dest, biz) {
+    const rows = [...this.savedQrs.values()]
+      .filter(r => r.dest === dest && (r.tool === tool || r.tool === 'builder'))
+      .sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    return rows.find(r => biz && (r.biz === biz || r.fields?.bBiz === biz)) || rows[0] || null; }
   leadsForPage(slug) { return this.leads.filter(l => l.pageSlug === slug); }
   getLead(id) { return this.leads.find(l => l.id === id) || null; }
   updateLeadStatus(id, status) { const l=this.getLead(id); if(l) l.status=status;

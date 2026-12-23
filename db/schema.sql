@@ -27,6 +27,9 @@ CREATE TABLE IF NOT EXISTS leads (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_leads_page_created ON leads (page_slug, created_at);
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS company TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS source TEXT;
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY, type TEXT NOT NULL,
   page_slug TEXT REFERENCES pages (slug) ON DELETE SET NULL,
@@ -148,6 +151,10 @@ CREATE TABLE IF NOT EXISTS enquiries (
   consent BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS idx_enquiries_user_created ON enquiries(user_id, created_at DESC);
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS company TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS source TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS business_name TEXT;
 
 CREATE TABLE IF NOT EXISTS offers (
   id UUID PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,

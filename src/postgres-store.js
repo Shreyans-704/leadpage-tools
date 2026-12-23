@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS pages (
 );
 CREATE INDEX IF NOT EXISTS idx_pages_owner ON pages (owner_token_hash);
 ALTER TABLE pages ADD COLUMN IF NOT EXISTS owner_user_id TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS company TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS source TEXT;
 CREATE INDEX IF NOT EXISTS idx_pages_owner_user ON pages (owner_user_id);
 CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,
@@ -153,6 +156,10 @@ CREATE TABLE IF NOT EXISTS enquiries (
   consent BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS idx_enquiries_user_created ON enquiries(user_id, created_at DESC);
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS company TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS source TEXT;
+ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS business_name TEXT;
 
 CREATE TABLE IF NOT EXISTS offers (
   id UUID PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(clerk_user_id) ON DELETE CASCADE,
@@ -404,6 +411,7 @@ const pageRow = r => r && ({ slug: r.slug, type: r.type, businessName: r.busines
   offer: r.offer || null, plan: r.plan, ownerTokenHash: r.owner_token_hash,
   ownerEmail: r.owner_email || null, ownerUserId: r.owner_user_id || null, createdAt: iso(r.created_at) });
 const leadRow = r => r && ({ id: r.id, pageSlug: r.page_slug, name: r.name, phone: r.phone,
+  company: r.company||null, city: r.city||null, source: r.source||null,
   service: r.service, message: r.message, status: r.status, createdAt: iso(r.created_at) });
 const userRow = r => r && ({ clerkUserId: r.clerk_user_id, email: r.email,
   emailVerified: Boolean(r.email_verified), name: r.name, imageUrl: r.image_url,
@@ -436,6 +444,7 @@ const bizRow = r => r && ({ id:r.id, userId:r.user_id, businessName:r.business_n
   googleReviewUrl:r.google_review_url, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
 const enqRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business_id, qrId:r.qr_id, pageSlug:r.page_slug,
   customerName:r.customer_name, customerEmail:r.customer_email, customerPhone:r.customer_phone,
+  company:r.company||null, city:r.city||null, source:r.source||null, businessName:r.business_name||null,
   message:r.message, service:r.service, status:r.status, createdAt:iso(r.created_at), updatedAt:iso(r.updated_at) });
 const offerRow = r => r && ({ id:r.id, userId:r.user_id, businessId:r.business_id, title:r.title,
   description:r.description, originalPrice:r.original_price==null?null:+r.original_price,
@@ -556,13 +565,35 @@ export class PostgresStore {
   }
   async addLead(l) {
     const { rows } = await this.q(
-      `INSERT INTO leads (id,page_slug,name,phone,service,message,status,created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-      [l.id, l.pageSlug, l.name, l.phone, l.service, l.message, l.status || 'new', l.createdAt]);
-    await this.q(`INSERT INTO enquiries (id,user_id,page_slug,customer_name,customer_phone,message,service,status,consent,created_at,updated_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$9)`,
-      [randomUUID(), l.userId||null, l.pageSlug, l.name, l.phone, l.message, l.service, l.status||'new', l.createdAt]).catch(()=>{});
+      `INSERT INTO leads (id,page_slug,name,phone,service,message,status,created_at,company,city,source)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      [l.id, l.pageSlug, l.name, l.phone, l.service, l.message, l.status || 'new', l.createdAt,
+       l.company||null, l.city||null, l.source||'Enquiry page']);
+    await this.q(`INSERT INTO enquiries (id,user_id,page_slug,customer_name,customer_phone,message,service,status,consent,created_at,updated_at,company,city,source,business_name)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$9,$10,$11,$12,$13)`,
+      [randomUUID(), l.userId||null, l.pageSlug, l.name, l.phone, l.message, l.service, l.status||'new', l.createdAt,
+       l.company||null, l.city||null, l.source||'Enquiry page', l.businessName||null]).catch(()=>{});
     return leadRow(rows[0]);
+  }
+  async addQrLead(l) {
+    const { rows } = await this.q(
+      `INSERT INTO enquiries (id,user_id,qr_id,page_slug,customer_name,customer_phone,message,service,status,consent,created_at,updated_at,company,city,source,business_name)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'new',true,$9,$9,$10,$11,$12,$13) RETURNING *`,
+      [randomUUID(), l.userId||null, l.qrId||null, 'qr:' + l.qrKey, l.name, l.phone, l.message,
+       l.service, l.createdAt, l.company||null, l.city||null, l.source||'Enquiry page', l.businessName||null]);
+    return enqRow(rows[0]);
+  }
+  async leadsForQrKey(key) {
+    const { rows } = await this.q(
+      'SELECT * FROM enquiries WHERE page_slug=$1 ORDER BY created_at', ['qr:' + key]);
+    return rows.map(r => ({ ...enqRow(r), phone: r.customer_phone }));
+  }
+  async savedQrByDest(tool, dest, biz) {
+    const { rows } = await this.q(
+      `SELECT * FROM saved_qrs WHERE dest=$1 AND tool IN ('enquiry','builder')
+       ORDER BY updated_at DESC LIMIT 20`, [dest]);
+    const recs = rows.map(qrRow);
+    return recs.find(r => biz && (r.biz === biz || r.fields?.bBiz === biz)) || recs[0] || null;
   }
   async leadsForPage(slug) {
     const { rows } = await this.q('SELECT * FROM leads WHERE page_slug=$1 ORDER BY created_at', [slug]);

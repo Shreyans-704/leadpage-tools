@@ -212,6 +212,18 @@ export function createApp(config = {}) {
     const a = Buffer.from(k), b = Buffer.from(expected);
     if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
     if (!qrDestinationOk(tool, d)) return null;
+    // Enquiry tokens may carry display data for the customer form page:
+    // b = business name, sv = [{n: service, p: price}]. Display only —
+    // ownership is resolved server-side from the saved QR, never the token.
+    if (payload.b !== undefined &&
+        (typeof payload.b !== 'string' || payload.b.length > 80)) return null;
+    if (payload.sv !== undefined) {
+      if (!Array.isArray(payload.sv) || payload.sv.length > 12) return null;
+      for (const s of payload.sv) {
+        if (!s || typeof s.n !== 'string' || !s.n || s.n.length > 60 ||
+            (s.p !== undefined && (typeof s.p !== 'string' || s.p.length > 30))) return null;
+      }
+    }
     return payload;
   }
   function sendQrPage(res, status, title, bodyHtml) {
@@ -249,6 +261,118 @@ export function createApp(config = {}) {
     });
     const title = 'Menu';
     sendQrPage(res, 200, title, '<h1>' + title + '</h1><pre>' + linked + '</pre>' + reportLink(token));
+  }
+  // Resolve enquiry QR ownership from the signed-in saved QR (dest +
+  // business match), so leads land in that owner's inbox automatically.
+  async function enquiryQrOwner(payload) {
+    if (!store.savedQrByDest) return null;
+    try { return await store.savedQrByDest('enquiry', payload.d, payload.b || null); }
+    catch { return null; }
+  }
+  async function enquiryBranding(payload) {
+    const saved = await enquiryQrOwner(payload);
+    if (!saved?.userId || !store.getUser) return true;
+    try {
+      const u = await store.getUser(saved.userId);
+      const pro = u && (['pro','admin','super_admin'].includes(u.role) ||
+        (u.paidProUntil && Date.parse(u.paidProUntil) > Date.now()));
+      return !pro;
+    } catch { return true; }
+  }
+  async function renderEnquiryPage(res, payload, token) {
+    const biz = cleanText(payload.b, 80) || 'Enquire';
+    const services = Array.isArray(payload.sv) ? payload.sv : [];
+    const branding = await enquiryBranding(payload);
+    const svcHtml = services.length
+      ? '<div style="display:grid;gap:8px;margin:16px 0">' + services.map(s =>
+          '<div style="display:flex;justify-content:space-between;gap:12px;background:#262019;' +
+          'border:1px solid rgba(242,236,223,.12);border-radius:12px;padding:11px 14px">' +
+          '<span>' + escHtml(s.n) + '</span>' +
+          (s.p ? '<b>' + escHtml(s.p) + '</b>' : '') + '</div>').join('') + '</div>'
+      : '';
+    const options = services.map(s =>
+      '<option value="' + escHtml(s.n) + '">' + escHtml(s.n) + '</option>').join('') +
+      '<option value="Something else">Something else</option>';
+    const input = 'width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;' +
+      'border:1px solid rgba(242,236,223,.22);background:#171410;color:#f2ecdf;font:inherit';
+    sendQrPage(res, 200, biz,
+      '<h1>' + escHtml(biz) + '</h1>' +
+      '<p>Send an enquiry — takes 30 seconds. We reply on WhatsApp.</p>' + svcHtml +
+      '<form id="ef" style="display:grid;gap:11px;margin-top:8px">' +
+      '<input id="fName" required maxlength="80" autocomplete="name" placeholder="Your name *" style="' + input + '">' +
+      '<input id="fCompany" maxlength="80" autocomplete="organization" placeholder="Company / shop (optional)" style="' + input + '">' +
+      '<input id="fPhone" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="WhatsApp number *" style="' + input + '">' +
+      '<input id="fCity" maxlength="60" autocomplete="address-level2" placeholder="City (optional)" style="' + input + '">' +
+      '<label style="color:#a89f8f;font-size:.92rem">What are you interested in?' +
+      '<select id="fService" style="' + input + ';margin-top:6px">' + options + '</select></label>' +
+      '<textarea id="fMsg" maxlength="500" rows="3" placeholder="Your requirement (optional)" style="' + input + '"></textarea>' +
+      '<label style="display:flex;gap:9px;align-items:flex-start;color:#a89f8f;font-size:.92rem;line-height:1.5">' +
+      '<input id="fConsent" type="checkbox" required style="margin-top:3px">' +
+      '<span>' + escHtml(biz) + ' can contact me on WhatsApp about this enquiry.</span></label>' +
+      '<input id="fWebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+      '<button class="btn" type="submit" style="border:0;cursor:pointer;text-align:center">Send enquiry</button>' +
+      '<p id="fMsgOut" role="status" style="margin:0"></p></form>' +
+      '<p style="margin-top:16px">Prefer chat? <a href="' + escHtml(payload.d) +
+      '" rel="noopener noreferrer">Message on WhatsApp</a></p>' +
+      (branding ? '<p style="margin-top:18px;font-size:.85rem;color:#a89f8f">Made with LeadPage Tools</p>' : '') +
+      reportLink(token) +
+      '<script>var t=' + JSON.stringify(token) + ';' +
+      'document.getElementById("ef").addEventListener("submit",async function(e){e.preventDefault();' +
+      'var m=document.getElementById("fMsgOut");m.textContent="Sending\u2026";' +
+      'var btn=e.target.querySelector("button[type=submit]");btn.disabled=true;' +
+      'try{var r=await fetch("/api/qr/enquiries",{method:"POST",headers:{"content-type":"application/json"},' +
+      'body:JSON.stringify({token:t,name:document.getElementById("fName").value,' +
+      'company:document.getElementById("fCompany").value,phone:document.getElementById("fPhone").value,' +
+      'city:document.getElementById("fCity").value,service:document.getElementById("fService").value,' +
+      'message:document.getElementById("fMsg").value,consent:document.getElementById("fConsent").checked,' +
+      'website:document.getElementById("fWebsite").value})});' +
+      'var d=await r.json().catch(function(){return{}});' +
+      'if(r.ok){e.target.reset();m.textContent="\u2713 Enquiry sent. ' +
+      'The business will reply on WhatsApp.";}' +
+      'else{m.textContent=d.error==="duplicate_enquiry"?"That enquiry is already sent. No need to send it twice.":' +
+      'd.error==="rate_limited"?"Too many tries. Please wait a few minutes.":' +
+      'd.error==="qr_expired"?"This QR has expired. Please ask the business for a fresh one.":' +
+      '"Please check your name and WhatsApp number (with country code) and try again.";btn.disabled=false;}}' +
+      'catch(_){m.textContent="Could not send. Check your connection and try again.";btn.disabled=false;}});</' + 'script>');
+  }
+  async function handleQrEnquiry(req, res) {
+    const body = await readJson(req);
+    if (body.website) return sendJson(res, 202, { ok: true }); // honeypot
+    const payload = parseQrToken(typeof body.token === 'string' ? body.token.trim() : '');
+    if (!payload || payload.tool !== 'enquiry') return fail(res, 400, 'invalid_token');
+    if (await store.getQrBlock(payload.k)) return fail(res, 403, 'qr_disabled');
+    const renewal = await store.getQrRenewal(payload.k);
+    const validUntil = Math.max(payload.e, renewal ? renewal.expiresAt : 0);
+    if (Math.floor(Date.now() / 1000) > validUntil) return fail(res, 410, 'qr_expired');
+    if (!enquiryLimiter.allow(clientIp(req) + ':qr:' + payload.k)) return fail(res, 429, 'rate_limited');
+    const name = cleanText(body.name, 80);
+    if (!name) return fail(res, 400, 'name_required');
+    const phone = validatePhone(body.phone);
+    if (!phone.ok) return fail(res, 400, phone.error);
+    const company = body.company ? cleanText(body.company, 80) : null;
+    if (body.company && !company) return fail(res, 400, 'company_invalid');
+    const city = body.city ? cleanText(body.city, 60) : null;
+    if (body.city && !city) return fail(res, 400, 'city_invalid');
+    const allowed = (Array.isArray(payload.sv) ? payload.sv.map(s => s.n) : []).concat(['Something else']);
+    const service = body.service === undefined || body.service === '' ? null : cleanText(body.service, 60);
+    if (service && !allowed.includes(service)) return fail(res, 400, 'service_invalid');
+    const message = body.message === undefined || body.message === '' ? null : cleanText(body.message, 500);
+    if (body.message && !message) return fail(res, 400, 'message_invalid');
+    if (body.consent !== true) return fail(res, 400, 'consent_required');
+    const now = Date.now();
+    const existing = store.leadsForQrKey ? await store.leadsForQrKey(payload.k) : [];
+    const duplicate = existing.some(l =>
+      (l.phone || l.customerPhone) === phone.e164 && l.service === service &&
+      now - Date.parse(l.createdAt) < DUPLICATE_WINDOW_MS);
+    if (duplicate) return fail(res, 409, 'duplicate_enquiry');
+    const saved = await enquiryQrOwner(payload);
+    const lead = await store.addQrLead({
+      qrKey: payload.k, qrId: saved?.id || null, userId: saved?.userId || null,
+      name, phone: phone.e164, company, city, service, message,
+      source: 'Enquiry page', businessName: cleanText(payload.b, 80) || saved?.biz || null,
+      createdAt: new Date(now).toISOString()
+    });
+    return sendJson(res, 201, { ok: true, leadId: lead.id });
   }
   async function handleQr(req, res, url) {
     if (url.pathname === '/q/renew') {
@@ -311,6 +435,7 @@ export function createApp(config = {}) {
         country: /^[A-Z]{2}$/.test(req.headers['x-vercel-ip-country'] || '') ? req.headers['x-vercel-ip-country'] : null });
     } catch { /* analytics never blocks the scan */ }
     if (payload.tool === 'menu') return renderQrTextPage(res, payload, url.searchParams.get('t'));
+    if (payload.tool === 'enquiry') return renderEnquiryPage(res, payload, url.searchParams.get('t'));
     res.writeHead(302, { ...SECURITY_HEADERS, location: payload.d, 'cache-control': 'no-store' });
     return res.end();
   }
@@ -532,6 +657,7 @@ export function createApp(config = {}) {
     if (path === '/api/contact' && method === 'POST') return handleContact(req, res);
     if (path === '/api/linkedin/profile' && method === 'GET') return handleLinkedinProfile(req, res, url);
     if (path === '/api/qr/report' && method === 'POST') return handleQrReport(req, res);
+    if (path === '/api/qr/enquiries' && method === 'POST') return handleQrEnquiry(req, res);
     if (path.startsWith('/api/payments') || path.startsWith('/api/webhooks/razorpay') ||
         path.startsWith('/api/webhooks/paypal') || path === '/api/me/subscription' ||
         path === '/api/me/subscription/cancel' || path === '/api/admin/payments' ||
@@ -658,9 +784,14 @@ export function createApp(config = {}) {
           now - Date.parse(l.createdAt) < DUPLICATE_WINDOW_MS);
         if (duplicate) return fail(res, 409, 'duplicate_enquiry');
         // Stored as plain text; JSON encoding keeps markup inert. Never render as HTML.
+        const company = body.company ? cleanText(body.company, 80) : null;
+        if (body.company && !company) return fail(res, 400, 'company_invalid');
+        const city = body.city ? cleanText(body.city, 60) : null;
+        if (body.city && !city) return fail(res, 400, 'city_invalid');
         const lead = await store.addLead({
           id: newId('lead'), pageSlug: slug, userId: page.ownerUserId || null,
-          name, phone: phone.e164,
+          name, phone: phone.e164, company, city,
+          source: 'Enquiry page', businessName: page.businessName || null,
           service, message, status: 'new', createdAt: new Date(now).toISOString()
         });
         return sendJson(res, 201, { ok: true, leadId: lead.id });

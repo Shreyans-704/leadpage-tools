@@ -3272,8 +3272,11 @@ Table booking | Included</textarea>
             <div id="pServices" style="display:grid;gap:10px"></div>
             <form class="enquiry-form" id="leadForm">
               <input type="text" id="lfName" placeholder="Your name" required maxlength="40" autocomplete="name" aria-label="Your name">
+              <input type="text" id="lfCompany" placeholder="Company / shop (optional)" maxlength="80" autocomplete="organization" aria-label="Company or shop (optional)">
               <input type="tel" id="lfPhone" placeholder="WhatsApp number" required inputmode="tel" maxlength="20" autocomplete="tel" aria-label="Your WhatsApp number" aria-describedby="lfErr">
+              <input type="text" id="lfCity" placeholder="City (optional)" maxlength="60" autocomplete="address-level2" aria-label="City (optional)">
               <select id="lfService" aria-label="What are you interested in?"></select>
+              <input type="text" id="lfMsg" placeholder="Your requirement (optional)" maxlength="500" aria-label="Your requirement (optional)">
               <p class="err" id="lfErr" role="alert" style="margin:0">Please add your name and a complete WhatsApp number (country code + number).</p>
               <p class="consent-line">Sending = WhatsApp contact about this enquiry. <button type="button" class="linklike" data-legal="privacy">Privacy Notice</button>.</p>
               <button type="submit">Send enquiry</button>
@@ -4579,17 +4582,24 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         { day:"numeric", month:"short", year:"numeric" });
     } catch(e){ return new Date(epochSec * 1000).toDateString(); }
   }
-  function qrLink(tool, dest, forceRenew, cacheKey){
+  function qrLink(tool, dest, forceRenew, cacheKey, extra){
     /* cacheKey lets the signed-out demo mint its own tokens
        (payload tool stays a real tool name) without touching
-       the signed-in tools' cached tokens or renewals. */
+       the signed-in tools' cached tokens or renewals.
+       extra (enquiry only) carries display data for the customer
+       form page: { b: business, sv: [{n: service, p: price}] }.
+       Ownership is resolved server-side from the saved QR. */
     var key = cacheKey || tool;
     var cached = qrTokens[key];
-    if (!forceRenew && cached && cached.dest === dest) return cached;
+    var extraKey = extra ? JSON.stringify(extra) : "";
+    if (!forceRenew && cached && cached.dest === dest &&
+        (cached.extraKey || "") === extraKey) return cached;
     var now = Math.floor(Date.now() / 1000);
     var exp = now + QR_VALID_DAYS * 86400;
     var payload = { v:1, k:stableKey(tool, dest), tool:tool, d:dest, i:now, e:exp };
-    var rec = { dest:dest, expiry:exp, key:payload.k,
+    if (extra && extra.b) payload.b = extra.b;
+    if (extra && extra.sv && extra.sv.length) payload.sv = extra.sv;
+    var rec = { dest:dest, expiry:exp, key:payload.k, extraKey:extraKey,
                 url: QR_BASE + "?t=" + b64urlUtf8(JSON.stringify(payload)) };
     qrTokens[key] = rec;
     return rec;
@@ -4740,6 +4750,37 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     { name:"Rohan Gupta", phone:"919999999999", service:"Cappuccino", msg:"Do you have oat milk?", status:"Contacted", when:"Sample", sample:true },
     { name:"Simran Kaur", phone:"919999999999", service:"Grilled Sandwich", msg:"Bulk order for office, 20 pcs", status:"New", when:"Sample", sample:true }
   ];
+  /* Real inbox: signed-in owners see their actual enquiries from
+     /api/me/enquiries. Sample leads above are demo-only and are
+     never mixed into a signed-in owner's inbox or counts. */
+  var realLeads = null;
+  function fmtLeadWhen(iso){
+    try { return new Date(iso).toLocaleString("en-IN",
+      { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }); }
+    catch(e){ return ""; }
+  }
+  function loadRealLeads(){
+    var sess = window.Clerk && window.Clerk.session;
+    if (!sess || !sess.getToken) return;
+    sess.getToken().then(function(token){
+      if (!token) return null;
+      return fetch("/api/me/enquiries",
+        { headers:{ authorization:"Bearer " + token } });
+    }).then(function(r){ return r && r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !Array.isArray(d.enquiries)) return;
+      realLeads = d.enquiries.map(function(e){
+        return { id:e.id, name:e.customerName || "Customer",
+          phone:digitsOf(e.customerPhone || ""), service:e.service || "Enquiry",
+          msg:e.message || "", company:e.company || "", city:e.city || "",
+          source:e.source || "Enquiry page",
+          status:(e.status === "contacted" || e.status === "resolved") ? "Contacted" : "New",
+          when:fmtLeadWhen(e.createdAt), sample:false,
+          ts:Date.parse(e.createdAt) || 0 };
+      });
+      renderLeads();
+    }).catch(function(){});
+  }
   function parseServices(){
     var seen = {}, out = [], negative = false, dup = false, overflow = false;
     $("bServices").value.split("\n").forEach(function(line){
@@ -4791,7 +4832,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       info.reason + " The enquiry link is paused until it is fixed.";
     $("bPhoneErr").style.display = info.valid ? "none" : "block";
     var bRec = info.valid ? qrLink("enquiry", "https://wa.me/" + info.digits +
-        "?text=" + safeEncode("Hi " + biz + "! I have an enquiry.")) : null;
+        "?text=" + safeEncode("Hi " + biz + "! I have an enquiry."), false, null,
+        { b:biz, sv:services.slice(0, 12).map(function(s){
+            return { n:s.name, p:s.price || "" }; }) }) : null;
     bState.link = bRec ? bRec.url : "";
     $("bLinkOut").value = bState.link;
     $("bPosterBiz").textContent = biz;
@@ -4822,7 +4865,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       bg:THEMES.ink.bg, fg:THEMES.ink.fg, motif:"enquiry", name:"enquiry-qr-poster.png" });
   });
   function renderLeads(){
-    var shown = leads;
+    var shown = realLeads !== null ? realLeads : leads;
     var biz = cleanText($("bBiz").value, 40) || "our business";
     $("leadList").innerHTML = shown.map(function(l, i){
       var follow = "https://wa.me/" + digitsOf(l.phone) + "?text=" + safeEncode(
@@ -4834,21 +4877,39 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         (l.sample ? '<span class="sample-tag">sample lead</span>' : "") +
         (l.source ? '<span class="sample-tag">' + esc(l.source) + "</span>" : "") +
         '<span class="hint">' + esc(l.when) + "</span></div>" +
-        "<p><b>" + esc(l.service) + "</b>" + (l.msg ? " — " + esc(l.msg) : "") + "</p>" +
+        "<p><b>" + esc(l.service) + "</b>" +
+        ([l.company, l.city, l.msg].filter(Boolean).length
+          ? " — " + esc([l.company, l.city, l.msg].filter(Boolean).join(" · ")) : "") + "</p>" +
         '<div class="lead-actions">' +
         '<a class="mini-btn wa" href="' + follow + '" target="_blank" rel="noopener noreferrer">WhatsApp follow-up</a>' +
         '<button type="button" class="mini-btn" data-toggle="' + i + '">' +
           (l.status === "New" ? "Mark contacted" : "Mark new") + "</button>" +
         "</div></div>";
-    }).join("") || '<p class="hint">No leads yet. Send a test enquiry from the phone preview.</p>';
+    }).join("") || '<p class="hint">No leads yet. Share your enquiry QR — customer enquiries land here.</p>';
     $("leadLimitNote").textContent = "";
     $("analyticsWrap").innerHTML = "";
   }
   $("leadList").addEventListener("click", function(e){
     var btn = e.target.closest("[data-toggle]"); if (!btn) return;
-    var l = leads[Number(btn.getAttribute("data-toggle"))];
-    l.status = l.status === "New" ? "Contacted" : "New";
-    renderLeads();
+    var shown = realLeads !== null ? realLeads : leads;
+    var l = shown[Number(btn.getAttribute("data-toggle"))];
+    if (!l) return;
+    var next = l.status === "New" ? "Contacted" : "New";
+    if (!l.id){ l.status = next; renderLeads(); return; }
+    var sess = window.Clerk && window.Clerk.session;
+    if (!sess || !sess.getToken) return;
+    btn.disabled = true;
+    sess.getToken().then(function(token){
+      return fetch("/api/me/enquiries/" + encodeURIComponent(l.id),
+        { method:"PATCH",
+          headers:{ "content-type":"application/json",
+            authorization:"Bearer " + token },
+          body:JSON.stringify({ status: next === "Contacted" ? "contacted" : "new" }) });
+    }).then(function(r){
+      if (!r.ok) throw new Error("patch failed");
+      l.status = next; renderLeads();
+    }).catch(function(){ btn.disabled = false;
+      toast("Could not update that lead. Try again"); });
   });
   ["lfName","lfPhone"].forEach(function(id){
     $(id).addEventListener("input", function(){ $("lfErr").style.display = "none"; });
@@ -4866,34 +4927,45 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       (!nameOk ? $("lfName") : $("lfPhone")).focus();
       return;
     }
-    if (leads.length >= 500){ toast("Inbox preview is full. Refresh to reset the sample"); return; }
     var allowed = parseServices().map(function(s){ return s.name; }).concat(["Something else"]);
     var service = allowed.indexOf($("lfService").value) !== -1 ? $("lfService").value : "Something else";
-    var now = Date.now();
-    var duplicate = leads.some(function(l){
-      return !l.sample && l.phone === info.digits && l.service === service &&
-        l.name.toLowerCase() === name.toLowerCase() && now - (l.ts || 0) < 120000;
-    });
-    if (duplicate){
-      toast("That enquiry is already in the inbox. No need to send it twice");
+    var token = bState.link ? (bState.link.split("?t=")[1] || "") : "";
+    if (!token){
+      $("lfErr").textContent = "Add your business WhatsApp number first, then send the enquiry.";
+      $("lfErr").style.display = "block";
       return;
     }
     $("lfErr").style.display = "none";
-    var submitBtn = this.querySelector("button[type=submit]");
-    if (submitBtn){ submitBtn.disabled = true;
-      setTimeout(function(){ submitBtn.disabled = false; }, 900); }
-    leads.unshift({
-      name: name,
-      phone: info.digits,
-      service: service,
-      msg: "",
-      biz: cleanText($("bBiz").value, 40) || "our business",
-      source: "Enquiry page",
-      status: "New", when: "Just now", sample: false, ts: now
+    var form = this;
+    var submitBtn = form.querySelector("button[type=submit]");
+    if (submitBtn) submitBtn.disabled = true;
+    /* Real submission: same endpoint a customer scan uses, so the
+       lead persists in the owner's inbox across reloads. */
+    fetch("/api/qr/enquiries", { method:"POST",
+      headers:{ "content-type":"application/json" },
+      body:JSON.stringify({ token:token, name:name,
+        company:cleanText($("lfCompany").value, 80),
+        phone:info.digits, city:cleanText($("lfCity").value, 60),
+        service:service, message:cleanText($("lfMsg").value, 500),
+        consent:true }) })
+    .then(function(r){ return r.json().catch(function(){ return {}; })
+      .then(function(d){ return { ok:r.ok, d:d }; }); })
+    .then(function(res){
+      if (submitBtn) submitBtn.disabled = false;
+      if (!res.ok){
+        toast(res.d.error === "duplicate_enquiry"
+          ? "That enquiry is already in the inbox. No need to send it twice"
+          : "Could not send that enquiry. Check the details and try again");
+        return;
+      }
+      form.reset(); updateBuilder();
+      toast("Enquiry received. See it in the lead inbox");
+      loadRealLeads();
+      showInbox();
+    }).catch(function(){
+      if (submitBtn) submitBtn.disabled = false;
+      toast("Could not send that enquiry. Check your connection and try again");
     });
-    this.reset(); updateBuilder(); renderLeads();
-    toast("Enquiry received. See it in the lead inbox");
-    showInbox();
   });
 
   /* ---------- Tool 3: Menu QR ---------- */
@@ -6787,6 +6859,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       claimGuestQrs();
       applyPendingRestore();
       restoreFromAccount();
+      loadRealLeads();
+    } else {
+      realLeads = null;
     }
     syncAuthUI();
     /* Signed out while on the tools page: leave immediately. */
@@ -7146,14 +7221,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         qr:"demoBioQr",
         open:["demoBioOpen"] },
       { tool:"offer", dest:offerDest, qr:"demoOfQr", open:["demoOfOpen"] },
-      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"] },
+      { tool:"enquiry", dest:enquiryDest, qr:"demoBQr", open:["demoBOpen"],
+        extra:{ b:"Medanta - The Medicity Gurgaon",
+          sv:[{ n:"Doctor consultation", p:"" }, { n:"Health checkup", p:"" },
+              { n:"Second opinion", p:"" }] } },
       { tool:"linkedin", dest:"https://www.linkedin.com/company/linkedin/",
         qr:"demoLiQr", open:["demoLiOpen"] }
     ];
     demos.forEach(function(d){
       if (!$(d.qr)) return;
       var url = d.direct ? d.dest
-        : qrLink(d.tool, d.dest, false, "demo-" + d.tool).url;
+        : qrLink(d.tool, d.dest, false, "demo-" + d.tool, d.extra).url;
       makeQR(d.qr, url);
       d.open.forEach(function(id){
         var a = $(id);

@@ -337,6 +337,7 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
           if (seen.has(k)) continue; seen.add(k);
           inbox.push({ id: l.id, pageSlug: l.pageSlug, customerName: l.name,
             customerPhone: l.phone, customerEmail: null, service: l.service,
+            company: l.company||null, city: l.city||null, source: l.source||'Enquiry page',
             message: l.message, status: l.status, createdAt: l.createdAt });
         }
       }
@@ -365,7 +366,10 @@ export function createUserService({ store, auth, config = {}, fail, sendJson, re
       }
       const recent = [
         ...inbox.slice(0, 30).map(e => ({ kind: 'enquiry', id: e.id,
-          name: e.customerName, phone: e.customerPhone, detail: e.service || e.message || '',
+          name: e.customerName, phone: e.customerPhone,
+          detail: [e.service, e.company, e.city, e.message].filter(Boolean).join(' · '),
+          company: e.company||null, city: e.city||null, service: e.service||null,
+          message: e.message||null, source: e.source||'Enquiry page',
           status: e.status || 'new', createdAt: e.createdAt })),
         ...bookings.slice(0, 30).map(b => ({ kind: 'booking', id: b.id,
           name: b.customerName, phone: b.customerPhone,
